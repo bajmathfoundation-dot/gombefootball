@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚽ GOMSPORTS: Registration Coordinator</title>
+
+  <!-- Firebase SDKs (same config as AdminPlayerRegistrationForm.html) -->
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+      background: #0b2b1e;
+    }
+
+    /* ===== ROTATING AFRICAN FOOTBALL BACKGROUND ===== */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1.6s ease-in-out;
+      z-index: 0;
+      will-change: opacity;
+    }
+    .bg-layer.active { opacity: 1; }
+
+    /* dark green tint + gradient for readability */
+    .bg-tint {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(145deg, rgba(11,43,30,0.82) 0%, rgba(30,77,43,0.78) 100%),
+        radial-gradient(circle at 30% 20%, rgba(243,199,77,0.12), transparent 55%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      padding: 2.8rem 2rem 3rem;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.7), 0 0 0 2px #f3c74d, 0 0 0 6px rgba(243, 199, 77, 0.2);
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0e2e1c;
+      margin-bottom: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h1 span {
+      background: #f3c74d;
+      padding: 0.15rem 0.9rem;
+      border-radius: 60px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #0e2e1c;
+      display: inline-block;
+      border: 1px solid #b8860b;
+    }
+
+    /* ===== COUNTDOWN ===== */
+    .countdown {
+      margin: 0 0 1.9rem;
+      padding: 0.9rem 0.6rem 1rem;
+      background: #0e2e1c;
+      border-radius: 1.4rem;
+      box-shadow: inset 0 0 0 2px rgba(243, 199, 77, 0.35);
+    }
+
+    .countdown .cd-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #f3c74d;
+      margin-bottom: 0.55rem;
+    }
+
+    .cd-grid {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .cd-box {
+      flex: 1;
+      max-width: 74px;
+      background: #1e4d2b;
+      border-radius: 0.8rem;
+      padding: 0.5rem 0.2rem 0.55rem;
+      border: 1px solid #2f6e41;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cd-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #f9f1df;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+
+    .cd-label {
+      font-size: 0.58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a9cbb4;
+      margin-top: 0.3rem;
+    }
+
+    .countdown.cd-done {
+      background: #c0392b;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+    }
+    .countdown.cd-done .cd-title {
+      color: #fff;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+      margin-bottom: 0;
+      padding: 0.35rem 0;
+    }
+
+    .am-in-btn {
+      background: #f3c74d;
+      border: none;
+      padding: 1.25rem 2.5rem;
+      border-radius: 60px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #0e2e1c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 18px -8px #0b2b1e, 0 4px 0 0 #b8860b;
+      border: 1px solid #d4a017;
+      text-transform: uppercase;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .am-in-btn:hover {
+      background: #f7d35c;
+      transform: translateY(-2px);
+      box-shadow: 0 16px 22px -8px #0b2b1e, 0 6px 0 0 #b8860b;
+    }
+
+    .am-in-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 6px 12px -6px #0b2b1e, 0 1px 0 0 #b8860b;
+    }
+
+    .ball-emoji {
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.15));
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 2.2rem;
+      padding: 2.2rem 1.8rem 2rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 40px 60px -20px #000, 0 0 0 2px #f3c74d, 0 0 0 6px rgba(243, 199, 77, 0.25);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+      position: relative;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0e2e1c;
+      text-align: center;
+      margin-bottom: 1.8rem;
+      line-height: 1.3;
+    }
+
+    .modal-title .whatsapp-icon {
+      display: inline-block;
+      background: #25D366;
+      color: white;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 50%;
+      line-height: 2.2rem;
+      text-align: center;
+      font-size: 1.2rem;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 650;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #1e4d2b;
+      margin-bottom: 0.45rem;
+      margin-left: 0.2rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .icon {
+      position: absolute;
+      left: 1.1rem;
+      font-size: 1.25rem;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.95rem 1.1rem 0.95rem 3rem;
+      border: 2px solid #d0dfd4;
+      border-radius: 60px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      background: #ffffff;
+      color: #0b2b1e;
+      outline: none;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+    }
+
+    input:focus {
+      border-color: #f3c74d;
+      box-shadow: 0 0 0 4px rgba(243, 199, 77, 0.25), 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    input::placeholder {
+      color: #9bb8a8;
+      font-weight: 400;
+      font-size: 0.95rem;
+    }
+
+    input[type="tel"] {
+      letter-spacing: 0.5px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: #1e4d2b;
+      border: none;
+      padding: 1.1rem 1.8rem;
+      border-radius: 60px;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: 0.5px;
+      color: #f9f1df;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 0.5rem;
+      box-shadow: 0 10px 18px -8px #0b2b1e, 0 3px 0 0 #0a1f14;
+      border: 1px solid #2f6e41;
+      text-transform: uppercase;
+    }
+
+    .submit-btn:hover {
+      background: #266637;
+      transform: translateY(-2px);
+      box-shadow: 0 16px 22px -8px #0b2b1e, 0 5px 0 0 #0a1f14;
+    }
+
+    .submit-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 5px 12px -6px #0b2b1e, 0 1px 0 0 #0a1f14;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 6px 12px -6px #0b2b1e;
+    }
+
+    .result-box {
+      margin-top: 1.4rem;
+      background: #eaf3e6;
+      border-radius: 1.4rem;
+      padding: 1.1rem 1.3rem;
+      border: 1px solid #c7ddbb;
+      color: #1c3f24;
+      font-weight: 500;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: all 0.2s;
+      word-break: break-word;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .result-box.empty {
+      opacity: 0.8;
+      font-style: italic;
+      background: #f4f9f1;
+    }
+
+    .result-box.success {
+      background: linear-gradient(135deg, #eaf3e6, #d8ecd1);
+      border-color: #8fc47a;
+      box-shadow: 0 4px 14px -6px rgba(30, 77, 43, 0.3);
+    }
+
+    .result-box .big-emoji {
+      font-size: 1.7rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .result-box .highlight {
+      font-weight: 800;
+      color: #0b2b1e;
+      background: #f9eec1;
+      padding: 0.1rem 0.7rem;
+      border-radius: 40px;
+      display: inline-block;
+      margin-left: 0.2rem;
+    }
+
+    .result-box .counter-line {
+      display: block;
+      font-size: 0.82rem;
+      color: #4d7a5e;
+      margin-top: 0.35rem;
+      font-weight: 600;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1.3rem;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      line-height: 1;
+      color: #7a9b88;
+      cursor: pointer;
+      transition: color 0.15s;
+      padding: 0.2rem;
+    }
+
+    .close-modal:hover {
+      color: #c0392b;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 2rem 1.2rem 2.2rem; }
+      h1 { font-size: 1.55rem; }
+      .am-in-btn { font-size: 1.35rem; padding: 1rem 1.5rem; }
+      .modal-card { padding: 1.8rem 1.2rem 1.6rem; }
+      .modal-title { font-size: 1.3rem; }
+      input { padding: 0.85rem 0.9rem 0.85rem 2.8rem; font-size: 1rem; }
+
+      .cd-num { font-size: 1.2rem; }
+      .cd-label { font-size: 0.5rem; }
+      .cd-box { max-width: 62px; padding: 0.4rem 0.1rem 0.45rem; }
+
+      .result-box { font-size: 0.93rem; padding: 1rem 1.1rem; }
+      .result-box .big-emoji { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== ROTATING AFRICAN FOOTBALL BACKGROUNDS ===== -->
+  <div class="bg-layer" id="bg0"></div>
+  <div class="bg-layer" id="bg1"></div>
+  <div class="bg-tint"></div>
+
+  <div class="card">
+    <h1>
+      ⚽ GOMSPORTS
+      <span>CALL FOR TEAM & PLAYER REGISTRATION COORDINATORS</span>
+    </h1>
+
+    <!-- ===== COUNTDOWN TO 15 DEC 2026 ===== -->
+    <div class="countdown" id="countdown">
+      <div class="cd-title">Registration closes 15 Dec 2026</div>
+      <div class="cd-grid">
+        <div class="cd-box">
+          <span class="cd-num" id="cdDays">--</span>
+          <span class="cd-label">Days</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num" id="cdHours">--</span>
+          <span class="cd-label">Hours</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num" id="cdMins">--</span>
+          <span class="cd-label">Mins</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num" id="cdSecs">--</span>
+          <span class="cd-label">Secs</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="am-in-btn" id="amInBtn">
+      <span class="ball-emoji">⚽</span> AM IN
+    </button>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <button class="close-modal" id="closeModalBtn" aria-label="Close">&times;</button>
+
+      <div class="modal-title">
+        <span class="whatsapp-icon">✆</span> Enter your details
+      </div>
+
+      <div class="form-group">
+        <label for="whatsappNumber">WhatsApp number</label>
+        <div class="input-wrapper">
+          <span class="icon">📱</span>
+          <input type="tel" id="whatsappNumber" placeholder="e.g. +2348012345678" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="coordName">Full name</label>
+        <div class="input-wrapper">
+          <span class="icon">👤</span>
+          <input type="text" id="coordName" placeholder="e.g. Alex Morgan" autocomplete="off">
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn">
+        <span>⚽</span> SUBMIT
+      </button>
+
+      <div class="result-box empty" id="resultBox">
+        <span class="big-emoji">📋</span>
+        <span id="resultText">No submission yet — enter number & name.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. FIREBASE CONFIG
+       ============================================================ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+      authDomain: "gombefootball.firebaseapp.com",
+      projectId: "gombefootball",
+      storageBucket: "gombefootball.appspot.com"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    /* ============================================================
+       2. ROTATING AFRICAN FOOTBALL BACKGROUNDS
+       ============================================================ */
+    (function rotatingBackgrounds() {
+      // African football / stadium / crowd / team registration themes
+      const images = [
+        'https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?auto=format&fit=crop&w=1920&q=80', // African football crowd
+        'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1920&q=80', // football stadium night
+        'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=80', // african football match
+        'https://images.unsplash.com/photo-1459865264687-595d652de67e?auto=format&fit=crop&w=1920&q=80', // football pitch aerial
+        'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=1920&q=80', // soccer ball on grass
+        'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1920&q=80'  // team celebration
+      ];
+
+      const layers = [document.getElementById('bg0'), document.getElementById('bg1')];
+      let current = 0;
+      let idx = 0;
+
+      function preload(url) {
+        const img = new Image();
+        img.src = url;
+      }
+
+      // Preload all
+      images.forEach(preload);
+
+      function show(i) {
+        const next = (current + 1) % 2;
+        layers[next].style.backgroundImage = `url("${images[i]}")`;
+        layers[next].classList.add('active');
+        layers[current].classList.remove('active');
+        current = next;
+      }
+
+      // first image immediately
+      layers[0].style.backgroundImage = `url("${images[0]}")`;
+      layers[0].classList.add('active');
+      idx = 1;
+
+      setInterval(() => {
+        show(idx);
+        idx = (idx + 1) % images.length;
+      }, 8000);
+    })();
+
+    /* ============================================================
+       3. COUNTDOWN TO 15 DEC 2026
+       ============================================================ */
+    (function startCountdown() {
+      const target = new Date('2026-12-15T00:00:00+01:00').getTime();
+
+      const countdownEl = document.getElementById('countdown');
+      const daysEl  = document.getElementById('cdDays');
+      const hoursEl = document.getElementById('cdHours');
+      const minsEl  = document.getElementById('cdMins');
+      const secsEl  = document.getElementById('cdSecs');
+
+      const pad2 = (n) => String(n).padStart(2, '0');
+      let timerId = null;
+
+      function tick() {
+        const now = Date.now();
+        let diff = target - now;
+
+        if (diff <= 0) {
+          countdownEl.classList.add('cd-done');
+          countdownEl.innerHTML = `<div class="cd-title">⏰ Registration closed</div>`;
+          if (timerId) clearInterval(timerId);
+          return;
+        }
+
+        const totalSecs = Math.floor(diff / 1000);
+        const days  = Math.floor(totalSecs / 86400);
+        const hours = Math.floor((totalSecs % 86400) / 3600);
+        const mins  = Math.floor((totalSecs % 3600) / 60);
+        const secs  = totalSecs % 60;
+
+        daysEl.textContent  = pad2(days);
+        hoursEl.textContent = pad2(hours);
+        minsEl.textContent  = pad2(mins);
+        secsEl.textContent  = pad2(secs);
+      }
+
+      tick();
+      timerId = setInterval(tick, 1000);
+    })();
+
+    /* ============================================================
+       4. FUN SUCCESS MESSAGES (name only, no phone number)
+       ============================================================ */
+    function buildFunSuccessMessage(name, totalCount) {
+      const firstName = (name || '').trim().split(/\s+/)[0] || 'Champion';
+
+      // Rotating fun, Nigerian/African flavoured phrases
+      const templates = [
+        {
+          emoji: '🔥',
+          text: `<strong>${firstName}</strong> don join! <strong>We dey together</strong> — no shaking!`
+        },
+        {
+          emoji: '✅',
+          text: `<strong>${firstName}</strong> is in! Number <span class="highlight">${totalCount}</span> to register — hope you no late o!`
+        },
+        {
+          emoji: '⚽',
+          text: `Me too I join! Welcome <strong>${firstName}</strong> — you are now part of the GOMSPORTS family.`
+        },
+        {
+          emoji: '🎉',
+          text: `<strong>${firstName}</strong> don register o! We are together — one team, one goal!`
+        },
+        {
+          emoji: '💪',
+          text: `Yes boss! <strong>${firstName}</strong> is in. You be number <span class="highlight">${totalCount}</span> — no be small thing!`
+        },
+        {
+          emoji: '🏆',
+          text: `Welcome aboard, <strong>${firstName}</strong>! You just join the winning team — hope you no late o.`
+        },
+        {
+          emoji: '🤝',
+          text: `We dey together! <strong>${firstName}</strong> don join. Number <span class="highlight">${totalCount}</span> — the movement is real.`
+        },
+        {
+          emoji: '🌟',
+          text: `<strong>${firstName}</strong> is officially in! Me too I join — let's make Gombe proud!`
+        }
+      ];
+
+      const picked = templates[Math.floor(Math.random() * templates.length)];
+      const counterLine = totalCount
+        ? `You are coordinator <strong>#${totalCount}</strong> to register.`
+        : '';
+
+      return {
+        emoji: picked.emoji,
+        html: `${picked.text}${counterLine ? `<span class="counter-line">${counterLine}</span>` : ''}`
+      };
+    }
+
+    /* ============================================================
+       5. DOM REFERENCES + LOGIC
+       ============================================================ */
+    (function () {
+      const amInBtn        = document.getElementById('amInBtn');
+      const modalOverlay   = document.getElementById('modalOverlay');
+      const closeModalBtn  = document.getElementById('closeModalBtn');
+      const submitBtn      = document.getElementById('submitBtn');
+      const whatsappInput  = document.getElementById('whatsappNumber');
+      const nameInput      = document.getElementById('coordName');
+      const resultBox      = document.getElementById('resultBox');
+      const resultText     = document.getElementById('resultText');
+
+      // cache the big emoji span (first child of resultBox)
+      const resultEmoji = resultBox.querySelector('.big-emoji');
+
+      function openModal() {
+        modalOverlay.classList.add('active');
+        setTimeout(() => whatsappInput.focus(), 150);
+      }
+      function closeModal() {
+        modalOverlay.classList.remove('active');
+      }
+
+      amInBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal();
+      });
+
+      /* ---- UI helpers ---- */
+      function showEmpty() {
+        resultBox.classList.add('empty');
+        resultBox.classList.remove('success');
+        if (resultEmoji) resultEmoji.textContent = '📋';
+        resultText.innerHTML = `No submission yet — enter number & name.`;
+      }
+      function showError(msg) {
+        resultBox.classList.remove('empty');
+        resultBox.classList.remove('success');
+        if (resultEmoji) resultEmoji.textContent = '❌';
+        resultText.innerHTML = msg;
+      }
+      function showSuccess(name, totalCount) {
+        const msg = buildFunSuccessMessage(name, totalCount);
+        resultBox.classList.remove('empty');
+        resultBox.classList.add('success');
+        if (resultEmoji) resultEmoji.textContent = msg.emoji;
+        resultText.innerHTML = msg.html;
+      }
+
+      /* ---- Submit handler ---- */
+      async function handleSubmit() {
+        const rawNumber = whatsappInput.value;
+        const rawName   = nameInput.value;
+
+        const trimmedNumber = rawNumber.trim();
+        const trimmedName   = rawName.trim();
+
+        if (!trimmedNumber && !trimmedName) {
+          showError('Please enter both a WhatsApp number and a name.');
+          whatsappInput.focus();
+          return;
+        }
+        if (!trimmedName) {
+          showError('Name is required.');
+          nameInput.focus();
+          return;
+        }
+        if (!trimmedNumber) {
+          showError('WhatsApp number is required.');
+          whatsappInput.focus();
+          return;
+        }
+
+        const digitsOnly = trimmedNumber.replace(/[\s\+\-\(\)]/g, '');
+        if (digitsOnly.length < 5 || !/^\d+$/.test(digitsOnly)) {
+          showError('Invalid WhatsApp number. Use digits, e.g. +2348012345678.');
+          whatsappInput.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        resultBox.classList.add('empty');
+        resultBox.classList.remove('success');
+        if (resultEmoji) resultEmoji.textContent = '⏳';
+        resultText.textContent = 'Saving…';
+
+        try {
+          const collection = db.collection('registrationCoordinators');
+
+          // Duplicate check (WhatsApp)
+          const existing = await collection
+            .where('whatsappNumber', '==', trimmedNumber)
+            .get();
+
+          if (!existing.empty) {
+            showError('This WhatsApp number is already registered.');
+            submitBtn.disabled = false;
+            return;
+          }
+
+          // Save
+          await collection.add({
+            name: trimmedName,
+            whatsappNumber: trimmedNumber,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          // Count total coordinators for the fun counter line
+          let totalCount = 0;
+          try {
+            const countSnap = await collection.get();
+            totalCount = countSnap.size;
+          } catch (_) { /* ignore count failure */ }
+
+          // Name-only fun success — NO phone number shown
+          showSuccess(trimmedName, totalCount);
+
+          whatsappInput.value = '';
+          nameInput.value = '';
+        } catch (err) {
+          console.error('❌ Coordinator save error:', err);
+          showError('Something went wrong — please try again.');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      }
+
+      submitBtn.addEventListener('click', handleSubmit);
+
+      [whatsappInput, nameInput].forEach((el) => {
+        el.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit();
+          }
+        });
+      });
+
+      function checkIfEmpty() {
+        if (!whatsappInput.value.trim() && !nameInput.value.trim()) {
+          showEmpty();
+        }
+      }
+      whatsappInput.addEventListener('input', checkIfEmpty);
+      nameInput.addEventListener('input', checkIfEmpty);
+    })();
+  </script>
+</body>
+</html>
