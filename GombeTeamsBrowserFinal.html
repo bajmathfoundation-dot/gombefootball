@@ -17,514 +17,525 @@
       --light: #f0f4f0;
       --dark: #1a1a1a;
       --gray: #6c757d;
-      --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
-      --card-hover-shadow: 0 20px 60px rgba(1, 68, 33, 0.25);
+      --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.10);
+      --card-hover-shadow: 0 14px 40px rgba(1, 68, 33, 0.22);
     }
-    
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    
+
     body {
       background: linear-gradient(135deg, #f0f7f0, #e0ebe0, #d5e5d5);
       color: var(--dark);
-      line-height: 1.6;
+      line-height: 1.5;
       min-height: 100vh;
     }
-    
+
     /* Animated Background */
     body::before {
       content: '';
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: 
+      inset: 0;
+      background:
         radial-gradient(circle at 20% 50%, rgba(1, 68, 33, 0.05) 0%, transparent 50%),
         radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
         radial-gradient(circle at 50% 80%, rgba(1, 68, 33, 0.05) 0%, transparent 50%);
       z-index: 0;
       pointer-events: none;
     }
-    
+
     .header-banner {
       background: linear-gradient(135deg, #014421 0%, #02743a 50%, #014421 100%);
       color: white;
-      padding: 2em 0;
+      padding: 1.5em 0;
       position: relative;
       overflow: hidden;
       text-align: center;
-      border-bottom: 4px solid var(--secondary);
-      box-shadow: 0 4px 30px rgba(1, 68, 33, 0.3);
+      border-bottom: 3px solid var(--secondary);
+      box-shadow: 0 4px 24px rgba(1, 68, 33, 0.3);
     }
-    
+
     .header-banner::before {
       content: "⚽";
       position: absolute;
       top: -50px;
       right: -50px;
-      font-size: 200px;
+      font-size: 160px;
       opacity: 0.05;
       transform: rotate(-15deg);
     }
-    
+
     .header-banner::after {
       content: "🏆";
       position: absolute;
       bottom: -30px;
       left: -30px;
-      font-size: 150px;
+      font-size: 120px;
       opacity: 0.05;
       transform: rotate(10deg);
     }
-    
+
     .container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 14px;
       position: relative;
       z-index: 1;
     }
-    
+
     .logo {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 100px;
-      height: 100px;
+      width: 70px;
+      height: 70px;
       background: white;
       border-radius: 50%;
-      margin-bottom: 20px;
-      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
-      border: 4px solid var(--secondary);
+      margin-bottom: 10px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      border: 3px solid var(--secondary);
       position: relative;
       animation: float 3s ease-in-out infinite;
     }
-    
+
     @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
     }
-    
+
     .logo i {
-      font-size: 3.5rem;
+      font-size: 2.4rem;
       background: linear-gradient(135deg, #014421, #ffd700);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
-    
+
     .header-banner h1 {
-      font-size: 2.8rem;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
     }
-    
-    .header-banner h1 span {
-      color: var(--secondary);
-    }
-    
+
+    .header-banner h1 span { color: var(--secondary); }
+
     .header-banner p {
-      font-size: 1.2rem;
+      font-size: 1rem;
       max-width: 700px;
       margin: 0 auto;
       opacity: 0.9;
       font-weight: 300;
     }
-    
+
     .header-banner .badge {
       display: inline-block;
       background: var(--secondary);
       color: var(--primary);
-      padding: 5px 20px;
+      padding: 4px 16px;
       border-radius: 30px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 2px;
-      margin-top: 15px;
+      letter-spacing: 1.5px;
+      margin-top: 10px;
     }
-    
+
     .search-container {
-      max-width: 700px;
-      margin: 40px auto 50px;
+      max-width: 640px;
+      margin: 24px auto 28px;
       background: white;
-      padding: 20px 25px;
-      border-radius: 60px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      padding: 14px 20px;
+      border-radius: 50px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
       border: 2px solid rgba(1, 68, 33, 0.1);
       transition: all 0.3s ease;
       position: relative;
       z-index: 2;
     }
-    
+
     .search-container:focus-within {
       border-color: var(--primary);
-      box-shadow: 0 10px 50px rgba(1, 68, 33, 0.15);
+      box-shadow: 0 8px 36px rgba(1, 68, 33, 0.15);
       transform: translateY(-2px);
     }
-    
+
     .search-box {
       display: flex;
       align-items: center;
-      background: transparent;
     }
-    
+
     .search-box i {
       color: var(--primary);
-      font-size: 1.3rem;
-      margin-right: 15px;
+      font-size: 1.1rem;
+      margin-right: 12px;
     }
-    
+
     .search-box input {
       flex: 1;
       border: none;
       outline: none;
-      padding: 12px 0;
-      font-size: 1.1rem;
+      padding: 8px 0;
+      font-size: 1rem;
       background: transparent;
       color: var(--dark);
     }
-    
+
     .search-box input::placeholder {
       color: var(--gray);
       opacity: 0.7;
     }
-    
+
+    /* ===== Reduced card size, more per row ===== */
     .teams-container {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 30px;
-      margin-bottom: 50px;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
       position: relative;
       z-index: 2;
     }
-    
+
     .team-card {
       background: white;
-      border-radius: 20px;
+      border-radius: 14px;
       overflow: hidden;
       box-shadow: var(--card-shadow);
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       cursor: pointer;
       position: relative;
       border: 2px solid transparent;
     }
-    
+
     .team-card:hover {
-      transform: translateY(-12px) scale(1.02);
+      transform: translateY(-6px) scale(1.02);
       box-shadow: var(--card-hover-shadow);
       border-color: var(--secondary);
     }
-    
+
     .team-card::before {
       content: '';
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 5px;
+      height: 4px;
       background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent), var(--primary));
       background-size: 300% 100%;
       animation: gradientMove 4s linear infinite;
+      z-index: 3;
     }
-    
+
     @keyframes gradientMove {
       0% { background-position: 0% 0%; }
       100% { background-position: 300% 0%; }
     }
-    
-    /* Team Logo/Image Style */
+
+    /* ===== Logo / image area (now supports real image) ===== */
     .team-logo-wrapper {
       background: linear-gradient(135deg, #f8faf8, #e8f0e8);
-      padding: 30px 20px 20px;
+      padding: 18px 12px 12px;
       text-align: center;
       position: relative;
       overflow: hidden;
     }
-    
-    .team-logo-wrapper::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 50%;
-      background: linear-gradient(to top, rgba(255,255,255,0.9), transparent);
-      pointer-events: none;
-    }
-    
+
     .team-logo {
-      width: 120px;
-      height: 120px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--primary), var(--gradient2));
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 15px;
-      box-shadow: 0 8px 30px rgba(1, 68, 33, 0.3);
-      border: 4px solid var(--secondary);
+      margin: 0 auto 10px;
+      box-shadow: 0 6px 20px rgba(1, 68, 33, 0.28);
+      border: 3px solid var(--secondary);
       position: relative;
-      transition: all 0.4s ease;
+      transition: all 0.35s ease;
       z-index: 1;
+      overflow: hidden;
     }
-    
+
+    .team-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 50%;
+    }
+
     .team-card:hover .team-logo {
-      transform: scale(1.08) rotate(-5deg);
-      box-shadow: 0 12px 40px rgba(1, 68, 33, 0.4);
+      transform: scale(1.06) rotate(-4deg);
+      box-shadow: 0 8px 26px rgba(1, 68, 33, 0.38);
     }
-    
+
     .team-logo i {
-      font-size: 3.5rem;
+      font-size: 2.2rem;
       color: white;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
-    
+
     .team-logo .team-initial {
       position: absolute;
-      bottom: -5px;
-      right: -5px;
+      bottom: -3px;
+      right: -3px;
       background: var(--secondary);
       color: var(--primary);
-      width: 35px;
-      height: 35px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.65rem;
       border: 2px solid white;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      z-index: 2;
     }
-    
+
     .team-name-display {
-      font-size: 1.3rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--primary);
       position: relative;
       z-index: 1;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    
+
     .team-name-display small {
       display: block;
       font-weight: 400;
       color: var(--gray);
-      font-size: 0.85rem;
-      margin-top: 3px;
+      font-size: 0.7rem;
+      margin-top: 2px;
     }
-    
+
     .team-body {
-      padding: 20px 25px 25px;
+      padding: 10px 12px 12px;
       background: white;
     }
-    
+
     .team-info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
-    
+
     .team-info-item {
       background: var(--light);
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 6px 6px;
+      border-radius: 8px;
       text-align: center;
       transition: all 0.3s ease;
     }
-    
+
     .team-info-item:hover {
       background: #e0ebe0;
       transform: scale(1.03);
     }
-    
+
     .team-info-item .info-label {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.55rem;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
       color: var(--gray);
       font-weight: 600;
-      margin-bottom: 3px;
+      margin-bottom: 1px;
     }
-    
+
     .team-info-item .info-value {
-      font-size: 0.95rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    
+
     .btn-view {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 6px;
       width: 100%;
-      padding: 14px;
+      padding: 9px;
       background: linear-gradient(135deg, var(--primary), var(--gradient2));
       color: white;
       text-align: center;
       text-decoration: none;
-      border-radius: 14px;
+      border-radius: 10px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.78rem;
       transition: all 0.3s ease;
       border: none;
       cursor: pointer;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
     }
-    
+
     .btn-view:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 25px rgba(1, 68, 33, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(1, 68, 33, 0.35);
       background: linear-gradient(135deg, var(--gradient2), var(--primary));
     }
-    
+
     .btn-view i {
       transition: transform 0.3s ease;
+      font-size: 0.7rem;
     }
-    
-    .btn-view:hover i {
-      transform: translateX(5px);
-    }
-    
+
+    .btn-view:hover i { transform: translateX(3px); }
+
     .team-card .card-badge {
       position: absolute;
-      top: 15px;
-      right: 15px;
+      top: 8px;
+      right: 8px;
       background: var(--secondary);
       color: var(--primary);
-      padding: 4px 14px;
-      border-radius: 30px;
-      font-size: 0.65rem;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 0.55rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
       z-index: 2;
-      box-shadow: 0 3px 15px rgba(255, 215, 0, 0.3);
+      box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+      max-width: 70%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    
+
     footer {
       text-align: center;
-      padding: 30px 20px;
+      padding: 20px 14px;
       color: var(--dark);
-      font-size: 1rem;
-      margin-top: 30px;
+      font-size: 0.85rem;
+      margin-top: 20px;
       border-top: 1px solid rgba(1, 68, 33, 0.1);
       position: relative;
       z-index: 2;
       background: rgba(255, 255, 255, 0.5);
       backdrop-filter: blur(10px);
     }
-    
+
     footer i.fa-heart {
       color: #dc3545;
       animation: heartbeat 1.5s ease-in-out infinite;
     }
-    
+
     @keyframes heartbeat {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.2); }
     }
-    
+
     .loading {
       text-align: center;
-      padding: 60px 20px;
+      padding: 50px 20px;
       color: var(--gray);
       grid-column: 1 / -1;
     }
-    
+
     .loading i {
-      font-size: 3rem;
-      margin-bottom: 20px;
+      font-size: 2.6rem;
+      margin-bottom: 14px;
       background: linear-gradient(135deg, var(--primary), var(--secondary));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
-    
+
     .loading p {
-      font-size: 1.1rem;
+      font-size: 1rem;
       color: var(--gray);
     }
-    
+
     .error {
       background: #ffebee;
       color: #c62828;
-      padding: 25px;
-      border-radius: 15px;
+      padding: 20px;
+      border-radius: 12px;
       margin: 20px 0;
       text-align: center;
       grid-column: 1 / -1;
       border-left: 5px solid #c62828;
     }
-    
+
     .error i {
-      font-size: 2rem;
+      font-size: 1.8rem;
       display: block;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    
+
+    /* ===== Responsive tweaks: more per row on mobile ===== */
     @media (max-width: 768px) {
-      .teams-container {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 20px;
-      }
-      
-      .header-banner h1 {
-        font-size: 2rem;
-      }
-      
-      .header-banner p {
-        font-size: 1rem;
-      }
-      
-      .team-logo {
-        width: 100px;
-        height: 100px;
-      }
-      
-      .team-logo i {
-        font-size: 2.8rem;
-      }
-      
-      .team-info-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      
+      .header-banner { padding: 1.2em 0; }
+      .header-banner h1 { font-size: 1.5rem; }
+      .header-banner p { font-size: 0.85rem; padding: 0 10px; }
+      .header-banner .badge { font-size: 0.6rem; padding: 3px 12px; }
+
       .search-container {
-        margin: 20px auto 30px;
-        padding: 15px 20px;
+        margin: 16px auto 20px;
+        padding: 10px 16px;
         border-radius: 40px;
       }
-      
-      .logo {
-        width: 80px;
-        height: 80px;
+      .search-box input { font-size: 0.9rem; }
+
+      .teams-container {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
       }
-      
-      .logo i {
-        font-size: 2.8rem;
-      }
+
+      .team-logo-wrapper { padding: 14px 8px 8px; }
+      .team-logo { width: 64px; height: 64px; border-width: 2px; }
+      .team-logo i { font-size: 1.8rem; }
+      .team-logo .team-initial { width: 22px; height: 22px; font-size: 0.55rem; }
+
+      .team-name-display { font-size: 0.88rem; }
+      .team-name-display small { font-size: 0.62rem; }
+
+      .team-body { padding: 8px 9px 9px; }
+      .team-info-grid { gap: 5px; margin-bottom: 8px; }
+      .team-info-item { padding: 5px 4px; border-radius: 7px; }
+      .team-info-item .info-label { font-size: 0.5rem; }
+      .team-info-item .info-value { font-size: 0.7rem; }
+
+      .btn-view { padding: 7px; font-size: 0.7rem; gap: 4px; }
+      .team-card .card-badge { font-size: 0.48rem; padding: 2px 7px; top: 6px; right: 6px; }
     }
-    
-    @media (max-width: 480px) {
-      .team-info-grid {
-        grid-template-columns: 1fr;
+
+    @media (max-width: 420px) {
+      .container { padding: 0 10px; }
+      .header-banner h1 { font-size: 1.3rem; }
+      .header-banner p { display: none; }
+
+      .teams-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
       }
-      
-      .header-banner h1 {
-        font-size: 1.6rem;
-      }
+
+      .team-logo-wrapper { padding: 12px 6px 6px; }
+      .team-logo { width: 58px; height: 58px; }
+      .team-logo i { font-size: 1.6rem; }
+
+      .team-name-display { font-size: 0.8rem; }
+      .team-name-display small { font-size: 0.58rem; }
+
+      .team-body { padding: 7px 7px 8px; }
+      .team-info-item .info-label { font-size: 0.46rem; }
+      .team-info-item .info-value { font-size: 0.65rem; }
+      .btn-view { padding: 6px; font-size: 0.65rem; }
     }
   </style>
 </head>
@@ -539,7 +550,7 @@
       <span class="badge"><i class="fas fa-trophy"></i> Official Directory</span>
     </div>
   </div>
-  
+
   <div class="container">
     <div class="search-container">
       <div class="search-box">
@@ -547,7 +558,7 @@
         <input type="text" id="filterInput" placeholder="Search for a team by name..." oninput="filterTeams()">
       </div>
     </div>
-    
+
     <div class="teams-container" id="teamsContainer">
       <div class="loading">
         <i class="fas fa-spinner fa-spin"></i>
@@ -555,14 +566,14 @@
       </div>
     </div>
   </div>
-  
+
   <footer>
     <p>⚽ BAJMATH Solutions &copy; 2025 Gombe State Football Association | Developed with <i class="fas fa-heart"></i> for Gombe State Football</p>
   </footer>
-  
+
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
-  
+
   <script>
     // Initialize Firebase
     const firebaseConfig = {
@@ -580,22 +591,55 @@
 
     let allTeams = [];
 
-    // Helper function to get team initials
+    // Helper: get team initials (fallback badge)
     function getInitials(teamName) {
       if (!teamName) return 'T';
-      const words = teamName.split(' ');
+      const words = teamName.trim().split(/\s+/);
       if (words.length === 1) return words[0].substring(0, 2).toUpperCase();
       return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    // Helper: escape text before injecting into HTML
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // Helper: safe logo URL (only http/https/data)
+    function safeLogo(url) {
+      if (!url || typeof url !== 'string') return '';
+      const u = url.trim();
+      if (/^https?:\/\//i.test(u) || /^data:image\//i.test(u)) return u;
+      return '';
+    }
+
+    // Build the logo markup (image if available, otherwise icon + initials)
+    function logoMarkup(team) {
+      const initials = esc(getInitials(team.name));
+      const url = safeLogo(team.logoUrl);
+      if (url) {
+        return `
+          <div class="team-logo">
+            <img src="${esc(url)}" alt="${esc(team.name)} logo"
+                 onerror="this.parentNode.innerHTML='<i class=\\'fas fa-shield-alt\\'></i><span class=\\'team-initial\\'>${initials}</span>';">
+          </div>`;
+      }
+      return `
+        <div class="team-logo">
+          <i class="fas fa-shield-alt"></i>
+          <span class="team-initial">${initials}</span>
+        </div>`;
     }
 
     async function loadTeams() {
       try {
         const teamsContainer = document.getElementById('teamsContainer');
         teamsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading teams...</p></div>';
-        
+
         const snapshot = await db.collection("GombeTeams").get();
         allTeams = [];
-        
+
         if (snapshot.empty) {
           teamsContainer.innerHTML = '<div class="error"><i class="fas fa-exclamation-circle"></i>No teams found</div>';
           return;
@@ -609,39 +653,37 @@
             name: teamData.name || 'Unknown Team',
             lga: teamData.lga || 'Unknown LGA',
             tier: teamData.tier || 'N/A',
-            year: teamData.year || 'N/A'
+            year: teamData.year || 'N/A',
+            logoUrl: teamData.logoUrl || ''
           };
           allTeams.push(team);
-          
+
           const teamCard = document.createElement('div');
           teamCard.className = 'team-card';
           teamCard.setAttribute('data-team-name', team.name.toLowerCase());
-          
+
           teamCard.innerHTML = `
-            <div class="card-badge"><i class="fas fa-flag"></i> ${team.lga}</div>
+            <div class="card-badge"><i class="fas fa-flag"></i> ${esc(team.lga)}</div>
             <div class="team-logo-wrapper">
-              <div class="team-logo">
-                <i class="fas fa-shield-alt"></i>
-                <span class="team-initial">${getInitials(team.name)}</span>
-              </div>
+              ${logoMarkup(team)}
               <div class="team-name-display">
-                ${team.name}
-                <small>${team.lga} LGA</small>
+                ${esc(team.name)}
+                <small>${esc(team.lga)} LGA</small>
               </div>
             </div>
             <div class="team-body">
               <div class="team-info-grid">
                 <div class="team-info-item">
                   <span class="info-label">Tier</span>
-                  <span class="info-value">${team.tier}</span>
+                  <span class="info-value">${esc(team.tier)}</span>
                 </div>
                 <div class="team-info-item">
                   <span class="info-label">Founded</span>
-                  <span class="info-value">${team.year}</span>
+                  <span class="info-value">${esc(team.year)}</span>
                 </div>
               </div>
-              <a href="GombeTeamsProfileFinal.html?teamId=${team.id}" class="btn-view">
-                View Team Profile <i class="fas fa-arrow-right"></i>
+              <a href="GombeTeamsProfileFinal.html?teamId=${encodeURIComponent(team.id)}" class="btn-view">
+                View Profile <i class="fas fa-arrow-right"></i>
               </a>
             </div>
           `;
@@ -650,7 +692,7 @@
 
       } catch (error) {
         console.error("Error loading teams:", error);
-        document.getElementById('teamsContainer').innerHTML = 
+        document.getElementById('teamsContainer').innerHTML =
           '<div class="error"><i class="fas fa-exclamation-triangle"></i>Error loading teams. Please try again later.</div>';
       }
     }
@@ -658,19 +700,19 @@
     function filterTeams() {
       const query = document.getElementById('filterInput').value.toLowerCase().trim();
       const teamCards = document.querySelectorAll('.team-card');
-      
+
       if (!query) {
         teamCards.forEach(card => {
-          card.style.display = 'block';
+          card.style.display = '';
           card.style.animation = 'fadeIn 0.3s ease';
         });
         return;
       }
-      
+
       teamCards.forEach(card => {
         const teamName = card.getAttribute('data-team-name') || '';
         if (teamName.includes(query)) {
-          card.style.display = 'block';
+          card.style.display = '';
           card.style.animation = 'fadeIn 0.3s ease';
         } else {
           card.style.display = 'none';
@@ -685,9 +727,7 @@
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
       }
-      .team-card {
-        animation: fadeIn 0.5s ease forwards;
-      }
+      .team-card { animation: fadeIn 0.5s ease forwards; }
     `;
     document.head.appendChild(styleSheet);
 
