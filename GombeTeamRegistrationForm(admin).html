@@ -441,6 +441,17 @@
                         teamData
                     );
 
+                    // ---- Also save to GombeTeamsAwaitingapproval ----
+                    await window.firebase.setDoc(
+                        window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", teamID),
+                        {
+                            ...teamData,
+                            teamId: teamID,
+                            status: "Pending Approval",
+                            awaitingApprovalAt: window.firebase.serverTimestamp()
+                        }
+                    );
+
                     const zoneDocName = zone.replace(/\s+/g, '-').toLowerCase();
                     await window.firebase.setDoc(
                         window.firebase.doc(window.firebase.db, "leaguezones", zoneDocName),

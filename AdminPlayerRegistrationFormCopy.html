@@ -1318,32 +1318,32 @@
       }
     });
 
-    // ============================================
-    // 📋 COPY PSN TO CLIPBOARD
-    // ============================================
-    copyPSNBtn.addEventListener('click', async function() {
-      const psn = modalPSN.textContent;
-      try {
-        await navigator.clipboard.writeText(psn);
-        copyFeedback.textContent = '✅ PSN copied to clipboard!';
-        copyFeedback.style.color = '#28a745';
-        setTimeout(() => {
-          copyFeedback.textContent = '';
-        }, 3000);
-      } catch (err) {
-        const textArea = document.createElement('textarea');
-        textArea.value = psn;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-        copyFeedback.textContent = '✅ PSN copied to clipboard!';
-        copyFeedback.style.color = '#28a745';
-        setTimeout(() => {
-          copyFeedback.textContent = '';
-        }, 3000);
-      }
-    });
+    <!-- // ============================================ -->
+    <!-- // 📋 COPY PSN TO CLIPBOARD -->
+    <!-- // ============================================ -->
+    <!-- copyPSNBtn.addEventListener('click', async function() { -->
+      <!-- const psn = modalPSN.textContent; -->
+      <!-- try { -->
+        <!-- await navigator.clipboard.writeText(psn); -->
+        <!-- copyFeedback.textContent = '✅ PSN copied to clipboard!'; -->
+        <!-- copyFeedback.style.color = '#28a745'; -->
+        <!-- setTimeout(() => { -->
+          <!-- copyFeedback.textContent = ''; -->
+        <!-- }, 3000); -->
+      <!-- } catch (err) { -->
+        <!-- const textArea = document.createElement('textarea'); -->
+        <!-- textArea.value = psn; -->
+        <!-- document.body.appendChild(textArea); -->
+        <!-- textArea.select(); -->
+        <!-- document.execCommand('copy'); -->
+        <!-- document.body.removeChild(textArea); -->
+        <!-- copyFeedback.textContent = '✅ PSN copied to clipboard!'; -->
+        <!-- copyFeedback.style.color = '#28a745'; -->
+        <!-- setTimeout(() => { -->
+          <!-- copyFeedback.textContent = ''; -->
+        <!-- }, 3000); -->
+      <!-- } -->
+    <!-- }); -->
 
     // ============================================
     // 🔄 MODAL CONTROLS
