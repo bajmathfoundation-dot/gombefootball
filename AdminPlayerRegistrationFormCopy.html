@@ -729,15 +729,9 @@
         <p><span class="label">Image</span> <span class="value" id="modalImageStatus">✅ Uploaded</span></p>
       </div>
 
-      <!-- <div class="warning"> -->
-        <!-- ⚠️ Please save this PSN number. You'll need it for future reference! -->
-      <!-- </div> -->
-
-      <!-- <div class="psn-box" id="psnBox"> -->
-        <!-- <span id="modalPSN">000000</span> -->
-        <!-- <button class="copy-btn" id="copyPSNBtn">📋 Copy</button> -->
-      <!-- </div> -->
-      <div id="copyFeedback" class="copy-feedback"></div>
+      <!-- PSN display, warning, and copy button intentionally hidden -->
+      <span id="modalPSN" style="display:none;"></span>
+      <span id="copyFeedback" style="display:none;"></span>
 
       <button class="btn-close" id="closeModalBtn">Continue Registering</button>
     </div>
@@ -777,7 +771,7 @@
         <p><strong>LGA:</strong> <span id="displayLGA"></span></p>
         <p><strong>Ward:</strong> <span id="displayWard"></span></p>
         <p><strong>Location:</strong> <span id="displayLocation"></span></p>
-        <p><strong>Collection ID:</strong> <span id="displayCollectionId"></span></p>
+        <p style="display:none;"><strong>Collection ID:</strong> <span id="displayCollectionId"></span></p>
         <p><strong>Registered Players:</strong> <span id="displayPlayerCount">0</span> / 33</p>
       </div>
 
@@ -891,7 +885,6 @@
     const modalPosition = document.getElementById('modalPosition');
     const modalImageStatus = document.getElementById('modalImageStatus');
     const modalPSN = document.getElementById('modalPSN');
-    const copyPSNBtn = document.getElementById('copyPSNBtn');
     const copyFeedback = document.getElementById('copyFeedback');
     const closeModalBtn = document.getElementById('closeModalBtn');
     const toast = document.getElementById('toast');
@@ -1317,33 +1310,6 @@
         registerBtn.textContent = '✅ Register Player';
       }
     });
-
-    <!-- // ============================================ -->
-    <!-- // 📋 COPY PSN TO CLIPBOARD -->
-    <!-- // ============================================ -->
-    <!-- copyPSNBtn.addEventListener('click', async function() { -->
-      <!-- const psn = modalPSN.textContent; -->
-      <!-- try { -->
-        <!-- await navigator.clipboard.writeText(psn); -->
-        <!-- copyFeedback.textContent = '✅ PSN copied to clipboard!'; -->
-        <!-- copyFeedback.style.color = '#28a745'; -->
-        <!-- setTimeout(() => { -->
-          <!-- copyFeedback.textContent = ''; -->
-        <!-- }, 3000); -->
-      <!-- } catch (err) { -->
-        <!-- const textArea = document.createElement('textarea'); -->
-        <!-- textArea.value = psn; -->
-        <!-- document.body.appendChild(textArea); -->
-        <!-- textArea.select(); -->
-        <!-- document.execCommand('copy'); -->
-        <!-- document.body.removeChild(textArea); -->
-        <!-- copyFeedback.textContent = '✅ PSN copied to clipboard!'; -->
-        <!-- copyFeedback.style.color = '#28a745'; -->
-        <!-- setTimeout(() => { -->
-          <!-- copyFeedback.textContent = ''; -->
-        <!-- }, 3000); -->
-      <!-- } -->
-    <!-- }); -->
 
     // ============================================
     // 🔄 MODAL CONTROLS
