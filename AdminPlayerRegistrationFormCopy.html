@@ -1253,12 +1253,15 @@
 
         registerBtn.textContent = '⏳ Saving Player...';
 
+        // 1. RUN THE TRANSACTION SAFELY (ONLY DATABASE WORK)
+        let savedPSN = "";
+
         await db.runTransaction(async tx => {
           const doc = await tx.get(counterRef);
           const latest = doc.exists ? doc.data().latestPSN || 0 : 0;
           const next = latest + 1;
-          const psn = next.toString().padStart(6, "0");
-          const teamID = `${psn}_${teamName}`;
+          savedPSN = next.toString().padStart(6, "0");
+          const teamID = `${savedPSN}_${teamName}`;
 
           const playerData = {
             name,
@@ -1274,33 +1277,37 @@
             registrationDate: new Date().toISOString()
           };
 
-          tx.set(db.collection("playerRegistry").doc(psn), playerData);
+          tx.set(db.collection("playerRegistry").doc(savedPSN), playerData);
           tx.set(counterRef, { latestPSN: next }, { merge: true });
-
-          modalPlayerName.textContent = name;
-          modalTeamName.textContent = teamName;
-          modalJerseyNumber.textContent = jerseyNumber;
-          modalPosition.textContent = position;
-          modalImageStatus.textContent = imageFile ? '✅ Uploaded' : '⏭️ Skipped';
-          modalPSN.textContent = psn;
-          copyFeedback.textContent = '';
-
-          successModal.classList.add('active');
-
-          await updatePlayerCount(teamName);
-          
-          document.getElementById("name").value = '';
-          document.getElementById("LGAs").value = '';
-          document.getElementById("position").value = '';
-          document.getElementById("DOB").value = '';
-          imageFileInput.value = '';
-          fileUploadLabel.textContent = 'Choose a photo...';
-          imagePreview.classList.remove('show');
-          previewImg.src = '#';
-          uploadedImageUrl = null;
-          
-          await loadJerseyNumbers(teamName);
         });
+
+        // 2. UPDATE THE UI SAFELY OUTSIDE THE TRANSACTION
+        modalPlayerName.textContent = name;
+        modalTeamName.textContent = teamName;
+        modalJerseyNumber.textContent = jerseyNumber;
+        modalPosition.textContent = position;
+        modalImageStatus.textContent = imageFile ? '✅ Uploaded' : '⏭️ Skipped';
+        
+        // Use optional chaining just in case they are missing from HTML
+        if (modalPSN) modalPSN.textContent = savedPSN;
+        if (copyFeedback) copyFeedback.textContent = '';
+
+        successModal.classList.add('active');
+
+        // 3. CLEAN UP THE FORM
+        await updatePlayerCount(teamName);
+        
+        document.getElementById("name").value = '';
+        document.getElementById("LGAs").value = '';
+        document.getElementById("position").value = '';
+        document.getElementById("DOB").value = '';
+        imageFileInput.value = '';
+        fileUploadLabel.textContent = 'Choose a photo...';
+        imagePreview.classList.remove('show');
+        previewImg.src = '#';
+        uploadedImageUrl = null;
+        
+        await loadJerseyNumbers(teamName);
 
       } catch (err) {
         console.error("❌ Registration error:", err);
