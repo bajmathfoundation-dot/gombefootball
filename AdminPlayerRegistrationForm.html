@@ -53,16 +53,332 @@
     button:hover {
       background-color: #02743a;
     }
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Searchable dropdown (custom combobox) */
+    .searchable-dropdown {
+      position: relative;
+      margin-bottom: 15px;
+    }
+    .searchable-dropdown .dropdown-input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    .searchable-dropdown .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      border-top: none;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 10;
+      border-radius: 0 0 4px 4px;
+      display: none;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      margin-top: -1px;
+    }
+    .searchable-dropdown .dropdown-list.show {
+      display: block;
+    }
+    .searchable-dropdown .dropdown-list div {
+      padding: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #eee;
+    }
+    .searchable-dropdown .dropdown-list div:hover {
+      background: #e8f5e9;
+    }
+    .searchable-dropdown .dropdown-list .no-result {
+      color: #999;
+      cursor: default;
+    }
+    .searchable-dropdown .dropdown-list .no-result:hover {
+      background: white;
+    }
+
+    .selected-team-badge {
+      background: #e8f5e9;
+      color: #014421;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      display: none;
+    }
+    .selected-team-badge.show {
+      display: block;
+    }
+
+    /* File upload styling */
+    .file-upload-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    .file-upload-wrapper input[type="file"] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .file-upload-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f8f9fa;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #555;
+      font-weight: 500;
+    }
+    .file-upload-label:hover {
+      border-color: #014421;
+      background: #f0f4f0;
+    }
+    .file-upload-label .file-name {
+      color: #1a1a1a;
+      font-weight: 600;
+      flex: 1;
+    }
+    .image-preview {
+      margin-top: 10px;
+      display: none;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      max-width: 200px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    .image-preview img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+    .image-preview .remove-image {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(220, 53, 69, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .image-preview .remove-image:hover {
+      background: #dc3545;
+    }
+    .image-preview.show {
+      display: block;
+    }
+
+    /* Upload progress */
+    .upload-progress {
+      display: none;
+      margin-top: 10px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 6px;
+    }
+    .upload-progress.active {
+      display: block;
+    }
+    .upload-progress .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #014421, #02743a);
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 10px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 30px 25px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: modalSlideIn 0.4s ease;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+    @keyframes modalSlideIn {
+      from { transform: translateY(-50px) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal .success-icon {
+      font-size: 4em;
+      text-align: center;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .modal h2 {
+      color: #014421;
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.6em;
+    }
+    .modal .details {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 15px 0;
+    }
+    .modal .details p {
+      margin: 8px 0;
+      color: #1a1a1a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .modal .details p:last-child {
+      border-bottom: none;
+    }
+    .modal .details .label {
+      font-weight: 600;
+      color: #555;
+    }
+    .modal .details .value {
+      font-weight: 700;
+      color: #014421;
+    }
+    .modal .info-note {
+      background: #e8f5e9;
+      border: 2px solid #2e7d32;
+      padding: 15px;
+      border-radius: 10px;
+      color: #014421;
+      font-size: 0.9em;
+      margin: 10px 0;
+      text-align: center;
+      font-weight: 600;
+    }
+    .modal .btn-close {
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1em;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .modal .btn-close:hover {
+      background: linear-gradient(135deg, #02743a, #03a050);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #014421;
+      color: white;
+      padding: 15px 30px;
+      border-radius: 12px;
+      font-weight: 600;
+      z-index: 1000;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.5s ease;
+      display: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    .toast.show {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      form {
+        margin: 20px 12px;
+        padding: 20px;
+      }
+      header {
+        font-size: 1.4em;
+        padding: 15px;
+      }
+      .modal {
+        padding: 20px 18px;
+      }
+    }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<!-- Auth guard + Back to Dashboard bar -->
+<div style="position:sticky;top:0;z-index:200;background:#014421;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);font-family:Arial,sans-serif;">
+  <a href="GOMSportsRegistrationOfficer.html"
+     style="color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:20px;font-size:0.9em;">
+    ← Dashboard
+  </a>
+  <span style="font-size:0.8em;opacity:0.9;">👤 Registration Officer</span>
+  <button id="pageLogoutBtn"
+          style="background:rgba(220,53,69,0.9);color:#fff;border:none;padding:6px 14px;border-radius:20px;font-weight:700;cursor:pointer;font-size:0.85em;">
+    Logout
+  </button>
+</div>
   <header>Gombe Football Player Registration</header>
+
+  <div id="toast" class="toast"></div>
 
   <form id="playerForm">
     <label for="name">Player Name</label>
     <input type="text" id="name" required />
+
+    <label for="phone">Phone Number</label>
+    <input type="tel" id="phone" placeholder="e.g. 08012345678" required />
 
     <label for="LGAs">Local Government Area</label>
     <select id="LGAs" required>
@@ -87,21 +403,61 @@
     <label for="DOB">Date of Birth</label>
     <input type="date" id="DOB" required />
 
-    <label for="teamName">Team</label>
-    <select id="teamName" required>
-      <option value="">-- Loading Teams... --</option>
-    </select>
+    <label for="teamSearch">Team</label>
+    <div class="searchable-dropdown" id="teamDropdownWrapper">
+      <input type="text" id="teamSearch" class="dropdown-input" placeholder="Search or select a team..." autocomplete="off" required />
+      <div class="dropdown-list" id="teamDropdownList"></div>
+    </div>
+    <input type="hidden" id="teamName" />
+    <div class="selected-team-badge" id="selectedTeamBadge"></div>
 
     <label for="jerseyNumber">Jersey Number</label>
     <select id="jerseyNumber" required>
       <option value="">-- Select a team first --</option>
     </select>
 
-    <label for="imageFile">Player Image (future-ready)</label>
-    <input type="file" id="imageFile" accept="image/*" />
+    <label for="imageFile">Player Image</label>
+    <div class="file-upload-wrapper">
+      <input type="file" id="imageFile" accept="image/*" />
+      <div class="file-upload-label">
+        <span class="file-name">Choose a photo...</span>
+        <span style="font-size:0.8rem; color:#999;">(JPG, PNG, GIF)</span>
+      </div>
+    </div>
+    <div class="image-preview" id="imagePreview">
+      <img id="previewImg" src="#" alt="Player preview" />
+      <button type="button" class="remove-image" id="removeImageBtn">✕</button>
+    </div>
+    <div class="upload-progress" id="uploadProgress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
 
-    <button type="submit">Register Player</button>
+    <button type="submit" id="registerBtn">Register Player</button>
   </form>
+
+  <!-- Success Modal (No PSN, No WhatsApp) -->
+  <div id="successModal" class="modal-overlay">
+    <div class="modal">
+      <span class="success-icon">✅</span>
+      <h2>Registration Successful!</h2>
+
+      <div class="details">
+        <p><span class="label">Player Name</span> <span class="value" id="modalPlayerName"></span></p>
+        <p><span class="label">Phone</span> <span class="value" id="modalPhone"></span></p>
+        <p><span class="label">Team</span> <span class="value" id="modalTeamName"></span></p>
+        <p><span class="label">Jersey Number</span> <span class="value" id="modalJerseyNumber"></span></p>
+        <p><span class="label">Position</span> <span class="value" id="modalPosition"></span></p>
+        <p><span class="label">Image</span> <span class="value" id="modalImageStatus">✅ Uploaded</span></p>
+      </div>
+
+      <div class="info-note">
+        ✔️ Player has been added to the registry.<br/>
+        The approval officer will send the PSN to the player.
+      </div>
+
+      <button class="btn-close" id="closeModalBtn">Continue Registering</button>
+    </div>
+  </div>
 
   <script>
     const firebaseConfig = {
@@ -114,77 +470,322 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    const teamDropdown = document.getElementById("teamName");
+    const teamSearchInput = document.getElementById("teamSearch");
+    const teamDropdownList = document.getElementById("teamDropdownList");
+    const teamDropdownWrapper = document.getElementById("teamDropdownWrapper");
+    const teamNameHidden = document.getElementById("teamName");
+    const selectedTeamBadge = document.getElementById("selectedTeamBadge");
     const jerseyDropdown = document.getElementById("jerseyNumber");
+    const registerBtn = document.getElementById("registerBtn");
 
-    // Load team names
+    // File upload elements
+    const imageFileInput = document.getElementById("imageFile");
+    const fileUploadLabel = document.querySelector(".file-upload-label .file-name");
+    const imagePreview = document.getElementById("imagePreview");
+    const previewImg = document.getElementById("previewImg");
+    const removeImageBtn = document.getElementById("removeImageBtn");
+    const uploadProgress = document.getElementById("uploadProgress");
+    const progressBar = document.getElementById("progressBar");
+
+    // Modal elements (no PSN, no WhatsApp)
+    const successModal = document.getElementById("successModal");
+    const modalPlayerName = document.getElementById("modalPlayerName");
+    const modalPhone = document.getElementById("modalPhone");
+    const modalTeamName = document.getElementById("modalTeamName");
+    const modalJerseyNumber = document.getElementById("modalJerseyNumber");
+    const modalPosition = document.getElementById("modalPosition");
+    const modalImageStatus = document.getElementById("modalImageStatus");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const toast = document.getElementById("toast");
+
+    let allTeams = [];
+    let uploadedImageUrl = null;
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function showToast(message, isError = false) {
+      toast.textContent = message;
+      toast.style.background = isError ? "#dc3545" : "#014421";
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // ============================================
+    // LOAD TEAMS
+    // ============================================
     db.collection("leaguezones").get().then(snapshot => {
-      let teams = [];
+      allTeams = [];
       snapshot.forEach(doc => {
         const arr = doc.data().teams;
-        if (Array.isArray(arr)) teams.push(...arr);
+        if (Array.isArray(arr)) allTeams.push(...arr);
       });
-      teams.sort();
-      teamDropdown.innerHTML = '<option value="">-- Select Team --</option>';
-      teams.forEach(team => {
-        const opt = document.createElement("option");
-        opt.value = team;
-        opt.textContent = team;
-        teamDropdown.appendChild(opt);
-      });
+      allTeams.sort();
+      console.log("✅ Teams loaded:", allTeams.length);
+    }).catch(err => {
+      console.error("Team load error:", err);
+      showToast("❌ Could not load teams", true);
     });
 
-    // Update jersey options per team
-    teamDropdown.addEventListener("change", async function () {
-      const selectedTeam = this.value;
-      jerseyDropdown.innerHTML = '<option>Loading...</option>';
-      const taken = new Set();
+    // ============================================
+    // SEARCHABLE TEAM DROPDOWN
+    // ============================================
+    function renderTeamList(filterText = "") {
+      const query = filterText.trim().toLowerCase();
+      teamDropdownList.innerHTML = "";
 
-      const snap = await db.collection("playerRegistry")
-        .where("teamName", "==", selectedTeam).get();
-      snap.forEach(doc => {
-        const jersey = doc.data().jerseyNumber;
-        if (typeof jersey === "number") taken.add(jersey);
-      });
+      const matches = query
+        ? allTeams.filter(team => team.toLowerCase().includes(query))
+        : allTeams;
 
-      jerseyDropdown.innerHTML = '<option value="">-- Select Jersey Number --</option>';
-      for (let i = 1; i <= 99; i++) {
-        if (!taken.has(i)) {
-          const opt = document.createElement("option");
-          opt.value = i;
-          opt.textContent = i;
-          jerseyDropdown.appendChild(opt);
-        }
-      }
-
-      if (taken.size >= 99) {
-        jerseyDropdown.innerHTML = '<option value="">All jersey numbers taken</option>';
-      }
-    });
-
-    // Handle form submit
-    document.getElementById("playerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const name = document.getElementById("name").value;
-      const LGAs = document.getElementById("LGAs").value;
-      const position = document.getElementById("position").value;
-      const DOB = document.getElementById("DOB").value;
-      const teamName = document.getElementById("teamName").value;
-      const jerseyNumber = parseInt(document.getElementById("jerseyNumber").value);
-      const imageFile = document.getElementById("imageFile").files[0];
-
-      // Enforce 33-player limit
-      const teamPlayers = await db.collection("playerRegistry")
-        .where("teamName", "==", teamName).get();
-      if (teamPlayers.size >= 33) {
-        alert("❌ This team already has 33 registered players.");
+      if (matches.length === 0) {
+        const div = document.createElement("div");
+        div.textContent = "No teams found";
+        div.className = "no-result";
+        teamDropdownList.appendChild(div);
+        teamDropdownList.classList.add("show");
         return;
       }
 
-      const counterRef = db.collection("counters").doc("playerPSN");
+      matches.forEach(team => {
+        const div = document.createElement("div");
+        div.textContent = team;
+        div.addEventListener("click", () => {
+          selectTeam(team);
+        });
+        teamDropdownList.appendChild(div);
+      });
+
+      teamDropdownList.classList.add("show");
+    }
+
+    function selectTeam(team) {
+      teamSearchInput.value = team;
+      teamNameHidden.value = team;
+      selectedTeamBadge.textContent = "✅ Selected: " + team;
+      selectedTeamBadge.classList.add("show");
+      teamDropdownList.classList.remove("show");
+      loadJerseyNumbers(team);
+    }
+
+    teamSearchInput.addEventListener("focus", function () {
+      renderTeamList(this.value);
+    });
+    teamSearchInput.addEventListener("click", function () {
+      renderTeamList(this.value);
+    });
+
+    teamSearchInput.addEventListener("input", function () {
+      if (this.value !== teamNameHidden.value) {
+        teamNameHidden.value = "";
+        selectedTeamBadge.classList.remove("show");
+        jerseyDropdown.innerHTML = '<option value="">-- Select a team first --</option>';
+      }
+      renderTeamList(this.value);
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!teamDropdownWrapper.contains(e.target)) {
+        teamDropdownList.classList.remove("show");
+      }
+    });
+
+    // ============================================
+    // JERSEY NUMBERS PER TEAM
+    // ============================================
+    async function loadJerseyNumbers(selectedTeam) {
+      jerseyDropdown.innerHTML = "<option>Loading...</option>";
+      const taken = new Set();
 
       try {
+        const snap = await db.collection("playerRegistry")
+          .where("teamName", "==", selectedTeam).get();
+        snap.forEach(doc => {
+          const jersey = doc.data().jerseyNumber;
+          if (typeof jersey === "number") taken.add(jersey);
+        });
+
+        jerseyDropdown.innerHTML = '<option value="">-- Select Jersey Number --</option>';
+        let available = 0;
+        for (let i = 1; i <= 99; i++) {
+          if (!taken.has(i)) {
+            const opt = document.createElement("option");
+            opt.value = i;
+            opt.textContent = i;
+            jerseyDropdown.appendChild(opt);
+            available++;
+          }
+        }
+
+        if (available === 0) {
+          jerseyDropdown.innerHTML = '<option value="">⚠️ All jersey numbers taken (1-99)</option>';
+        }
+      } catch (err) {
+        console.error("Jersey load error:", err);
+        jerseyDropdown.innerHTML = '<option value="">❌ Error loading numbers</option>';
+      }
+    }
+
+    // ============================================
+    // IMAGE UPLOAD
+    // ============================================
+    function uploadImageToServer(file, playerName, teamName) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async function (event) {
+          try {
+            const base64Data = event.target.result.split(",")[1];
+            uploadProgress.classList.add("active");
+            progressBar.style.width = "30%";
+
+            const response = await fetch("/api/upload-image", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                imageData: base64Data,
+                fileName: file.name,
+                playerName: playerName,
+                teamName: teamName
+              })
+            });
+
+            progressBar.style.width = "70%";
+
+            if (!response.ok) {
+              const errorData = await response.json().catch(() => ({}));
+              throw new Error(errorData.error || "Upload failed");
+            }
+
+            const data = await response.json();
+            progressBar.style.width = "100%";
+            setTimeout(() => {
+              uploadProgress.classList.remove("active");
+              progressBar.style.width = "0%";
+            }, 500);
+
+            resolve(data.imageUrl);
+          } catch (error) {
+            console.error("Upload error:", error);
+            uploadProgress.classList.remove("active");
+            progressBar.style.width = "0%";
+            reject(error);
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ============================================
+    // FILE INPUT HANDLING
+    // ============================================
+    imageFileInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+      if (!validTypes.includes(file.type)) {
+        showToast("❌ Please select a valid image (JPG, PNG, GIF, WEBP)", true);
+        this.value = "";
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("❌ Image must be less than 2MB", true);
+        this.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImg.src = e.target.result;
+        imagePreview.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+
+      fileUploadLabel.textContent = file.name;
+      uploadedImageUrl = null;
+    });
+
+    removeImageBtn.addEventListener("click", function () {
+      imageFileInput.value = "";
+      fileUploadLabel.textContent = "Choose a photo...";
+      imagePreview.classList.remove("show");
+      previewImg.src = "#";
+      uploadedImageUrl = null;
+    });
+
+    // ============================================
+    // FORM SUBMIT
+    // ============================================
+    document.getElementById("playerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const LGAs = document.getElementById("LGAs").value;
+      const position = document.getElementById("position").value;
+      const DOB = document.getElementById("DOB").value;
+      const teamName = teamNameHidden.value;
+      const jerseyNumber = parseInt(jerseyDropdown.value);
+      const imageFile = imageFileInput.files[0];
+
+      if (!name) return alert("⚠️ Please enter the player's name.");
+      if (!phone) return alert("⚠️ Please enter the player's phone number.");
+      if (!LGAs) return alert("⚠️ Please select an LGA.");
+      if (!position) return alert("⚠️ Please select a position.");
+      if (!DOB) return alert("⚠️ Please select a date of birth.");
+      if (!teamName) return alert("⚠️ Please select a team from the dropdown.");
+      if (!jerseyNumber || isNaN(jerseyNumber)) return alert("⚠️ Please select a jersey number.");
+
+      registerBtn.disabled = true;
+      registerBtn.textContent = "⏳ Processing...";
+
+      try {
+        // 33-player limit check
+        const teamPlayers = await db.collection("playerRegistry")
+          .where("teamName", "==", teamName).get();
+        if (teamPlayers.size >= 33) {
+          alert("❌ This team already has 33 registered players.");
+          registerBtn.disabled = false;
+          registerBtn.textContent = "Register Player";
+          return;
+        }
+
+        // Jersey uniqueness check
+        const jerseyCheck = await db.collection("playerRegistry")
+          .where("teamName", "==", teamName)
+          .where("jerseyNumber", "==", jerseyNumber).get();
+        if (!jerseyCheck.empty) {
+          alert(`❌ Jersey number ${jerseyNumber} is already taken for ${teamName}.`);
+          registerBtn.disabled = false;
+          registerBtn.textContent = "Register Player";
+          await loadJerseyNumbers(teamName);
+          return;
+        }
+
+        // Upload image if provided
+        let imageUrl = "https://via.placeholder.com/150?text=No+Image";
+        if (imageFile) {
+          registerBtn.textContent = "⏳ Uploading Image...";
+          try {
+            imageUrl = await uploadImageToServer(imageFile, name, teamName);
+            uploadedImageUrl = imageUrl;
+            showToast("✅ Image uploaded successfully!");
+          } catch (err) {
+            console.error("Image upload failed:", err);
+            const proceed = confirm(`⚠️ Image upload failed: ${err.message}\n\nContinue registering without image?`);
+            if (!proceed) {
+              registerBtn.disabled = false;
+              registerBtn.textContent = "Register Player";
+              return;
+            }
+          }
+        }
+
+        registerBtn.textContent = "⏳ Saving Player...";
+
+        const counterRef = db.collection("counters").doc("playerPSN");
+
         await db.runTransaction(async tx => {
           const doc = await tx.get(counterRef);
           const latest = doc.exists ? doc.data().latestPSN || 0 : 0;
@@ -193,24 +794,80 @@
           const teamID = `${psn}_${teamName}`;
 
           const playerData = {
-            name, LGAs, position, DOB, teamName, jerseyNumber, teamID,
-            imageUrl: "https://via.placeholder.com/150?text=Player"
+            name, phone, LGAs, position, DOB, teamName, jerseyNumber, teamID,
+            imageUrl: imageUrl,
+            registrationDate: new Date().toISOString(),
+            psnSent: false   // approval officer will mark true after sending
           };
-
-          // 📸 Future imageFile upload goes here
 
           tx.set(db.collection("playerRegistry").doc(psn), playerData);
           tx.set(counterRef, { latestPSN: next }, { merge: true });
 
-          alert(`✅ Player "${name}" registered with PSN: ${psn}`);
-          document.getElementById("playerForm").reset();
-          jerseyDropdown.innerHTML = '<option value="">-- Select a team first --</option>';
+          // Populate modal (no PSN shown)
+          modalPlayerName.textContent = name;
+          modalPhone.textContent = phone;
+          modalTeamName.textContent = teamName;
+          modalJerseyNumber.textContent = jerseyNumber;
+          modalPosition.textContent = position;
+          modalImageStatus.textContent = imageFile ? "✅ Uploaded" : "⏭️ Skipped";
+
+          successModal.classList.add("active");
         });
+
+        // Reset form
+        document.getElementById("playerForm").reset();
+        teamNameHidden.value = "";
+        selectedTeamBadge.classList.remove("show");
+        teamDropdownList.classList.remove("show");
+        jerseyDropdown.innerHTML = '<option value="">-- Select a team first --</option>';
+        imagePreview.classList.remove("show");
+        previewImg.src = "#";
+        fileUploadLabel.textContent = "Choose a photo...";
+        uploadedImageUrl = null;
+
       } catch (err) {
         console.error("❌ Registration error:", err);
-        alert("Something went wrong—check the console.");
+        alert(`❌ Registration failed: ${err.message}`);
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.textContent = "Register Player";
       }
     });
+
+    // ============================================
+    // MODAL CONTROLS
+    // ============================================
+    closeModalBtn.addEventListener("click", function () {
+      successModal.classList.remove("active");
+    });
+    successModal.addEventListener("click", function (e) {
+      if (e.target === this) successModal.classList.remove("active");
+    });
   </script>
+  <!-- Firebase Auth SDK + guard -->
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+<script>
+  (function () {
+    // Reuse the same firebaseConfig object already defined in the page
+    // (all three registration pages declare `const firebaseConfig = {...}` first)
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+
+      auth.onAuthStateChanged(user => {
+        if (!user) {
+          window.location.replace("login.html");
+        }
+      });
+
+      document.getElementById("pageLogoutBtn").addEventListener("click", async () => {
+        await auth.signOut();
+        window.location.replace("HeadRegistrarLogin.html");
+      });
+    } catch (e) {
+      console.error("Auth guard error:", e);
+    }
+  })();
+</script>
 </body>
 </html>

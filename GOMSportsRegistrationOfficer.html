@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>GOMSports · Head Registrar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        body {
+            background-color: #0a1e2b;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="800" fill="%230a1e2b"/><path d="M0 400 Q300 200 600 400 T1200 400" stroke="%231e5a7a" stroke-width="8" fill="none" opacity="0.5"/><circle cx="600" cy="400" r="280" stroke="%231e5a7a" stroke-width="6" fill="none" opacity="0.4"/><circle cx="600" cy="400" r="180" stroke="%231e5a7a" stroke-width="6" fill="none" opacity="0.4"/><line x1="0" y1="400" x2="1200" y2="400" stroke="%231e5a7a" stroke-width="6" opacity="0.3"/><g fill="%231e5a7a" opacity="0.3"><circle cx="200" cy="150" r="40"/><circle cx="1000" cy="650" r="50"/><circle cx="300" cy="650" r="30"/><circle cx="900" cy="150" r="35"/></g><g fill="%23ffffff" opacity="0.15"><circle cx="150" cy="300" r="18"/><circle cx="1050" cy="500" r="22"/><circle cx="500" cy="100" r="12"/><circle cx="700" cy="700" r="16"/></g></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            font-size: 16px;
+            line-height: 1.4;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 32px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            padding: 24px 18px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(10, 30, 43, 0.65);
+        }
+        @supports (backdrop-filter: blur(2px)) {
+            .dashboard { background: rgba(255, 255, 255, 0.07); }
+        }
+
+        .header { text-align: center; margin-bottom: 22px; }
+        .header h1 {
+            font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px;
+            color: #ffffff; line-height: 1.2; word-break: break-word;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+        }
+        .header .subhead {
+            font-size: 1.1rem; color: #ffffff;
+            background: rgba(30, 90, 122, 0.7);
+            display: inline-block; padding: 6px 18px; border-radius: 40px;
+            margin-top: 8px; font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 0.5px;
+        }
+        .header .role-badge {
+            display: block; margin-top: 8px; font-size: 0.95rem;
+            color: #e3f0f7; font-weight: 400;
+            letter-spacing: 0.4px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Auth bar */
+        .auth-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 14px;
+            padding: 8px 14px;
+            margin-bottom: 20px;
+            font-size: 0.78rem;
+            color: #d4eaf5;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .auth-bar .email {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 60%;
+        }
+        .auth-bar button {
+            background: rgba(220, 53, 69, 0.85);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .auth-bar button:hover { background: #dc3545; }
+
+        /* Officer role notice */
+        .role-notice {
+            background: rgba(255, 193, 7, 0.18);
+            border: 1px solid rgba(255, 193, 7, 0.55);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            font-size: 0.82rem;
+            color: #ffe9a8;
+            text-align: center;
+            line-height: 1.5;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .role-notice strong { color: #fff; }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 6px;
+        }
+
+        .nav-btn {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.12);
+            border: 3px solid #5ab0d4;
+            border-radius: 28px;
+            padding: 20px 6px;
+            text-decoration: none; color: #ffffff;
+            font-weight: 700;
+            transition: all 0.08s ease;
+            min-height: 130px;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4), inset 0 1px 4px rgba(255, 255, 255, 0.2);
+            user-select: none; -webkit-user-select: none;
+            -webkit-font-smoothing: antialiased;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            position: relative; overflow: hidden;
+        }
+        .nav-btn::before {
+            content: "⚙️"; position: absolute; top: 6px; right: 8px;
+            font-size: 1rem; opacity: 0.35; line-height: 1;
+            filter: drop-shadow(0 1px 2px black); pointer-events: none;
+        }
+        .nav-btn.team::before { content: "📋"; }
+        .nav-btn.player::before { content: "⚽"; }
+        .nav-btn.coach::before { content: "📝"; }
+        .nav-btn::after {
+            content: ""; position: absolute; bottom: 8px; left: 50%;
+            transform: translateX(-50%); width: 60%; height: 2px;
+            background: rgba(90, 176, 212, 0.5); border-radius: 2px;
+            pointer-events: none;
+        }
+        .nav-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), inset 0 1px 6px rgba(255, 255, 255, 0.2);
+            background: rgba(90, 176, 212, 0.35);
+            border-color: #ffffff;
+        }
+        .nav-btn:focus-visible { outline: 3px solid #f7b731; outline-offset: 3px; }
+
+        .btn-icon {
+            font-size: 2.6rem; margin-bottom: 12px; line-height: 1;
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Android Emoji', sans-serif;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+            transition: transform 0.1s;
+        }
+        .nav-btn:active .btn-icon { transform: scale(0.95); }
+        .btn-label {
+            font-size: 1.4rem; text-transform: uppercase;
+            letter-spacing: 1px; font-weight: 800; line-height: 1.2;
+            color: #ffffff; text-shadow: 0 2px 8px black;
+        }
+        .btn-sub {
+            font-size: 0.7rem; font-weight: 500; text-transform: none;
+            color: #d4eaf5; margin-top: 6px; letter-spacing: 0.3px;
+            text-shadow: 0 1px 4px black; opacity: 0.9;
+        }
+
+        .footer-note {
+            margin-top: 28px; text-align: center; font-size: 0.9rem;
+            color: #d4eaf5; border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 16px; display: flex; flex-wrap: wrap;
+            justify-content: center; gap: 8px;
+            text-shadow: 0 1px 4px black;
+        }
+        .footer-note span {
+            background: rgba(30, 90, 122, 0.6);
+            padding: 5px 14px; border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500; font-size: 0.85rem;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            color: #ffffff;
+        }
+
+        @media (max-width: 340px) {
+            .dashboard { padding: 16px 10px 20px; }
+            .header h1 { font-size: 1.6rem; }
+            .nav-btn { padding: 16px 4px; min-height: 110px; }
+            .btn-icon { font-size: 2rem; margin-bottom: 6px; }
+            .btn-label { font-size: 1.1rem; }
+            .btn-sub { font-size: 0.6rem; }
+            .button-grid { gap: 12px; }
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>GOMSports</h1>
+            <div class="subhead">REGISTRATION OFFICER</div>
+            <span class="role-badge">⚡ tap a card to register</span>
+        </div>
+
+        <!-- Auth bar -->
+        <div class="auth-bar">
+            <span class="email" id="userEmail">Loading...</span>
+            <button id="logoutBtn">Logout</button>
+        </div>
+
+        <!-- Role clarification -->
+        <div class="role-notice">
+            <strong>You are the Registration Officer.</strong><br/>
+            You register records only. for <strong>Teams</strong>,<strong>Coaches and Players</strong>.
+        </div>
+
+        <div class="button-grid">
+            <a href="GombeTeamRegistrationForm(admin).html" class="nav-btn team" role="button" aria-label="Team registration">
+                <span class="btn-icon" aria-hidden="true">🏟️</span>
+                <span class="btn-label">TEAM</span>
+                <span class="btn-sub">clubs</span>
+            </a>
+            <a href="AdminPlayerRegistrationForm.html" class="nav-btn player" role="button" aria-label="Player registration">
+                <span class="btn-icon" aria-hidden="true">⚽</span>
+                <span class="btn-label">PLAYER</span>
+                <span class="btn-sub">squads</span>
+            </a>
+            <a href="GombeCoachesForm.html" class="nav-btn coach" role="button" aria-label="Coach registration">
+                <span class="btn-icon" aria-hidden="true">📋</span>
+                <span class="btn-label">COACH</span>
+                <span class="btn-sub">staff & trainers</span>
+            </a>
+        </div>
+
+        <div class="footer-note">
+            <span>© 2025 GOMSports</span>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+            authDomain: "gombefootball.firebaseapp.com",
+            projectId: "gombefootball"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        const userEmail = document.getElementById("userEmail");
+        const logoutBtn = document.getElementById("logoutBtn");
+
+        // Auth guard: redirect to login if not signed in
+        auth.onAuthStateChanged(user => {
+            if (!user) {
+                window.location.replace("login.html");
+                return;
+            }
+            userEmail.textContent = "👤 " + (user.email || "officer");
+        });
+
+        logoutBtn.addEventListener("click", async () => {
+            await auth.signOut();
+            window.location.replace("login.html");
+        });
+    </script>
+</body>
+</html>
