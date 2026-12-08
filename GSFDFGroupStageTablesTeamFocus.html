@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSFDF - Group Tables</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f9f5 0%, #e8f5e9 100%);
+            color: #2e7d32;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1500px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FFD700, #C0C0C0, #CD7F32);
+        }
+
+        header h1 { font-size: 2.3rem; margin-bottom: 8px; font-weight: 500; }
+        header h2 { font-size: 1.1rem; font-weight: 400; opacity: 0.9; margin-bottom: 8px; }
+        header p { max-width: 800px; margin: 0 auto; font-size: 0.95rem; opacity: 0.85; }
+
+        /* Deep-link context banner */
+        .context-banner {
+            display: none;
+            background: #fff8e1;
+            border: 1px solid #ffb300;
+            border-left: 4px solid #ff9800;
+            color: #e65100;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .context-banner.visible { display: flex; }
+        .context-banner .team-label { font-weight: 600; }
+        .context-banner .group-label {
+            background: #ff9800;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+        .context-banner .clear-link {
+            margin-left: auto;
+            background: transparent;
+            border: 1px solid #ff9800;
+            color: #e65100;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .context-banner .clear-link:hover {
+            background: #ff9800;
+            color: white;
+        }
+
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #c8e6c9;
+        }
+
+        .summary-card .num { font-size: 1.8rem; font-weight: 700; color: #1b5e20; line-height: 1.1; }
+        .summary-card .lbl { font-size: 0.78rem; color: #558b2f; margin-top: 4px; font-weight: 500; }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: white;
+            padding: 18px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .sort-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .sort-controls label { font-size: 0.9rem; font-weight: 500; color: #1b5e20; }
+
+        select {
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 2px solid #c8e6c9;
+            background: white;
+            font-size: 0.9rem;
+            color: #2e7d32;
+            min-width: 180px;
+            cursor: pointer;
+        }
+
+        select:focus { outline: none; border-color: #4caf50; box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2); }
+
+        .view-switch { display: flex; gap: 8px; background: #f1f8e9; padding: 4px; border-radius: 8px; }
+
+        .view-btn {
+            padding: 7px 14px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #558b2f;
+            transition: all 0.2s;
+        }
+
+        .view-btn.active { background: #4caf50; color: white; }
+
+        .stats-toggle { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .stats-toggle span { font-size: 0.85rem; color: #558b2f; font-weight: 500; }
+
+        .toggle-btn {
+            padding: 7px 14px;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            color: #2e7d32;
+        }
+
+        .toggle-btn.active { background: #4caf50; color: white; border-color: #4caf50; }
+
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .refresh-btn:hover { background: #1b5e20; }
+        .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* ---------- GROUPS ---------- */
+        .groups-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .group-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #c8e6c9;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            scroll-margin-top: 20px;
+        }
+
+        .group-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Active-view highlight when arriving via ?group / ?teamId */
+        .group-card.active-view {
+            border: 3px solid #ff9800;
+            box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.25),
+                        0 10px 25px rgba(0, 0, 0, 0.12);
+            animation: pulseActive 2s ease-in-out 3;
+        }
+
+        @keyframes pulseActive {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.25),
+                                   0 10px 25px rgba(0, 0, 0, 0.12); }
+            50%      { box-shadow: 0 0 0 10px rgba(255, 152, 0, 0.10),
+                                   0 14px 30px rgba(0, 0, 0, 0.15); }
+        }
+
+        .group-header {
+            background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .group-title { display: flex; align-items: center; gap: 14px; }
+
+        .group-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: white;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .group-name { font-size: 1.25rem; font-weight: 600; }
+
+        .group-stats { display: flex; gap: 14px; font-size: 0.85rem; opacity: 0.95; }
+        .stats-item { display: flex; align-items: center; gap: 5px; }
+
+        .table-container { overflow-x: auto; }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .standings-table th {
+            background: #e8f5e9;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 2px solid #c8e6c9;
+            color: #1b5e20;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .standings-table th.team-col { text-align: left; padding-left: 14px; }
+
+        .standings-table td {
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid #eef7ee;
+            color: #2e7d32;
+        }
+
+        .standings-table tbody tr:last-child td { border-bottom: none; }
+        .standings-table tbody tr:hover { background: #f1f8e9; }
+
+        .standings-table tbody tr.qf  { background: #e8f5e9; }
+        .standings-table tbody tr.r16 { background: #f1f8e9; }
+        .standings-table tbody tr.out { background: #ffffff; }
+
+        /* Targeted team row — pulses briefly, then settles */
+        .standings-table tbody tr.target-team {
+            position: relative;
+            background: #fff8e1 !important;
+            animation: rowPulse 2s ease-in-out 3;
+            font-weight: 700;
+        }
+
+        .standings-table tbody tr.target-team td {
+            color: #e65100 !important;
+            border-bottom: 2px solid #ff9800;
+        }
+
+        .standings-table tbody tr.target-team td.team-cell {
+            position: relative;
+        }
+
+        .standings-table tbody tr.target-team td.team-cell::after {
+            content: "👈 YOUR TEAM";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #ff9800;
+            letter-spacing: 0.5px;
+            animation: blinkLabel 1.2s ease-in-out infinite;
+        }
+
+        @keyframes rowPulse {
+            0%, 100% { background: #fff8e1; }
+            50%      { background: #ffe0b2; }
+        }
+
+        @keyframes blinkLabel {
+            0%, 100% { opacity: 1; }
+            50%      { opacity: 0.4; }
+        }
+
+        .team-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            padding-left: 14px;
+        }
+
+        .position {
+            font-weight: bold;
+            width: 26px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* ---------- LOGO STYLES ---------- */
+        .team-logo-wrap {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 2px solid #c8e6c9;
+            background: #e8f5e9;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .team-logo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .team-logo-fallback {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .team-logo-wrap.small { width: 28px; height: 28px; }
+        .team-logo-wrap.small .team-logo-fallback { font-size: 0.75rem; }
+
+        .team-name { font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .team-zone { font-size: 0.68rem; color: #689f38; display: block; margin-top: 1px; font-weight: 400; }
+
+        .stats-cell { font-weight: 500; }
+        .positive { color: #2e7d32; }
+        .negative { color: #d32f2f; }
+        .pts-cell { font-weight: 700; color: #1b5e20; }
+
+        .qualification-marker {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 4px;
+        }
+
+        .qualification-qf  { background: #2e7d32; }
+        .qualification-r16 { background: #66bb6a; }
+
+        .form-row { display: inline-flex; gap: 3px; justify-content: center; }
+        .form-dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-W { background: #4caf50; }
+        .form-D { background: #ff9800; }
+        .form-L { background: #f44336; }
+
+        /* ---------- CROSS-REFERENCE ---------- */
+        .crossref-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #c8e6c9;
+            margin-top: 25px;
+        }
+
+        .crossref-container h3 {
+            color: #1b5e20;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #c8e6c9;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .crossref-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+
+        .crossref-table th {
+            background: #e8f5e9;
+            color: #1b5e20;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #c8e6c9;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .crossref-table td { padding: 9px 10px; border-bottom: 1px solid #eef7ee; }
+        .crossref-table tbody tr:hover { background: #f1f8e9; }
+
+        .crossref-table tbody tr.target-team-row {
+            background: #fff8e1;
+            font-weight: 700;
+            border-left: 4px solid #ff9800;
+        }
+
+        .crossref-table .team-cell-lookup {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .group-pill {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .zone-pill {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        .qualifies-yes { color: #2e7d32; font-weight: 600; }
+        .qualifies-no  { color: #a1887f; }
+
+        /* ---------- STATES ---------- */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(46, 125, 50, 0.3);
+            border-radius: 50%;
+            border-top-color: #2e7d32;
+            animation: spin 1s ease-in-out infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .status-container {
+            margin-top: 20px;
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-weight: 500;
+            padding: 15px;
+            border-radius: 8px;
+            background: #ffebee;
+            border: 1px solid #ffcdd2;
+            font-size: 0.95rem;
+            text-align: left;
+        }
+
+        .success {
+            color: #1b5e20;
+            font-weight: 500;
+            padding: 15px;
+            border-radius: 8px;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            font-size: 0.95rem;
+        }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: #558b2f; }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 15px; opacity: 0.6; }
+        .empty-state h3 { color: #1b5e20; margin-bottom: 8px; }
+        .empty-state p { color: #689f38; font-size: 0.92rem; }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 25px;
+            color: #2e7d32;
+            font-size: 1rem;
+            background: #e8f5e9;
+            border-radius: 15px;
+            border: 1px solid #c8e6c9;
+        }
+
+        @media (max-width: 1200px) {
+            .groups-container { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.6rem; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .sort-controls, .view-switch, .stats-toggle { width: 100%; justify-content: center; }
+            select { width: 100%; }
+            .group-header { flex-direction: column; gap: 10px; text-align: center; }
+            .group-stats { justify-content: center; }
+            .standings-table { font-size: 0.78rem; }
+            .standings-table th { padding: 8px 4px; }
+            .standings-table td { padding: 8px 4px; }
+            .crossref-table { font-size: 0.78rem; }
+            .context-banner { flex-wrap: wrap; }
+            .context-banner .clear-link { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-trophy"></i> Gombe State Football Developer's Football Competition</h1>
+            <h2>GSFDF — Group Stage Standings</h2>
+            <p>Live tables · 16 Groups (A–P)</p>
+        </header>
+
+        <!-- Context banner shown when arriving with ?teamId or ?group -->
+        <div class="context-banner" id="contextBanner">
+            <i class="fas fa-info-circle" style="font-size: 1.2rem;"></i>
+            <span id="contextText"></span>
+            <a href="GSFDFGroupStageTables.html" class="clear-link">
+                <i class="fas fa-times"></i> Clear focus
+            </a>
+        </div>
+
+        <div class="summary-bar">
+            <div class="summary-card">
+                <div class="num" id="statGroups">—</div>
+                <div class="lbl">Groups</div>
+            </div>
+            <div class="summary-card">
+                <div class="num" id="statTeams">—</div>
+                <div class="lbl">Teams</div>
+            </div>
+            <div class="summary-card">
+                <div class="num" id="statPlayed">—</div>
+                <div class="lbl">Matches Played</div>
+            </div>
+            <div class="summary-card">
+                <div class="num" id="statGoals">—</div>
+                <div class="lbl">Total Goals</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="sort-controls">
+                <label for="sortBy">Sort Groups:</label>
+                <select id="sortBy">
+                    <option value="group">Group Name (A→P)</option>
+                    <option value="points" selected>Highest Top Points</option>
+                    <option value="goals">Most Goals</option>
+                    <option value="wins">Most Wins</option>
+                </select>
+
+                <div class="view-switch">
+                    <button class="view-btn active" data-view="tables">📋 Tables</button>
+                    <button class="view-btn" data-view="crossref">🔍 Team Lookup</button>
+                </div>
+            </div>
+
+            <div class="stats-toggle">
+                <span>Show:</span>
+                <button class="toggle-btn active" data-stat="points">Record</button>
+                <button class="toggle-btn active" data-stat="goals">Goals</button>
+                <button class="toggle-btn" data-stat="cards">Cards</button>
+                <button class="toggle-btn" data-stat="form">Form</button>
+            </div>
+
+            <button id="refreshBtn" class="refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+
+        <div class="groups-container" id="groupsContainer">
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                <div class="loader" style="width: 40px; height: 40px; margin: 0 auto 15px; border-width: 4px;"></div>
+                <p>Loading group standings and team logos...</p>
+            </div>
+        </div>
+
+        <div class="crossref-container" id="crossrefContainer" style="display: none;">
+            <h3>🔍 Team Lookup — Which group is each team in?</h3>
+            <table class="crossref-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">#</th>
+                        <th>Team</th>
+                        <th>Zone</th>
+                        <th>Group</th>
+                        <th>Position</th>
+                        <th>Pts</th>
+                        <th>Qualifies?</th>
+                    </tr>
+                </thead>
+                <tbody id="crossrefBody"></tbody>
+            </table>
+        </div>
+
+        <div id="emptyState" style="display: none;">
+            <div class="empty-state">
+                <div class="icon">📋</div>
+                <h3>No groups saved yet</h3>
+                <p>Run the Group Stage Draw page first to create and save the 16 groups.</p>
+            </div>
+        </div>
+
+        <div class="status-container" id="statusMessage" style="display: none;"></div>
+
+        <footer>
+            <p>Gombe Football Association &copy; 2025 | GSFDF Tournament — Group Stage Standings</p>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================
+        // Firebase
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+            authDomain: "gombefootball.firebaseapp.com",
+            projectId: "gombefootball"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ============================================================
+        // URL params (deep-link support)
+        // ============================================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetGroup = (urlParams.get('group') || '').toUpperCase().trim();  // e.g. "A"
+        const targetTeamId = (urlParams.get('teamId') || '').trim();              // Firestore doc ID
+        const hasDeepLink = Boolean(targetGroup || targetTeamId);
+
+        // ============================================================
+        // State
+        // ============================================================
+        const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
+        let groupData = {};
+        let currentSort = 'points';
+        let currentView = 'tables';
+        let visibleStats = { points: true, goals: true, cards: false, form: false };
+
+        // Deep-link runtime state
+        let resolvedTeamName = '';       // readable name for the banner
+        let resolvedTeamGroup = targetGroup || '';  // letter (A–P) — may be filled in from teamId
+        let resolvedTeamKey = '';        // normalized key for matching inside the table
+
+        // Logo cache: docId -> logoUrl | null
+        const logoCache = new Map();
+
+        const LOGO_FIELDS = [
+            'logo', 'logoUrl', 'logoURL', 'logo_url',
+            'teamLogo', 'teamLogoUrl', 'team_logo',
+            'crest', 'crestUrl', 'crest_url',
+            'imageUrl', 'image', 'imageURL', 'image_url',
+            'photoUrl', 'photo', 'photoURL', 'photo_url',
+            'badge', 'badgeUrl', 'badge_url',
+            'emblem', 'emblemUrl',
+            'TeamLogo', 'Logo', 'LogoUrl'
+        ];
+
+        // ============================================================
+        // DOM
+        // ============================================================
+        const groupsContainer = document.getElementById('groupsContainer');
+        const crossrefContainer = document.getElementById('crossrefContainer');
+        const crossrefBody = document.getElementById('crossrefBody');
+        const emptyState = document.getElementById('emptyState');
+        const sortBySelect = document.getElementById('sortBy');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const toggleButtons = document.querySelectorAll('.toggle-btn');
+        const viewButtons = document.querySelectorAll('.view-btn');
+        const contextBanner = document.getElementById('contextBanner');
+        const contextText = document.getElementById('contextText');
+
+        const statGroups = document.getElementById('statGroups');
+        const statTeams = document.getElementById('statTeams');
+        const statPlayed = document.getElementById('statPlayed');
+        const statGoals = document.getElementById('statGoals');
+
+        // ============================================================
+        // Events
+        // ============================================================
+        sortBySelect.addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            renderAll();
+        });
+
+        viewButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentView = btn.dataset.view;
+                viewButtons.forEach(b => b.classList.toggle('active', b === btn));
+                renderAll();
+            });
+        });
+
+        toggleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const stat = btn.dataset.stat;
+                visibleStats[stat] = !visibleStats[stat];
+                btn.classList.toggle('active');
+                renderAll();
+            });
+        });
+
+        refreshBtn.addEventListener('click', loadGroupData);
+
+        // ============================================================
+        // Helpers
+        // ============================================================
+        function normalizeKey(str) {
+            return String(str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ============================================================
+        // Resolve team name from ?teamId (before we render, so highlight works)
+        // ============================================================
+        async function resolveDeepLinkTeam() {
+            if (!targetTeamId) return;
+            try {
+                const snap = await db.collection('GombeTeams').doc(targetTeamId).get();
+                if (snap.exists) {
+                    const data = snap.data() || {};
+                    resolvedTeamName = (data.name || data.teamName || '').trim();
+                }
+            } catch (err) {
+                console.warn('[GSFDF] Could not resolve teamId:', err.message);
+            }
+        }
+
+        // ============================================================
+        // Load group data + logos
+        // ============================================================
+        async function loadGroupData() {
+            try {
+                refreshBtn.disabled = true;
+                refreshBtn.innerHTML = '<span class="loader" style="width:16px;height:16px;border-width:2px;"></span> Loading...';
+                showStatus('Loading group standings and team logos...', 'success');
+
+                groupData = {};
+                logoCache.clear();
+
+                // 0) Resolve team name from ?teamId (for the banner + row highlight)
+                await resolveDeepLinkTeam();
+
+                // 1) Fetch all 16 group docs
+                const groupRefs = GROUP_LETTERS.map(letter =>
+                    db.collection('GombeChampionsCup')
+                      .doc('Groupstage')
+                      .collection('Groups')
+                      .doc(`Group${letter}`)
+                      .get()
+                );
+                const groupSnaps = await Promise.all(groupRefs);
+
+                // 2) Build group data + collect team IDs + resolve team's group from teamId
+                const teamIdSet = new Set();
+                let inferredGroupFromTeamId = '';
+
+                groupSnaps.forEach((snap, i) => {
+                    const letter = GROUP_LETTERS[i];
+                    if (!snap.exists) return;
+
+                    const data = snap.data() || {};
+                    const teams = Array.isArray(data.teams) ? data.teams : [];
+
+                    const processedTeams = teams.map(t => {
+                        const gf = Number(t.goalsFor) || 0;
+                        const ga = Number(t.goalsAgainst) || 0;
+                        if (t.id) teamIdSet.add(t.id);
+                        return {
+                            id: t.id,
+                            name: t.name || 'Unknown',
+                            zone: t.zone || 'All Zones',
+                            played: Number(t.matchesPlayed) || 0,
+                            wins: Number(t.wins) || 0,
+                            draws: Number(t.draws) || 0,
+                            losses: Number(t.losses) || 0,
+                            goalsFor: gf,
+                            goalsAgainst: ga,
+                            goalDifference: gf - ga,
+                            points: Number(t.points) || 0,
+                            yellowCards: Number(t.yellowCards) || 0,
+                            redCards: Number(t.redCards) || 0,
+                            form: Array.isArray(t.form) ? t.form : []
+                        };
+                    });
+
+                    // If we arrived with ?teamId only, infer the group here
+                    if (targetTeamId && !inferredGroupFromTeamId) {
+                        const teamInThisGroup = processedTeams.find(t => t.id === targetTeamId);
+                        if (teamInThisGroup) {
+                            inferredGroupFromTeamId = letter;
+                            if (!resolvedTeamName) resolvedTeamName = teamInThisGroup.name;
+                        }
+                    }
+
+                    // Sort by best record
+                    processedTeams.sort((a, b) => {
+                        if (b.points !== a.points) return b.points - a.points;
+                        if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
+                        if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+                        return a.name.localeCompare(b.name);
+                    });
+
+                    processedTeams.forEach((t, idx) => { t.position = idx + 1; });
+
+                    groupData[letter] = {
+                        name: `Group ${letter}`,
+                        teams: processedTeams,
+                        totalMatches: processedTeams.reduce((s, t) => s + t.played, 0) / 2,
+                        totalGoals: processedTeams.reduce((s, t) => s + t.goalsFor, 0)
+                    };
+                });
+
+                // Prefer explicit ?group, else the group inferred from ?teamId
+                if (!resolvedTeamGroup && inferredGroupFromTeamId) {
+                    resolvedTeamGroup = inferredGroupFromTeamId;
+                }
+                resolvedTeamKey = normalizeKey(resolvedTeamName);
+
+                // 3) Fetch logos
+                const teamIds = Array.from(teamIdSet);
+                if (teamIds.length > 0) {
+                    await fetchLogosForTeams(teamIds);
+                }
+
+                // 4) Render
+                updateSummary();
+                renderAll();
+                showContextBanner();
+                focusDeepLinkTarget();
+
+                const count = Object.keys(groupData).length;
+                if (count === 0) {
+                    emptyState.style.display = 'block';
+                    groupsContainer.style.display = 'none';
+                    showStatus('No saved groups found. Run the draw page first.', 'error');
+                } else {
+                    emptyState.style.display = 'none';
+                    groupsContainer.style.display = 'grid';
+                    const logosFound = Array.from(logoCache.values()).filter(Boolean).length;
+                    showStatus(
+                        `✅ Loaded ${count} group(s) · ${teamIds.length} team(s) · ${logosFound} logo(s) found.`,
+                        'success'
+                    );
+                }
+
+            } catch (err) {
+                console.error('Load error:', err);
+                let hint = '';
+                const msg = String(err.message || err);
+                if (msg.toLowerCase().includes('permission')) {
+                    hint = ' Check Firestore rules — reads on GombeChampionsCup and GombeTeams must be allowed.';
+                }
+                showStatus(`❌ ${msg}${hint}`, 'error');
+                groupsContainer.innerHTML = `<div class="error" style="grid-column:1/-1;">❌ ${escapeHtml(msg)}${escapeHtml(hint)}</div>`;
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+            }
+        }
+
+        // ============================================================
+        // Logos
+        // ============================================================
+        async function fetchLogosForTeams(teamIds) {
+            const CHUNK = 20;
+            for (let i = 0; i < teamIds.length; i += CHUNK) {
+                const chunk = teamIds.slice(i, i + CHUNK);
+                await Promise.all(chunk.map(id => fetchSingleLogo(id)));
+            }
+        }
+
+        async function fetchSingleLogo(teamDocId) {
+            if (!teamDocId) return;
+            if (logoCache.has(teamDocId)) return;
+
+            try {
+                let snap = await db.collection('GombeTeams').doc(teamDocId).get();
+                let data = snap.exists ? (snap.data() || {}) : null;
+
+                if (!data) {
+                    try {
+                        const q1 = await db.collection('GombeTeams').where('teamId', '==', teamDocId).limit(1).get();
+                        if (!q1.empty) data = q1.docs[0].data() || {};
+                    } catch (_) {}
+                }
+                if (!data) {
+                    try {
+                        const q2 = await db.collection('GombeTeams').where('id', '==', teamDocId).limit(1).get();
+                        if (!q2.empty) data = q2.docs[0].data() || {};
+                    } catch (_) {}
+                }
+
+                if (!data) {
+                    logoCache.set(teamDocId, null);
+                    return;
+                }
+
+                let logoUrl = null;
+                for (const field of LOGO_FIELDS) {
+                    const value = data[field];
+                    if (value && typeof value === 'string' && value.trim()) {
+                        logoUrl = value.trim();
+                        break;
+                    }
+                }
+
+                logoCache.set(teamDocId, logoUrl || null);
+
+            } catch (err) {
+                console.warn('[GSFDF] Logo fetch failed for', teamDocId, err.message);
+                logoCache.set(teamDocId, null);
+            }
+        }
+
+        function renderTeamLogo(team, size = 34) {
+            const logoUrl = logoCache.get(team.id);
+            const initial = (team.name || '?').trim().charAt(0).toUpperCase();
+            const wrapperClass = size <= 28 ? 'team-logo-wrap small' : 'team-logo-wrap';
+            const initialFontSize = size <= 28 ? '0.75rem' : '0.9rem';
+
+            if (logoUrl) {
+                return `<div class="${wrapperClass}" style="width:${size}px;height:${size}px;">
+                    <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(team.name)}"
+                         onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('div'),{className:'team-logo-fallback',textContent:'${escapeHtml(initial)}',style:'font-size:${initialFontSize};width:100%;height:100%;'}));">
+                </div>`;
+            }
+            return `<div class="${wrapperClass}" style="width:${size}px;height:${size}px;">
+                <div class="team-logo-fallback" style="font-size:${initialFontSize};">${escapeHtml(initial)}</div>
+            </div>`;
+        }
+
+        // ============================================================
+        // Context banner (shows when arriving via deep link)
+        // ============================================================
+        function showContextBanner() {
+            if (!hasDeepLink) return;
+            contextBanner.classList.add('visible');
+
+            const parts = [];
+            if (resolvedTeamName) {
+                parts.push(`<span class="team-label">${escapeHtml(resolvedTeamName)}</span>`);
+            } else if (targetTeamId) {
+                parts.push(`<span class="team-label">Team ID: ${escapeHtml(targetTeamId)}</span>`);
+            }
+            if (resolvedTeamGroup) {
+                parts.push(`<span class="group-label">Group ${escapeHtml(resolvedTeamGroup)}</span>`);
+            }
+            contextText.innerHTML = parts.length
+                ? `Showing focus: ${parts.join(' ')}`
+                : 'Showing focused view';
+        }
+
+        // ============================================================
+        // Focus the deep-link target (scroll + highlight group + row)
+        // ============================================================
+        function focusDeepLinkTarget() {
+            if (!hasDeepLink) return;
+
+            const targetLetter = resolvedTeamGroup;
+            if (!targetLetter) return;
+
+            // Find the group card by its letter badge
+            let targetCard = null;
+            document.querySelectorAll('.group-card').forEach(card => {
+                const badge = card.querySelector('.group-badge');
+                if (badge && badge.textContent.trim().toUpperCase() === targetLetter) {
+                    targetCard = card;
+                }
+            });
+            if (!targetCard) return;
+
+            // Highlight the group card
+            setTimeout(() => {
+                targetCard.classList.add('active-view');
+                targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                // Highlight the specific team row (if we know which team)
+                if (resolvedTeamKey) {
+                    const rows = targetCard.querySelectorAll('tbody tr');
+                    rows.forEach(row => {
+                        const nameEl = row.querySelector('.team-name');
+                        if (nameEl && normalizeKey(nameEl.textContent) === resolvedTeamKey) {
+                            row.classList.add('target-team');
+                        }
+                    });
+                }
+
+                // Fade out the group card border after 4.5s
+                setTimeout(() => {
+                    targetCard.classList.remove('active-view');
+                }, 4500);
+
+                // Fade out the row highlight after 6s
+                setTimeout(() => {
+                    targetCard.querySelectorAll('tr.target-team').forEach(r => {
+                        r.classList.remove('target-team');
+                    });
+                }, 6000);
+
+            }, 400);
+        }
+
+        // ============================================================
+        // Summary
+        // ============================================================
+        function updateSummary() {
+            const groups = Object.values(groupData);
+            const totalTeams = groups.reduce((s, g) => s + g.teams.length, 0);
+            const totalMatches = groups.reduce((s, g) => s + g.totalMatches, 0);
+            const totalGoals = groups.reduce((s, g) => s + g.totalGoals, 0);
+
+            statGroups.textContent = groups.length;
+            statTeams.textContent = totalTeams;
+            statPlayed.textContent = Math.round(totalMatches);
+            statGoals.textContent = totalGoals;
+        }
+
+        // ============================================================
+        // Render
+        // ============================================================
+        function renderAll() {
+            if (currentView === 'tables') {
+                groupsContainer.style.display = Object.keys(groupData).length > 0 ? 'grid' : 'none';
+                crossrefContainer.style.display = 'none';
+                renderGroups();
+            } else {
+                groupsContainer.style.display = 'none';
+                crossrefContainer.style.display = 'block';
+                renderCrossref();
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Render group tables
+        // ------------------------------------------------------------
+        function renderGroups() {
+            if (Object.keys(groupData).length === 0) {
+                groupsContainer.innerHTML = '';
+                return;
+            }
+
+            // If a group is targeted, force that group to the top so it's visible on
+            // smaller screens even before the auto-scroll fires
+            let sortedGroups = Object.entries(groupData).sort((a, b) => {
+                const [, gA] = a;
+                const [, gB] = b;
+                switch (currentSort) {
+                    case 'points': {
+                        const pA = Math.max(...gA.teams.map(t => t.points));
+                        const pB = Math.max(...gB.teams.map(t => t.points));
+                        return pB - pA;
+                    }
+                    case 'goals':
+                        return gB.totalGoals - gA.totalGoals;
+                    case 'wins': {
+                        const wA = gA.teams.reduce((s, t) => s + t.wins, 0);
+                        const wB = gB.teams.reduce((s, t) => s + t.wins, 0);
+                        return wB - wA;
+                    }
+                    default:
+                        return a[0].localeCompare(b[0]);
+                }
+            });
+
+            // Move the targeted group to the front
+            if (resolvedTeamGroup) {
+                const idx = sortedGroups.findIndex(([letter]) => letter === resolvedTeamGroup);
+                if (idx > 0) {
+                    const [item] = sortedGroups.splice(idx, 1);
+                    sortedGroups.unshift(item);
+                }
+            }
+
+            groupsContainer.innerHTML = '';
+
+            sortedGroups.forEach(([letter, group]) => {
+                const card = document.createElement('div');
+                card.className = 'group-card';
+
+                let headers = `
+                    <th style="width:40px;">#</th>
+                    <th class="team-col">Team</th>
+                    <th>P</th>
+                `;
+                if (visibleStats.points) headers += `<th>W</th><th>D</th><th>L</th><th>Pts</th>`;
+                if (visibleStats.goals) headers += `<th>GF</th><th>GA</th><th>GD</th>`;
+                if (visibleStats.cards) headers += `<th title="Yellow Cards">YC</th><th title="Red Cards">RC</th>`;
+                if (visibleStats.form) headers += `<th>Form</th>`;
+
+                let rows = '';
+                group.teams.forEach(team => {
+                    const pos = team.position;
+                    let rowClass = 'out';
+                    let marker = '';
+                    if (pos === 1) {
+                        rowClass = 'qf';
+                        marker = '<span class="qualification-marker qualification-qf" title="Group Winner — Qualifies"></span>';
+                    } else if (pos === 2) {
+                        rowClass = 'r16';
+                        marker = '<span class="qualification-marker qualification-r16" title="Runner-up — Qualifies"></span>';
+                    }
+
+                    // Mark the target team row so `focusDeepLinkTarget` can find it
+                    const isTargetTeam =
+                        (targetTeamId && team.id === targetTeamId) ||
+                        (resolvedTeamKey && normalizeKey(team.name) === resolvedTeamKey);
+
+                    rows += `<tr class="${rowClass}" ${isTargetTeam ? 'data-target-team="true"' : ''}>
+                        <td><span class="position">${pos}</span>${marker}</td>
+                        <td class="team-cell">
+                            ${renderTeamLogo(team, 34)}
+                            <div style="flex:1; min-width:0;">
+                                <div class="team-name" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</div>
+                                <span class="team-zone">${escapeHtml(team.zone)}</span>
+                            </div>
+                        </td>
+                        <td class="stats-cell">${team.played}</td>`;
+
+                    if (visibleStats.points) {
+                        rows += `<td class="stats-cell">${team.wins}</td>
+                                 <td class="stats-cell">${team.draws}</td>
+                                 <td class="stats-cell">${team.losses}</td>
+                                 <td class="stats-cell pts-cell">${team.points}</td>`;
+                    }
+                    if (visibleStats.goals) {
+                        const gdClass = team.goalDifference >= 0 ? 'positive' : 'negative';
+                        const gdText = team.goalDifference > 0 ? '+' + team.goalDifference : String(team.goalDifference);
+                        rows += `<td class="stats-cell">${team.goalsFor}</td>
+                                 <td class="stats-cell">${team.goalsAgainst}</td>
+                                 <td class="stats-cell ${gdClass}">${gdText}</td>`;
+                    }
+                    if (visibleStats.cards) {
+                        rows += `<td class="stats-cell">${team.yellowCards}</td>
+                                 <td class="stats-cell negative">${team.redCards}</td>`;
+                    }
+                    if (visibleStats.form) {
+                        const formHTML = team.form.length > 0
+                            ? `<div class="form-row">${team.form.map(f =>
+                                `<span class="form-dot form-${f}" title="${f}">${f}</span>`).join('')}</div>`
+                            : '<span style="color:#a5d6a7;font-size:0.75rem;">—</span>';
+                        rows += `<td>${formHTML}</td>`;
+                    }
+
+                    rows += `</tr>`;
+                });
+
+                card.innerHTML = `
+                    <div class="group-header">
+                        <div class="group-title">
+                            <div class="group-badge">${letter}</div>
+                            <div>
+                                <div class="group-name">Group ${letter}</div>
+                            </div>
+                        </div>
+                        <div class="group-stats">
+                            <div class="stats-item"><i class="fas fa-futbol"></i><span>${Math.round(group.totalMatches)} matches</span></div>
+                            <div class="stats-item"><i class="fas fa-bullseye"></i><span>${group.totalGoals} goals</span></div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="standings-table">
+                            <thead><tr>${headers}</tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+
+                groupsContainer.appendChild(card);
+            });
+        }
+
+        // ------------------------------------------------------------
+        // Render cross-reference (with target team row highlighted)
+        // ------------------------------------------------------------
+        function renderCrossref() {
+            const allTeams = [];
+            Object.entries(groupData).forEach(([letter, group]) => {
+                group.teams.forEach(t => {
+                    allTeams.push({
+                        ...t,
+                        groupLetter: letter,
+                        groupName: group.name
+                    });
+                });
+            });
+
+            allTeams.sort((a, b) => a.name.localeCompare(b.name));
+
+            crossrefBody.innerHTML = '';
+
+            if (allTeams.length === 0) {
+                crossrefBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:#689f38;">No teams loaded</td></tr>`;
+                return;
+            }
+
+            allTeams.forEach((t, idx) => {
+                const row = document.createElement('tr');
+                const qualifies = t.position <= 2;
+                const isTarget =
+                    (targetTeamId && t.id === targetTeamId) ||
+                    (resolvedTeamKey && normalizeKey(t.name) === resolvedTeamKey);
+                if (isTarget) row.classList.add('target-team-row');
+
+                row.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td>
+                        <div class="team-cell-lookup">
+                            ${renderTeamLogo(t, 28)}
+                            <strong>${escapeHtml(t.name)}</strong>
+                        </div>
+                    </td>
+                    <td><span class="zone-pill">${escapeHtml(t.zone)}</span></td>
+                    <td><span class="group-pill">Group ${t.groupLetter}</span></td>
+                    <td>${t.position}</td>
+                    <td class="pts-cell">${t.points}</td>
+                    <td class="${qualifies ? 'qualifies-yes' : 'qualifies-no'}">
+                        ${qualifies ? '✅ Yes' : '—'}
+                    </td>
+                `;
+                crossrefBody.appendChild(row);
+            });
+        }
+
+        // ============================================================
+        // Status
+        // ============================================================
+        function showStatus(message, type) {
+            statusMessage.style.display = 'block';
+            statusMessage.innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
+            if (type === 'success') {
+                setTimeout(() => { statusMessage.style.display = 'none'; }, 6000);
+            }
+        }
+
+        // ============================================================
+        // GO
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', loadGroupData);
+    </script>
+</body>
+</html>
