@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GOMSports · Officials Coordinator Access</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0a1e2b 0%, #014421 100%);
+      padding: 16px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px; padding: 30px 26px;
+      max-width: 440px; width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      color: #fff;
+    }
+    .logo { text-align: center; font-size: 2.2em; margin-bottom: 4px; }
+    h1 { text-align: center; font-size: 1.55em; font-weight: 800; margin-bottom: 4px; }
+    .subhead { text-align: center; font-size: 0.85em; color: #9fd3e8; margin-bottom: 18px; letter-spacing: 0.5px; }
+    .tabs {
+      display: flex; background: rgba(0,0,0,0.25);
+      border-radius: 12px; padding: 4px; margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .tabs button {
+      flex: 1; background: transparent; border: none;
+      color: #9fd3e8; font-weight: 700; font-size: 0.85em;
+      padding: 10px; border-radius: 9px; cursor: pointer;
+      letter-spacing: 0.6px; text-transform: uppercase;
+      transition: all 0.15s;
+    }
+    .tabs button.active { background: #f3c74d; color: #0e2e1c; }
+    label { display: block; font-weight: 600; font-size: 0.82em; margin-bottom: 6px; color: #d4eaf5; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 2px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: #fff;
+      font-size: 0.95em; margin-bottom: 14px;
+    }
+    input::placeholder { color: #8fb7c9; }
+    input:focus { outline: none; border-color: #5ab0d4; background: rgba(255,255,255,0.12); }
+    input:disabled { opacity: 0.55; }
+    button.primary {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #5ab0d4, #2b8cb5);
+      color: #fff; font-size: 1em; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 1.2px;
+      cursor: pointer; margin-bottom: 8px;
+      box-shadow: 0 6px 20px rgba(90, 176, 212, 0.4);
+      transition: transform 0.1s ease;
+    }
+    button.primary:hover:not(:disabled) { transform: translateY(-2px); }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    button.secondary { background: #f3c74d; color: #0e2e1c; box-shadow: 0 6px 20px rgba(243, 199, 77, 0.35); }
+    .msg { padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88em; text-align: center; display: none; }
+    .msg.show { display: block; }
+    .msg.ok  { color: #c7f0d8; background: rgba(37, 211, 102, 0.15); border: 1px solid rgba(37, 211, 102, 0.5); }
+    .msg.err { color: #ffb3b3; background: rgba(220, 53, 69, 0.15); border: 1px solid rgba(220, 53, 69, 0.4); }
+    .step { display: none; } .step.show { display: block; }
+    .found-badge { display: none; background: rgba(37, 211, 102, 0.15); border: 1px solid rgba(37, 211, 102, 0.5); padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.88em; text-align: center; color: #c7f0d8; }
+    .found-badge.show { display: block; }
+    .found-badge strong { color: #fff; display: block; margin-top: 4px; font-size: 1.02em; }
+    .opt { font-weight: 400; color: #8fb7c9; font-size: 0.9em; }
+    .note { margin-top: 16px; font-size: 0.8em; text-align: center; color: #9fd3e8; line-height: 1.5; }
+    .note a { color: #f3c74d; font-weight: 700; text-decoration: none; }
+    .note a:hover { text-decoration: underline; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.85em; }
+    .row-between label { margin: 0; font-weight: 500; color: #d4eaf5; }
+    .row-between a { color: #f3c74d; font-weight: 700; text-decoration: none; }
+    .row-between a:hover { text-decoration: underline; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: #013a1c; border-radius: 16px; padding: 24px 22px; max-width: 400px; width: 100%; color: #fff; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+    .modal h2 { font-size: 1.15em; margin-bottom: 4px; }
+    .modal p.sub { font-size: 0.82em; color: #9fd3e8; margin-bottom: 16px; }
+    .modal .close-row { display: flex; gap: 8px; margin-top: 8px; }
+    .modal .close-row button { flex: 1; }
+    .modal button.cancel { background: rgba(255,255,255,0.1); color: #fff; border: 2px solid rgba(255,255,255,0.2); padding: 13px; border-radius: 10px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.95em; }
+    .modal button.cancel:hover { background: rgba(255,255,255,0.15); }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">⚽</div>
+    <h1>GOMSports</h1>
+    <div class="subhead">OFFICIALS COORDINATOR ACCESS</div>
+
+    <div class="tabs">
+      <button id="tabLogin" class="active">Sign In</button>
+      <button id="tabSignup">Create Account</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <!-- LOGIN -->
+    <div id="loginView" class="step show">
+      <form id="loginForm">
+        <label for="loginIdentifier">Phone Number or Email</label>
+        <input type="text" id="loginIdentifier" placeholder="08012345678 or you@email.com" required autocomplete="username" />
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+        <div class="row-between">
+          <label><input type="checkbox" id="rememberMe" style="width:auto; margin:0 6px 0 0; vertical-align:middle;" /> Remember me</label>
+          <a href="#" id="forgotLink">Forgot password?</a>
+        </div>
+        <button type="submit" class="primary" id="loginBtn">Sign In</button>
+      </form>
+      <p class="note">
+        Only officials coordinators appointed by GOMSPORTS can sign in.<br/>
+        New coordinator? <a href="#" id="switchToSignup">Create an account →</a>
+      </p>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="signupView" class="step">
+      <div id="signupStep1">
+        <label for="signupPhone">WhatsApp Number</label>
+        <input type="tel" id="signupPhone" placeholder="080XXXXXXXX" autocomplete="tel" />
+        <button type="button" class="primary" id="verifyBtn">🔍 Verify my appointment</button>
+        <p class="note">
+          Only numbers appointed by the GOMSPORTS admin can sign up.<br/>
+          Already have an account? <a href="#" id="switchToLogin1">Sign in →</a>
+        </p>
+      </div>
+
+      <div id="signupStep2" class="step">
+        <div class="found-badge" id="foundBadge">
+          ✅ Appointment verified
+          <strong id="foundName">—</strong>
+        </div>
+        <label for="signupEmail">Email <span class="opt">(required for login)</span></label>
+        <input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email" />
+        <label for="signupPassword">Create Password</label>
+        <input type="password" id="signupPassword" placeholder="At least 6 characters" autocomplete="new-password" />
+        <label for="signupConfirm">Confirm Password</label>
+        <input type="password" id="signupConfirm" placeholder="Re-enter password" autocomplete="new-password" />
+        <button type="button" class="primary" id="createBtn">✅ Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD -->
+  <div class="modal-overlay" id="forgotOverlay">
+    <div class="modal">
+      <h2>🔑 Reset Password</h2>
+      <p class="sub">Enter the email attached to your account. We'll send a reset link.</p>
+      <label for="resetEmail">Email</label>
+      <input type="email" id="resetEmail" placeholder="you@example.com" />
+      <div class="close-row">
+        <button class="cancel" id="forgotCancel">Cancel</button>
+        <button class="primary" id="forgotSend" style="margin-bottom:0;">Send Reset</button>
+      </div>
+      <p class="note" style="margin-top:12px;">If you didn't set an email when you signed up, ask the admin to reset your appointment.</p>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+      authDomain: "gombefootball.firebaseapp.com",
+      projectId: "gombefootball"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Updated collection names for officials
+    const OFFICIALS_COORDINATORS = "officialsCoordinators";
+    const OFFICIALS_ACCOUNTS     = "officialsCoordinatorAccounts";
+    
+    const $ = (id) => document.getElementById(id);
+    const msgEl = $("msg");
+
+    auth.onAuthStateChanged(user => {
+      if (user) window.location.replace("GOMSportsRegistrationOfficer.html");
+    });
+
+    // ================= Helpers =================
+    function showMsg(text, type) {
+      msgEl.textContent = text;
+      msgEl.classList.remove('ok', 'err');
+      msgEl.classList.add('show', type);
+    }
+    function hideMsg() { msgEl.classList.remove('show', 'ok', 'err'); }
+    function normalizePhone(raw) { return String(raw || '').replace(/\D/g, ''); }
+    function toE164Digits(p) {
+      let d = normalizePhone(p);
+      if (d.startsWith('0')) d = '234' + d.slice(1);
+      return d;
+    }
+
+    function syntheticEmail(phoneDigitsE164) {
+      return `${phoneDigitsE164}@officialscoordinator.gomsports.local`;
+    }
+
+    function normalizeStoredEmail(storedEmail, phoneDigitsE164) {
+      const e = String(storedEmail || '').trim();
+      if (e && !e.includes('@')) {
+        return `${e}@officialscoordinator.gomsports.local`;
+      }
+      if (!e) return syntheticEmail(phoneDigitsE164);
+      return e.toLowerCase();
+    }
+
+    // ================= Tabs =================
+    function showLogin() {
+      $("tabLogin").classList.add("active");
+      $("tabSignup").classList.remove("active");
+      $("loginView").classList.add("show");
+      $("signupView").classList.remove("show");
+      hideMsg();
+    }
+    function showSignup() {
+      $("tabSignup").classList.add("active");
+      $("tabLogin").classList.remove("active");
+      $("signupView").classList.add("show");
+      $("loginView").classList.remove("show");
+      hideMsg();
+      $("signupStep1").style.display = "block";
+      $("signupStep2").classList.remove("show");
+      $("foundBadge").classList.remove("show");
+      verifiedDoc = null;
+    }
+    $("tabLogin").addEventListener("click", showLogin);
+    $("tabSignup").addEventListener("click", showSignup);
+    $("switchToSignup").addEventListener("click", (e) => { e.preventDefault(); showSignup(); });
+    $("switchToLogin1").addEventListener("click", (e) => { e.preventDefault(); showLogin(); });
+
+    // ================= SIGNUP — verify =================
+    let verifiedDoc = null;
+
+    $("verifyBtn").addEventListener("click", async () => {
+      hideMsg();
+      const raw = $("signupPhone").value.trim();
+      if (!raw) { showMsg("Please enter your WhatsApp number.", "err"); return; }
+      const e164 = toE164Digits(raw);
+      if (e164.length < 10) { showMsg("That doesn't look like a valid phone number.", "err"); return; }
+
+      const btn = $("verifyBtn");
+      btn.disabled = true; btn.textContent = "Verifying…";
+
+      try {
+        // Check if account already exists in officials accounts
+        const existing = await db.collection(OFFICIALS_ACCOUNTS)
+          .where("phoneDigits", "==", e164).limit(1).get();
+        if (!existing.empty) {
+          showMsg("This number already has an account. Please sign in instead.", "err");
+          return;
+        }
+
+        let snap = await db.collection(OFFICIALS_COORDINATORS)
+          .where("phoneDigits", "==", e164).limit(1).get();
+        if (snap.empty) {
+          snap = await db.collection(OFFICIALS_COORDINATORS)
+            .where("whatsappNumber", "==", raw).limit(1).get();
+        }
+        if (snap.empty) {
+          showMsg("❌ This number is not on the officials coordinator list. Ask the admin to appoint you first.", "err");
+          return;
+        }
+
+        const doc = snap.docs[0];
+        verifiedDoc = { id: doc.id, ...doc.data() };
+
+        if (verifiedDoc.claimed === true) {
+          showMsg("This appointment has already been claimed. Please sign in.", "err");
+          return;
+        }
+
+        $("foundName").textContent =
+          (verifiedDoc.name || "Officials Coordinator") +
+          (verifiedDoc.jobTitle ? " · " + verifiedDoc.jobTitle : "");
+        $("foundBadge").classList.add("show");
+
+        $("signupStep1").style.display = "none";
+        $("signupStep2").classList.add("show");
+        showMsg("✅ Appointment verified. Enter your email and set a password.", "ok");
+      } catch (err) {
+        console.error("Verify error:", err);
+        showMsg("Verification failed: " + err.message, "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "🔍 Verify my appointment";
+      }
+    });
+
+    // ================= SIGNUP — create =================
+    $("createBtn").addEventListener("click", async () => {
+      hideMsg();
+      if (!verifiedDoc) { showMsg("Please verify your number first.", "err"); return; }
+
+      const email = $("signupEmail").value.trim();
+      const pwd = $("signupPassword").value;
+      const pwd2 = $("signupConfirm").value;
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showMsg("Please enter a valid email address.", "err"); return;
+      }
+      if (pwd.length < 6) { showMsg("Password must be at least 6 characters.", "err"); return; }
+      if (pwd !== pwd2)   { showMsg("Passwords do not match.", "err"); return; }
+
+      const btn = $("createBtn");
+      btn.disabled = true; btn.textContent = "Creating…";
+
+      const phoneE164 = toE164Digits(verifiedDoc.whatsappNumber || $("signupPhone").value);
+
+      try {
+        // 1) Create the Firebase Auth user with the REAL email
+        const cred = await auth.createUserWithEmailAndPassword(email, pwd);
+        const user = cred.user;
+
+        // 2) Send verification email
+        try {
+          await user.sendEmailVerification();
+        } catch (e) {
+          console.warn("Verification email could not be sent:", e);
+        }
+
+        // 3) Save mapping in officials accounts
+        await db.collection(OFFICIALS_ACCOUNTS).doc(user.uid).set({
+          uid: user.uid,
+          coordinatorId: verifiedDoc.id,
+          name: verifiedDoc.name || "",
+          whatsappNumber: verifiedDoc.whatsappNumber || "",
+          phoneDigits: phoneE164,
+          jobTitle: verifiedDoc.jobTitle || "",
+          email: email,
+          hasRealEmail: true,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        // 4) Mark appointment as claimed
+        await db.collection(OFFICIALS_COORDINATORS).doc(verifiedDoc.id).set({
+          claimed: true,
+          claimedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          claimedUid: user.uid
+        }, { merge: true });
+
+        showMsg("✅ Account created! Check your email for a verification link.", "ok");
+        setTimeout(() => {
+          window.location.replace("GOMSportsRegistrationOfficer.html");
+        }, 1800);
+      } catch (err) {
+        console.error("Signup error:", err);
+        let m = err.message || "Signup failed.";
+        if (err.code === "auth/email-already-in-use") m = "That email is already registered. Try signing in or use another email.";
+        if (err.code === "auth/weak-password") m = "Password is too weak.";
+        if (err.code === "auth/invalid-email") m = "Invalid email format.";
+        showMsg(m, "err");
+        btn.disabled = false; btn.textContent = "✅ Create Account";
+      }
+    });
+
+    // ================= LOGIN =================
+    async function resolveEmail(identifier) {
+      const trimmed = identifier.trim();
+      if (trimmed.includes('@')) return trimmed.toLowerCase();
+
+      // Phone lookup in officials accounts
+      const e164 = toE164Digits(trimmed);
+      const snap = await db.collection(OFFICIALS_ACCOUNTS)
+        .where('phoneDigits', '==', e164).limit(1).get();
+      if (snap.empty) throw new Error('No officials account with that phone number.');
+
+      const data = snap.docs[0].data();
+      return normalizeStoredEmail(data.email, e164);
+    }
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideMsg();
+      const identifier = $("loginIdentifier").value.trim();
+      const password = $("loginPassword").value;
+      const remember = $("rememberMe").checked;
+
+      const btn = $("loginBtn");
+      btn.disabled = true; btn.textContent = "Signing in...";
+
+      try {
+        const email = await resolveEmail(identifier);
+        const persistence = remember
+          ? firebase.auth.Auth.Persistence.LOCAL
+          : firebase.auth.Auth.Persistence.SESSION;
+        await auth.setPersistence(persistence);
+        await auth.signInWithEmailAndPassword(email, password);
+      } catch (err) {
+        console.error("Login error:", err);
+        let msg = "Login failed.";
+        const code = err.code || '';
+        if (code === "auth/invalid-email") msg = "Invalid identifier.";
+        else if (code === "auth/user-not-found") msg = "No account found. If you just signed up, try signing in with your email instead.";
+        else if (code === "auth/wrong-password") msg = "Incorrect password.";
+        else if (code === "auth/invalid-credential") msg = "Incorrect phone/email or password.";
+        else if (code === "auth/too-many-requests") msg = "Too many attempts. Try later.";
+        else if (err.message) msg = err.message;
+        showMsg(msg, "err");
+        btn.disabled = false; btn.textContent = "Sign In";
+      }
+    });
+
+    // ================= FORGOT PASSWORD =================
+    $("forgotLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      $("resetEmail").value = "";
+      $("forgotOverlay").classList.add("active");
+      setTimeout(() => $("resetEmail").focus(), 100);
+    });
+    $("forgotCancel").addEventListener("click", () => { $("forgotOverlay").classList.remove("active"); });
+    $("forgotOverlay").addEventListener("click", (e) => { if (e.target === $("forgotOverlay")) $("forgotOverlay").classList.remove("active"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("forgotOverlay").classList.remove("active"); });
+
+    $("forgotSend").addEventListener("click", async () => {
+      const email = $("resetEmail").value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg("Please enter a valid email.", "err"); return; }
+      const btn = $("forgotSend");
+      btn.disabled = true; btn.textContent = "Sending…";
+      try {
+        await auth.sendPasswordResetEmail(email);
+        $("forgotOverlay").classList.remove("active");
+        showMsg("📧 Password reset email sent. Check your inbox (and spam folder).", "ok");
+      } catch (err) {
+        console.error("Reset error:", err);
+        let m = "Could not send reset email.";
+        if (err.code === "auth/user-not-found") m = "No account with that email.";
+        if (err.code === "auth/invalid-email") m = "Invalid email address.";
+        showMsg(m, "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "Send Reset";
+      }
+    });
+  </script>
+</body>
+</html>

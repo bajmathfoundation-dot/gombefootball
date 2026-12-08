@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>GOMSports · Head Registrar</title>
+   <title>GOMSports · Registration Officer</title>
     <style>
         * {
             margin: 0;
@@ -221,9 +221,10 @@
             <span class="role-badge">⚡ tap a card to register</span>
         </div>
 
-        <!-- Auth bar -->
-        <div class="auth-bar">
-            <span class="email" id="userEmail">Loading...</span>
+              <!-- Top nav: home + logout -->
+        <div class="auth-bar" style="gap:8px;">
+            <a href="RegistrationHome.html" style="background:rgba(90,176,212,0.35);color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:0.78rem;white-space:nowrap;border:1px solid rgba(255,255,255,0.2);">← Home</a>
+            <span class="email" id="userEmail" style="flex:1;min-width:0;text-align:center;">Loading...</span>
             <button id="logoutBtn">Logout</button>
         </div>
 

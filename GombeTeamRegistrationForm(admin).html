@@ -95,17 +95,21 @@
     </script>
 </head>
 <body>
-<!-- Auth guard + Back to Dashboard bar -->
-<div style="position:sticky;top:0;z-index:200;background:#014421;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);font-family:Arial,sans-serif;">
-  <a href="GOMSportsRegistrationOfficer.html"
-     style="color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:20px;font-size:0.9em;">
-    ← Dashboard
+<!-- Auth guard + Top nav bar -->
+<div style="position:sticky;top:0;z-index:200;background:#014421;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);font-family:Arial,sans-serif;gap:8px;">
+  <a href="RegistrationHome.html"
+     style="color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:20px;font-size:0.9em;white-space:nowrap;">
+    ← Home
   </a>
-  <span style="font-size:0.8em;opacity:0.9;">👤 Registration Officer</span>
+  <a href="GOMSportsRegistrationOfficer.html"
+     style="color:#fff;text-decoration:none;font-weight:600;background:rgba(90,176,212,0.35);padding:6px 12px;border-radius:20px;font-size:0.8em;white-space:nowrap;">
+    🏠 Reg. Officer
+  </a>
   <button id="pageLogoutBtn"
-          style="background:rgba(220,53,69,0.9);color:#fff;border:none;padding:6px 14px;border-radius:20px;font-weight:700;cursor:pointer;font-size:0.85em;">
+          style="background:rgba(220,53,69,0.9);color:#fff;border:none;padding:6px 14px;border-radius:20px;font-weight:700;cursor:pointer;font-size:0.85em;white-space:nowrap;">
     Logout
   </button>
+</div>
 </div>
     <div class="container">
         <header>
@@ -500,7 +504,7 @@
 
       auth.onAuthStateChanged(user => {
         if (!user) {
-          window.location.replace("login.html");
+          window.location.replace("HeadRegistrarLogin.html");
         }
       });
 
