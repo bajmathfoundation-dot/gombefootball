@@ -689,6 +689,24 @@
       transform: translateY(-2px);
     }
     
+    /* NEW — clickable legend item styling for GSFDF Tables */
+    .legend-item.clickable {
+      cursor: pointer;
+      border: 1px dashed transparent;
+      transition: all 0.25s ease;
+    }
+    
+    .legend-item.clickable:hover {
+      border-color: var(--primary);
+      background: rgba(1, 68, 33, 0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(1, 68, 33, 0.15);
+    }
+    
+    .legend-item.clickable:active {
+      transform: translateY(0);
+    }
+    
     .legend-color {
       width: 20px;
       height: 20px;
@@ -1003,9 +1021,10 @@
       <h2 class="section-title"><i class="fas fa-trophy"></i> League Standings</h2>
       <div class="standings-container">
         <div class="qualification-legend">
-          <div class="legend-item" id="champions-league-btn">
+          <div class="legend-item clickable" id="gsfdf-tables-btn" title="Open GSFDF Group Stage Tables">
             <div class="legend-color champions-color"></div>
-            <span>Champions League</span>
+            <span><i class="fas fa-table"></i> GSFDF Tables</span>
+            <i class="fas fa-arrow-up-right-from-square" style="margin-left: 6px; font-size: 0.75rem; opacity: 0.7;"></i>
           </div>
           <div class="legend-item" id="warriors-cup-btn">
             <div class="legend-color warriors-color"></div>
@@ -1089,6 +1108,7 @@
     let currentSeason = '';
     let currentTeamTier = '';
     let currentTeamZone = '';
+    let currentTeamGroup = '';    // ← NEW: cached group letter for GSFDF tables
     let teamColors = {
       home: '#014421',
       away: '#ffffff',
@@ -1135,16 +1155,29 @@
         await Promise.all([loadSquad(), loadFixtures()]);
         updateSEO();
         
+        // Resolve this team's group from the saved draw (for GSFDF Tables button)
+        await resolveTeamGroup();
+
         // Event listeners for qualification zone buttons
-        document.getElementById('champions-league-btn').addEventListener('click', () => {
-          highlightQualificationZone('champions-league');
-        });
-        document.getElementById('warriors-cup-btn').addEventListener('click', () => {
-          highlightQualificationZone('warriors-cup');
-        });
-        document.getElementById('relegation-btn').addEventListener('click', () => {
-          highlightQualificationZone('relegated');
-        });
+        const gsfdfBtn = document.getElementById('gsfdf-tables-btn');
+        if (gsfdfBtn) {
+          gsfdfBtn.addEventListener('click', openGsfdfTablesForTeam);
+        }
+
+        const warriorsBtn = document.getElementById('warriors-cup-btn');
+        if (warriorsBtn) {
+          warriorsBtn.addEventListener('click', () => {
+            highlightQualificationZone('warriors-cup');
+          });
+        }
+
+        const relegationBtn = document.getElementById('relegation-btn');
+        if (relegationBtn) {
+          relegationBtn.addEventListener('click', () => {
+            highlightQualificationZone('relegated');
+          });
+        }
+
       } catch (error) {
         console.error("Initialization error:", error);
         showError("Failed to load team data. Please try again later.");
@@ -1651,6 +1684,69 @@
           row.style.boxShadow = 'none';
         });
       }, 3000);
+    }
+
+    // ============================================================
+    // NEW — Resolve the team's group from the saved draw (cache it)
+    // ============================================================
+    async function resolveTeamGroup() {
+      try {
+        const snap = await db
+          .collection('GombeChampionsCup')
+          .doc('Groupstage')
+          .collection('Groups')
+          .get();
+
+        for (const doc of snap.docs) {
+          const data = doc.data() || {};
+          const teams = Array.isArray(data.teams) ? data.teams : [];
+          const found = teams.some(t => {
+            if (!t) return false;
+            if (t.id && t.id === teamId) return true;
+            const tn = String(t.name || '').toLowerCase().trim();
+            const cn = String(currentTeamName || '').toLowerCase().trim();
+            return tn && cn && tn === cn;
+          });
+          if (found) {
+            currentTeamGroup = data.groupId || doc.id.replace('Group', '');
+            return currentTeamGroup;
+          }
+        }
+      } catch (err) {
+        console.warn('[GSFDF] Could not resolve team group:', err.message);
+      }
+      return null;
+    }
+
+    // ============================================================
+    // NEW — Open GSFDF Group Stage Tables, focused on this team's group
+    // ============================================================
+    async function openGsfdfTablesForTeam(event) {
+      if (event) event.preventDefault();
+
+      const btn = document.getElementById('gsfdf-tables-btn');
+      const originalHTML = btn.innerHTML;
+
+      // Show spinner while resolving (if not already cached)
+      if (!currentTeamGroup) {
+        btn.innerHTML = `<div class="legend-color champions-color"></div>
+                         <span><i class="fas fa-spinner fa-spin"></i> Opening…</span>`;
+        btn.style.pointerEvents = 'none';
+        await resolveTeamGroup();
+      }
+
+      // Build URL with ?group=X (and ?teamId for safety)
+      const baseUrl = 'GSFDFGroupStageTables.html';
+      const params = new URLSearchParams();
+      if (currentTeamGroup) params.set('group', currentTeamGroup);
+      if (teamId) params.set('teamId', teamId);
+      const url = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
+
+      // Restore button (in case navigation is slow on slow connections)
+      btn.innerHTML = originalHTML;
+      btn.style.pointerEvents = '';
+
+      window.location.href = url;
     }
     
     // Update SEO meta tags
