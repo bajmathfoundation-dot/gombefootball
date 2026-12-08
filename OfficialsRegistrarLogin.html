@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GOMSports · Officials Coordinator Access</title>
+  <title>GOMSports · Officials Registrar </title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -94,7 +94,7 @@
   <div class="card">
     <div class="logo">⚽</div>
     <h1>GOMSports</h1>
-    <div class="subhead">OFFICIALS COORDINATOR ACCESS</div>
+    <div class="subhead">OFFICIALS REGISTRAR</div>
 
     <div class="tabs">
       <button id="tabLogin" class="active">Sign In</button>
@@ -178,7 +178,20 @@
     // Updated collection names for officials
     const OFFICIALS_COORDINATORS = "officialsCoordinators";
     const OFFICIALS_ACCOUNTS     = "officialsCoordinatorAccounts";
-    
+
+    // ===== ROLES ALLOWED TO USE THE OFFICIALS REGISTRAR PORTAL =====
+    // Adjust this list to match exactly the jobTitle values stored in
+    // officialsCoordinators. Note: "Officals Registrar" uses the spelling
+    // from the admin dropdown — keep it consistent or fix both.
+    const ALLOWED_REGISTRAR_ROLES = [
+      "Registration Officer",
+      "Officals Registrar",
+      "Officials Registrar",   // tolerate corrected spelling too
+      "Approval Officer",
+      "Head Registrar",
+      "Data Entry Officer"
+    ];
+
     const $ = (id) => document.getElementById(id);
     const msgEl = $("msg");
 
@@ -211,6 +224,16 @@
       }
       if (!e) return syntheticEmail(phoneDigitsE164);
       return e.toLowerCase();
+    }
+
+    function roleIsAllowed(jobTitle) {
+      const role = String(jobTitle || '').trim();
+      if (!role) return false;
+      // Exact match against the allowed list
+      if (ALLOWED_REGISTRAR_ROLES.includes(role)) return true;
+      // Tolerate the common "Officals" typo
+      const normalized = role.replace(/officals/i, "Officials");
+      return ALLOWED_REGISTRAR_ROLES.some(r => r.replace(/officals/i, "Officials") === normalized);
     }
 
     // ================= Tabs =================
@@ -273,6 +296,24 @@
         const doc = snap.docs[0];
         verifiedDoc = { id: doc.id, ...doc.data() };
 
+        // 🔒 ROLE GATE — only registrar-type roles may proceed
+        if (!roleIsAllowed(verifiedDoc.jobTitle)) {
+          showMsg(
+            `❌ Your appointment role ("${verifiedDoc.jobTitle || 'none'}") is not authorised for the Officials Registrar portal. ` +
+            `Only Registration / Approval / Head Registrar / Data Entry roles can sign up here.`,
+            "err"
+          );
+          verifiedDoc = null;
+          return;
+        }
+
+        // 🔒 BLOCK GATE — respect the admin's "Blocked" flag
+        if (verifiedDoc.blocked === true) {
+          showMsg("🚫 This appointment has been blocked by the admin. Contact GOMSPORTS.", "err");
+          verifiedDoc = null;
+          return;
+        }
+
         if (verifiedDoc.claimed === true) {
           showMsg("This appointment has already been claimed. Please sign in.", "err");
           return;
@@ -298,6 +339,14 @@
     $("createBtn").addEventListener("click", async () => {
       hideMsg();
       if (!verifiedDoc) { showMsg("Please verify your number first.", "err"); return; }
+
+      // Re-check role + block just before creating (defence in depth)
+      if (!roleIsAllowed(verifiedDoc.jobTitle)) {
+        showMsg("❌ Your role is not authorised for this portal.", "err"); return;
+      }
+      if (verifiedDoc.blocked === true) {
+        showMsg("🚫 This appointment has been blocked by the admin.", "err"); return;
+      }
 
       const email = $("signupEmail").value.trim();
       const pwd = $("signupPassword").value;
@@ -376,6 +425,47 @@
       return normalizeStoredEmail(data.email, e164);
     }
 
+    // Verifies the signed-in user's role against the live appointment record
+    // and against the account record. Signs them out and throws if invalid.
+    async function enforceRegistrarAccess(user) {
+      let acct = null;
+      try {
+        const acctSnap = await db.collection(OFFICIALS_ACCOUNTS).doc(user.uid).get();
+        if (acctSnap.exists) acct = acctSnap.data();
+      } catch (e) {
+        console.warn("Could not load account record:", e);
+      }
+
+      let coord = null;
+      if (acct && acct.coordinatorId) {
+        try {
+          const coordSnap = await db.collection(OFFICIALS_COORDINATORS).doc(acct.coordinatorId).get();
+          if (coordSnap.exists) coord = coordSnap.data();
+        } catch (e) {
+          console.warn("Could not load coordinator record:", e);
+        }
+      }
+
+      // If neither record exists, we cannot verify — deny.
+      if (!acct && !coord) {
+        await auth.signOut();
+        throw new Error("No officials appointment found for this account. Contact GOMSPORTS.");
+      }
+
+      // Blocked check (live appointment takes precedence)
+      if (coord && coord.blocked === true) {
+        await auth.signOut();
+        throw new Error("Your appointment has been blocked. Contact GOMSPORTS.");
+      }
+
+      // Role check — prefer the live appointment role, fall back to account snapshot
+      const liveRole = coord && coord.jobTitle ? coord.jobTitle : (acct && acct.jobTitle ? acct.jobTitle : "");
+      if (!roleIsAllowed(liveRole)) {
+        await auth.signOut();
+        throw new Error(`Role "${liveRole || 'none'}" is not authorised for the Officials Registrar portal.`);
+      }
+    }
+
     $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       hideMsg();
@@ -392,7 +482,11 @@
           ? firebase.auth.Auth.Persistence.LOCAL
           : firebase.auth.Auth.Persistence.SESSION;
         await auth.setPersistence(persistence);
-        await auth.signInWithEmailAndPassword(email, password);
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+
+        // 🔒 Enforce registrar-only access after auth, before redirect
+        await enforceRegistrarAccess(cred.user);
+        // onAuthStateChanged will handle the redirect
       } catch (err) {
         console.error("Login error:", err);
         let msg = "Login failed.";

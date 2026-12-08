@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GOMSports · Coordinator Access</title>
+  <title>GOMSports · Registration Officer Access</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -94,7 +94,7 @@
   <div class="card">
     <div class="logo">⚽</div>
     <h1>GOMSports</h1>
-    <div class="subhead">COORDINATOR ACCESS</div>
+    <div class="subhead">REGISTRATION OFFICER ACCESS</div>
 
     <div class="tabs">
       <button id="tabLogin" class="active">Sign In</button>
@@ -117,7 +117,7 @@
         <button type="submit" class="primary" id="loginBtn">Sign In</button>
       </form>
       <p class="note">
-        Only coordinators appointed by the GOMSPORTS can sign in.<br/>
+        Only <strong>Registration Officers</strong> appointed by GOMSPORTS can sign in.<br/>
         New coordinator? <a href="#" id="switchToSignup">Create an account →</a>
       </p>
     </div>
@@ -129,7 +129,7 @@
         <input type="tel" id="signupPhone" placeholder="080XXXXXXXX" autocomplete="tel" />
         <button type="button" class="primary" id="verifyBtn">🔍 Verify my appointment</button>
         <p class="note">
-          Only numbers appointed by the GOMSPORTS admin can sign up.<br/>
+          Only numbers appointed as <strong>Registration Officer</strong> by the GOMSPORTS admin can sign up.<br/>
           Already have an account? <a href="#" id="switchToLogin1">Sign in →</a>
         </p>
       </div>
@@ -146,7 +146,6 @@
         <label for="signupConfirm">Confirm Password</label>
         <input type="password" id="signupConfirm" placeholder="Re-enter password" autocomplete="new-password" />
         <button type="button" class="primary" id="createBtn">✅ Create Account</button>
-        <!-- Change number REMOVED as requested -->
       </div>
     </div>
   </div>
@@ -178,6 +177,10 @@
 
     const COORDINATORS = "registrationCoordinators";
     const ACCOUNTS     = "coordinatorAccounts";
+
+    // ===== ONLY Registration Officer may use this portal =====
+    const ALLOWED_ROLES = ["Registration Officer"];
+
     const $ = (id) => document.getElementById(id);
     const msgEl = $("msg");
 
@@ -199,12 +202,10 @@
       return d;
     }
 
-    // ✅ FIXED: Always produce a valid-looking synthetic email
     function syntheticEmail(phoneDigitsE164) {
       return `${phoneDigitsE164}@coordinator.gomsports.local`;
     }
 
-    // ✅ FIXED: Repair legacy bad data on the fly
     function normalizeStoredEmail(storedEmail, phoneDigitsE164) {
       const e = String(storedEmail || '').trim();
       if (e && !e.includes('@')) {
@@ -212,6 +213,11 @@
       }
       if (!e) return syntheticEmail(phoneDigitsE164);
       return e.toLowerCase();
+    }
+
+    function roleIsAllowed(jobTitle) {
+      const role = String(jobTitle || '').trim();
+      return ALLOWED_ROLES.includes(role);
     }
 
     // ================= Tabs =================
@@ -274,13 +280,31 @@
         const doc = snap.docs[0];
         verifiedDoc = { id: doc.id, ...doc.data() };
 
+        // 🔒 ROLE GATE — Registration Officer only
+        if (!roleIsAllowed(verifiedDoc.jobTitle)) {
+          showMsg(
+            `❌ Your appointment role ("${verifiedDoc.jobTitle || 'none'}") is not authorised here. ` +
+            `Only Registration Officers can sign up on this page.`,
+            "err"
+          );
+          verifiedDoc = null;
+          return;
+        }
+
+        // 🔒 BLOCK GATE
+        if (verifiedDoc.blocked === true) {
+          showMsg("🚫 This appointment has been blocked by the admin. Contact GOMSPORTS.", "err");
+          verifiedDoc = null;
+          return;
+        }
+
         if (verifiedDoc.claimed === true) {
           showMsg("This appointment has already been claimed. Please sign in.", "err");
           return;
         }
 
         $("foundName").textContent =
-          (verifiedDoc.name || "Coordinator") +
+          (verifiedDoc.name || "Registration Officer") +
           (verifiedDoc.jobTitle ? " · " + verifiedDoc.jobTitle : "");
         $("foundBadge").classList.add("show");
 
@@ -295,10 +319,18 @@
       }
     });
 
-    // ================= SIGNUP — create (Email now required) =================
+    // ================= SIGNUP — create =================
     $("createBtn").addEventListener("click", async () => {
       hideMsg();
       if (!verifiedDoc) { showMsg("Please verify your number first.", "err"); return; }
+
+      // Defence in depth: re-check role + block right before creating
+      if (!roleIsAllowed(verifiedDoc.jobTitle)) {
+        showMsg("❌ Only Registration Officers can create an account here.", "err"); return;
+      }
+      if (verifiedDoc.blocked === true) {
+        showMsg("🚫 This appointment has been blocked by the admin.", "err"); return;
+      }
 
       const email = $("signupEmail").value.trim();
       const pwd = $("signupPassword").value;
@@ -320,7 +352,7 @@
         const cred = await auth.createUserWithEmailAndPassword(email, pwd);
         const user = cred.user;
 
-        // 2) Send verification email (improves deliverability)
+        // 2) Send verification email
         try {
           await user.sendEmailVerification();
         } catch (e) {
@@ -335,7 +367,7 @@
           whatsappNumber: verifiedDoc.whatsappNumber || "",
           phoneDigits: phoneE164,
           jobTitle: verifiedDoc.jobTitle || "",
-          email: email,               // real email now
+          email: email,
           hasRealEmail: true,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -367,7 +399,6 @@
       const trimmed = identifier.trim();
       if (trimmed.includes('@')) return trimmed.toLowerCase();
 
-      // Phone lookup
       const e164 = toE164Digits(trimmed);
       const snap = await db.collection(ACCOUNTS)
         .where('phoneDigits', '==', e164).limit(1).get();
@@ -375,6 +406,43 @@
 
       const data = snap.docs[0].data();
       return normalizeStoredEmail(data.email, e164);
+    }
+
+    // Verifies the signed-in user is a live, unblocked Registration Officer.
+    // Signs them out and throws if not.
+    async function enforceRegistrationOfficerAccess(user) {
+      let acct = null, coord = null;
+
+      try {
+        const a = await db.collection(ACCOUNTS).doc(user.uid).get();
+        if (a.exists) acct = a.data();
+      } catch (e) { console.warn("Account lookup failed:", e); }
+
+      if (acct && acct.coordinatorId) {
+        try {
+          const c = await db.collection(COORDINATORS).doc(acct.coordinatorId).get();
+          if (c.exists) coord = c.data();
+        } catch (e) { console.warn("Coordinator lookup failed:", e); }
+      }
+
+      if (!acct && !coord) {
+        await auth.signOut();
+        throw new Error("No coordinator appointment found for this account.");
+      }
+
+      if (coord && coord.blocked === true) {
+        await auth.signOut();
+        throw new Error("Your appointment has been blocked. Contact GOMSPORTS.");
+      }
+
+      const liveRole = (coord && coord.jobTitle) || (acct && acct.jobTitle) || "";
+      if (!roleIsAllowed(liveRole)) {
+        await auth.signOut();
+        throw new Error(
+          `Role "${liveRole || 'none'}" is not authorised here. ` +
+          `Only Registration Officers can sign in.`
+        );
+      }
     }
 
     $("loginForm").addEventListener("submit", async (e) => {
@@ -393,7 +461,11 @@
           ? firebase.auth.Auth.Persistence.LOCAL
           : firebase.auth.Auth.Persistence.SESSION;
         await auth.setPersistence(persistence);
-        await auth.signInWithEmailAndPassword(email, password);
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+
+        // 🔒 Enforce Registration-Officer-only access before redirect
+        await enforceRegistrationOfficerAccess(cred.user);
+        // onAuthStateChanged handles the redirect
       } catch (err) {
         console.error("Login error:", err);
         let msg = "Login failed.";
