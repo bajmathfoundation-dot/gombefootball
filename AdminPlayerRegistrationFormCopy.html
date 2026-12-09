@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <title>Gombe Football Team Player Registration</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <style>
     * {
       margin: 0;
@@ -140,13 +141,9 @@
       letter-spacing: 0.5px;
     }
 
-    form label::after {
+    form label.required::after {
       content: ' *';
       color: #dc3545;
-    }
-
-    form label:has(+ input[type="file"])::after {
-      content: '';
     }
 
     form input,
@@ -170,6 +167,13 @@
       outline: none;
       background: #fff;
       box-shadow: 0 0 0 4px rgba(1, 68, 33, 0.1);
+    }
+
+    form input:disabled,
+    form select:disabled {
+      background: #e9ecef;
+      cursor: not-allowed;
+      opacity: 0.7;
     }
 
     form input::placeholder {
@@ -269,7 +273,6 @@
       display: block;
     }
 
-    /* Upload Progress */
     .upload-progress {
       display: none;
       margin-top: 10px;
@@ -395,8 +398,27 @@
       border: 2px solid #bee5eb;
     }
 
+    .status-warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 2px solid #ffeeba;
+    }
+
     .verification-status.hidden {
       display: none !important;
+    }
+
+    /* Grid for Team Details */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* Registered Team Display */
@@ -420,7 +442,8 @@
     }
 
     /* Registration Section Header */
-    #registrationSection h2 {
+    #registrationSection h2,
+    #teamDetailsSection h2 {
       color: #014421;
       font-size: 1.8em;
       margin-bottom: 10px;
@@ -527,58 +550,6 @@
       color: #014421;
     }
 
-    .modal .psn-box {
-      background: #014421;
-      color: white;
-      padding: 15px;
-      border-radius: 10px;
-      text-align: center;
-      font-size: 1.5em;
-      font-weight: 800;
-      letter-spacing: 2px;
-      margin: 15px 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 15px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .modal .psn-box:hover {
-      background: #02743a;
-      transform: scale(1.02);
-    }
-
-    .modal .psn-box .copy-btn {
-      background: rgba(255, 255, 255, 0.2);
-      border: none;
-      color: white;
-      padding: 5px 15px;
-      border-radius: 8px;
-      font-size: 0.5em;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      width: auto;
-      text-transform: none;
-      box-shadow: none;
-    }
-
-    .modal .psn-box .copy-btn:hover {
-      background: rgba(255, 255, 255, 0.3);
-      transform: scale(1.05);
-      box-shadow: none;
-    }
-
-    .modal .copy-feedback {
-      text-align: center;
-      font-size: 0.9em;
-      color: #28a745;
-      font-weight: 600;
-      margin-top: 5px;
-      min-height: 25px;
-    }
-
     .modal .btn-close {
       background: linear-gradient(135deg, #014421, #02743a);
       color: white;
@@ -601,16 +572,6 @@
       box-shadow: 0 5px 20px rgba(1, 68, 33, 0.3);
     }
 
-    .modal .warning {
-      background: #fff3cd;
-      border: 2px solid #ffc107;
-      padding: 12px;
-      border-radius: 10px;
-      color: #856404;
-      font-size: 0.9em;
-      margin: 10px 0;
-    }
-
     /* Responsive */
     @media (max-width: 640px) {
       header {
@@ -623,7 +584,8 @@
       }
 
       .verification-section h2,
-      #registrationSection h2 {
+      #registrationSection h2,
+      #teamDetailsSection h2 {
         font-size: 1.4em;
       }
 
@@ -634,15 +596,9 @@
       .modal {
         padding: 25px 20px;
       }
-
-      .modal .psn-box {
-        font-size: 1.2em;
-        flex-direction: column;
-        gap: 10px;
-      }
     }
 
-    /* Loading Spinner for verification */
+    /* Loading Spinner */
     .spinner {
       display: inline-block;
       width: 20px;
@@ -729,10 +685,6 @@
         <p><span class="label">Image</span> <span class="value" id="modalImageStatus">✅ Uploaded</span></p>
       </div>
 
-      <!-- PSN display, warning, and copy button intentionally hidden -->
-      <span id="modalPSN" style="display:none;"></span>
-      <span id="copyFeedback" style="display:none;"></span>
-
       <button class="btn-close" id="closeModalBtn">Continue Registering</button>
     </div>
   </div>
@@ -749,12 +701,90 @@
       
       <div id="verificationStatus" class="verification-status hidden"></div>
       
-      <label for="teamCollectionId">Team Collection ID</label>
+      <label for="teamCollectionId" class="required">Team Collection ID</label>
       <input type="text" id="teamCollectionId" placeholder="e.g., GT-team-a-010" required />
       
       <button type="button" id="verifyTeamBtn">
         <span id="verifyBtnText">🔍 Verify Team</span>
       </button>
+    </div>
+
+    <!-- Team Details Form (Appears if Auto-Approved and missing details) -->
+    <div id="teamDetailsSection" class="card hidden">
+      <h2>📝 Complete Team Details</h2>
+      <p style="color: #555; margin-bottom: 20px;">Your team is approved, but we need a few more details before you register players.</p>
+      
+      <form id="teamDetailsForm">
+        <div class="form-grid">
+          <div>
+            <label for="detailNickname">Team Nickname / Alias</label>
+            <input type="text" id="detailNickname" placeholder="e.g., The Eagles" />
+          </div>
+          <div>
+            <label for="detailYear" class="required">Year Founded</label>
+            <input type="number" id="detailYear" min="1900" max="2025" placeholder="e.g., 1995" required />
+          </div>
+          <div>
+            <label for="detailColors">Team Colors</label>
+            <input type="text" id="detailColors" placeholder="e.g., Green & White" />
+          </div>
+          <div>
+            <label for="detailHomeKit">Home Kit Color</label>
+            <input type="text" id="detailHomeKit" placeholder="Primary kit color" />
+          </div>
+          <div>
+            <label for="detailAwayKit">Away Kit Color</label>
+            <input type="text" id="detailAwayKit" placeholder="Secondary kit color" />
+          </div>
+          <div>
+            <label for="detailPhone" class="required">Manager Phone</label>
+            <input type="text" id="detailPhone" placeholder="e.g., 080XXXXXXXX" required />
+          </div>
+          <div>
+            <label for="detailLGA" class="required">Local Government Area (LGA)</label>
+            <select id="detailLGA" required>
+              <option value="">-- Select LGA --</option>
+              <option value="Akko">Akko</option>
+              <option value="Balanga">Balanga</option>
+              <option value="Billiri">Billiri</option>
+              <option value="Dukku">Dukku</option>
+              <option value="Funakaye">Funakaye</option>
+              <option value="Gombe">Gombe</option>
+              <option value="Kaltungo">Kaltungo</option>
+              <option value="Kwami">Kwami</option>
+              <option value="Nafada">Nafada</option>
+              <option value="Shongom">Shongom</option>
+              <option value="YamaltuDeba">Yamaltu/Deba</option>
+            </select>
+          </div>
+          <div>
+            <label for="detailWard" class="required">Ward</label>
+            <select id="detailWard" required>
+              <option value="">-- Select Ward --</option>
+            </select>
+          </div>
+          <div>
+            <label for="detailLocation">Team Location / Address</label>
+            <input type="text" id="detailLocation" placeholder="Full address or landmark" />
+          </div>
+          <div>
+            <label for="detailZone">Zone (Auto-assigned)</label>
+            <input type="text" id="detailZone" readonly value="Select LGA first" />
+          </div>
+          <div>
+            <label for="detailDeclarant" class="required">Declarant Full Name</label>
+            <input type="text" id="detailDeclarant" placeholder="Declarant full name" required />
+          </div>
+          <div>
+            <label for="detailDeclarantDate" class="required">Declaration Date</label>
+            <input type="date" id="detailDeclarantDate" required />
+          </div>
+        </div>
+
+        <button type="submit" id="saveDetailsBtn" style="margin-top: 20px;">
+          💾 Save Team Details & Continue
+        </button>
+      </form>
     </div>
 
     <!-- Player Registration Form (initially hidden) -->
@@ -776,10 +806,10 @@
       </div>
 
       <form id="playerForm">
-        <label for="name">Player Name</label>
+        <label for="name" class="required">Player Name</label>
         <input type="text" id="name" placeholder="Enter full name" required />
 
-        <label for="LGAs">Local Government Area</label>
+        <label for="LGAs" class="required">Local Government Area</label>
         <select id="LGAs" required>
           <option value="">-- Select LGA --</option>
           <option>Akko</option><option>Balanga</option><option>Billiri</option><option>Dukku</option>
@@ -787,7 +817,7 @@
           <option>Nafada</option><option>Shongom</option><option>Yamaltu/Deba</option>
         </select>
 
-        <label for="position">Position</label>
+        <label for="position" class="required">Position</label>
         <select id="position" required>
           <option value="">-- Select Position --</option>
           <option>Goalkeeper</option><option>Right Back (RB)</option><option>Left Back (LB)</option>
@@ -799,7 +829,7 @@
           <option>Second Striker (SS)</option><option>Right Winger (RW)</option><option>Left Winger (LW)</option>
         </select>
 
-        <label for="DOB">Date of Birth</label>
+        <label for="DOB" class="required">Date of Birth</label>
         <input type="date" id="DOB" required />
 
         <!-- Team Name - auto-filled from verification -->
@@ -810,7 +840,7 @@
           📋 Registering for: <span id="registeredTeamDisplay">Not verified</span>
         </div>
 
-        <label for="jerseyNumber">Jersey Number</label>
+        <label for="jerseyNumber" class="required">Jersey Number</label>
         <select id="jerseyNumber" required>
           <option value="">-- Select a team first --</option>
         </select>
@@ -860,6 +890,7 @@
     const verifyBtnText = document.getElementById('verifyBtnText');
     const verificationStatus = document.getElementById('verificationStatus');
     const registrationSection = document.getElementById('registrationSection');
+    const teamDetailsSection = document.getElementById('teamDetailsSection');
     const teamInfoDisplay = document.getElementById('teamInfoDisplay');
     const registeredTeamDisplay = document.getElementById('registeredTeamDisplay');
     const jerseyDropdown = document.getElementById('jerseyNumber');
@@ -884,8 +915,6 @@
     const modalJerseyNumber = document.getElementById('modalJerseyNumber');
     const modalPosition = document.getElementById('modalPosition');
     const modalImageStatus = document.getElementById('modalImageStatus');
-    const modalPSN = document.getElementById('modalPSN');
-    const copyFeedback = document.getElementById('copyFeedback');
     const closeModalBtn = document.getElementById('closeModalBtn');
     const toast = document.getElementById('toast');
 
@@ -896,10 +925,65 @@
     const displayLocation = document.getElementById('displayLocation');
     const displayCollectionId = document.getElementById('displayCollectionId');
 
+    // Team Details Form Elements
+    const teamDetailsForm = document.getElementById('teamDetailsForm');
+    const detailNickname = document.getElementById('detailNickname');
+    const detailYear = document.getElementById('detailYear');
+    const detailColors = document.getElementById('detailColors');
+    const detailHomeKit = document.getElementById('detailHomeKit');
+    const detailAwayKit = document.getElementById('detailAwayKit');
+    const detailPhone = document.getElementById('detailPhone');
+    const detailLGA = document.getElementById('detailLGA');
+    const detailWard = document.getElementById('detailWard');
+    const detailLocation = document.getElementById('detailLocation');
+    const detailZone = document.getElementById('detailZone');
+    const detailDeclarant = document.getElementById('detailDeclarant');
+    const detailDeclarantDate = document.getElementById('detailDeclarantDate');
+    const saveDetailsBtn = document.getElementById('saveDetailsBtn');
+
     let currentTeamData = null;
     let currentPlayerCount = 0;
     let uploadedImageUrl = null;
     let isUploading = false;
+
+    // Wards Data for Dynamic Dropdown
+    const wardsData = {
+      Akko: ["Akko", "Garko", "Kalshingi", "Kashere", "Kumo Central", "Kumo East", "Kumo North", "Kumo West", "Pindiga", "Tumu", "Tukulma"],
+      Balanga: ["Bambam", "Bangu", "Dadiya", "Gelengu/Balanga", "Kindiyo", "Kulani Degre", "Mwona", "Nyuwar", "Swa/Ref", "Talasse"],
+      Billiri: ["Baganje North", "Baganje South", "Bare", "Billiri North", "Billiri South", "Kalmai", "Tai", "Tanglang", "Todi", "Tudun Kwaya"],
+      Dukku: ["Gombe Abba", "Hashidu", "Jamari", "Kunde", "Lafiya", "Malala", "Waziri North", "Waziri South Central", "Wuro Tale", "Zange", "Zaure"],
+      Funakaye: ["Ashaka/Magaba", "Bage", "Bajoga West", "Bajoga East", "Bodor/Tilde", "Jillahi", "Kupto", "Ribadu", "Tongo", "Wawa"],
+      Gombe: ["Ajiya", "Bajoga", "Bolari East", "Bolari West", "Dawaki", "Herwagana", "Jeka Dafari", "Kumbiya Kumbiya", "Nasarawa", "Pantami", "Shamaki"],
+      Kaltungo: ["Awak", "Bule/Kaltin", "Kaltungo West", "Kaltungo East", "Kamo", "Tula Baule", "Tula Wange", "Tula Yiri", "Tungo", "Ture"],
+      Kwami: ["Bojude", "Daban Fulani", "Doho", "Dukul", "Gandam", "Jurara", "Komfulata", "Kwami", "Malam Sidi", "Malleri"],
+      Nafada: ["Barwo/Nasarawo", "Barwo Winde", "Birin Bolewa", "Birin Fulani East", "Birin Fulani West", "Gudukku", "Jigawa", "Nafada Central", "Nafada East", "Nafada West"],
+      Shongom: ["Bangunji", "Boh", "Burak", "Filiya", "Gundale", "Gwandum", "Kulishin", "Kushi", "Lalaipido", "Lapan"],
+      YamaltuDeba: ["Deba", "Difa/Lubo/Kinafa", "Gwani Shinga", "Hilnah", "Jalli North", "Jalli South", "Kanawa Wajari", "Kuri Lano", "Kwandon/Liji", "Nono Kunwal", "Zambuk Kwali"]
+    };
+
+    const zoneMap = {
+      'Dukku': 'Northern Zone', 'Funakaye': 'Northern Zone', 'Nafada': 'Northern Zone',
+      'Gombe': 'Central Zone', 'Akko': 'Central Zone', 'Kwami': 'Central Zone',
+      'YamaltuDeba': 'Eastern Zone', 'Balanga': 'Eastern Zone',
+      'Billiri': 'Southern Zone', 'Kaltungo': 'Southern Zone', 'Shongom': 'Southern Zone'
+    };
+
+    // Dynamic Ward Dropdown for Team Details
+    detailLGA.addEventListener('change', function() {
+      const selectedLGA = this.value;
+      detailWard.innerHTML = '<option value="">-- Select Ward --</option>';
+      detailWard.disabled = !selectedLGA;
+      detailZone.value = zoneMap[selectedLGA] || '';
+      
+      if (selectedLGA && wardsData[selectedLGA]) {
+        wardsData[selectedLGA].forEach(ward => {
+          const option = document.createElement('option');
+          option.value = ward;
+          option.textContent = ward;
+          detailWard.appendChild(option);
+        });
+      }
+    });
 
     // ============================================
     // UTILITY FUNCTIONS
@@ -914,21 +998,15 @@
     }
 
     function setVerificationStatus(message, type) {
-      verificationStatus.classList.remove('hidden', 'status-success', 'status-error', 'status-loading');
+      verificationStatus.classList.remove('hidden', 'status-success', 'status-error', 'status-loading', 'status-warning');
       verificationStatus.textContent = message;
       verificationStatus.classList.add(`status-${type}`);
     }
 
     function getLocationValue(teamData) {
-      if (teamData.location !== undefined && teamData.location !== null && teamData.location !== '') {
-        return teamData.location;
-      }
-      if (teamData.Location !== undefined && teamData.Location !== null && teamData.Location !== '') {
-        return teamData.Location;
-      }
-      if (teamData.loc !== undefined && teamData.loc !== null && teamData.loc !== '') {
-        return teamData.loc;
-      }
+      if (teamData.location) return teamData.location;
+      if (teamData.Location) return teamData.Location;
+      if (teamData.loc) return teamData.loc;
       return 'Not specified';
     }
 
@@ -1045,7 +1123,7 @@
     });
 
     // ============================================
-    // 🔍 TEAM VERIFICATION
+    // 🔍 TEAM VERIFICATION & AUTO-APPROVE CHECK
     // ============================================
     verifyTeamBtn.addEventListener('click', async function() {
       const teamId = teamCollectionIdInput.value.trim();
@@ -1067,25 +1145,11 @@
           verifyTeamBtn.disabled = false;
           verifyBtnText.textContent = '🔍 Verify Team';
           registrationSection.classList.add('hidden');
+          teamDetailsSection.classList.add('hidden');
           return;
         }
 
         const teamData = teamDoc.data();
-        
-        const requiredFields = ['name', 'lga', 'ward'];
-        const missingFields = requiredFields.filter(field => {
-          const value = teamData[field];
-          return value === undefined || value === null || value === '';
-        });
-        
-        if (missingFields.length > 0) {
-          setVerificationStatus(`⚠️ Team data incomplete. Missing fields: ${missingFields.join(', ')}`, 'error');
-          verifyTeamBtn.disabled = false;
-          verifyBtnText.textContent = '🔍 Verify Team';
-          registrationSection.classList.add('hidden');
-          return;
-        }
-
         const locationValue = getLocationValue(teamData);
 
         currentTeamData = {
@@ -1094,32 +1158,142 @@
           location: locationValue
         };
 
-        displayTeamName.textContent = teamData.name;
-        displayLGA.textContent = teamData.lga;
-        displayWard.textContent = teamData.ward || 'N/A';
-        displayLocation.textContent = locationValue;
-        displayCollectionId.textContent = teamId;
+        // Check if Status is Approved (or if they have a teamId but no status, assume approved)
+        const isApproved = teamData.status === 'Approved' || (!teamData.status && teamId.startsWith('GT-'));
 
-        registrationSection.classList.remove('hidden');
-        teamInfoDisplay.classList.remove('hidden');
-        
-        document.getElementById('teamName').value = teamData.name;
-        registeredTeamDisplay.textContent = teamData.name;
-        
-        registerBtn.disabled = false;
+        if (isApproved) {
+          // Pre-fill team details form
+          detailNickname.value = teamData.teamNickname || teamData.nickname || '';
+          detailYear.value = teamData.yearFounded || teamData.year || '';
+          detailColors.value = teamData.teamColors || teamData.colors || '';
+          detailHomeKit.value = teamData.homeKitColor || teamData.homeKit || '';
+          detailAwayKit.value = teamData.awayKitColor || teamData.awayKit || '';
+          detailPhone.value = teamData.managerPhone || teamData.phoneNumber || '';
+          detailLGA.value = teamData.lga || '';
+          
+          // Trigger LGA change to populate wards
+          detailLGA.dispatchEvent(new Event('change'));
+          
+          // If they already had a ward, set it
+          if (teamData.ward) {
+            detailWard.value = teamData.ward;
+          }
+          
+          detailLocation.value = locationValue !== 'Not specified' ? locationValue : '';
+          detailZone.value = teamData.zone || zoneMap[teamData.lga] || '';
+          detailDeclarant.value = teamData.declarantName || '';
+          detailDeclarantDate.value = teamData.declarationDate || '';
 
-        await loadJerseyNumbers(teamData.name);
-        await updatePlayerCount(teamData.name);
+          // Check if critical fields are missing
+          const missingFields = [];
+          if (!detailLGA.value) missingFields.push('lga');
+          if (!detailWard.value) missingFields.push('ward');
+          if (!teamData.name) missingFields.push('name');
 
-        setVerificationStatus(`✅ Team "${teamData.name}" verified successfully! You can now register players.`, 'success');
+          if (missingFields.length > 0) {
+            setVerificationStatus(`⚠️ Team is approved but missing details: ${missingFields.join(', ')}. Please fill them below.`, 'warning');
+            showToast('ℹ️ Please complete the missing team details.', false);
+          } else {
+            setVerificationStatus(`✅ Team "${teamData.name}" is Approved and verified!`, 'success');
+          }
+
+          // Always show team details section first so they can verify/complete
+          teamDetailsSection.classList.remove('hidden');
+          registrationSection.classList.add('hidden'); // Hide player reg until details saved
+          
+          // Scroll to details form
+          teamDetailsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          
+        } else {
+          // Not approved
+          setVerificationStatus(`⚠️ Team "${teamData.name || 'Unknown'}" is not yet approved. Status: ${teamData.status || 'Unknown'}`, 'error');
+          teamDetailsSection.classList.add('hidden');
+          registrationSection.classList.add('hidden');
+        }
 
       } catch (error) {
         console.error('Verification error:', error);
         setVerificationStatus(`❌ Error verifying team: ${error.message}`, 'error');
         registrationSection.classList.add('hidden');
+        teamDetailsSection.classList.add('hidden');
       } finally {
         verifyTeamBtn.disabled = false;
         verifyBtnText.textContent = '🔍 Verify Team';
+      }
+    });
+
+    // ============================================
+    // 💾 SAVE TEAM DETAILS & PROCEED
+    // ============================================
+    teamDetailsForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      // Validate required
+      if (!detailYear.value || !detailPhone.value || !detailLGA.value || !detailWard.value || !detailDeclarant.value || !detailDeclarantDate.value) {
+        showToast('❌ Please fill all required fields.', true);
+        return;
+      }
+
+      saveDetailsBtn.disabled = true;
+      saveDetailsBtn.innerHTML = '<span class="spinner"></span> Saving...';
+
+      try {
+        // Update GombeTeams document with merged data
+        await db.collection('GombeTeams').doc(currentTeamData.collectionId).set({
+          teamNickname: detailNickname.value.trim() || null,
+          yearFounded: parseInt(detailYear.value) || null,
+          teamColors: detailColors.value.trim() || null,
+          homeKitColor: detailHomeKit.value.trim() || null,
+          awayKitColor: detailAwayKit.value.trim() || null,
+          managerPhone: detailPhone.value.trim(),
+          lga: detailLGA.value,
+          ward: detailWard.value,
+          location: detailLocation.value.trim() || null,
+          zone: detailZone.value || null,
+          declarantName: detailDeclarant.value.trim(),
+          declarationDate: detailDeclarantDate.value || null,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        // Update local data
+        currentTeamData.managerPhone = detailPhone.value.trim();
+        currentTeamData.lga = detailLGA.value;
+        currentTeamData.ward = detailWard.value;
+        currentTeamData.location = detailLocation.value.trim();
+
+        // Update display info
+        displayTeamName.textContent = currentTeamData.name;
+        displayLGA.textContent = currentTeamData.lga;
+        displayWard.textContent = currentTeamData.ward;
+        displayLocation.textContent = currentTeamData.location;
+        displayCollectionId.textContent = currentTeamData.collectionId;
+
+        // Show success
+        showToast('✅ Team details saved successfully!');
+
+        // Hide details form, show player registration
+        teamDetailsSection.classList.add('hidden');
+        registrationSection.classList.remove('hidden');
+        teamInfoDisplay.classList.remove('hidden');
+        
+        document.getElementById('teamName').value = currentTeamData.name;
+        registeredTeamDisplay.textContent = currentTeamData.name;
+        
+        registerBtn.disabled = false;
+
+        // Load jersey numbers and player count
+        await loadJerseyNumbers(currentTeamData.name);
+        await updatePlayerCount(currentTeamData.name);
+
+        // Scroll to registration
+        registrationSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (error) {
+        console.error('Save details error:', error);
+        showToast(`❌ Error saving: ${error.message}`, true);
+      } finally {
+        saveDetailsBtn.disabled = false;
+        saveDetailsBtn.textContent = '💾 Save Team Details & Continue';
       }
     });
 
@@ -1182,30 +1356,11 @@
       const jerseyNumber = parseInt(document.getElementById("jerseyNumber").value);
       const imageFile = imageFileInput.files[0];
 
-      if (!name) {
-        alert('⚠️ Please enter the player\'s name.');
-        return;
-      }
-
-      if (!LGAs) {
-        alert('⚠️ Please select a Local Government Area.');
-        return;
-      }
-
-      if (!position) {
-        alert('⚠️ Please select a position.');
-        return;
-      }
-
-      if (!DOB) {
-        alert('⚠️ Please select the date of birth.');
-        return;
-      }
-
-      if (!jerseyNumber || isNaN(jerseyNumber)) {
-        alert('⚠️ Please select a jersey number.');
-        return;
-      }
+      if (!name) { alert('⚠️ Please enter the player\'s name.'); return; }
+      if (!LGAs) { alert('⚠️ Please select a Local Government Area.'); return; }
+      if (!position) { alert('⚠️ Please select a position.'); return; }
+      if (!DOB) { alert('⚠️ Please select the date of birth.'); return; }
+      if (!jerseyNumber || isNaN(jerseyNumber)) { alert('⚠️ Please select a jersey number.'); return; }
 
       registerBtn.disabled = true;
       registerBtn.textContent = '⏳ Processing...';
@@ -1250,10 +1405,8 @@
         }
 
         const counterRef = db.collection("counters").doc("playerPSN");
-
         registerBtn.textContent = '⏳ Saving Player...';
 
-        // 1. RUN THE TRANSACTION SAFELY (ONLY DATABASE WORK)
         let savedPSN = "";
 
         await db.runTransaction(async tx => {
@@ -1281,20 +1434,14 @@
           tx.set(counterRef, { latestPSN: next }, { merge: true });
         });
 
-        // 2. UPDATE THE UI SAFELY OUTSIDE THE TRANSACTION
         modalPlayerName.textContent = name;
         modalTeamName.textContent = teamName;
         modalJerseyNumber.textContent = jerseyNumber;
         modalPosition.textContent = position;
         modalImageStatus.textContent = imageFile ? '✅ Uploaded' : '⏭️ Skipped';
         
-        // Use optional chaining just in case they are missing from HTML
-        if (modalPSN) modalPSN.textContent = savedPSN;
-        if (copyFeedback) copyFeedback.textContent = '';
-
         successModal.classList.add('active');
 
-        // 3. CLEAN UP THE FORM
         await updatePlayerCount(teamName);
         
         document.getElementById("name").value = '';
@@ -1340,15 +1487,7 @@
       }
     });
 
-    // ============================================
-    // 📌 INITIAL STATE
-    // ============================================
     console.log('✅ Gombe Football Team Registration System loaded');
-    console.log('📋 Enter your team collection ID to verify and register players');
-    console.log('👥 Maximum 33 players per team');
-    console.log('🔢 Unique jersey numbers per team (1-99)');
-    console.log('📸 Images are uploaded securely via Vercel API');
-    console.log('🔒 GitHub token is securely stored in Vercel environment variables');
   </script>
 </body>
 </html>
