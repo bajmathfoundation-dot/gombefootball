@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>GSFDF · Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f1f8e9;
+    color: #1e3a1e;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 28px;
+    padding: 28px 22px 24px;
+    box-shadow: 0 10px 30px rgba(0, 40, 0, 0.1);
+    border: 1px solid #d0e4c0;
+  }
+
+  /* header */
+  .login-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .login-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1b5e20, #2e7d32);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 12px;
+    box-shadow: 0 6px 14px rgba(46, 125, 50, 0.35);
+  }
+
+  .login-header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1b5e20;
+  }
+
+  .login-header .sub {
+    font-size: 0.75rem;
+    color: #558b2f;
+    margin-top: 4px;
+  }
+
+  /* form */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #2e5e2e;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .field input {
+    background: #fafff7;
+    border: 1.5px solid #c8e6c9;
+    border-radius: 16px;
+    padding: 13px 16px;
+    font-size: 0.95rem;
+    color: #1e3a1e;
+    font-weight: 500;
+    width: 100%;
+    outline: none;
+    transition: 0.2s;
+  }
+
+  .field input:focus {
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  }
+
+  .field input.error {
+    border-color: #d32f2f;
+    background: #ffebee;
+  }
+
+  /* show password */
+  .pw-wrap {
+    position: relative;
+  }
+
+  .pw-wrap input {
+    padding-right: 48px;
+  }
+
+  .pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #558b2f;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  /* button */
+  .btn-login {
+    border: none;
+    border-radius: 40px;
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    width: 100%;
+    background: linear-gradient(145deg, #2e7d32, #1b5e20);
+    color: white;
+    letter-spacing: 0.3px;
+    margin-top: 4px;
+  }
+
+  .btn-login:active {
+    transform: scale(0.98);
+  }
+
+  .btn-login:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* error message */
+  .error-msg {
+    display: none;
+    background: #ffebee;
+    border: 1px solid #ef9a9a;
+    color: #b71c1c;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .error-msg.visible {
+    display: block;
+  }
+
+  /* footer */
+  .login-footer {
+    text-align: center;
+    font-size: 0.68rem;
+    color: #6b8e6b;
+    margin-top: 18px;
+  }
+
+  /* loader */
+  .loader {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* shake animation for wrong login */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .shake {
+    animation: shake 0.4s ease-in-out;
+  }
+</style>
+</head>
+<body>
+
+<div class="login-card" id="loginCard">
+
+  <div class="login-header">
+    <div class="login-badge"><i class="fas fa-futbol"></i></div>
+    <h1>GSFDF</h1>
+    <div class="sub">Gombe State Football Developer's Competition</div>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <form id="loginForm" autocomplete="off">
+    <div class="field">
+      <label><i class="fas fa-user"></i> Username</label>
+      <input type="text" id="username" placeholder="Enter username" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label><i class="fas fa-lock"></i> Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" placeholder="Enter password" autocomplete="off">
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-login" id="loginBtn">
+      <i class="fas fa-sign-in-alt"></i> Login
+      <span id="loginLoader" class="loader" style="display: none;"></span>
+    </button>
+  </form>
+
+  <div class="login-footer">Gombe FA · 2025</div>
+</div>
+
+<script>
+  // ============================================================
+  // Credentials
+  // ============================================================
+  const VALID_USERNAME = 'GSFDF';
+  const VALID_PASSWORD = 'GSFDF@2026';
+  const DASHBOARD_URL = 'GSFDFDashboard.html';
+
+  // DOM
+  const loginForm = document.getElementById('loginForm');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginLoader = document.getElementById('loginLoader');
+  const errorMsg = document.getElementById('errorMsg');
+  const pwToggle = document.getElementById('pwToggle');
+  const loginCard = document.getElementById('loginCard');
+
+  // ============================================================
+  // Show / hide password
+  // ============================================================
+  pwToggle.addEventListener('click', () => {
+    const isPassword = passwordInput.type === 'password';
+    passwordInput.type = isPassword ? 'text' : 'password';
+    pwToggle.innerHTML = isPassword
+      ? '<i class="fas fa-eye-slash"></i>'
+      : '<i class="fas fa-eye"></i>';
+  });
+
+  // ============================================================
+  // Login
+  // ============================================================
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const user = usernameInput.value.trim();
+    const pass = passwordInput.value;
+
+    // reset errors
+    errorMsg.classList.remove('visible');
+    usernameInput.classList.remove('error');
+    passwordInput.classList.remove('error');
+
+    // validate
+    if (!user || !pass) {
+      showError('Please enter both username and password.');
+      return;
+    }
+
+    if (user !== VALID_USERNAME || pass !== VALID_PASSWORD) {
+      showError('Invalid username or password.');
+      loginCard.classList.add('shake');
+      setTimeout(() => loginCard.classList.remove('shake'), 400);
+      return;
+    }
+
+    // success
+    loginLoader.style.display = 'inline-block';
+    loginBtn.disabled = true;
+
+    setTimeout(() => {
+      window.location.href = DASHBOARD_URL;
+    }, 400);
+  });
+
+  // ============================================================
+  // Show error helper
+  // ============================================================
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add('visible');
+    if (!usernameInput.value.trim()) usernameInput.classList.add('error');
+    if (!passwordInput.value) passwordInput.classList.add('error');
+    else if (passwordInput.value !== VALID_PASSWORD) passwordInput.classList.add('error');
+  }
+
+  // clear error on typing
+  [usernameInput, passwordInput].forEach(input => {
+    input.addEventListener('input', () => {
+      errorMsg.classList.remove('visible');
+      input.classList.remove('error');
+    });
+  });
+
+  // focus first field
+  usernameInput.focus();
+</script>
+
+</body>
+</html>

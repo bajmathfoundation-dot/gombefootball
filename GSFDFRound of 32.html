@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>GSFDF · Round of 32</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f1f8e9;
+    color: #1e3a1e;
+    line-height: 1.5;
+    padding: 12px 12px 30px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* header */
+  .header-compact {
+    background: linear-gradient(145deg, #1b5e20, #2e7d32);
+    border-radius: 20px;
+    padding: 16px 16px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    border-bottom: 3px solid #ffd966;
+  }
+
+  .header-compact h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .header-compact .sub {
+    font-size: 0.72rem;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  /* progress */
+  .progress-compact {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .progress-chip {
+    flex: 0 0 auto;
+    background: white;
+    border: 1px solid #c8e6c9;
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #1e3a1e;
+    white-space: nowrap;
+  }
+
+  .progress-chip.active {
+    background: #2e7d32;
+    color: white;
+    border-color: #2e7d32;
+    box-shadow: 0 3px 8px rgba(46, 125, 50, 0.3);
+  }
+
+  /* step cards */
+  .step-card {
+    background: white;
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-shadow: 0 5px 14px rgba(0, 40, 0, 0.06);
+    border: 1px solid #d0e4c0;
+  }
+
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #1b5e20;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #c8e6c9;
+  }
+
+  .step-title i {
+    font-size: 1rem;
+    color: #3b7a3b;
+  }
+
+  /* info banner */
+  .info-banner {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    color: #6d4c41;
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  /* group selector scroll */
+  .group-nav-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .group-chip {
+    flex: 0 0 auto;
+    background: white;
+    border: 1.5px solid #c8e6c9;
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: #1e3a1e;
+    white-space: nowrap;
+  }
+
+  .group-chip.active {
+    background: #2e7d32;
+    color: white;
+    border-color: #2e7d32;
+  }
+
+  .group-chip.complete {
+    background: #c8e6c9;
+    border-color: #81c784;
+  }
+
+  .group-chip.active.complete {
+    background: #2e7d32;
+    color: white;
+  }
+
+  /* group teams */
+  .group-teams-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .team-select-card {
+    background: #fafff7;
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 1.5px solid #d9ebd2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: 0.15s;
+    cursor: pointer;
+  }
+
+  .team-select-card.selected {
+    background: #c8e6c9;
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  }
+
+  .team-select-card .team-info {
+    flex: 1;
+  }
+
+  .team-select-card .team-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #1b5e20;
+  }
+
+  .team-select-card .team-meta {
+    font-size: 0.7rem;
+    color: #558b2f;
+    margin-top: 2px;
+  }
+
+  .select-indicator {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #c8e6c9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: #c8e6c9;
+    flex-shrink: 0;
+    transition: 0.15s;
+  }
+
+  .team-select-card.selected .select-indicator {
+    background: #4caf50;
+    border-color: #4caf50;
+    color: white;
+  }
+
+  /* buttons */
+  .btn {
+    border: none;
+    border-radius: 40px;
+    padding: 13px 18px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(145deg, #2e7d32, #1b5e20);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: #e8f5e9;
+    color: #1b5e20;
+    border: 1.5px solid #a5d6a7;
+    box-shadow: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* summary */
+  .summary-grid-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .summary-item {
+    background: #fafff7;
+    border-radius: 14px;
+    padding: 10px 14px;
+    border: 1px solid #d9ebd2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .summary-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #2e7d32;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .summary-text {
+    flex: 1;
+  }
+
+  .summary-text .s-name {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: #1b5e20;
+  }
+
+  .summary-text .s-group {
+    font-size: 0.65rem;
+    color: #558b2f;
+  }
+
+  /* status */
+  .status-badge {
+    background: #e8f5e9;
+    border-radius: 40px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #1b5e20;
+    text-align: center;
+    border: 1px solid #b8dfb8;
+    margin-top: 8px;
+  }
+
+  .status-badge.error {
+    background: #ffebee;
+    border-color: #ef9a9a;
+    color: #b71c1c;
+  }
+
+  /* loader */
+  .loader {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loader-dark {
+    border-color: rgba(46, 125, 50, 0.3);
+    border-top-color: #2e7d32;
+  }
+
+  /* footer */
+  .footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b8e6b;
+    margin-top: 12px;
+  }
+
+  /* helpers */
+  .flex { display: flex; align-items: center; gap: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header-compact">
+    <h1><i class="fas fa-futbol"></i> Round of 32</h1>
+    <div class="sub">GSFDF · pick top 2 from each group</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-compact">
+    <div class="progress-chip">Group Stage</div>
+    <div class="progress-chip active">Round of 32</div>
+    <div class="progress-chip">Round of 16</div>
+    <div class="progress-chip">Quarter-finals</div>
+    <div class="progress-chip">Semi-finals</div>
+    <div class="progress-chip">Final</div>
+  </div>
+
+  <!-- STEP 1: select qualifiers -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-check-double"></i> Select 2 teams per group</div>
+    <div class="info-banner">
+      Tap a team card to select it. You must select <strong>exactly 2 teams</strong> from each group.
+      The top 2 from each group advance to the Round of 16.
+    </div>
+
+    <!-- group selector -->
+    <div class="group-nav-scroll" id="groupNav"></div>
+
+    <!-- current group teams -->
+    <div id="groupTeamsContainer" class="group-teams-mobile">
+      <div style="text-align:center;padding:20px;color:#6a8f6a;">Loading groups...</div>
+    </div>
+  </div>
+
+  <!-- STEP 2: summary -->
+  <div class="step-card" id="summaryCard" style="display: none;">
+    <div class="step-title"><i class="fas fa-list-check"></i> Selected qualifiers</div>
+    <div class="summary-grid-mobile" id="summaryGrid"></div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="step-card" style="padding: 14px;">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button id="saveBtn" class="btn btn-primary" disabled>
+        <i class="fas fa-save"></i> Save Round of 32 Qualifiers
+        <span id="saveLoader" class="loader" style="display: none;"></span>
+      </button>
+      <button id="resetBtn" class="btn btn-secondary">
+        <i class="fas fa-undo-alt"></i> Reset selection
+      </button>
+    </div>
+  </div>
+
+  <!-- status -->
+  <div id="statusMessage" style="display: none;"></div>
+
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<script>
+  // ============================================================
+  // Firebase
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ============================================================
+  // State
+  // ============================================================
+  let groups = [];                 // [{ id, teams:[...] }, ...]
+  let selectedTeams = {};          // { A: { 1: 'teamName', 2: 'teamName' }, ... }
+  let currentGroupIndex = 0;
+
+  // DOM
+  const groupNav = document.getElementById('groupNav');
+  const groupTeamsContainer = document.getElementById('groupTeamsContainer');
+  const summaryCard = document.getElementById('summaryCard');
+  const summaryGrid = document.getElementById('summaryGrid');
+  const saveBtn = document.getElementById('saveBtn');
+  const saveLoader = document.getElementById('saveLoader');
+  const resetBtn = document.getElementById('resetBtn');
+  const statusMessage = document.getElementById('statusMessage');
+
+  // ============================================================
+  // Init
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', loadGroups);
+
+  // ============================================================
+  // Load groups
+  // ============================================================
+  async function loadGroups() {
+    try {
+      groupTeamsContainer.innerHTML = `<div style="text-align:center;padding:20px;color:#6a8f6a;">Loading groups...</div>`;
+
+      const snapshot = await db.collection('GombeChampionsCup/Groupstage/Groups').get();
+      if (snapshot.empty) throw new Error('No groups found in the database!');
+
+      groups = [];
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        groups.push({
+          id: data.groupId,
+          teams: Array.isArray(data.teams) ? data.teams : []
+        });
+      });
+
+      // Sort groups A → P
+      groups.sort((a, b) => a.id.localeCompare(b.id));
+
+      // initialise selection object
+      selectedTeams = {};
+      groups.forEach(g => { selectedTeams[g.id] = {}; });
+
+      renderGroupNav();
+      showGroup(0);
+
+    } catch (err) {
+      console.error('Error loading groups:', err);
+      groupTeamsContainer.innerHTML = `<div class="status-badge error">❌ ${err.message}</div>`;
+    }
+  }
+
+  // ============================================================
+  // Group navigation
+  // ============================================================
+  function renderGroupNav() {
+    groupNav.innerHTML = '';
+    groups.forEach((g, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'group-chip';
+      btn.textContent = `Group ${g.id}`;
+      btn.dataset.index = idx;
+
+      // count selected for this group
+      const count = Object.keys(selectedTeams[g.id] || {}).length;
+      if (count === 2) btn.classList.add('complete');
+      if (idx === currentGroupIndex) btn.classList.add('active');
+
+      btn.addEventListener('click', () => showGroup(idx));
+      groupNav.appendChild(btn);
+    });
+  }
+
+  function showGroup(index) {
+    currentGroupIndex = index;
+    const group = groups[index];
+    if (!group) return;
+
+    // update nav active state
+    groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
+      b.classList.toggle('active', i === index);
+    });
+
+    // sort teams by points (descending), then name
+    const sortedTeams = [...group.teams].sort((a, b) => {
+      if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
+      return (a.name || '').localeCompare(b.name || '');
+    });
+
+    const selection = selectedTeams[group.id] || {};
+    const selectedNames = new Set(Object.values(selection));
+
+    groupTeamsContainer.innerHTML = '';
+
+    sortedTeams.forEach((team, pos) => {
+      const isSelected = selectedNames.has(team.name);
+      const card = document.createElement('div');
+      card.className = 'team-select-card' + (isSelected ? ' selected' : '');
+      card.innerHTML = `
+        <div class="team-info">
+          <div class="team-name">${escapeHtml(team.name)}</div>
+          <div class="team-meta">Pos ${pos + 1} · ${team.points || 0} pts · ${escapeHtml(team.zone || '')}</div>
+        </div>
+        <div class="select-indicator">${isSelected ? '<i class="fas fa-check"></i>' : ''}</div>
+      `;
+      card.addEventListener('click', () => toggleTeam(group.id, team.name, pos + 1));
+      groupTeamsContainer.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // Toggle team selection
+  // ============================================================
+  function toggleTeam(groupId, teamName, position) {
+    const groupSelections = selectedTeams[groupId] || {};
+    const existingPositions = Object.keys(groupSelections);
+    const isSelected = Object.values(groupSelections).includes(teamName);
+
+    if (isSelected) {
+      // remove
+      for (const pos of existingPositions) {
+        if (groupSelections[pos] === teamName) delete groupSelections[pos];
+      }
+    } else {
+      // check limit
+      if (existingPositions.length >= 2) {
+        showStatus('You can only select 2 teams per group.', 'error');
+        return;
+      }
+      // add with position
+      groupSelections[position] = teamName;
+    }
+
+    selectedTeams[groupId] = groupSelections;
+
+    // refresh current group view
+    showGroup(currentGroupIndex);
+
+    // refresh nav (to update complete state)
+    renderGroupNav();
+    // re‑apply active state
+    groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
+      b.classList.toggle('active', i === currentGroupIndex);
+    });
+
+    updateSummary();
+  }
+
+  // ============================================================
+  // Summary & save button state
+  // ============================================================
+  function updateSummary() {
+    let total = 0;
+    summaryGrid.innerHTML = '';
+
+    // order groups A→P
+    const sortedGroups = [...groups].sort((a, b) => a.id.localeCompare(b.id));
+
+    sortedGroups.forEach(group => {
+      const sel = selectedTeams[group.id] || {};
+      const positions = Object.keys(sel).sort((a, b) => a - b);
+
+      positions.forEach(pos => {
+        const item = document.createElement('div');
+        item.className = 'summary-item';
+        item.innerHTML = `
+          <div class="summary-badge">${pos}</div>
+          <div class="summary-text">
+            <div class="s-name">${escapeHtml(sel[pos])}</div>
+            <div class="s-group">Group ${group.id}</div>
+          </div>
+        `;
+        summaryGrid.appendChild(item);
+        total++;
+      });
+    });
+
+    summaryCard.style.display = total > 0 ? 'block' : 'none';
+
+    // enable save when every group has exactly 2 selections
+    const allComplete = groups.every(g => Object.keys(selectedTeams[g.id] || {}).length === 2);
+    saveBtn.disabled = !allComplete;
+  }
+
+  // ============================================================
+  // Save qualifiers to Firestore
+  // ============================================================
+  async function saveQualifiers() {
+    const allComplete = groups.every(g => Object.keys(selectedTeams[g.id] || {}).length === 2);
+    if (!allComplete) {
+      showStatus('Select exactly 2 teams from every group before saving.', 'error');
+      return;
+    }
+
+    saveLoader.style.display = 'inline-block';
+    saveBtn.disabled = true;
+
+    try {
+      // Build qualifiers array (ordered by group then position)
+      const qualifiers = [];
+      groups.sort((a, b) => a.id.localeCompare(b.id)).forEach(group => {
+        const sel = selectedTeams[group.id] || {};
+        Object.entries(sel)
+          .sort(([a], [b]) => a - b)
+          .forEach(([position, team]) => {
+            qualifiers.push({
+              groupId: group.id,
+              position: parseInt(position, 10),
+              team: team
+            });
+          });
+      });
+
+      // Save to Firestore under GombeChampionsCup/RoundOf32
+      await db.collection('GombeChampionsCup').doc('RoundOf32').set({
+        qualifiers: qualifiers,
+        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      showStatus(`✅ Round of 32 qualifiers saved — ${qualifiers.length} teams.`, 'success');
+
+    } catch (err) {
+      console.error('Save error:', err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+    } finally {
+      saveLoader.style.display = 'none';
+      saveBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Reset
+  // ============================================================
+  function resetSelection() {
+    selectedTeams = {};
+    groups.forEach(g => { selectedTeams[g.id] = {}; });
+
+    showGroup(currentGroupIndex);
+    renderGroupNav();
+    groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
+      b.classList.toggle('active', i === currentGroupIndex);
+    });
+    updateSummary();
+
+    showStatus('Selection reset.', 'success');
+  }
+
+  // ============================================================
+  // Status
+  // ============================================================
+  function showStatus(msg, type) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = `<div class="status-badge ${type === 'error' ? 'error' : ''}">${msg}</div>`;
+    if (type === 'success') {
+      setTimeout(() => {
+        if (statusMessage.innerHTML.includes('✅')) statusMessage.style.display = 'none';
+      }, 5000);
+    }
+  }
+
+  // ============================================================
+  // Helpers
+  // ============================================================
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ============================================================
+  // Events
+  // ============================================================
+  saveBtn.addEventListener('click', saveQualifiers);
+  resetBtn.addEventListener('click', resetSelection);
+</script>
+</body>
+</html>

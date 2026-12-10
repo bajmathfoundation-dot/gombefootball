@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>GSFDF · Fixtures (mobile)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #f1f8e9;
+      color: #1e3a1e;
+      line-height: 1.5;
+      padding: 12px 12px 30px;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* header */
+    .header-compact {
+      background: linear-gradient(145deg, #1b5e20, #2e7d32);
+      border-radius: 20px;
+      padding: 18px 16px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+      border-bottom: 3px solid #ffd966;
+    }
+
+    .header-compact h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .header-compact .sub {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    /* step cards – each section is a card */
+    .step-card {
+      background: white;
+      border-radius: 24px;
+      padding: 18px 16px;
+      box-shadow: 0 5px 14px rgba(0, 40, 0, 0.06);
+      border: 1px solid #d0e4c0;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: #1b5e20;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #c8e6c9;
+    }
+
+    .step-title i {
+      font-size: 1.1rem;
+      color: #3b7a3b;
+    }
+
+    /* form elements */
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #2e5e2e;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, input[type="date"] {
+      background: #fafff7;
+      border: 1.5px solid #c8e6c9;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      color: #1e3a1e;
+      font-weight: 500;
+      width: 100%;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: #4caf50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+    }
+
+    /* buttons */
+    .btn {
+      border: none;
+      border-radius: 40px;
+      padding: 14px 18px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(145deg, #2e7d32, #1b5e20);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1.5px solid #a5d6a7;
+      box-shadow: none;
+    }
+
+    .btn-accent {
+      background: linear-gradient(145deg, #ff9800, #f57c00);
+      color: white;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* group nav horizontal scroll */
+    .group-nav-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0 10px;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .group-nav-scroll::-webkit-scrollbar {
+      height: 4px;
+      background: #e0e0e0;
+      border-radius: 10px;
+    }
+
+    .group-nav-scroll::-webkit-scrollbar-thumb {
+      background: #81c784;
+      border-radius: 10px;
+    }
+
+    .group-chip {
+      flex: 0 0 auto;
+      background: white;
+      border: 1.5px solid #c8e6c9;
+      border-radius: 40px;
+      padding: 8px 18px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #1e3a1e;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .group-chip.active {
+      background: #2e7d32;
+      color: white;
+      border-color: #2e7d32;
+      box-shadow: 0 4px 8px rgba(46, 125, 50, 0.3);
+    }
+
+    /* teams preview – compact */
+    .teams-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .team-pill {
+      flex: 0 0 auto;
+      background: #f1f8e9;
+      border-radius: 40px;
+      padding: 6px 14px 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: 1px solid #b8dfb8;
+      white-space: nowrap;
+    }
+
+    .team-pill .badge {
+      background: #2e7d32;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* fixtures list – mobile friendly, each match is a card */
+    .match-card {
+      background: #fafff7;
+      border-radius: 18px;
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #d9ebd2;
+      box-shadow: 0 2px 6px rgba(0, 30, 0, 0.03);
+      transition: 0.1s;
+    }
+
+    .match-card .match-id {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #558b2f;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .match-card .round-move {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .round-move select {
+      width: auto;
+      padding: 5px 24px 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 30px;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      font-weight: 600;
+      color: #1b5e20;
+    }
+
+    .teams-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .team-home, .team-away {
+      font-weight: 600;
+      font-size: 0.9rem;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .team-home {
+      text-align: left;
+      color: #1b5e20;
+    }
+
+    .team-away {
+      text-align: right;
+      color: #1b5e20;
+    }
+
+    .swap-btn-mobile {
+      background: #e3f2fd;
+      border: none;
+      border-radius: 30px;
+      padding: 6px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0d47a1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: 0.1s;
+      flex-shrink: 0;
+    }
+
+    .swap-btn-mobile:active {
+      background: #bbdefb;
+      transform: scale(0.96);
+    }
+
+    .details-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .detail-item {
+      flex: 1 0 130px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .detail-item label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #4b6e4b;
+      font-weight: 600;
+    }
+
+    .detail-item input {
+      background: white;
+      border: 1px solid #c8e6c9;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      width: 100%;
+    }
+
+    .save-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .btn-save-small {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      padding: 8px 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(46, 125, 50, 0.2);
+      cursor: pointer;
+    }
+
+    /* status area */
+    .status-badge {
+      background: #e8f5e9;
+      border-radius: 40px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: #1b5e20;
+      text-align: center;
+      border: 1px solid #b8dfb8;
+      margin-top: 8px;
+    }
+
+    .status-badge.error {
+      background: #ffebee;
+      border-color: #ef9a9a;
+      color: #b71c1c;
+    }
+
+    /* hide elements we don't need */
+    .hide-on-mobile {
+      display: none !important;
+    }
+
+    /* footer */
+    .footer-note {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #6b8e6b;
+      margin-top: 12px;
+    }
+
+    /* loader */
+    .loader {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-dark {
+      border-color: rgba(46, 125, 50, 0.3);
+      border-top-color: #2e7d32;
+    }
+
+    /* small tweaks */
+    .mt-2 { margin-top: 8px; }
+    .mb-1 { margin-bottom: 6px; }
+    .flex { display: flex; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER compact -->
+  <div class="header-compact">
+    <h1><i class="fas fa-calendar-alt"></i> GSFDF Fixtures</h1>
+    <div class="sub">Gombe State Football Developer's Competition</div>
+  </div>
+
+  <!-- STEP 1: choose group & format -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-sliders-h"></i> Step 1 · Group & format</div>
+
+    <div class="form-row">
+      <div class="field">
+        <label><i class="fas fa-layer-group"></i> Group</label>
+        <select id="groupSelect">
+          <option value="">-- choose group --</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><i class="fas fa-exchange-alt"></i> Format</label>
+        <select id="legSelect">
+          <option value="single" selected>Single round‑robin (6 matches)</option>
+          <option value="double">Double round‑robin (12 matches)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><i class="far fa-calendar"></i> Start date (optional)</label>
+        <input type="date" id="startDate">
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+      <button id="loadGroupsBtn" class="btn btn-primary">
+        <i class="fas fa-download"></i> Load groups & fixtures
+        <span id="loadGroupsLoader" class="loader" style="display: none;"></span>
+      </button>
+      <button id="generateAllBtn" class="btn btn-accent" disabled>
+        <i class="fas fa-magic"></i> Generate all 16 groups
+        <span id="genAllLoader" class="loader" style="display: none;"></span>
+      </button>
+    </div>
+
+    <div id="groupsLoadedInfo" class="status-badge" style="margin-top: 14px;"></div>
+  </div>
+
+  <!-- STEP 2: fixtures (hidden until groups loaded) -->
+  <div id="fixturesCard" style="display: none;">
+    <div class="step-card" style="padding: 12px 8px 16px;">
+      <!-- group nav scroll -->
+      <div class="group-nav-scroll" id="groupNav"></div>
+
+      <!-- current group header -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin: 6px 8px 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="background: #2e7d32; color: white; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.3rem;" id="groupBadge">A</div>
+          <div>
+            <div style="font-weight: 700; font-size: 1.2rem; color: #1b5e20;">Group <span id="groupName">A</span></div>
+            <div style="font-size: 0.7rem; color: #558b2f;" id="savedIndicator"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- teams horizontal preview -->
+      <div class="teams-scroll" id="teamsContainer"></div>
+
+      <!-- fixtures list -->
+      <div id="fixturesBody" style="margin-top: 6px;"></div>
+
+      <!-- action buttons : only regenerate and individual saves, no reset/save all -->
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+        <button id="generateCurrentBtn" class="btn btn-secondary">
+          <i class="fas fa-sync"></i> Regenerate this group
+        </button>
+        <!-- save all HIDDEN as requested -->
+        <!-- reset HIDDEN -->
+      </div>
+    </div>
+  </div>
+
+  <!-- status message -->
+  <div id="statusMessage" style="display: none;"></div>
+
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<script>
+  // ============================================================
+  // Firebase
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ============================================================
+  // Constants
+  // ============================================================
+  const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
+  const TEAMS_PER_GROUP = 4;
+
+  // ============================================================
+  // State
+  // ============================================================
+  let allGroups = {};
+  let currentGroup = '';
+  let generatedFixtures = {};
+  let groupsLoaded = false;
+  let savedFixtureIds = {};
+
+  // DOM
+  const groupSelect = document.getElementById('groupSelect');
+  const legSelect = document.getElementById('legSelect');
+  const startDate = document.getElementById('startDate');
+  const loadGroupsBtn = document.getElementById('loadGroupsBtn');
+  const loadGroupsLoader = document.getElementById('loadGroupsLoader');
+  const generateAllBtn = document.getElementById('generateAllBtn');
+  const genAllLoader = document.getElementById('genAllLoader');
+  const groupsLoadedInfo = document.getElementById('groupsLoadedInfo');
+
+  const fixturesCard = document.getElementById('fixturesCard');
+  const groupNav = document.getElementById('groupNav');
+  const groupBadge = document.getElementById('groupBadge');
+  const groupName = document.getElementById('groupName');
+  const teamsContainer = document.getElementById('teamsContainer');
+  const fixturesBody = document.getElementById('fixturesBody');
+  const savedIndicator = document.getElementById('savedIndicator');
+
+  const generateCurrentBtn = document.getElementById('generateCurrentBtn');
+
+  const statusMessage = document.getElementById('statusMessage');
+
+  // populate dropdown
+  GROUP_LETTERS.forEach(letter => {
+    const opt = document.createElement('option');
+    opt.value = letter;
+    opt.textContent = `Group ${letter}`;
+    groupSelect.appendChild(opt);
+  });
+
+  // ============================================================
+  // Events
+  // ============================================================
+  loadGroupsBtn.addEventListener('click', loadAllGroupsAndFixtures);
+  generateAllBtn.addEventListener('click', generateAllGroups);
+  groupSelect.addEventListener('change', () => {
+    if (groupSelect.value) showGroup(groupSelect.value);
+  });
+  generateCurrentBtn.addEventListener('click', () => regenerateCurrentGroup());
+
+  // ============================================================
+  // Load all groups + existing saved fixtures
+  // ============================================================
+  async function loadAllGroupsAndFixtures() {
+    loadGroupsLoader.style.display = 'inline-block';
+    loadGroupsBtn.disabled = true;
+    savedIndicator.textContent = '';
+
+    try {
+      const groupRefs = GROUP_LETTERS.map(letter =>
+        db.collection('GombeChampionsCup')
+          .doc('Groupstage')
+          .collection('Groups')
+          .doc(`Group${letter}`)
+          .get()
+      );
+      const snaps = await Promise.all(groupRefs);
+
+      allGroups = {};
+      let loadedCount = 0;
+
+      snaps.forEach((snap, i) => {
+        const letter = GROUP_LETTERS[i];
+        if (!snap.exists) return;
+        const data = snap.data() || {};
+        const teams = Array.isArray(data.teams) ? data.teams : [];
+        if (teams.length === 0) return;
+
+        allGroups[letter] = {
+          letter,
+          teams: teams.map(t => ({
+            id: t.id,
+            name: (t.name || 'Unknown').trim(),
+            zone: t.zone || 'All Zones'
+          }))
+        };
+        loadedCount++;
+      });
+
+      groupsLoaded = loadedCount > 0;
+
+      // load saved fixtures
+      const savedFixturesMap = {};
+      if (groupsLoaded) {
+        const fixtureRefs = GROUP_LETTERS
+          .filter(l => allGroups[l])
+          .map(letter =>
+            db.collection('GombeChampionsCup')
+              .doc('fixtures')
+              .collection('GroupFixtures')
+              .doc(`Group_${letter}`)
+              .get()
+          );
+        const fixtureSnaps = await Promise.all(fixtureRefs);
+
+        fixtureSnaps.forEach((fsnap, i) => {
+          const letter = GROUP_LETTERS.filter(l => allGroups[l])[i];
+          if (!fsnap.exists) return;
+          const fdata = fsnap.data() || {};
+          if (Array.isArray(fdata.fixtures) && fdata.fixtures.length > 0) {
+            savedFixturesMap[letter] = fdata.fixtures;
+          }
+        });
+      }
+
+      // merge
+      generatedFixtures = {};
+      savedFixtureIds = {};
+
+      GROUP_LETTERS.forEach(letter => {
+        if (!allGroups[letter]) return;
+
+        if (savedFixturesMap[letter]) {
+          generatedFixtures[letter] = savedFixturesMap[letter].map(f => ({
+            id: f.id,
+            group: f.group || letter,
+            round: f.round || 1,
+            homeTeam: f.homeTeam,
+            homeTeamId: f.homeTeamId || '',
+            awayTeam: f.awayTeam,
+            awayTeamId: f.awayTeamId || '',
+            date: f.date || '',
+            time: f.time || '16:00',
+            venue: f.venue || ''
+          }));
+          savedFixtureIds[letter] = new Set(generatedFixtures[letter].map(f => f.id));
+        } else {
+          generatedFixtures[letter] = buildRoundRobin(letter);
+        }
+      });
+
+      const savedGroupCount = Object.keys(savedFixturesMap).length;
+      groupsLoadedInfo.innerHTML = groupsLoaded
+        ? `✅ ${loadedCount} group(s) · ${Object.values(allGroups).reduce((s, g) => s + g.teams.length, 0)} team(s)` +
+          (savedGroupCount > 0 ? ` · ${savedGroupCount} saved` : '')
+        : '⚠️ No groups found.';
+
+      generateAllBtn.disabled = !groupsLoaded;
+      fixturesCard.style.display = groupsLoaded ? 'block' : 'none';
+      groupSelect.disabled = !groupsLoaded;
+
+      if (groupsLoaded) {
+        buildGroupNav();
+        const firstLetter = Object.keys(allGroups).sort()[0];
+        groupSelect.value = firstLetter;
+        showGroup(firstLetter);
+      }
+
+      showStatus(
+        groupsLoaded
+          ? `✅ Loaded ${loadedCount} group(s).` + (savedGroupCount > 0 ? ` ${savedGroupCount} restored.` : '')
+          : '⚠️ No groups found.',
+        groupsLoaded ? 'success' : 'error'
+      );
+
+    } catch (err) {
+      console.error('[GSFDF] Load error:', err);
+      showStatus(`❌ Load failed: ${err.message}`, 'error');
+      groupsLoadedInfo.innerHTML = `<span style="color:#d32f2f;">Load failed</span>`;
+    } finally {
+      loadGroupsLoader.style.display = 'none';
+      loadGroupsBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Group nav (horizontal scroll)
+  // ============================================================
+  function buildGroupNav() {
+    groupNav.innerHTML = '';
+    GROUP_LETTERS.forEach(letter => {
+      if (!allGroups[letter]) return;
+      const btn = document.createElement('button');
+      btn.textContent = `Group ${letter}`;
+      btn.dataset.group = letter;
+      btn.className = 'group-chip';
+      if (letter === currentGroup) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        groupSelect.value = letter;
+        showGroup(letter);
+      });
+      groupNav.appendChild(btn);
+    });
+  }
+
+  // ============================================================
+  // Show group
+  // ============================================================
+  function showGroup(letter) {
+    if (!allGroups[letter]) return;
+    currentGroup = letter;
+
+    groupBadge.textContent = letter;
+    groupName.textContent = letter;
+
+    groupNav.querySelectorAll('.group-chip').forEach(b => {
+      b.classList.toggle('active', b.dataset.group === letter);
+    });
+
+    renderTeams(letter);
+
+    if (!generatedFixtures[letter]) {
+      generatedFixtures[letter] = buildRoundRobin(letter);
+    }
+    renderFixtures(letter);
+
+    if (savedFixtureIds[letter] && savedFixtureIds[letter].size > 0) {
+      savedIndicator.innerHTML = `<i class="fas fa-database" style="color:#2e7d32;"></i> ${savedFixtureIds[letter].size} saved`;
+    } else {
+      savedIndicator.innerHTML = '';
+    }
+  }
+
+  // ============================================================
+  // Team preview (horizontal pills)
+  // ============================================================
+  function renderTeams(letter) {
+    const group = allGroups[letter];
+    teamsContainer.innerHTML = '';
+    group.teams.forEach((team, idx) => {
+      const pill = document.createElement('div');
+      pill.className = 'team-pill';
+      pill.innerHTML = `
+        <span class="badge">${idx + 1}</span>
+        <span>${escapeHtml(team.name)}</span>
+      `;
+      teamsContainer.appendChild(pill);
+    });
+  }
+
+  // ============================================================
+  // Round-robin builder (same logic as original)
+  // ============================================================
+  function buildRoundRobin(letter) {
+    const group = allGroups[letter];
+    const teams = group.teams;
+    if (teams.length < 2) return [];
+
+    const format = legSelect.value;
+    const startDateVal = startDate.value;
+
+    const ids = teams.map((_, i) => i);
+    if (ids.length % 2 !== 0) ids.push(-1);
+    const half = ids.length / 2;
+    const rounds = [];
+
+    for (let round = 0; round < ids.length - 1; round++) {
+      const pairs = [];
+      for (let i = 0; i < half; i++) {
+        const home = ids[i];
+        const away = ids[ids.length - 1 - i];
+        if (home !== -1 && away !== -1) {
+          if (round % 2 === 0) pairs.push([home, away]);
+          else pairs.push([away, home]);
+        }
+      }
+      rounds.push(pairs);
+      ids.splice(1, 0, ids.pop());
+    }
+
+    const fixtures = [];
+    let matchNum = 1;
+
+    rounds.forEach((roundPairs, roundIdx) => {
+      const roundDate = computeRoundDate(startDateVal, roundIdx);
+      roundPairs.forEach(([hIdx, aIdx]) => {
+        const homeTeam = teams[hIdx];
+        const awayTeam = teams[aIdx];
+        fixtures.push({
+          id: `GSFDF-${letter}${String(matchNum).padStart(2, '0')}`,
+          group: letter,
+          round: roundIdx + 1,
+          homeTeam: homeTeam.name,
+          homeTeamId: homeTeam.id,
+          awayTeam: awayTeam.name,
+          awayTeamId: awayTeam.id,
+          date: roundDate,
+          time: '16:00',
+          venue: ''
+        });
+        matchNum++;
+      });
+    });
+
+    if (format === 'double') {
+      const reverse = fixtures.map((f, idx) => {
+        const roundIdx = rounds.length + f.round - 1;
+        return {
+          id: `GSFDF-${letter}${String(matchNum + idx).padStart(2, '0')}`,
+          group: letter,
+          round: roundIdx + 1,
+          homeTeam: f.awayTeam,
+          homeTeamId: f.awayTeamId,
+          awayTeam: f.homeTeam,
+          awayTeamId: f.homeTeamId,
+          date: computeRoundDate(startDateVal, roundIdx),
+          time: '16:00',
+          venue: ''
+        };
+      });
+      fixtures.push(...reverse);
+    }
+
+    return fixtures;
+  }
+
+  function computeRoundDate(startDateVal, roundIdx) {
+    if (!startDateVal) {
+      const base = new Date();
+      const daysUntilSat = (6 - base.getDay() + 7) % 7 || 7;
+      base.setDate(base.getDate() + daysUntilSat + roundIdx * 7);
+      return base.toISOString().slice(0, 10);
+    }
+    const base = new Date(startDateVal);
+    base.setDate(base.getDate() + roundIdx * 7);
+    return base.toISOString().slice(0, 10);
+  }
+
+  // ============================================================
+  // Render fixtures — mobile card style
+  // ============================================================
+  function renderFixtures(letter) {
+    const fixtures = generatedFixtures[letter] || [];
+    fixturesBody.innerHTML = '';
+
+    if (fixtures.length === 0) {
+      fixturesBody.innerHTML = `<div style="text-align:center; padding:24px; color:#6a8f6a; font-size:0.9rem;">No fixtures generated</div>`;
+      return;
+    }
+
+    const maxRound = legSelect.value === 'double' ? 6 : 3;
+
+    // Group by round, sorted
+    const byRound = {};
+    fixtures.forEach(f => {
+      if (!byRound[f.round]) byRound[f.round] = [];
+      byRound[f.round].push(f);
+    });
+
+    Object.keys(byRound).sort((a, b) => a - b).forEach(roundNum => {
+      // round header
+      const header = document.createElement('div');
+      header.style.cssText = 'font-weight:700; font-size:0.8rem; color:#2e5e2e; margin: 12px 0 6px 4px; letter-spacing:0.4px;';
+      header.textContent = `ROUND ${roundNum}`;
+      fixturesBody.appendChild(header);
+
+      byRound[roundNum].forEach(fixture => {
+        const card = document.createElement('div');
+        card.className = 'match-card';
+        card.dataset.matchId = fixture.id;
+
+        let roundOpts = '';
+        for (let r = 1; r <= maxRound; r++) {
+          roundOpts += `<option value="${r}" ${r === fixture.round ? 'selected' : ''}>R${r}</option>`;
+        }
+
+        const isSaved = savedFixtureIds[letter] && savedFixtureIds[letter].has(fixture.id);
+
+        card.innerHTML = `
+          <div class="match-id">
+            <i class="fas fa-hashtag"></i> ${escapeHtml(fixture.id)}
+            ${isSaved ? ' <i class="fas fa-database" style="color:#2e7d32; font-size:0.7rem;"></i>' : ''}
+          </div>
+          <div class="round-move">
+            <span style="font-size:0.75rem; color:#4b6e4b;">Round</span>
+            <select class="round-input-mobile" data-id="${escapeHtml(fixture.id)}">
+              ${roundOpts}
+            </select>
+          </div>
+          <div class="teams-row">
+            <span class="team-home">${escapeHtml(fixture.homeTeam)}</span>
+            <button class="swap-btn-mobile" data-id="${escapeHtml(fixture.id)}">⇄</button>
+            <span class="team-away">${escapeHtml(fixture.awayTeam)}</span>
+          </div>
+          <div class="details-row">
+            <div class="detail-item">
+              <label>Date</label>
+              <input type="date" class="date-input-mobile" data-id="${escapeHtml(fixture.id)}" value="${fixture.date}">
+            </div>
+            <div class="detail-item">
+              <label>Time</label>
+              <input type="time" class="time-input-mobile" data-id="${escapeHtml(fixture.id)}" value="${fixture.time}">
+            </div>
+          </div>
+          <div class="detail-item" style="margin-top: 6px;">
+            <label>Venue</label>
+            <input type="text" class="venue-input-mobile" data-id="${escapeHtml(fixture.id)}" value="${escapeHtml(fixture.venue || '')}" placeholder="e.g. Jankai Field">
+          </div>
+          <div class="save-row">
+            <button class="btn-save-small save-match-btn-mobile" data-id="${escapeHtml(fixture.id)}">
+              <i class="fas fa-save"></i> Save
+            </button>
+          </div>
+        `;
+        fixturesBody.appendChild(card);
+      });
+    });
+
+    attachFixtureEventsMobile();
+  }
+
+  // ============================================================
+  // Attach events (mobile version)
+  // ============================================================
+  function attachFixtureEventsMobile() {
+    document.querySelectorAll('.date-input-mobile, .time-input-mobile, .venue-input-mobile').forEach(input => {
+      input.addEventListener('change', handleFieldChangeMobile);
+    });
+    document.querySelectorAll('.round-input-mobile').forEach(select => {
+      select.addEventListener('change', handleRoundChangeMobile);
+    });
+    document.querySelectorAll('.save-match-btn-mobile').forEach(btn => {
+      btn.addEventListener('click', handleSaveSingleFixtureMobile);
+    });
+    document.querySelectorAll('.swap-btn-mobile').forEach(btn => {
+      btn.addEventListener('click', handleSwapMobile);
+    });
+  }
+
+  // ============================================================
+  // Swap home/away (mobile)
+  // ============================================================
+  function handleSwapMobile(event) {
+    const btn = event.currentTarget;
+    const id = btn.dataset.id;
+    const fixture = (generatedFixtures[currentGroup] || []).find(f => f.id === id);
+    if (!fixture) return;
+
+    const oldHome = fixture.homeTeam;
+    const oldHomeId = fixture.homeTeamId;
+    fixture.homeTeam = fixture.awayTeam;
+    fixture.homeTeamId = fixture.awayTeamId;
+    fixture.awayTeam = oldHome;
+    fixture.awayTeamId = oldHomeId;
+
+    // re-render just the card? easier: re-render full fixtures (quick enough for 16 groups)
+    renderFixtures(currentGroup);
+
+    // brief highlight
+    const card = document.querySelector(`.match-card[data-match-id="${id}"]`);
+    if (card) {
+      card.style.transition = 'background 0.3s';
+      card.style.background = '#d4edda';
+      setTimeout(() => { card.style.background = ''; }, 400);
+    }
+
+    showStatus(`⇄ Swapped: ${fixture.homeTeam} (home) vs ${fixture.awayTeam} (away)`, 'success');
+  }
+
+  // ============================================================
+  // Field change – date, time, venue
+  // ============================================================
+  function handleFieldChangeMobile(event) {
+    const el = event.target;
+    const id = el.dataset.id;
+    const fixtures = generatedFixtures[currentGroup];
+    const fixture = fixtures.find(f => f.id === id);
+    if (!fixture) return;
+
+    if (el.classList.contains('date-input-mobile')) fixture.date = el.value;
+    else if (el.classList.contains('time-input-mobile')) fixture.time = el.value;
+    else if (el.classList.contains('venue-input-mobile')) fixture.venue = el.value;
+  }
+
+  // ============================================================
+  // Round change — move match to another round, re-render
+  // ============================================================
+  function handleRoundChangeMobile(event) {
+    const el = event.target;
+    const id = el.dataset.id;
+    const fixtures = generatedFixtures[currentGroup];
+    const fixture = fixtures.find(f => f.id === id);
+    if (!fixture) return;
+
+    const newRound = parseInt(el.value, 10);
+    if (!newRound || newRound === fixture.round) return;
+
+    const oldRound = fixture.round;
+    fixture.round = newRound;
+
+    renderFixtures(currentGroup);
+
+    showStatus(`↕ ${fixture.id} moved from R${oldRound} to R${newRound}.`, 'success');
+  }
+
+  // ============================================================
+  // Regenerate current group
+  // ============================================================
+  function regenerateCurrentGroup() {
+    if (!currentGroup) return;
+    if (!confirm(`Regenerate fixtures for Group ${currentGroup}? Unsaved changes will be lost.`)) return;
+
+    generatedFixtures[currentGroup] = buildRoundRobin(currentGroup);
+    if (savedFixtureIds[currentGroup]) savedFixtureIds[currentGroup].clear();
+    renderFixtures(currentGroup);
+    savedIndicator.innerHTML = '';
+    showStatus(`↻ Regenerated ${generatedFixtures[currentGroup].length} fixtures for Group ${currentGroup}.`, 'success');
+  }
+
+  // ============================================================
+  // Generate all groups
+  // ============================================================
+  async function generateAllGroups() {
+    if (!groupsLoaded) return showStatus('Load groups first.', 'error');
+    if (!confirm('Generate all groups? This will overwrite unsaved groups.')) return;
+
+    genAllLoader.style.display = 'inline-block';
+    generateAllBtn.disabled = true;
+
+    try {
+      if (!startDate.value) {
+        if (!confirm('No start date selected. Fixtures will default to upcoming Saturdays. Continue?')) {
+          genAllLoader.style.display = 'none';
+          generateAllBtn.disabled = false;
+          return;
+        }
+      }
+
+      let total = 0;
+      GROUP_LETTERS.forEach(letter => {
+        if (!allGroups[letter]) return;
+        if (!savedFixtureIds[letter] || savedFixtureIds[letter].size === 0) {
+          generatedFixtures[letter] = buildRoundRobin(letter);
+        }
+        total += generatedFixtures[letter].length;
+      });
+
+      const firstLetter = Object.keys(allGroups).sort()[0];
+      groupSelect.value = firstLetter;
+      showGroup(firstLetter);
+
+      showStatus(`⚡ Generated ${total} fixtures across ${Object.keys(allGroups).length} groups.`, 'success');
+    } catch (err) {
+      console.error(err);
+      showStatus(`❌ Generate failed: ${err.message}`, 'error');
+    } finally {
+      genAllLoader.style.display = 'none';
+      generateAllBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Save single fixture
+  // ============================================================
+  async function handleSaveSingleFixtureMobile(event) {
+    const btn = event.currentTarget;
+    const id = btn.dataset.id;
+    const fixture = (generatedFixtures[currentGroup] || []).find(f => f.id === id);
+    if (!fixture) return;
+
+    if (!fixture.date) return showStatus('Set a date for this match.', 'error');
+    if (!fixture.venue) return showStatus('Enter a venue for this match.', 'error');
+
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="loader loader-dark" style="width:14px;height:14px;"></span>';
+    btn.disabled = true;
+
+    try {
+      await saveFixtureToFirestore(fixture);
+      if (!savedFixtureIds[currentGroup]) savedFixtureIds[currentGroup] = new Set();
+      savedFixtureIds[currentGroup].add(fixture.id);
+      renderFixtures(currentGroup);
+      showStatus(`✅ ${fixture.id} saved.`, 'success');
+    } catch (err) {
+      console.error(err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+    } finally {
+      btn.innerHTML = originalHTML;
+      btn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Save fixture to Firestore (same as original)
+  // ============================================================
+  async function saveFixtureToFirestore(fixture) {
+    const matchDate = new Date(fixture.date);
+    const year = matchDate.getFullYear();
+    const season = `Season${year}-${String(year + 1).slice(-2)}`;
+
+    await db.collection('GombeChampionsCupMatches')
+      .doc(fixture.homeTeam)
+      .collection(season)
+      .doc(fixture.id)
+      .set({
+        matchStatus: 'GroupStage',
+        group: fixture.group,
+        round: fixture.round,
+        matchId: fixture.id,
+        date: fixture.date,
+        time: fixture.time,
+        venue: fixture.venue || '',
+        opponent: fixture.awayTeam,
+        venueType: 'home',
+        goalScored: 0,
+        goalConceded: 0,
+        matchCompleted: false,
+        points: 0,
+        yellowCards: 0,
+        redCards: 0,
+        referee: '',
+        scorers: [],
+        assistBy: [],
+        status: 'scheduled',
+        competitionType: 'GSFDF',
+        commissioner: '',
+        commissionerName: '',
+        commissionerAssigned: false
+      }, { merge: true });
+
+    await db.collection('GombeChampionsCupMatches')
+      .doc(fixture.awayTeam)
+      .collection(season)
+      .doc(fixture.id)
+      .set({
+        matchStatus: 'GroupStage',
+        group: fixture.group,
+        round: fixture.round,
+        matchId: fixture.id,
+        date: fixture.date,
+        time: fixture.time,
+        venue: fixture.venue || '',
+        opponent: fixture.homeTeam,
+        venueType: 'away',
+        goalScored: 0,
+        goalConceded: 0,
+        matchCompleted: false,
+        points: 0,
+        yellowCards: 0,
+        redCards: 0,
+        referee: '',
+        scorers: [],
+        assistBy: [],
+        status: 'scheduled',
+        competitionType: 'GSFDF',
+        commissioner: '',
+        commissionerName: '',
+        commissionerAssigned: false
+      }, { merge: true });
+
+    await db.collection('GombeChampionsCup')
+      .doc('fixtures')
+      .collection('GroupFixtures')
+      .doc(`Group_${fixture.group}`)
+      .set({
+        groupId: fixture.group,
+        fixtures: generatedFixtures[fixture.group].map(f => ({
+          id: f.id,
+          group: f.group,
+          round: f.round,
+          homeTeam: f.homeTeam,
+          homeTeamId: f.homeTeamId,
+          awayTeam: f.awayTeam,
+          awayTeamId: f.awayTeamId,
+          date: f.date,
+          time: f.time,
+          venue: f.venue || ''
+        })),
+        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+  }
+
+  // ============================================================
+  // Utility
+  // ============================================================
+  function showStatus(html, type) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = `<div class="status-badge ${type === 'error' ? 'error' : ''}">${html}</div>`;
+    if (type === 'success') {
+      setTimeout(() => {
+        if (statusMessage.innerHTML.includes('✅') || statusMessage.innerHTML.includes('⇄') || statusMessage.innerHTML.includes('↕')) {
+          statusMessage.style.display = 'none';
+        }
+      }, 5000);
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // initial state: disable generate all button
+  generateAllBtn.disabled = true;
+</script>
+</body>
+</html>

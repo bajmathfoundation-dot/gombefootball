@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>GSFDF · Group Draw (mobile)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f1f8e9;
+    color: #1e3a1e;
+    line-height: 1.5;
+    padding: 12px 12px 30px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* header */
+  .header-compact {
+    background: linear-gradient(145deg, #1b5e20, #2e7d32);
+    border-radius: 20px;
+    padding: 16px 16px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    border-bottom: 3px solid #ffd966;
+  }
+
+  .header-compact h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .header-compact .sub {
+    font-size: 0.72rem;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  /* step cards */
+  .step-card {
+    background: white;
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-shadow: 0 5px 14px rgba(0, 40, 0, 0.06);
+    border: 1px solid #d0e4c0;
+  }
+
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #1b5e20;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #c8e6c9;
+  }
+
+  .step-title i {
+    font-size: 1rem;
+    color: #3b7a3b;
+  }
+
+  /* info banner */
+  .info-banner {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    color: #6d4c41;
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  /* buttons */
+  .btn {
+    border: none;
+    border-radius: 40px;
+    padding: 13px 18px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(145deg, #2e7d32, #1b5e20);
+    color: white;
+  }
+
+  .btn-accent {
+    background: linear-gradient(145deg, #ff9800, #f57c00);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: #e8f5e9;
+    color: #1b5e20;
+    border: 1.5px solid #a5d6a7;
+    box-shadow: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* team pool */
+  .pool-search {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 40px;
+    border: 1.5px solid #c8e6c9;
+    background: #fafff7;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+
+  .pool-search:focus {
+    outline: none;
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  }
+
+  .pool-counter {
+    text-align: center;
+    font-weight: 500;
+    padding: 8px;
+    background: #e8f5e9;
+    border-radius: 30px;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    color: #2e5e2e;
+  }
+
+  .pool-counter.empty {
+    background: #c8e6c9;
+    color: #1b5e20;
+  }
+
+  .team-list-scroll {
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .team-list-scroll::-webkit-scrollbar {
+    width: 4px;
+    background: #e0e0e0;
+    border-radius: 10px;
+  }
+
+  .team-list-scroll::-webkit-scrollbar-thumb {
+    background: #81c784;
+    border-radius: 10px;
+  }
+
+  .pool-team {
+    background: #fafff7;
+    border: 1.5px solid #d9ebd2;
+    border-radius: 40px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pool-team.selected {
+    background: #c8e6c9;
+    border-color: #4caf50;
+    font-weight: 600;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+  }
+
+  .pool-team .zone-tag {
+    font-size: 0.65rem;
+    color: #558b2f;
+    background: #f1f8e9;
+    padding: 2px 8px;
+    border-radius: 30px;
+    white-space: nowrap;
+  }
+
+  .pool-team .team-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* groups grid – mobile cards */
+  .groups-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .groups-scroll::-webkit-scrollbar {
+    width: 4px;
+    background: #e0e0e0;
+    border-radius: 10px;
+  }
+
+  .groups-scroll::-webkit-scrollbar-thumb {
+    background: #81c784;
+    border-radius: 10px;
+  }
+
+  .group-card {
+    background: #fafff7;
+    border-radius: 20px;
+    padding: 12px 12px 10px;
+    border: 1.5px solid #d9ebd2;
+    transition: 0.15s;
+  }
+
+  .group-card.full {
+    border-color: #4caf50;
+    background: #f9fdf9;
+  }
+
+  .group-card.target {
+    border-color: #ff9800;
+    box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.2);
+  }
+
+  .group-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #c8e6c9;
+  }
+
+  .group-card-header .group-label {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1b5e20;
+  }
+
+  .group-card-header .group-count {
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: #558b2f;
+    background: #e8f5e9;
+    padding: 2px 10px;
+    border-radius: 30px;
+  }
+
+  .group-card.full .group-card-header .group-count {
+    background: #c8e6c9;
+    color: #1b5e20;
+  }
+
+  .group-team-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f8e9;
+    border-radius: 30px;
+    padding: 6px 12px;
+    margin-bottom: 5px;
+    font-size: 0.78rem;
+  }
+
+  .group-team-row .team-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .remove-btn-mobile {
+    background: #ffcdd2;
+    color: #c62828;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    line-height: 1;
+    margin-left: 8px;
+  }
+
+  .remove-btn-mobile:active {
+    background: #ef9a9a;
+  }
+
+  .empty-slot-mobile {
+    color: #a5d6a7;
+    font-size: 0.72rem;
+    text-align: center;
+    padding: 6px;
+    font-style: italic;
+    border: 1px dashed #d0e4c0;
+    border-radius: 30px;
+    margin-bottom: 5px;
+  }
+
+  .group-hint {
+    font-size: 0.65rem;
+    text-align: center;
+    color: #ff9800;
+    margin-top: 4px;
+  }
+
+  .group-hint.full-hint {
+    color: #c62828;
+  }
+
+  /* status */
+  .status-badge {
+    background: #e8f5e9;
+    border-radius: 40px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #1b5e20;
+    text-align: center;
+    border: 1px solid #b8dfb8;
+    margin-top: 8px;
+  }
+
+  .status-badge.error {
+    background: #ffebee;
+    border-color: #ef9a9a;
+    color: #b71c1c;
+  }
+
+  /* loader */
+  .loader {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loader-dark {
+    border-color: rgba(46, 125, 50, 0.3);
+    border-top-color: #2e7d32;
+  }
+
+  /* footer */
+  .footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b8e6b;
+    margin-top: 12px;
+  }
+
+  /* helpers */
+  .flex { display: flex; align-items: center; gap: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header-compact">
+    <h1><i class="fas fa-draw-polygon"></i> Group Draw</h1>
+    <div class="sub">GSFDF · 16 groups · 4 teams each</div>
+  </div>
+
+  <!-- STEP 1: Team pool -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-users"></i> Step 1 · Select teams</div>
+    <div class="info-banner">
+      Tap a team to select it, then tap a group below to place it.
+      Use <strong>Auto‑Draw</strong> to fill all groups randomly.
+    </div>
+
+    <input type="text" class="pool-search" id="searchBox" placeholder="Search team name or zone...">
+    <div class="pool-counter" id="poolCount">Loading...</div>
+    <div class="team-list-scroll" id="poolList"></div>
+  </div>
+
+  <!-- STEP 2: Groups -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-layer-group"></i> Step 2 · Assign to groups</div>
+    <div class="groups-scroll" id="groupsGrid"></div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="step-card" style="padding: 14px;">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button id="autoDrawBtn" class="btn btn-accent">
+        <i class="fas fa-magic"></i> Auto‑Draw
+        <span id="autoLoader" class="loader" style="display: none;"></span>
+      </button>
+      <button id="saveGroupsBtn" class="btn btn-primary" disabled>
+        <i class="fas fa-save"></i> Save Group Stage
+        <span id="saveLoader" class="loader" style="display: none;"></span>
+      </button>
+      <button id="resetBtn" class="btn btn-secondary">
+        <i class="fas fa-undo-alt"></i> Reset All
+      </button>
+    </div>
+  </div>
+
+  <!-- status -->
+  <div id="statusMessage" style="display: none;"></div>
+
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<script>
+  // ============================================================
+  // Firebase
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ============================================================
+  // Constants & State
+  // ============================================================
+  const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
+  const TEAMS_PER_GROUP = 4;
+  const TOTAL_GROUPS = GROUP_LETTERS.length;
+  const TOTAL_TEAMS = TOTAL_GROUPS * TEAMS_PER_GROUP;
+
+  let allTeams = [];
+  let availableTeams = [];
+  let selectedTeamId = null;
+  let groups = {};
+
+  // DOM
+  const poolCount = document.getElementById('poolCount');
+  const poolList = document.getElementById('poolList');
+  const searchBox = document.getElementById('searchBox');
+  const groupsGrid = document.getElementById('groupsGrid');
+
+  const autoDrawBtn = document.getElementById('autoDrawBtn');
+  const saveGroupsBtn = document.getElementById('saveGroupsBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const autoLoader = document.getElementById('autoLoader');
+  const saveLoader = document.getElementById('saveLoader');
+  const statusMessage = document.getElementById('statusMessage');
+
+  // ============================================================
+  // Events
+  // ============================================================
+  searchBox.addEventListener('input', renderPool);
+  autoDrawBtn.addEventListener('click', autoDraw);
+  saveGroupsBtn.addEventListener('click', saveGroups);
+  resetBtn.addEventListener('click', resetAll);
+
+  // ============================================================
+  // Init
+  // ============================================================
+  initGroups();
+  loadTeams();
+
+  function initGroups() {
+    groups = {};
+    GROUP_LETTERS.forEach(letter => { groups[letter] = []; });
+  }
+
+  // ============================================================
+  // Load teams
+  // ============================================================
+  async function loadTeams() {
+    try {
+      poolCount.textContent = 'Loading teams...';
+      poolList.innerHTML = '<div style="text-align:center;padding:12px;color:#6a8f6a;">Loading...</div>';
+
+      const snapshot = await db.collection('GombeTeams').get();
+
+      if (snapshot.empty) throw new Error('No teams found in /GombeTeams');
+
+      allTeams = [];
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        const name = (data.name || '').trim();
+        const zone = (data.zone || '').trim();
+        if (!name) return;
+        allTeams.push({ id: doc.id, name: name, zone: zone || 'Unknown' });
+      });
+
+      if (allTeams.length === 0) throw new Error('No valid teams found');
+
+      allTeams.sort((a, b) => {
+        if (a.zone !== b.zone) return a.zone.localeCompare(b.zone);
+        return a.name.localeCompare(b.name);
+      });
+
+      availableTeams = [...allTeams];
+      renderAll();
+
+    } catch (err) {
+      console.error('Error loading teams:', err);
+      poolCount.textContent = 'Load failed';
+      poolList.innerHTML = `<div class="status-badge error">❌ ${err.message}</div>`;
+      showStatus(`<div class="status-badge error">❌ ${err.message}</div>`);
+    }
+  }
+
+  // ============================================================
+  // Render
+  // ============================================================
+  function renderAll() {
+    renderPool();
+    renderGroups();
+    updateControls();
+  }
+
+  function renderPool() {
+    const query = searchBox.value.trim().toLowerCase();
+    const filtered = query
+      ? availableTeams.filter(t => t.name.toLowerCase().includes(query) || t.zone.toLowerCase().includes(query))
+      : availableTeams;
+
+    const assignedCount = TOTAL_TEAMS - availableTeams.length;
+    poolCount.textContent = `${availableTeams.length} team(s) left · ${assignedCount} of ${TOTAL_TEAMS} placed`;
+    poolCount.classList.toggle('empty', availableTeams.length === 0);
+
+    poolList.innerHTML = '';
+
+    if (filtered.length === 0) {
+      poolList.innerHTML = `<div style="text-align:center;padding:12px;color:#6a8f6a;font-style:italic;">${availableTeams.length === 0 ? 'All teams assigned ✓' : 'No matches'}</div>`;
+      return;
+    }
+
+    filtered.forEach(team => {
+      const el = document.createElement('div');
+      el.className = 'pool-team' + (team.id === selectedTeamId ? ' selected' : '');
+      el.innerHTML = `
+        <span class="team-name">${escapeHtml(team.name)}</span>
+        <span class="zone-tag">${escapeHtml(team.zone)}</span>
+      `;
+      el.addEventListener('click', () => {
+        selectedTeamId = (selectedTeamId === team.id) ? null : team.id;
+        renderPool();
+        renderGroups();
+      });
+      poolList.appendChild(el);
+    });
+  }
+
+  function renderGroups() {
+    groupsGrid.innerHTML = '';
+
+    GROUP_LETTERS.forEach(letter => {
+      const teamList = groups[letter];
+      const isFull = teamList.length >= TEAMS_PER_GROUP;
+
+      const card = document.createElement('div');
+      card.className = 'group-card' + (isFull ? ' full' : '');
+      card.dataset.group = letter;
+      if (selectedTeamId && !isFull) card.classList.add('target');
+
+      let teamsHtml = '';
+      teamList.forEach(team => {
+        teamsHtml += `
+          <div class="group-team-row">
+            <span class="team-name">${escapeHtml(team.name)}</span>
+            <button class="remove-btn-mobile" data-team-id="${team.id}" data-group="${letter}">✕</button>
+          </div>
+        `;
+      });
+
+      for (let i = teamList.length; i < TEAMS_PER_GROUP; i++) {
+        teamsHtml += `<div class="empty-slot-mobile">— empty —</div>`;
+      }
+
+      let hint = '';
+      if (selectedTeamId && !isFull) hint = `<div class="group-hint">Tap to place selected team</div>`;
+      else if (selectedTeamId && isFull) hint = `<div class="group-hint full-hint">Group full</div>`;
+
+      card.innerHTML = `
+        <div class="group-card-header">
+          <span class="group-label">Group ${letter}</span>
+          <span class="group-count">${teamList.length}/${TEAMS_PER_GROUP}</span>
+        </div>
+        ${teamsHtml}
+        ${hint}
+      `;
+
+      card.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-btn-mobile')) return;
+        if (!selectedTeamId || isFull) return;
+        placeTeam(selectedTeamId, letter);
+      });
+
+      card.querySelectorAll('.remove-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeTeamFromGroup(btn.dataset.teamId, btn.dataset.group);
+        });
+      });
+
+      groupsGrid.appendChild(card);
+    });
+  }
+
+  function updateControls() {
+    const allComplete = GROUP_LETTERS.every(l => groups[l].length === TEAMS_PER_GROUP);
+    saveGroupsBtn.disabled = !allComplete;
+    autoDrawBtn.disabled = allTeams.length === 0;
+  }
+
+  // ============================================================
+  // Manual place / remove
+  // ============================================================
+  function placeTeam(teamId, letter) {
+    if (groups[letter].length >= TEAMS_PER_GROUP) return;
+    const idx = availableTeams.findIndex(t => t.id === teamId);
+    if (idx === -1) return;
+
+    const team = availableTeams.splice(idx, 1)[0];
+    groups[letter].push(team);
+    selectedTeamId = null;
+    renderAll();
+  }
+
+  function removeTeamFromGroup(teamId, letter) {
+    const arr = groups[letter];
+    const idx = arr.findIndex(t => t.id === teamId);
+    if (idx === -1) return;
+
+    const team = arr.splice(idx, 1)[0];
+    availableTeams.push(team);
+    availableTeams.sort((a, b) => {
+      if (a.zone !== b.zone) return a.zone.localeCompare(b.zone);
+      return a.name.localeCompare(b.name);
+    });
+    renderAll();
+  }
+
+  // ============================================================
+  // Auto-draw
+  // ============================================================
+  function autoDraw() {
+    if (allTeams.length === 0) return;
+
+    autoLoader.style.display = 'inline-block';
+    autoDrawBtn.disabled = true;
+
+    setTimeout(() => {
+      try {
+        initGroups();
+        availableTeams = [...allTeams];
+        selectedTeamId = null;
+
+        const shuffled = shuffleArray([...availableTeams]);
+        availableTeams = [];
+
+        let idx = 0;
+        for (let g = 0; g < TOTAL_GROUPS; g++) {
+          const letter = GROUP_LETTERS[g];
+          for (let k = 0; k < TEAMS_PER_GROUP; k++) {
+            if (idx >= shuffled.length) break;
+            groups[letter].push(shuffled[idx++]);
+          }
+        }
+
+        renderAll();
+        showStatus(`<div class="status-badge">⚡ Auto‑draw complete — ${idx} teams placed.</div>`);
+      } catch (err) {
+        console.error(err);
+        showStatus(`<div class="status-badge error">❌ Auto‑draw failed</div>`);
+      } finally {
+        autoLoader.style.display = 'none';
+        autoDrawBtn.disabled = false;
+      }
+    }, 50);
+  }
+
+  // ============================================================
+  // Save to Firestore
+  // ============================================================
+  async function saveGroups() {
+    const incomplete = GROUP_LETTERS.filter(l => groups[l].length !== TEAMS_PER_GROUP);
+    if (incomplete.length > 0) {
+      showStatus(`<div class="status-badge error">❌ Incomplete groups: ${incomplete.join(', ')}</div>`);
+      return;
+    }
+
+    saveLoader.style.display = 'inline-block';
+    saveGroupsBtn.disabled = true;
+
+    try {
+      for (const letter of GROUP_LETTERS) {
+        const ref = db
+          .collection('GombeChampionsCup')
+          .doc('Groupstage')
+          .collection('Groups')
+          .doc(`Group${letter}`);
+
+        const teamsPayload = groups[letter].map(t => ({
+          id: t.id,
+          name: t.name,
+          zone: t.zone,
+          matchesPlayed: 0,
+          wins: 0,
+          draws: 0,
+          losses: 0,
+          goalsFor: 0,
+          goalsAgainst: 0,
+          goalDifference: 0,
+          points: 0
+        }));
+
+        await ref.set({
+          groupId: letter,
+          competition: 'GSFDF',
+          teams: teamsPayload,
+          drawDate: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      showStatus(`<div class="status-badge">✅ Group Stage saved! 16 groups · 64 teams.</div>`);
+    } catch (err) {
+      console.error('Save error:', err);
+      showStatus(`<div class="status-badge error">❌ Save failed: ${err.message}</div>`);
+    } finally {
+      saveLoader.style.display = 'none';
+      saveGroupsBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Reset
+  // ============================================================
+  function resetAll() {
+    initGroups();
+    availableTeams = [...allTeams];
+    selectedTeamId = null;
+    searchBox.value = '';
+    statusMessage.style.display = 'none';
+    renderAll();
+    showStatus(`<div class="status-badge">↺ Reset — all ${allTeams.length} teams returned to pool.</div>`);
+  }
+
+  // ============================================================
+  // Utilities
+  // ============================================================
+  function showStatus(html) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = html;
+  }
+
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>GSFDF · Champion</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f1f8e9;
+    color: #1e3a1e;
+    line-height: 1.5;
+    padding: 12px 12px 30px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* header */
+  .header-compact {
+    background: linear-gradient(145deg, #1b5e20, #2e7d32);
+    border-radius: 20px;
+    padding: 16px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    border-bottom: 3px solid #ffd966;
+  }
+
+  .header-compact h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .header-compact .sub {
+    font-size: 0.72rem;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  /* progress */
+  .progress-compact {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .progress-chip {
+    flex: 0 0 auto;
+    background: white;
+    border: 1px solid #c8e6c9;
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #1e3a1e;
+    white-space: nowrap;
+  }
+
+  .progress-chip.active {
+    background: #ffd700;
+    color: #1b5e20;
+    border-color: #ffd700;
+    box-shadow: 0 3px 8px rgba(255, 215, 0, 0.4);
+    font-weight: 700;
+  }
+
+  .progress-chip.done {
+    background: #c8e6c9;
+    border-color: #81c784;
+  }
+
+  /* step cards */
+  .step-card {
+    background: white;
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-shadow: 0 5px 14px rgba(0, 40, 0, 0.06);
+    border: 1px solid #d0e4c0;
+  }
+
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #1b5e20;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #c8e6c9;
+  }
+
+  .step-title i { font-size: 1rem; color: #3b7a3b; }
+
+  /* info banner */
+  .info-banner {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    color: #6d4c41;
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  /* team list */
+  .team-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .team-select-card {
+    background: #fafff7;
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 1.5px solid #d9ebd2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .team-select-card.selected {
+    background: #fff9c4;
+    border-color: #ffd700;
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.25);
+  }
+
+  .team-select-card .team-info { flex: 1; }
+
+  .team-select-card .team-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1b5e20;
+  }
+
+  .team-select-card .team-meta {
+    font-size: 0.68rem;
+    color: #558b2f;
+    margin-top: 2px;
+  }
+
+  .select-indicator {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #c8e6c9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: #c8e6c9;
+    flex-shrink: 0;
+    transition: 0.15s;
+  }
+
+  .team-select-card.selected .select-indicator {
+    background: #ffd700;
+    border-color: #ffd700;
+    color: #1b5e20;
+  }
+
+  /* season input */
+  .season-field {
+    margin-top: 14px;
+  }
+
+  .season-field label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #2e5e2e;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+
+  .season-field input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1.5px solid #c8e6c9;
+    background: #fafff7;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #1e3a1e;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .season-field input:focus {
+    outline: none;
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  }
+
+  .season-hint {
+    font-size: 0.68rem;
+    color: #558b2f;
+    margin-top: 5px;
+    text-align: center;
+  }
+
+  /* champion banner */
+  .champion-banner {
+    background: linear-gradient(135deg, #ffd700, #ffcc00);
+    color: #5d4037;
+    padding: 16px 14px;
+    border-radius: 20px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 14px;
+    border: 2px solid #e6c200;
+    box-shadow: 0 4px 10px rgba(139, 117, 0, 0.2);
+  }
+
+  .champion-banner .champ-icon {
+    font-size: 1.6rem;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* winner records */
+  .winner-record-card {
+    background: #fafff7;
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 1px solid #d9ebd2;
+    margin-bottom: 8px;
+  }
+
+  .winner-record-card .wr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .winner-record-card .wr-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #1b5e20;
+  }
+
+  .winner-record-card .wr-trophies {
+    background: #ffd700;
+    color: #5d4037;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .wr-years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .wr-year-chip {
+    background: #e8f5e9;
+    border: 1px solid #b8dfb8;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #1b5e20;
+  }
+
+  /* buttons */
+  .btn {
+    border: none;
+    border-radius: 40px;
+    padding: 13px 18px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    width: 100%;
+  }
+
+  .btn-primary {
+    background: linear-gradient(145deg, #ffb300, #ff8f00);
+    color: #1b1b1b;
+  }
+
+  .btn-secondary {
+    background: #e8f5e9;
+    color: #1b5e20;
+    border: 1.5px solid #a5d6a7;
+    box-shadow: none;
+  }
+
+  .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+  /* status */
+  .status-badge {
+    background: #e8f5e9;
+    border-radius: 40px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #1b5e20;
+    text-align: center;
+    border: 1px solid #b8dfb8;
+    margin-top: 8px;
+  }
+
+  .status-badge.error {
+    background: #ffebee;
+    border-color: #ef9a9a;
+    color: #b71c1c;
+  }
+
+  /* loader */
+  .loader {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader-dark {
+    border-color: rgba(46, 125, 50, 0.3);
+    border-top-color: #2e7d32;
+  }
+
+  /* footer */
+  .footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b8e6b;
+    margin-top: 12px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: #6a8f6a;
+    font-size: 0.85rem;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header-compact">
+    <h1><i class="fas fa-crown"></i> Champion</h1>
+    <div class="sub">GSFDF · crown the winner</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-compact">
+    <div class="progress-chip done">Group</div>
+    <div class="progress-chip done">R32</div>
+    <div class="progress-chip done">R16</div>
+    <div class="progress-chip done">QF</div>
+    <div class="progress-chip done">SF</div>
+    <div class="progress-chip done">Final</div>
+    <div class="progress-chip active">Champion</div>
+  </div>
+
+  <!-- STEP 1: select champion -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-trophy"></i> Select the champion</div>
+    <div class="info-banner">
+      These 2 teams reached the Final. Tap the winning team and enter the season to crown the champion.
+    </div>
+
+    <div class="team-list" id="teamsContainer">
+      <div class="empty-state">Loading finalists...</div>
+    </div>
+
+    <!-- Season input -->
+    <div class="season-field">
+      <label><i class="fas fa-calendar"></i> Season</label>
+      <input type="text" id="seasonInput" placeholder="2024/25" maxlength="7">
+      <div class="season-hint">Format: YYYY/YY — e.g. 2024/25</div>
+    </div>
+  </div>
+
+  <!-- CHAMPION PREVIEW -->
+  <div class="step-card" id="championPreviewCard" style="display: none;">
+    <div class="champion-banner">
+      <span class="champ-icon">🏆</span>
+      <span id="championName">Team Name</span> is the Champion!
+    </div>
+  </div>
+
+  <!-- WINNER RECORDS -->
+  <div class="step-card" id="summaryCard" style="display: none;">
+    <div class="step-title"><i class="fas fa-medal"></i> Championship records</div>
+    <div id="winnerRecords"></div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="step-card" style="padding: 14px;">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button id="saveBtn" class="btn btn-primary" disabled>
+        <i class="fas fa-crown"></i> Crown Champion
+        <span id="saveLoader" class="loader" style="display: none;"></span>
+      </button>
+      <button id="reloadBtn" class="btn btn-secondary">
+        <i class="fas fa-sync-alt"></i> Reload finalists
+      </button>
+    </div>
+  </div>
+
+  <!-- status -->
+  <div id="statusMessage" style="display: none;"></div>
+
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<script>
+  // ============================================================
+  // Firebase
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ============================================================
+  // State
+  // ============================================================
+  let finalistTeams = [];    // 2 finalists
+  let selectedTeam = null;   // chosen champion
+
+  // DOM
+  const teamsContainer = document.getElementById('teamsContainer');
+  const seasonInput = document.getElementById('seasonInput');
+  const championPreviewCard = document.getElementById('championPreviewCard');
+  const championName = document.getElementById('championName');
+  const summaryCard = document.getElementById('summaryCard');
+  const winnerRecords = document.getElementById('winnerRecords');
+  const saveBtn = document.getElementById('saveBtn');
+  const saveLoader = document.getElementById('saveLoader');
+  const reloadBtn = document.getElementById('reloadBtn');
+  const statusMessage = document.getElementById('statusMessage');
+
+  // ============================================================
+  // Init
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', loadFinalists);
+
+  // ============================================================
+  // Load finalists from Firestore
+  // ============================================================
+  async function loadFinalists() {
+    teamsContainer.innerHTML = `<div class="empty-state">Loading finalists...</div>`;
+    selectedTeam = null;
+
+    try {
+      const doc = await db.collection('GombeChampionsCup').doc('Final').get();
+      if (!doc.exists) throw new Error('Final document not found. Save the finalists first.');
+
+      const data = doc.data() || {};
+      let finalists = Array.isArray(data.finalists) ? data.finalists : [];
+
+      if (finalists.length === 0) {
+        throw new Error('No finalists found in Final document.');
+      }
+
+      finalistTeams = finalists.map(f => ({
+        team: f.team || f.name || 'Unknown',
+        groupId: f.groupId || f.group || '-',
+        position: f.position || 0,
+        matchId: f.matchId || ''
+      }));
+
+      renderTeams();
+      updateSaveState();
+
+    } catch (err) {
+      console.error('Load error:', err);
+      teamsContainer.innerHTML = `<div class="empty-state" style="color:#b71c1c;">❌ ${escapeHtml(err.message)}</div>`;
+      showStatus(`❌ ${err.message}`, 'error');
+    }
+  }
+
+  // ============================================================
+  // Render finalist list
+  // ============================================================
+  function renderTeams() {
+    teamsContainer.innerHTML = '';
+
+    if (finalistTeams.length === 0) {
+      teamsContainer.innerHTML = `<div class="empty-state">No finalists found.</div>`;
+      return;
+    }
+
+    finalistTeams.forEach((team) => {
+      const isSelected = selectedTeam && selectedTeam.team === team.team;
+      const card = document.createElement('div');
+      card.className = 'team-select-card' + (isSelected ? ' selected' : '');
+      card.innerHTML = `
+        <div class="team-info">
+          <div class="team-name">${escapeHtml(team.team)}</div>
+          <div class="team-meta">Group ${escapeHtml(team.groupId)}${team.matchId ? ' · ' + escapeHtml(team.matchId) : ''}</div>
+        </div>
+        <div class="select-indicator">${isSelected ? '<i class="fas fa-crown"></i>' : ''}</div>
+      `;
+      card.addEventListener('click', () => selectChampion(team));
+      teamsContainer.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // Select champion
+  // ============================================================
+  function selectChampion(team) {
+    if (selectedTeam && selectedTeam.team === team.team) {
+      // deselect
+      selectedTeam = null;
+    } else {
+      selectedTeam = team;
+    }
+    renderTeams();
+    updateSaveState();
+  }
+
+  // ============================================================
+  // Validate season format YYYY/YY
+  // ============================================================
+  function isValidSeason(value) {
+    return /^\d{4}\/\d{2}$/.test(value.trim());
+  }
+
+  // ============================================================
+  // Enable / disable save button
+  // ============================================================
+  function updateSaveState() {
+    const seasonOk = isValidSeason(seasonInput.value);
+    saveBtn.disabled = !(selectedTeam && seasonOk);
+  }
+
+  // ============================================================
+  // Save champion
+  // ============================================================
+  async function crownChampion() {
+    if (!selectedTeam) {
+      showStatus('Please select a champion team.', 'error');
+      return;
+    }
+
+    const season = seasonInput.value.trim();
+    if (!isValidSeason(season)) {
+      showStatus('Please enter a valid season (e.g. 2024/25).', 'error');
+      return;
+    }
+
+    saveLoader.style.display = 'inline-block';
+    saveBtn.disabled = true;
+
+    try {
+      const teamName = selectedTeam.team;
+      const winnerRef = db.collection('GombeChampionsCup')
+        .doc('WinnerRecords')
+        .collection('Teams')
+        .doc(teamName);
+
+      const winnerDoc = await winnerRef.get();
+
+      if (winnerDoc.exists) {
+        const currentData = winnerDoc.data() || {};
+        const currentYears = Array.isArray(currentData.years) ? currentData.years : [];
+        const updatedYears = [...currentYears];
+
+        if (!updatedYears.includes(season)) {
+          updatedYears.push(season);
+          await winnerRef.update({
+            years: updatedYears,
+            trophyCount: updatedYears.length
+          });
+        }
+      } else {
+        await winnerRef.set({
+          teamName: teamName,
+          years: [season],
+          trophyCount: 1
+        });
+      }
+
+      // Show champion banner and records
+      championName.textContent = teamName;
+      championPreviewCard.style.display = 'block';
+      summaryCard.style.display = 'block';
+      await loadWinnerRecords(teamName);
+
+      showStatus(`🏆 ${teamName} crowned as Champion for ${season}!`, 'success');
+
+    } catch (err) {
+      console.error('Save error:', err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+    } finally {
+      saveLoader.style.display = 'none';
+      updateSaveState();
+    }
+  }
+
+  // ============================================================
+  // Load winner records for a team
+  // ============================================================
+  async function loadWinnerRecords(teamName) {
+    winnerRecords.innerHTML = `<div class="empty-state">Loading records...</div>`;
+
+    try {
+      const winnerRef = db.collection('GombeChampionsCup')
+        .doc('WinnerRecords')
+        .collection('Teams')
+        .doc(teamName);
+
+      const doc = await winnerRef.get();
+
+      if (!doc.exists) {
+        winnerRecords.innerHTML = `<div class="empty-state">No championship records found.</div>`;
+        return;
+      }
+
+      const data = doc.data() || {};
+      const years = Array.isArray(data.years) ? data.years : [];
+      const trophyCount = data.trophyCount || years.length;
+
+      winnerRecords.innerHTML = `
+        <div class="winner-record-card">
+          <div class="wr-header">
+            <div class="wr-name">${escapeHtml(data.teamName || teamName)}</div>
+            <div class="wr-trophies">🏆 ${trophyCount} Trophy${trophyCount !== 1 ? 's' : ''}</div>
+          </div>
+          <div class="wr-years">
+            ${years.map(y => `<span class="wr-year-chip">${escapeHtml(y)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+
+    } catch (err) {
+      console.error('Records error:', err);
+      winnerRecords.innerHTML = `<div class="empty-state" style="color:#b71c1c;">❌ Failed to load records.</div>`;
+    }
+  }
+
+  // ============================================================
+  // Status helper
+  // ============================================================
+  function showStatus(msg, type) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = `<div class="status-badge ${type === 'error' ? 'error' : ''}">${msg}</div>`;
+    if (type === 'success') {
+      setTimeout(() => {
+        if (statusMessage.innerHTML.includes('🏆')) statusMessage.style.display = 'none';
+      }, 6000);
+    }
+  }
+
+  // ============================================================
+  // Escape helper
+  // ============================================================
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ============================================================
+  // Events
+  // ============================================================
+  seasonInput.addEventListener('input', updateSaveState);
+  saveBtn.addEventListener('click', crownChampion);
+  reloadBtn.addEventListener('click', () => {
+    if (confirm('Reload finalists from Firestore? Unsaved selections will be lost.')) {
+      championPreviewCard.style.display = 'none';
+      summaryCard.style.display = 'none';
+      seasonInput.value = '';
+      loadFinalists();
+    }
+  });
+</script>
+</body>
+</html>

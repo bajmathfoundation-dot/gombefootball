@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>GSFDF · Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f1f8e9;
+    color: #1e3a1e;
+    line-height: 1.5;
+    padding: 12px 12px 30px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* header */
+  .header-compact {
+    background: linear-gradient(145deg, #1b5e20, #2e7d32);
+    border-radius: 20px;
+    padding: 20px 16px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    border-bottom: 3px solid #ffd966;
+  }
+
+  .header-compact h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .header-compact .sub {
+    font-size: 0.75rem;
+    opacity: 0.9;
+    margin-top: 6px;
+  }
+
+  /* section title */
+  .section-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #2e5e2e;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0 4px;
+  }
+
+  /* pipeline */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border-radius: 18px;
+    padding: 12px 14px;
+    border: 1px solid #d0e4c0;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 3px 8px rgba(0, 40, 0, 0.04);
+    transition: 0.15s;
+  }
+
+  .pipeline-step:active {
+    background: #e8f5e9;
+    transform: scale(0.99);
+  }
+
+  .pipeline-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #2e7d32;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .pipeline-step.done .pipeline-num {
+    background: #81c784;
+  }
+
+  .pipeline-step.current .pipeline-num {
+    background: #ff9800;
+    box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.2);
+  }
+
+  .pipeline-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pipeline-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1b5e20;
+  }
+
+  .pipeline-desc {
+    font-size: 0.7rem;
+    color: #558b2f;
+    margin-top: 2px;
+  }
+
+  .pipeline-arrow {
+    font-size: 0.8rem;
+    color: #a5d6a7;
+    flex-shrink: 0;
+  }
+
+  /* group cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .op-card {
+    background: white;
+    border-radius: 18px;
+    padding: 14px 12px;
+    border: 1px solid #d0e4c0;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 3px 8px rgba(0, 40, 0, 0.04);
+    transition: 0.15s;
+  }
+
+  .op-card:active {
+    background: #e8f5e9;
+    transform: scale(0.98);
+  }
+
+  .op-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: white;
+  }
+
+  .op-icon.green { background: linear-gradient(145deg, #2e7d32, #1b5e20); }
+  .op-icon.orange { background: linear-gradient(145deg, #ff9800, #f57c00); }
+  .op-icon.blue { background: linear-gradient(145deg, #42a5f5, #1565c0); }
+  .op-icon.gold { background: linear-gradient(145deg, #ffd700, #ffb300); color: #5d4037; }
+  .op-icon.red { background: linear-gradient(145deg, #ef5350, #c62828); }
+  .op-icon.teal { background: linear-gradient(145deg, #26a69a, #00695c); }
+
+  .op-title {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #1b5e20;
+    line-height: 1.2;
+  }
+
+  .op-desc {
+    font-size: 0.65rem;
+    color: #6b8e6b;
+    line-height: 1.3;
+  }
+
+  /* status legend */
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.65rem;
+    color: #4b6e4b;
+    padding: 0 4px;
+  }
+
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot.done { background: #81c784; }
+  .dot.current { background: #ff9800; }
+  .dot.pending { background: #c8e6c9; }
+
+  /* footer */
+  .footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b8e6b;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header-compact">
+    <h1><i class="fas fa-futbol"></i> GSFDF Dashboard</h1>
+    <div class="sub">Gombe State Football Developer's Competition</div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="section-title"><i class="fas fa-route"></i> Tournament flow</div>
+  <div class="pipeline">
+
+    <a href="GSFDFGroupDraw(mobile).html" class="pipeline-step">
+      <div class="pipeline-num">1</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Group Draw</div>
+        <div class="pipeline-desc">Place 64 teams into 16 groups (A–P)</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GSFDFFixtures(mobile).html" class="pipeline-step">
+      <div class="pipeline-num">2</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Fixture Generator</div>
+        <div class="pipeline-desc">Generate group matches, set dates, times &amp; venues</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GSFDFCommissioner(mobile).html" class="pipeline-step">
+      <div class="pipeline-num">3</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Commissioner Assignment</div>
+        <div class="pipeline-desc">Assign one commissioner per kickoff slot</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GSFDFRoundOf32.html" class="pipeline-step">
+      <div class="pipeline-num">4</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Round of 32</div>
+        <div class="pipeline-desc">Pick top 2 teams from each group</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GombeChampionsCupRoundOf16.html" class="pipeline-step">
+      <div class="pipeline-num">5</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Round of 16</div>
+        <div class="pipeline-desc">Select 16 winners from the 32 qualifiers</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GombeChampionsCupQuarterfinals.html" class="pipeline-step">
+      <div class="pipeline-num">6</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Quarterfinals</div>
+        <div class="pipeline-desc">Select 8 teams to advance</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GombeChampionsCupSemifinals.html" class="pipeline-step">
+      <div class="pipeline-num">7</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Semifinals</div>
+        <div class="pipeline-desc">Select 4 teams to reach the Final</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GSFDFFinals&ThirdPlace.html" class="pipeline-step">
+      <div class="pipeline-num">8</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Finals &amp; Third Place</div>
+        <div class="pipeline-desc">Pick 2 finalists · 3rd place auto‑set</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+    <a href="GSFDFChampion.html" class="pipeline-step">
+      <div class="pipeline-num">9</div>
+      <div class="pipeline-body">
+        <div class="pipeline-title">Champion</div>
+        <div class="pipeline-desc">Crown the winner &amp; record the season</div>
+      </div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+
+  </div>
+
+  <!-- KNOCKOUT FIXTURES -->
+  <div class="section-title"><i class="fas fa-sitemap"></i> Knockout fixtures</div>
+  <div class="grid-2">
+    <a href="GombeChampionsCupKnouckOutFixtures.html" class="op-card">
+      <div class="op-icon orange"><i class="fas fa-calendar-plus"></i></div>
+      <div class="op-title">Knockout Fixtures</div>
+      <div class="op-desc">Generate R32 → Final matches, single or home &amp; away</div>
+    </a>
+    <a href="GombeChampionsCupKnouckOutFixtures.html" class="op-card">
+      <div class="op-icon teal"><i class="fas fa-whistle"></i></div>
+      <div class="op-title">Commissioner (KO)</div>
+      <div class="op-desc">Assign commissioners for knockout matches</div>
+    </a>
+  </div>
+
+  <!-- RECORDS -->
+  <div class="section-title"><i class="fas fa-database"></i> Records</div>
+  <div class="grid-2">
+    <a href="GSFDFChampion.html" class="op-card">
+      <div class="op-icon gold"><i class="fas fa-trophy"></i></div>
+      <div class="op-title">Winner Records</div>
+      <div class="op-desc">View all past champions &amp; seasons</div>
+    </a>
+    <a href="GSFDFGroupDraw(mobile).html" class="op-card">
+      <div class="op-icon blue"><i class="fas fa-users"></i></div>
+      <div class="op-title">Groups</div>
+      <div class="op-desc">Re‑draw or edit group assignments</div>
+    </a>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <span><span class="dot done"></span> Done</span>
+    <span><span class="dot current"></span> Current</span>
+    <span><span class="dot pending"></span> Pending</span>
+  </div>
+
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+</body>
+</html>

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@300;400;600&display=swap">
     <script src="https://quge5.com/88/tag.min.js" data-zone="322326" async data-cfasync="false"></script>
+	<script>(function(s){s.dataset.zone='12460884',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 	<style>
         :root {
             --primary: #082d5e;
@@ -38,6 +39,54 @@
             font-weight: 700;
             margin-bottom: 1rem;
         }
+
+        /* ---------- SMART AD SLOT ---------- */
+        .ad-slot {
+            background: #f0f4f8;
+            border: 2px dashed #b8c9db;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            margin: 18px auto;
+            max-width: 1200px;
+            width: 90%;
+            color: #7a8c9e;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60px;
+            overflow: hidden;
+            position: relative;
+            transition: min-height 0.2s ease, padding 0.2s ease;
+        }
+        .ad-slot::before {
+            content: "📢 AD SPACE";
+            font-weight: 600;
+            opacity: 0.6;
+            position: absolute;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .ad-slot.filled::before {
+            opacity: 0;
+        }
+        /* When an ad is injected, remove the dashed placeholder look */
+        .ad-slot.filled {
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+        .ad-slot > * {
+            max-width: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+        .ad-slot.banner-ad { min-height: 90px; }
+        .ad-slot.footer-ad { min-height: 70px; }
+        /* ---------------------------------- */
 
         /* Header and Navigation */
         header {
@@ -72,7 +121,7 @@
         }
 
         .logo img {
-            height: 50px;
+            height: 100px;
             margin-right: 12px;
         }
 
@@ -916,11 +965,6 @@
             transform: translateY(0);
         }
         
-        .logo img {
-            height: 100px;
-            margin-right: 12px;
-        }
-        
         .partner-logo.bajmath {
             width: 300px;
             height: auto;
@@ -1226,71 +1270,18 @@
             </button>
             <ul class="nav-menu" id="navMenu">
                 <li class="nav-item">
-                    <a href="#" class="nav-link">Teams <i class="fas fa-chevron-down"></i></a>
+                    <a href="GombeTeamsBrowserFinal.html" class="nav-link">Teams <i class="fas fa-chevron-down"></i></a>
                     <ul class="dropdown">
                         <li class="dropdown-item"><a href="GombeTeamsBrowserFinal.html" class="dropdown-link">First Team</a></li>
-                        <!-- <li class="dropdown-item"><a href="Tap-to-MineFootballEcosystemOfficialProposal.html" class="dropdown-link">Financial System</a></li> -->
-                    <!-- </ul> -->
+                        </ul> 
                 </li>
-                <!-- <li class="nav-item"> -->
-                    <!-- <a href="#" class="nav-link">Competitions<i class="fas fa-chevron-down"></i></a> -->
-                    <!-- <ul class="dropdown"> -->
-                        <!-- <li class="dropdown-item has-submenu"> -->
-                            <!-- <a href="#" class="dropdown-link">League Division <i class="fas fa-chevron-right"></i></a> -->
-                            <!-- <ul class="submenu"> -->
-                                <!-- <li><a href="NorthernZoneLeagueDivision.html">Northern Zone</a></li> -->
-                                <!-- <li><a href="CentralZoneLeagueDivision.html">Central Zone</a></li> -->
-                                <!-- <li><a href="SouthernZoneLeagueDivision.html">Southern Zone</a></li> -->
-                                <!-- <li><a href="EasternZoneLeagueDivision.html">Eastern Zone</a></li> -->
-								<!-- </ul> -->
-                        <!-- </li> -->
-                        <!-- <li class="dropdown-item has-submenu"> -->
-                            <!-- <a href="#" class="dropdown-link">Championship <i class="fas fa-chevron-right"></i></a> -->
-                            <!-- <ul class="submenu"> -->
-                                <!-- <li><a href="NorthernZoneChampionshipDivision.html">Northern Zone</a></li> -->
-                                <!-- <li><a href="CentralZoneChampionshipDivision.html">Central Zone</a></li> -->
-                                <!-- <li><a href="SouthernZoneChampionshipDivision.html">Southern Zone</a></li> -->
-                                <!-- <li><a href="EasternZoneChampionshipDivision.html">Eastern Zone</a></li> -->
-                            <!-- </ul> -->
-                        <!-- </li> -->
-                        <!-- <li class="dropdown-item has-submenu"> -->
-                            <!-- <a href="#" class="dropdown-link">FA Cups <i class="fas fa-chevron-right"></i></a> -->
-                            <!-- <ul class="submenu"> -->
-                                <!-- <li><a href="#">Northern FAcup</a></li> -->
-                                <!-- <li><a href="#">Central FAcup</a></li> -->
-                                <!-- <li><a href="#">Southern FAcup</a></li> -->
-                                <!-- <li><a href="#">Eastern FAcup</a></li> -->
-                            <!-- </ul> -->
-                        <!-- </li> -->
                         <li class="dropdown-item has-submenu"> 
 						<a href="#" class="dropdown-link">GSFDF <i class="fas fa-chevron-right"></i></a>
 						<ul class="submenu">
                                 <li><a href="GSFDFGroupStageTables.html">Group Tables</a></li>
-                                <li><a href="">Knockout Stage</a></li>
+                                <li><a href="GSFDFLogin.html">Knockout Stage</a></li>
                             </ul>
 						</li>
-                        <!-- <li class="dropdown-item has-submenu"> -->
-						<!-- <a href="#" class="dropdown-link">Warriors Cup <i class="fas fa-chevron-right"></i></a> -->
-						<!-- <ul class="submenu"> -->
-                                <!-- <li><a href="GombeWarriorsCupGroupTables.html">Group Tables</a></li> -->
-                                <!-- <li><a href="GombeWarriorsCupKnockoutStage.html">Knockout Stage</a></li> -->
-                            <!-- </ul> -->
-						<!-- </li> -->
-                        <!-- <li class="dropdown-item"><a href="#" class="dropdown-link">Unity Shield</a></li> -->
-						<!-- <li class="dropdown-item"><a href="FootballCompetitionGenerator.html" class="dropdown-link">Create your Competitions</a></li>			 -->
-                    <!-- </ul> -->
-                <!-- </li> -->
-                <li class="nav-item">
-                    <a href="#" class="nav-link">Registration <i class="fas fa-chevron-down"></i></a>
-                    <ul class="dropdown">
-                        <li class="dropdown-item"><a href="PlayerAcesss.html" class="dropdown-link">Register as Player</a></li>
-                        <li class="dropdown-item"><a href="CoachAccess.html" class="dropdown-link">Register as Coach</a></li>
-                        <li class="dropdown-item"><a href="AgentsAccess.html" class="dropdown-link">Register as Agent</a></li>
-                        <li class="dropdown-item"><a href="teamManagerAccess.html" class="dropdown-link">Register as Manager</a></li>
-                        <li class="dropdown-item"><a href="MatchCommissionerAccess.html" class="dropdown-link">Register as Match Commissioner</a></li>
-                        <li class="dropdown-item"><a href="RefereeAccessLoading.html" class="dropdown-link">Register as Referee</a></li>
-                    </ul>
-                </li>
                 <li class="nav-item">
                     <a href="#" class="nav-link">About<i class="fas fa-chevron-down"></i></a>
                     <ul class="dropdown">
@@ -1302,7 +1293,6 @@
                 <li class="nav-item">
                     <a href="#" class="nav-link">Admin Only<i class="fas fa-chevron-down"></i></a>
                     <ul class="dropdown">
-                        <!-- <li class="dropdown-item"><a href="adminIndex.html" class="dropdown-link">Partnership management</a></li> -->
                         <li class="dropdown-item"><a href="GombeFootballAdminLogin.html" class="dropdown-link">Competitions management</a></li>
 						<li class="dropdown-item"><a href="GOMSportsRegistrationPortal.html" class="dropdown-link">Registration</a></li>
                     </ul>
@@ -1344,6 +1334,15 @@
             </ul>
         </div>
     </div>
+<script>(function(s){s.dataset.zone='12460896',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <!-- ============================================================ -->
+    <!-- AD SLOT #1 – TOP BANNER (BELOW NAV, ABOVE HERO)               -->
+    <!-- ============================================================ -->
+    <div style="height: 80px;"></div> <!-- spacer for fixed header -->
+    <div class="ad-slot banner-ad" data-ad-slot>
+        <!-- Your ad network script will inject here automatically -->
+    </div>
+    <!-- ============================================================ -->
 
     <!-- Hero Section -->
     <section class="hero">
@@ -1352,14 +1351,19 @@
             <p class="hero-subtitle fade-in" data-en="Excellence, Teamwork, and Passion for the Beautiful Game" data-ha="Kyakkyawa, Aikin Tare, da Kishi don Kyakkyawan Wasan">Excellence, Teamwork, and Passion for the Beautiful Game</p>
             <p class="hero-subtitle fade-in" data-en="Powered by Bajmath Solutions - Innovative Football Ecosystem" data-ha="An ƙarfafa ta Bajmath Solutions - Tsarin Wasan Ƙwallon Ƙafa na Sabon Salo">Powered by Bajmath Solutions - Innovative Football Ecosystem</p>
             <div class="hero-buttons">
-			 <!-- <a href="GOMSPORTSRegistrationCoordinator.html" class="btn fade-in" data-en="Be a COORDINATOR" data-ha="Ka zama cikin masu tsari">Be a COORDINATOR</a>  -->
-                <!-- <a href="GombeTeamRegistrationForm.html" class="btn fade-in" data-en="Join With Your Club" data-ha="Shiga Tare da Ƙungiyar ku">Join With Your Club</a>  -->
 				 <a href="AdminPlayerRegistrationFormCopy.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Shigar da Yan wsanka">Add Your players</a>
-				 <!-- <a href="html" class="btn btn-outline fade-in" data-en="Tap To Mine" data-ha="Taba Ka Haka">Tap To Mine</a> -->
                 <a href="Home.html" class="btn btn-outline fade-in" data-en="Live Matches" data-ha="Wasanni Kai Tsaye">Live Matches</a>
             </div>
         </div>
     </section>
+
+    <!-- ============================================================ -->
+    <!-- AD SLOT #2 – MID‑PAGE BANNER (BETWEEN HERO & CAROUSEL)        -->
+    <!-- ============================================================ -->
+    <div class="ad-slot banner-ad" data-ad-slot>
+        <!-- Your ad network script will inject here automatically -->
+    </div>
+    <!-- ============================================================ -->
     
     <!-- Image Carousel Section -->
     <section class="carousel-section">
@@ -1409,6 +1413,14 @@
             </div>
         </div>
     </section>
+
+    <!-- ============================================================ -->
+    <!-- AD SLOT #3 – FULL‑WIDTH BANNER (AFTER CAROUSEL)               -->
+    <!-- ============================================================ -->
+    <div class="ad-slot banner-ad" data-ad-slot>
+        <!-- Your ad network script will inject here automatically -->
+    </div>
+    <!-- ============================================================ -->
 <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
 <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
     <!-- Registration Section -->
@@ -1457,6 +1469,14 @@
         </div>
     </section>
 
+    <!-- ============================================================ -->
+    <!-- AD SLOT #4 – BANNER (BETWEEN REGISTRATION & PARTNERS)         -->
+    <!-- ============================================================ -->
+    <div class="ad-slot banner-ad" data-ad-slot>
+        <!-- Your ad network script will inject here automatically -->
+    </div>
+    <!-- ============================================================ -->
+
 <script data-cfasync="false" src="https://czernik.org/22/dc015849fa099b32a508e97554c14186"></script>
     <!-- Partners Section -->
     <section class="partners">
@@ -1484,24 +1504,18 @@
                     <div class="partner-name">TPOT & SNACKs</div>
                     <div class="partner-role" data-en="Network Partner" data-ha="Gidan Dadi da walwala">Refreshment Partner</div>
                 </div>
-				<!-- <div class="partner-card fade-in clickable" onclick="window.open('https://tpot.com.ng/', '_blank')"> -->
-                    <!-- <img src="internalrevenue.png" alt="TPOT & SNACKs" class="partner-logo"> -->
-                    <!-- <div class="partner-name">Internal Revenue</div> -->
-                    <!-- <div class="partner-role" data-en="Network Partner" data-ha="Gidan Dadi da walwala"></div> -->
-                <!-- </div> -->
-				<!-- <div class="partner-card fade-in clickable" onclick="window.open('https://tpot.com.ng/', '_blank')"> -->
-                    <!-- <img src="GombeSportsCommission.jpg" alt="TPOT & SNACKs" class="partner-logo"> -->
-                    <!-- <div class="partner-name">Gombe Sports Commission</div> -->
-                    <!-- <div class="partner-role" data-en="Network Partner" data-ha="Gidan Dadi da walwala"></div> -->
-                <!-- </div> -->
-				<!-- <div class="partner-card fade-in clickable" onclick="window.open('https://tpot.com.ng/', '_blank')"> -->
-                    <!-- <img src="Associatiologo.png" alt="TPOT & SNACKs" class="partner-logo"> -->
-                    <!-- <div class="partner-name">Football Association</div> -->
-                    <!-- <div class="partner-role" data-en="Network Partner" data-ha="Gidan Dadi da walwala"></div> -->
-                <!-- </div> -->
             </div>
         </div>
     </section>
+
+    <!-- ============================================================ -->
+    <!-- AD SLOT #5 – FOOTER BANNER (ABOVE FOOTER)                     -->
+    <!-- ============================================================ -->
+    <div class="ad-slot footer-ad" data-ad-slot>
+        <!-- Your ad network script will inject here automatically -->
+    </div>
+    <!-- ============================================================ -->
+
 <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
 <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
     <!-- Footer -->
@@ -1527,7 +1541,8 @@
                         <li><a href="AllAbout.html" data-en="About" data-ha="Bayanin">About</a></li>
                         <li><a href="Competitions.html" data-en="Competitions" data-ha="Gasanni">Competitions</a></li>
 						<li><a href="SponsorForms.html" data-en="Forms" data-ha="Fom">Forms</a></li>
-						<li><a href="GombeFootballAdminLoginDemo.html" data-en="Admin" data-ha="Admin">Admin</a></li>
+						<li><a href="GSFDFLogin.html" data-en="Admin" data-ha="Admin">GSFDF</a></li>
+
                     </ul>
                 </div>
                 <div class="footer-column">
@@ -1907,6 +1922,117 @@
         document.querySelector('.carousel').addEventListener('mouseleave', () => {
             startCarousel();
         });
+
+        /* ============================================================
+           SMART AD SENSING & ALIGNMENT
+           Detects when an ad network injects content into a slot
+           and automatically aligns it, removes the placeholder look,
+           and adjusts the slot height to fit the ad.
+           ============================================================ */
+        (function smartAdSlots() {
+            const adSlots = document.querySelectorAll('[data-ad-slot]');
+
+            if (adSlots.length === 0) return;
+
+            // Observer watches each ad slot for child nodes being added/removed
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    const slot = mutation.target;
+
+                    // Count real child nodes (ignore whitespace text nodes)
+                    const realChildren = Array.from(slot.childNodes).filter(node => {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            return node.textContent.trim() !== '';
+                        }
+                        return true;
+                    });
+
+                    if (realChildren.length > 0) {
+                        // Ad has been injected → mark as filled
+                        slot.classList.add('filled');
+
+                        // Ensure the ad is centred and never overflows
+                        slot.style.display = 'flex';
+                        slot.style.alignItems = 'center';
+                        slot.style.justifyContent = 'center';
+
+                        // Let the ad define the height (remove min-height lock)
+                        slot.style.minHeight = '0';
+
+                        // If the ad is an iframe, make it responsive
+                        realChildren.forEach(child => {
+                            if (child.tagName === 'IFRAME') {
+                                child.style.maxWidth = '100%';
+                                child.style.display = 'block';
+                            }
+                        });
+                    } else {
+                        // Ad was removed → restore placeholder look
+                        slot.classList.remove('filled');
+                        slot.style.minHeight = ''; // back to CSS default
+                    }
+                });
+            });
+
+            adSlots.forEach(slot => {
+                observer.observe(slot, { childList: true, subtree: true });
+
+                // Also check immediately in case the ad is already present
+                const realChildren = Array.from(slot.childNodes).filter(node => {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        return node.textContent.trim() !== '';
+                    }
+                    return true;
+                });
+
+                if (realChildren.length > 0) {
+                    slot.classList.add('filled');
+                    slot.style.display = 'flex';
+                    slot.style.alignItems = 'center';
+                    slot.style.justifyContent = 'center';
+                    slot.style.minHeight = '0';
+
+                    realChildren.forEach(child => {
+                        if (child.tagName === 'IFRAME') {
+                            child.style.maxWidth = '100%';
+                            child.style.display = 'block';
+                        }
+                    });
+                }
+            });
+
+            // Fallback: some ad networks inject after a delay.
+            // Re-scan a few times to catch late injections.
+            let checks = 0;
+            const recheck = setInterval(() => {
+                checks++;
+                adSlots.forEach(slot => {
+                    const realChildren = Array.from(slot.childNodes).filter(node => {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            return node.textContent.trim() !== '';
+                        }
+                        return true;
+                    });
+
+                    if (realChildren.length > 0 && !slot.classList.contains('filled')) {
+                        slot.classList.add('filled');
+                        slot.style.display = 'flex';
+                        slot.style.alignItems = 'center';
+                        slot.style.justifyContent = 'center';
+                        slot.style.minHeight = '0';
+
+                        realChildren.forEach(child => {
+                            if (child.tagName === 'IFRAME') {
+                                child.style.maxWidth = '100%';
+                                child.style.display = 'block';
+                            }
+                        });
+                    }
+                });
+
+                if (checks >= 10) clearInterval(recheck); // stop after ~5 seconds
+            }, 500);
+        })();
     </script>
 </body>
 </html>

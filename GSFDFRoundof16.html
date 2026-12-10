@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>GSFDF · Round of 16</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f1f8e9;
+    color: #1e3a1e;
+    line-height: 1.5;
+    padding: 12px 12px 30px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* header */
+  .header-compact {
+    background: linear-gradient(145deg, #1b5e20, #2e7d32);
+    border-radius: 20px;
+    padding: 16px 16px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    border-bottom: 3px solid #ffd966;
+  }
+
+  .header-compact h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .header-compact .sub {
+    font-size: 0.72rem;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  /* progress */
+  .progress-compact {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .progress-chip {
+    flex: 0 0 auto;
+    background: white;
+    border: 1px solid #c8e6c9;
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #1e3a1e;
+    white-space: nowrap;
+  }
+
+  .progress-chip.active {
+    background: #2e7d32;
+    color: white;
+    border-color: #2e7d32;
+    box-shadow: 0 3px 8px rgba(46, 125, 50, 0.3);
+  }
+
+  .progress-chip.done {
+    background: #c8e6c9;
+    border-color: #81c784;
+  }
+
+  /* step cards */
+  .step-card {
+    background: white;
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-shadow: 0 5px 14px rgba(0, 40, 0, 0.06);
+    border: 1px solid #d0e4c0;
+  }
+
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #1b5e20;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #c8e6c9;
+  }
+
+  .step-title i {
+    font-size: 1rem;
+    color: #3b7a3b;
+  }
+
+  /* info banner */
+  .info-banner {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    color: #6d4c41;
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  /* match card */
+  .match-card {
+    background: #fafff7;
+    border-radius: 20px;
+    padding: 14px 12px;
+    margin-bottom: 14px;
+    border: 1.5px solid #d9ebd2;
+    box-shadow: 0 2px 6px rgba(0, 30, 0, 0.03);
+  }
+
+  .match-card .match-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #558b2f;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .match-teams {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .team-option {
+    background: white;
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1.5px solid #d9ebd2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .team-option.selected {
+    background: #c8e6c9;
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  }
+
+  .team-option .team-info {
+    flex: 1;
+  }
+
+  .team-option .team-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #1b5e20;
+  }
+
+  .team-option .team-meta {
+    font-size: 0.68rem;
+    color: #558b2f;
+    margin-top: 2px;
+  }
+
+  .select-indicator {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #c8e6c9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: #c8e6c9;
+    flex-shrink: 0;
+    transition: 0.15s;
+  }
+
+  .team-option.selected .select-indicator {
+    background: #4caf50;
+    border-color: #4caf50;
+    color: white;
+  }
+
+  /* summary */
+  .summary-grid-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .summary-item {
+    background: #fafff7;
+    border-radius: 14px;
+    padding: 10px 14px;
+    border: 1px solid #d9ebd2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .summary-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #2e7d32;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .summary-text {
+    flex: 1;
+  }
+
+  .summary-text .s-name {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: #1b5e20;
+  }
+
+  .summary-text .s-group {
+    font-size: 0.65rem;
+    color: #558b2f;
+  }
+
+  /* buttons */
+  .btn {
+    border: none;
+    border-radius: 40px;
+    padding: 13px 18px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(145deg, #2e7d32, #1b5e20);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: #e8f5e9;
+    color: #1b5e20;
+    border: 1.5px solid #a5d6a7;
+    box-shadow: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* status */
+  .status-badge {
+    background: #e8f5e9;
+    border-radius: 40px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #1b5e20;
+    text-align: center;
+    border: 1px solid #b8dfb8;
+    margin-top: 8px;
+  }
+
+  .status-badge.error {
+    background: #ffebee;
+    border-color: #ef9a9a;
+    color: #b71c1c;
+  }
+
+  /* loader */
+  .loader {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loader-dark {
+    border-color: rgba(46, 125, 50, 0.3);
+    border-top-color: #2e7d32;
+  }
+
+  /* footer */
+  .footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b8e6b;
+    margin-top: 12px;
+  }
+
+  /* helpers */
+  .flex { display: flex; align-items: center; gap: 8px; }
+  .hidden { display: none !important; }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: #6a8f6a;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header-compact">
+    <h1><i class="fas fa-sitemap"></i> Round of 16</h1>
+    <div class="sub">GSFDF · pick 16 winners from the 32 qualifiers</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-compact">
+    <div class="progress-chip done">Group Stage</div>
+    <div class="progress-chip done">Round of 32</div>
+    <div class="progress-chip active">Round of 16</div>
+    <div class="progress-chip">Quarter-finals</div>
+    <div class="progress-chip">Semi-finals</div>
+    <div class="progress-chip">Final</div>
+  </div>
+
+  <!-- STEP 1: matches -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-shield-halved"></i> Select 1 winner per match</div>
+    <div class="info-banner">
+      These 32 teams qualified from the group stage. Pick <strong>one winner from each match-up</strong>
+      (16 matches total). The 16 winners advance to the <strong>Quarter-finals</strong>.
+    </div>
+
+    <div id="matchesContainer">
+      <div class="empty-state">Loading Round of 32 qualifiers...</div>
+    </div>
+  </div>
+
+  <!-- STEP 2: summary -->
+  <div class="step-card" id="summaryCard" style="display: none;">
+    <div class="step-title"><i class="fas fa-list-check"></i> Quarter-final qualifiers</div>
+    <div class="summary-grid-mobile" id="summaryGrid"></div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="step-card" style="padding: 14px;">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button id="saveBtn" class="btn btn-primary" disabled>
+        <i class="fas fa-save"></i> Save Quarter-final Qualifiers
+        <span id="saveLoader" class="loader" style="display: none;"></span>
+      </button>
+      <button id="reloadBtn" class="btn btn-secondary">
+        <i class="fas fa-sync-alt"></i> Reload from Firestore
+      </button>
+    </div>
+  </div>
+
+  <!-- status -->
+  <div id="statusMessage" style="display: none;"></div>
+
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<script>
+  // ============================================================
+  // Firebase
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ============================================================
+  // State
+  // ============================================================
+  let matches = [];           // [{ matchId, home:{...}, away:{...} }, ...]
+  let winners = {};           // { matchId: teamName }
+  let qualifiersLoaded = false;
+
+  // DOM
+  const matchesContainer = document.getElementById('matchesContainer');
+  const summaryCard = document.getElementById('summaryCard');
+  const summaryGrid = document.getElementById('summaryGrid');
+  const saveBtn = document.getElementById('saveBtn');
+  const saveLoader = document.getElementById('saveLoader');
+  const reloadBtn = document.getElementById('reloadBtn');
+  const statusMessage = document.getElementById('statusMessage');
+
+  // ============================================================
+  // Init
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', loadRoundOf32);
+
+  // ============================================================
+  // Load Round of 32 qualifiers and build 16 matches
+  // ============================================================
+  async function loadRoundOf32() {
+    matchesContainer.innerHTML = `<div class="empty-state">Loading Round of 32 qualifiers...</div>`;
+    winners = {};
+    qualifiersLoaded = false;
+
+    try {
+      const doc = await db.collection('GombeChampionsCup').doc('RoundOf32').get();
+      if (!doc.exists) throw new Error('RoundOf32 document not found. Save Round of 32 qualifiers first.');
+
+      const data = doc.data() || {};
+      const qualifiers = Array.isArray(data.qualifiers) ? data.qualifiers : [];
+      if (qualifiers.length === 0) throw new Error('No qualifiers found in RoundOf32 document.');
+      if (qualifiers.length < 32) {
+        showStatus(`⚠️ Only ${qualifiers.length} qualifiers found (expected 32). Matches may be incomplete.`, 'error');
+      }
+
+      // Order qualifiers: by group A→P, then position 1 → 2
+      const ordered = [...qualifiers].sort((a, b) => {
+        if (a.groupId !== b.groupId) return a.groupId.localeCompare(b.groupId);
+        return (a.position || 0) - (b.position || 0);
+      });
+
+      // Build 16 matches: pair group winners/runners-up
+      // Standard bracket: A1 vs B2, C1 vs D2, E1 vs F2, ... O1 vs P2
+      // and B1 vs A2, D1 vs C2, F1 vs E2, ... P1 vs O2
+      matches = buildBracket(ordered);
+      qualifiersLoaded = true;
+
+      renderMatches();
+      updateSummary();
+
+    } catch (err) {
+      console.error('Load error:', err);
+      matchesContainer.innerHTML = `<div class="empty-state" style="color:#b71c1c;">❌ ${escapeHtml(err.message)}</div>`;
+      showStatus(`❌ ${err.message}`, 'error');
+    }
+  }
+
+  // ============================================================
+  // Build the Round of 16 bracket from 32 qualifiers
+  // ============================================================
+  function buildBracket(qualifiers) {
+    // Map: groupId -> { '1': team, '2': team }
+    const byGroup = {};
+    qualifiers.forEach(q => {
+      if (!byGroup[q.groupId]) byGroup[q.groupId] = {};
+      byGroup[q.groupId][q.position] = q;
+    });
+
+    const groups = Object.keys(byGroup).sort();
+    const pairs = [];
+
+    // Pair consecutive groups: (A,B), (C,D), (E,F), ...
+    for (let i = 0; i < groups.length; i += 2) {
+      const gA = groups[i];
+      const gB = groups[i + 1];
+      if (!gA || !gB) continue;
+
+      const a1 = byGroup[gA]?.[1];
+      const a2 = byGroup[gA]?.[2];
+      const b1 = byGroup[gB]?.[1];
+      const b2 = byGroup[gB]?.[2];
+
+      // Match 1: A1 vs B2
+      if (a1 && b2) {
+        pairs.push({
+          matchId: `R16-${String(pairs.length + 1).padStart(2, '0')}`,
+          home: { name: a1.team, groupId: gA, position: 1 },
+          away: { name: b2.team, groupId: gB, position: 2 }
+        });
+      }
+      // Match 2: B1 vs A2
+      if (b1 && a2) {
+        pairs.push({
+          matchId: `R16-${String(pairs.length + 1).padStart(2, '0')}`,
+          home: { name: b1.team, groupId: gB, position: 1 },
+          away: { name: a2.team, groupId: gA, position: 2 }
+        });
+      }
+    }
+
+    return pairs;
+  }
+
+  // ============================================================
+  // Render matches
+  // ============================================================
+  function renderMatches() {
+    matchesContainer.innerHTML = '';
+
+    if (matches.length === 0) {
+      matchesContainer.innerHTML = `<div class="empty-state">No matches could be built from the qualifiers.</div>`;
+      return;
+    }
+
+    matches.forEach((m, idx) => {
+      const card = document.createElement('div');
+      card.className = 'match-card';
+      card.dataset.matchId = m.matchId;
+
+      const homeSelected = winners[m.matchId] === m.home.name;
+      const awaySelected = winners[m.matchId] === m.away.name;
+
+      card.innerHTML = `
+        <div class="match-label">
+          <i class="fas fa-futbol"></i> Match ${idx + 1} · ${escapeHtml(m.matchId)}
+        </div>
+        <div class="match-teams">
+          <div class="team-option ${homeSelected ? 'selected' : ''}" data-side="home">
+            <div class="team-info">
+              <div class="team-name">${escapeHtml(m.home.name)}</div>
+              <div class="team-meta">Group ${escapeHtml(m.home.groupId)} · Pos ${m.home.position}</div>
+            </div>
+            <div class="select-indicator">${homeSelected ? '<i class="fas fa-check"></i>' : ''}</div>
+          </div>
+          <div class="team-option ${awaySelected ? 'selected' : ''}" data-side="away">
+            <div class="team-info">
+              <div class="team-name">${escapeHtml(m.away.name)}</div>
+              <div class="team-meta">Group ${escapeHtml(m.away.groupId)} · Pos ${m.away.position}</div>
+            </div>
+            <div class="select-indicator">${awaySelected ? '<i class="fas fa-check"></i>' : ''}</div>
+          </div>
+        </div>
+      `;
+
+      card.querySelectorAll('.team-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const side = opt.dataset.side;
+          const team = side === 'home' ? m.home : m.away;
+          selectWinner(m.matchId, team.name);
+        });
+      });
+
+      matchesContainer.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // Select winner for a match
+  // ============================================================
+  function selectWinner(matchId, teamName) {
+    if (winners[matchId] === teamName) {
+      // deselect
+      delete winners[matchId];
+    } else {
+      winners[matchId] = teamName;
+    }
+    renderMatches();
+    updateSummary();
+  }
+
+  // ============================================================
+  // Summary & save button state
+  // ============================================================
+  function updateSummary() {
+    summaryGrid.innerHTML = '';
+    let count = 0;
+
+    matches.forEach(m => {
+      const winnerName = winners[m.matchId];
+      if (!winnerName) return;
+
+      // find which side won
+      const isHome = winnerName === m.home.name;
+      const winningTeam = isHome ? m.home : m.away;
+
+      const item = document.createElement('div');
+      item.className = 'summary-item';
+      item.innerHTML = `
+        <div class="summary-badge">${count + 1}</div>
+        <div class="summary-text">
+          <div class="s-name">${escapeHtml(winnerName)}</div>
+          <div class="s-group">${escapeHtml(m.matchId)} · Group ${escapeHtml(winningTeam.groupId)}</div>
+        </div>
+      `;
+      summaryGrid.appendChild(item);
+      count++;
+    });
+
+    summaryCard.style.display = count > 0 ? 'block' : 'none';
+
+    // Save only when all 16 matches have a winner
+    const allSelected = matches.length > 0 && matches.every(m => winners[m.matchId]);
+    saveBtn.disabled = !allSelected;
+  }
+
+  // ============================================================
+  // Save Quarter-final qualifiers
+  // ============================================================
+  async function saveQualifiers() {
+    const allSelected = matches.length > 0 && matches.every(m => winners[m.matchId]);
+    if (!allSelected) {
+      showStatus(`Select a winner for all ${matches.length} matches first.`, 'error');
+      return;
+    }
+
+    saveLoader.style.display = 'inline-block';
+    saveBtn.disabled = true;
+
+    try {
+      const qualifiers = matches.map(m => {
+        const winnerName = winners[m.matchId];
+        const isHome = winnerName === m.home.name;
+        const winningTeam = isHome ? m.home : m.away;
+        return {
+          matchId: m.matchId,
+          groupId: winningTeam.groupId,
+          position: winningTeam.position,
+          team: winnerName
+        };
+      });
+
+      await db.collection('GombeChampionsCup').doc('QuarterFinals').set({
+        qualifiers: qualifiers,
+        sourceRound: 'RoundOf16',
+        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      showStatus(`✅ Quarter-final qualifiers saved — ${qualifiers.length} teams.`, 'success');
+
+    } catch (err) {
+      console.error('Save error:', err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+    } finally {
+      saveLoader.style.display = 'none';
+      saveBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Status
+  // ============================================================
+  function showStatus(msg, type) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = `<div class="status-badge ${type === 'error' ? 'error' : ''}">${msg}</div>`;
+    if (type === 'success') {
+      setTimeout(() => {
+        if (statusMessage.innerHTML.includes('✅')) statusMessage.style.display = 'none';
+      }, 5000);
+    }
+  }
+
+  // ============================================================
+  // Helpers
+  // ============================================================
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ============================================================
+  // Events
+  // ============================================================
+  saveBtn.addEventListener('click', saveQualifiers);
+  reloadBtn.addEventListener('click', () => {
+    if (confirm('Reload Round of 32 qualifiers from Firestore? Unsaved selections will be lost.')) {
+      loadRoundOf32();
+    }
+  });
+</script>
+</body>
+</html>
