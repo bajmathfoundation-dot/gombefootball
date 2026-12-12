@@ -29,7 +29,6 @@
         }
         h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; font-weight: 700; margin-bottom: 1rem; }
 
-        /* Ad slots — static banners only, no scripts */
         .ad-slot {
             position: relative;
             z-index: 1;
@@ -52,7 +51,6 @@
         .ad-slot.banner-ad { min-height: 100px; }
         .ad-slot.footer-ad { min-height: 90px; }
 
-        /* Banner link styling */
         .ad-banner-link {
             display: block;
             text-decoration: none;
@@ -67,7 +65,6 @@
             border-radius: 6px;
         }
 
-        /* Header */
         header {
             position: fixed;
             top: 0; left: 0;
@@ -247,7 +244,6 @@
         .language-option:hover { background: rgba(255, 255, 255, 0.1); color: var(--secondary); }
         .language-option.active { color: var(--secondary); font-weight: 600; }
 
-        /* Hero */
         .hero {
             min-height: 100vh;
             background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1560272564-c83b66b1ad12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80') no-repeat center center/cover;
@@ -312,7 +308,6 @@
         .btn-outline { background: transparent; color: white; border: 2px solid white; }
         .btn-outline:hover { background: white; color: var(--primary); }
 
-        /* Sections */
         .section { padding: 90px 0; }
         .section-title {
             text-align: center;
@@ -337,7 +332,6 @@
             margin: 0 auto 50px;
         }
 
-        /* Registration */
         .registration-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -374,7 +368,6 @@
         .card-body { padding: 26px; }
         .card-text { margin-bottom: 22px; color: var(--gray); line-height: 1.7; }
 
-        /* Partners */
         .partners {
             background: linear-gradient(135deg, #f1f5f9 0%, #e5e9f0 100%);
             padding: 90px 0;
@@ -421,7 +414,6 @@
         .partner-name { margin-top: 12px; font-weight: 600; color: var(--primary); text-align: center; font-size: 0.9rem; }
         .partner-role { font-size: 0.78rem; color: var(--gray); text-align: center; margin-top: 4px; }
 
-        /* Footer */
         footer { background: var(--primary); color: white; padding: 60px 0 20px; position: relative; }
         .footer-content {
             display: grid;
@@ -471,7 +463,6 @@
             color: #aaa;
         }
 
-        /* Back to top */
         .back-to-top {
             position: fixed;
             bottom: 24px;
@@ -494,7 +485,6 @@
         .back-to-top.active { opacity: 1; visibility: visible; }
         .back-to-top:hover { background: var(--primary); color: white; transform: translateY(-5px); }
 
-        /* Carousel */
         .carousel-section { padding: 70px 0; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); }
         .carousel-container { max-width: 1000px; margin: 0 auto; position: relative; }
         .carousel { position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); }
@@ -550,7 +540,6 @@
         .indicator.active { background: var(--secondary); transform: scale(1.2); }
         .indicator:hover { background: white; }
 
-        /* Mobile submenu popup */
         .mobile-submenu-popup {
             display: none;
             position: fixed;
@@ -614,7 +603,6 @@
         @keyframes popupFadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes popupScaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        /* Responsive */
         @media (max-width: 992px) {
             .hero-title { font-size: 3rem; }
             .partners-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
@@ -695,9 +683,129 @@
         }
         .fade-in.visible { opacity: 1; transform: translateY(0); }
         .partner-logo.bajmath { width: 300px; height: auto; }
+
+        /* ===== MOVING SUPPORT NOTIFICATION ===== */
+        .moving-support {
+            position: fixed;
+            z-index: 2147483647;
+            width: 300px;
+            max-width: 85vw;
+            background: linear-gradient(145deg, #0a2a4a, #0f3b66);
+            color: #fff;
+            border-radius: 18px;
+            padding: 18px 20px 20px 20px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 204, 0, 0.5);
+            font-family: 'Montserrat', 'Open Sans', sans-serif;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.4s ease;
+            user-select: none;
+            pointer-events: auto;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 204, 0, 0.6);
+            animation: softGlow 2.5s infinite alternate;
+        }
+        .moving-support.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .moving-support:hover {
+            transform: scale(1.02);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7), 0 0 0 4px var(--secondary);
+        }
+        @keyframes softGlow {
+            0% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 204, 0, 0.3); }
+            100% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(255, 204, 0, 0.7); }
+        }
+        .moving-support .support-icon {
+            font-size: 2.2rem;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            display: block;
+            text-shadow: 0 2px 10px rgba(255, 204, 0, 0.5);
+        }
+        .moving-support h4 {
+            font-size: 1.2rem;
+            margin: 0 0 6px 0;
+            color: var(--secondary);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .moving-support p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0 0 10px 0;
+            color: #f0f0f0;
+            font-weight: 400;
+        }
+        .moving-support .support-btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 10px 22px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.8px;
+            transition: background 0.25s ease, transform 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 2px solid transparent;
+            margin-top: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .moving-support .support-btn:hover {
+            background: #fff;
+            color: var(--primary);
+            transform: scale(1.03);
+        }
+        .moving-support .support-close {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--accent);
+            color: white;
+            border: 2px solid white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+        .moving-support .support-close:hover {
+            background: #c1121f;
+            transform: scale(1.15);
+        }
+        @media (max-width: 480px) {
+            .moving-support {
+                width: 260px;
+                padding: 14px 12px 16px 12px;
+            }
+            .moving-support h4 { font-size: 1rem; }
+            .moving-support p { font-size: 0.85rem; }
+            .moving-support .support-btn { padding: 8px 14px; font-size: 0.8rem; }
+        }
     </style>
 </head>
 <body>
+    <!-- MOVING SUPPORT NOTIFICATION -->
+    <div id="movingSupportNotification" class="moving-support" role="alert" aria-live="polite">
+        <div class="support-close" id="closeSupportNotification" title="Close"><i class="fas fa-times"></i></div>
+        <i class="fas fa-hand-holding-heart support-icon"></i>
+        <h4 data-en="Support Us" data-ha="Tallafa Mana">Support Us</h4>
+        <p data-en="Help the developers. Click to support!" data-ha="Taimaka wa masu gini. Danna don tallafawa!">Help the developers. Click to support!</p>
+        <a href="SupportPage.html" class="support-btn" id="supportPageLink" data-en="Support Now" data-ha="Tallafa Yanzu">Support Now <i class="fas fa-arrow-right" style="margin-left:6px;"></i></a>
+    </div>
+
     <header>
         <div class="container">
             <div class="header-top">
@@ -788,10 +896,10 @@
     <section class="hero">
         <div class="hero-content">
             <h1 class="hero-title fade-in" data-en="GOMSports Application" data-ha="Aikace-aikacen GOMSports">GOMSports Application</h1>
-            <p class="hero-subtitle fade-in" data-en="Excellence, Teamwork, and Passion for the Beautiful Game" data-ha="Kyakkyawa, Aikin Tare, da Kishi don Kyakkyawan Wasan">Excellence, Teamwork, and Passion for the Beautiful Game</p>
-            <p class="hero-subtitle fade-in" data-en="Powered by Bajmath Solutions - Innovative Football Ecosystem" data-ha="An ƙarfafa ta Bajmath Solutions - Tsarin Wasan Ƙwallon Ƙafa na Sabon Salo">Powered by Bajmath Solutions - Innovative Football Ecosystem</p>
+            <p class="hero-subtitle fade-in" data-en="Excellence, Teamwork, and Passion for the Beautiful Game" data-ha="Kyau, Aiki Tare, da Son Wasan">Excellence, Teamwork, and Passion for the Beautiful Game</p>
+            <p class="hero-subtitle fade-in" data-en="Powered by Bajmath Solutions - Innovative Football Ecosystem" data-ha="Bajmath Solutions ne suka yi - Sabon Tsarin Kwallon Kafa">Powered by Bajmath Solutions - Innovative Football Ecosystem</p>
             <div class="hero-buttons">
-                <a href="AdminPlayerRegistrationFormCopy.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Shigar da Yan wsanka">Add Your players</a>
+                <a href="AdminPlayerRegistrationFormCopy.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Saka 'Yan Wasanka">Add Your players</a>
                 <a href="Home.html" class="btn btn-outline fade-in" data-en="Live Matches" data-ha="Wasanni Kai Tsaye">Live Matches</a>
             </div>
         </div>
@@ -801,8 +909,8 @@
 
     <section class="carousel-section">
         <div class="container">
-            <h2 class="section-title" data-en="Gombe Football Highlights" data-ha="Abubuwan da suka fi fice a Wasan Ƙwallon Ƙafa na Gombe">Gombe Football Highlights</h2>
-            <p class="section-subtitle" data-en="Experience the passion and excitement of football across Gombe State" data-ha="Ji daɗin kishi da farin ciki na ƙwallon ƙafa a duk faɗin Jihar Gombe">Experience the passion and excitement of football across Gombe State</p>
+            <h2 class="section-title" data-en="Gombe Football Highlights" data-ha="Manyan Abubuwan Kwallon Kafa na Gombe">Gombe Football Highlights</h2>
+            <p class="section-subtitle" data-en="Experience the passion and excitement of football across Gombe State" data-ha="Ji dadin wasan kwallon kafa a duk fadin Jihar Gombe">Experience the passion and excitement of football across Gombe State</p>
             <div class="carousel-container">
                 <div class="carousel">
                     <div class="carousel-inner">
@@ -810,21 +918,21 @@
                             <img src="PantamiStadium.jpg" alt="Football Action 1">
                             <div class="carousel-caption">
                                 <h3 data-en="Community Matches" data-ha="Wasannin Al'umma">Community Matches</h3>
-                                <p data-en="Local teams competing across Gombe State" data-ha="Ƙungiyoyin gida suna gasa a duk faɗin Jihar Gombe">Local teams competing across Gombe State</p>
+                                <p data-en="Local teams competing across Gombe State" data-ha="Kungiyoyin gida suna fafatawa a fadin Jihar Gombe">Local teams competing across Gombe State</p>
                             </div>
                         </div>
                         <div class="carousel-item">
                             <img src="GombeMap.png" alt="Football Action 2">
                             <div class="carousel-caption">
-                                <h3 data-en="Youth Development" data-ha="Ci gaban Matasa">Youth Development</h3>
-                                <p data-en="Nurturing young talent across all LGAs" data-ha="Reyar da gwanintar matasa a duk LGAs">Nurturing young talent across all LGAs</p>
+                                <h3 data-en="Youth Development" data-ha="Ci Gaban Matasa">Youth Development</h3>
+                                <p data-en="Nurturing young talent across all LGAs" data-ha="Horar da matasa masu basira a duk kananan hukumomi">Nurturing young talent across all LGAs</p>
                             </div>
                         </div>
                         <div class="carousel-item">
                             <img src="GombeGeography.jpeg" alt="Football Action 3">
                             <div class="carousel-caption">
-                                <h3 data-en="Regional Tournaments" data-ha="Gasannin Yanki">Regional Tournaments</h3>
-                                <p data-en="Competitions bringing communities together" data-ha="Gasanni suna kawo al'ummomi tare">Competitions bringing communities together</p>
+                                <h3 data-en="Regional Tournaments" data-ha="Gasar Yanki">Regional Tournaments</h3>
+                                <p data-en="Competitions bringing communities together" data-ha="Gasar da ke hada kan al'ummomi">Competitions bringing communities together</p>
                             </div>
                         </div>
                     </div>
@@ -840,21 +948,20 @@
         </div>
     </section>
 
-    <!-- AD SLOT #3 — Static banner -->
    <script>(function(s){s.dataset.zone='12477994',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
     <section class="section">
         <div class="container">
-            <h2 class="section-title" data-en="Registration Opportunities" data-ha="Damar Rajista">Registration Opportunities</h2>
-            <p class="section-subtitle" data-en="Join our football community and be part of the most exciting football ecosystem in Gombe State" data-ha="Shiga cikin al'ummar ƙwallon ƙafarmu kuma ku zama wani ɓangare na mafi kyawun tsarin ƙwallon ƙafa a Jihar Gombe">Join our football community and be part of the most exciting football ecosystem in Gombe State</p>
+            <h2 class="section-title" data-en="Registration Opportunities" data-ha="Damar Yin Rajista">Registration Opportunities</h2>
+            <p class="section-subtitle" data-en="Join our football community and be part of the most exciting football ecosystem in Gombe State" data-ha="Shiga cikin al'ummar kwallon kafarmu kuma ka zama wani bangare na mafi kyawun tsarin kwallon kafa a Jihar Gombe">Join our football community and be part of the most exciting football ecosystem in Gombe State</p>
             <div class="registration-cards">
                 <div class="card fade-in">
                     <div class="card-header">
                         <div class="card-icon"><i class="fas fa-running"></i></div>
-                        <h3 class="card-title" data-en="Player Registration" data-ha="Rajista ɗan wasa">Player Registration</h3>
+                        <h3 class="card-title" data-en="Player Registration" data-ha="Rajista 'Dan Wasa">Player Registration</h3>
                     </div>
                     <div class="card-body">
-                        <p class="card-text" data-en="Join our talented squad of players and showcase your skills on the field. Get access to professional training and competitive matches." data-ha="Shiga cikin ƙwararrun ƴan wasanmu kuma nuna ƙwarewar ku a filin wasa. Samun damar horo na ƙwararru da wasannin gasa.">Join our talented squad of players and showcase your skills on the field. Get access to professional training and competitive matches.</p>
+                        <p class="card-text" data-en="Join our talented squad of players and showcase your skills on the field. Get access to professional training and competitive matches." data-ha="Shiga cikin 'yan wasanmu masu basira ka nuna gwanintarka a filin wasa. Sami horo na kwarai da wasannin gasa.">Join our talented squad of players and showcase your skills on the field. Get access to professional training and competitive matches.</p>
                         <a href="PlayerAcesss.html" class="btn" data-en="Register Now" data-ha="Yi Rajista Yanzu">Register Now</a>
                     </div>
                 </div>
@@ -864,7 +971,7 @@
                         <h3 class="card-title" data-en="Coach Registration" data-ha="Rajista Koci">Coach Registration</h3>
                     </div>
                     <div class="card-body">
-                        <p class="card-text" data-en="Share your expertise and help develop the next generation of football stars. Access our coaching resources and certification programs." data-ha="Raba ƙwarewar ku kuma taimaka wajen haɓaka tauraron ƙwallon ƙafa na gaba. Samun damar albarkatun koyarwa da shirye-shiryen takaddun shaida.">Share your expertise and help develop the next generation of football stars. Access our coaching resources and certification programs.</p>
+                        <p class="card-text" data-en="Share your expertise and help develop the next generation of football stars. Access our coaching resources and certification programs." data-ha="Raba kwarewarka ka taimaka wajen horar da taurarin kwallon kafa na gaba. Sami albarkatun koyarwa da shirye-shiryen takardar shaida.">Share your expertise and help develop the next generation of football stars. Access our coaching resources and certification programs.</p>
                         <a href="CoachAccess.html" class="btn" data-en="Register Now" data-ha="Yi Rajista Yanzu">Register Now</a>
                     </div>
                 </div>
@@ -874,55 +981,61 @@
                         <h3 class="card-title" data-en="Agent Registration" data-ha="Rajista Wakili">Agent Registration</h3>
                     </div>
                     <div class="card-body">
-                        <p class="card-text" data-en="Connect with talented players and help them advance their football careers. Join our network of certified football agents." data-ha="Haɗu da ƴan wasa masu hazaka kuma taimaka musu su ci gaba da ayyukansu na ƙwallon ƙafa. Shiga cikin hanyar sadarwar mu na ƙwararrun wakilan ƙwallon ƙafa.">Connect with talented players and help them advance their football careers. Join our network of certified football agents.</p>
+                        <p class="card-text" data-en="Connect with talented players and help them advance their football careers. Join our network of certified football agents." data-ha="Had u da 'yan wasa masu basira ka taimaka musu su ci gaba da ayyukan kwallon kafa. Shiga cikin hanyar sadarwar mu ta kwararrun wakilan kwallon kafa.">Connect with talented players and help them advance their football careers. Join our network of certified football agents.</p>
                         <a href="AgentsAccess.html" class="btn" data-en="Register Now" data-ha="Yi Rajista Yanzu">Register Now</a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
-
-    <!-- AD SLOT #4 — Static banner -->
-    <script src="https://quge5.com/88/tag.min.js" data-zone="322326" async data-cfasync="false"></script>
-
+<script>
+  atOptions = {
+    'key' : '19ed72de2cb41c3f935b007673834aae',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://czernik.org/22/19ed72de2cb41c3f935b007673834aae"></script>
+  
     <section class="partners">
         <div class="container">
-            <h2 class="section-title" data-en="Strategic Partners & Sponsors" data-ha="Abokan Haɗin Gwiwa na Dabarun & Masu Tallafawa">Strategic Partners & Sponsors</h2>
-            <p class="section-subtitle" data-en="We collaborate with industry leaders to deliver exceptional football experiences" data-ha="Muna haɗin gwiwa tare da shugabannin masana'antu don isar da ƙwarewar ƙwallon ƙafa na musamman">We collaborate with industry leaders to deliver exceptional football experiences</p>
+            <h2 class="section-title" data-en="Strategic Partners & Sponsors" data-ha="Abokan Hulda da Masu Tallafawa">Strategic Partners & Sponsors</h2>
+            <p class="section-subtitle" data-en="We collaborate with industry leaders to deliver exceptional football experiences" data-ha="Muna hadin gwiwa da manyan kamfanoni don samar da kwarewar kwallon kafa ta musamman">We collaborate with industry leaders to deliver exceptional football experiences</p>
             <div class="partners-grid">
                 <div class="partner-card fade-in clickable" onclick="window.open('https://bajmath.ng', '_blank')">
                     <img src="logobajmath.png" alt="Bajmath Solutions" class="partner-logo">
                     <div class="partner-name">Bajmath Solutions</div>
-                    <div class="partner-role" data-en="Technology Partner" data-ha="Abokin Haɗin Gwiwar Fasaha">Technology Partner</div>
+                    <div class="partner-role" data-en="Technology Partner" data-ha="Abokin Fasaha">Technology Partner</div>
                 </div>
                 <div class="partner-card fade-in clickable" onclick="window.open('https://www.kakaglobal.com', '_blank')">
                     <img src="KAKAGlobal.jpg" alt="KAKA GLOBAL" class="partner-logo">
                     <div class="partner-name">KAKA GLOBAL</div>
-                    <div class="partner-role" data-en="Network Partner" data-ha="Abokin Haɗin Gwiwar Hanyar Sadarwa">Network Partner</div>
+                    <div class="partner-role" data-en="Network Partner" data-ha="Abokin Hulda">Network Partner</div>
                 </div>
                 <div class="partner-card fade-in clickable" onclick="window.open('https://www.instagram.com/zamani_clothing_hub/?hl=en', '_blank')">
                     <img src="Zamani.png" alt="ZAMANI CLOTHING HUB" class="partner-logo">
                     <div class="partner-name">ZAMANI CLOTHING HUB</div>
-                    <div class="partner-role" data-en="Network Partner" data-ha="Abokin Kasuwanci">Business Partner</div>
+                    <div class="partner-role" data-en="Business Partner" data-ha="Abokin Kasuwanci">Business Partner</div>
                 </div>
                 <div class="partner-card fade-in clickable" onclick="window.open('https://tpot.com.ng/', '_blank')">
                     <img src="TPOT.png" alt="TPOT & SNACKs" class="partner-logo">
                     <div class="partner-name">TPOT & SNACKs</div>
-                    <div class="partner-role" data-en="Network Partner" data-ha="Gidan Dadi da walwala">Refreshment Partner</div>
+                    <div class="partner-role" data-en="Refreshment Partner" data-ha="Abokin Abinci">Refreshment Partner</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- AD SLOT #5 — Static banner -->
    <script>(function(s){s.dataset.zone='12477994',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
     <footer>
         <div class="container">
             <div class="footer-content">
                 <div class="footer-column">
-                    <h3 data-en="Gombe State Football Ecosystem" data-ha="Tsarin Wasan Ƙwallon Ƙafa na Jihar Gombe">Gombe State Football Ecosystem</h3>
-                    <p data-en="Excellence in football development since 2025. Developing talent, building character, and promoting the beautiful game." data-ha="Kyakkyawa a cikin ci gaban ƙwallon ƙafa tun 2008. Haɓaka gwaninta, gina ɗabi'a, da haɓaka kyakkyawan wasan.">Excellence in football development since 2008. Developing talent, building character, and promoting the beautiful game.</p>
+                    <h3 data-en="Gombe State Football Ecosystem" data-ha="Tsarin Kwallon Kafa na Jihar Gombe">Gombe State Football Ecosystem</h3>
+                    <p data-en="Excellence in football development since 2025. Developing talent, building character, and promoting the beautiful game." data-ha="Kyakkyawan ci gaban kwallon kafa tun 2025. Horar da basira, gina hali, da tallata kyakkyawan wasa.">Excellence in football development since 2025. Developing talent, building character, and promoting the beautiful game.</p>
                     <div class="social-icons">
                         <a href="#"><i class="fab fa-facebook-f"></i></a>
                         <a href="#"><i class="fab fa-twitter"></i></a>
@@ -932,12 +1045,12 @@
                     </div>
                 </div>
                 <div class="footer-column">
-                    <h3 data-en="Quick Links" data-ha="Mahada Mai Sauri">Quick Links</h3>
+                    <h3 data-en="Quick Links" data-ha="Hanyoyin Sauri">Quick Links</h3>
                     <ul class="footer-links">
-                        <li><a href="GombeTeamsBrowserFinal.html" data-en="Teams" data-ha="Ƙungiyoyi">Teams</a></li>
+                        <li><a href="GombeTeamsBrowserFinal.html" data-en="Teams" data-ha="Kungiyoyi">Teams</a></li>
                         <li><a href="#" data-en="News" data-ha="Labarai">News</a></li>
                         <li><a href="AllAbout.html" data-en="About" data-ha="Bayanin">About</a></li>
-                        <li><a href="Competitions.html" data-en="Competitions" data-ha="Gasanni">Competitions</a></li>
+                        <li><a href="Competitions.html" data-en="Competitions" data-ha="Gasar">Competitions</a></li>
                         <li><a href="SponsorForms.html" data-en="Forms" data-ha="Fom">Forms</a></li>
                         <li><a href="GSFDFLogin.html" data-en="Admin" data-ha="Admin">GSFDF</a></li>
                     </ul>
@@ -945,17 +1058,17 @@
                 <div class="footer-column">
                     <h3 data-en="Registration" data-ha="Rajista">Registration</h3>
                     <ul class="footer-links">
-                        <li><a href="PlayerAcesss.html" data-en="Register as Player" data-ha="Yi Rajista a matsayin ɗan wasa">Register as Player</a></li>
-                        <li><a href="CoachAccess.html" data-en="Register as Coach" data-ha="Yi Rajista a matsayin koci">Register as Coach</a></li>
-                        <li><a href="AgentsAccess.html" data-en="Register as Agent" data-ha="Yi Rajista a matsayin wakili">Register as Agent</a></li>
-                        <li><a href="teamManagerAccess.html" data-en="Register as Manager" data-ha="Yi Rajista a matsayin manaja">Register as Manager</a></li>
-                        <li><a href="MatchCommissionerAccess.html" data-en="Register as Match Commissioner" data-ha="Yi Rajista a matsayin kwamishinan wasa">Register as Match Commissioner</a></li>
-                        <li><a href="RefereeAccessLoading.html" data-en="Register as Referee" data-ha="Yi Rajista a matsayin alkalin wasa">Register as Referee</a></li>
-                        <li><a href="FootballCompetitionGenerator.html" data-en="Create your Competitions" data-ha="Yi Rajista Gasan kallon kafanka">Create your Competitions</a></li>
+                        <li><a href="PlayerAcesss.html" data-en="Register as Player" data-ha="Yi Rajista a matsayin 'Dan Wasa">Register as Player</a></li>
+                        <li><a href="CoachAccess.html" data-en="Register as Coach" data-ha="Yi Rajista a matsayin Koci">Register as Coach</a></li>
+                        <li><a href="AgentsAccess.html" data-en="Register as Agent" data-ha="Yi Rajista a matsayin Wakili">Register as Agent</a></li>
+                        <li><a href="teamManagerAccess.html" data-en="Register as Manager" data-ha="Yi Rajista a matsayin Manaja">Register as Manager</a></li>
+                        <li><a href="MatchCommissionerAccess.html" data-en="Register as Match Commissioner" data-ha="Yi Rajista a matsayin Kwamishinan Wasa">Register as Match Commissioner</a></li>
+                        <li><a href="RefereeAccessLoading.html" data-en="Register as Referee" data-ha="Yi Rajista a matsayin Alkalin Wasa">Register as Referee</a></li>
+                        <li><a href="FootballCompetitionGenerator.html" data-en="Create your Competitions" data-ha="Kirkiro Gasar ka">Create your Competitions</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
-                    <h3 data-en="Contact Us" data-ha="Tuntuɓi Mu">Contact Us</h3>
+                    <h3 data-en="Contact Us" data-ha="Tuntube Mu">Contact Us</h3>
                     <ul class="footer-links footer-contact">
                         <li><i class="fas fa-map-marker-alt"></i> <span data-en="address, Gombe City, Gombe State" data-ha="adireshi, Birnin Gombe, Jihar Gombe">address, Gombe City, Gombe State</span></li>
                         <li><i class="fas fa-phone"></i> <span data-en="phone number" data-ha="lambar waya">phone number</span></li>
@@ -964,14 +1077,13 @@
                 </div>
             </div>
             <div class="copyright">
-                <p data-en="&copy; 2025 Gombe Football Ecosystem. Partnered with Bajmath Solutions. All Rights Reserved." data-ha="&copy; 2025 Tsarin Wasan Ƙwallon Ƙafa na Gombe. Haɗin gwiwar Bajmath Solutions. Duk Haƙƙoƙin Ajiye.">&copy; 2025 Gombe Football Ecosystem. Partnered with Bajmath Solutions. All Rights Reserved.</p>
+                <p data-en="&copy; 2025 Gombe Football Ecosystem. Partnered with Bajmath Solutions. All Rights Reserved." data-ha="&copy; 2025 Tsarin Kwallon Kafa na Gombe. Hadin gwiwar Bajmath Solutions. Duk Hakkin Ajiya.">&copy; 2025 Gombe Football Ecosystem. Partnered with Bajmath Solutions. All Rights Reserved.</p>
             </div>
         </div>
     </footer>
 
     <a href="#" class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></a>
 
-    <!-- AD SLOT #6 — Static banner -->
    <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
 <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
 
@@ -1195,6 +1307,234 @@
         window.addEventListener('load', () => { startCarousel(); });
         document.querySelector('.carousel').addEventListener('mouseenter', () => clearInterval(slideInterval));
         document.querySelector('.carousel').addEventListener('mouseleave', () => startCarousel());
+
+        // ===== ENHANCED MOVING SUPPORT NOTIFICATION LOGIC =====
+        (function() {
+            const notification = document.getElementById('movingSupportNotification');
+            const closeBtn = document.getElementById('closeSupportNotification');
+            const supportLink = document.getElementById('supportPageLink');
+
+            if (!notification) return;
+
+            // ===== CLICK TRACKING (localStorage) =====
+            const CLICK_KEY = 'supportNotificationClickedAt';
+            const CLICK_COUNT_KEY = 'supportNotificationClickCount';
+            const LAST_SHOWN_KEY = 'supportNotificationLastShown';
+            const CLOSE_COUNT_KEY = 'supportNotificationCloseCount';
+
+            function getClickData() {
+                const clickedAt = localStorage.getItem(CLICK_KEY);
+                const count = parseInt(localStorage.getItem(CLICK_COUNT_KEY) || '0', 10);
+                return { clickedAt, count };
+            }
+
+            function recordClick() {
+                const now = new Date().toISOString();
+                const count = parseInt(localStorage.getItem(CLICK_COUNT_KEY) || '0', 10) + 1;
+                localStorage.setItem(CLICK_KEY, now);
+                localStorage.setItem(CLICK_COUNT_KEY, count.toString());
+                console.log(`[Support Notification] Clicked! Total clicks: ${count} at ${now}`);
+                // You can send this to a server here:
+                // fetch('/api/track-support-click', { method: 'POST', body: JSON.stringify({ time: now, count }) });
+            }
+
+            function recordClose() {
+                const count = parseInt(localStorage.getItem(CLOSE_COUNT_KEY) || '0', 10) + 1;
+                localStorage.setItem(CLOSE_COUNT_KEY, count.toString());
+                console.log(`[Support Notification] Closed (without clicking). Total closes: ${count}`);
+            }
+
+            // Check if user already clicked today
+            function hasClickedToday() {
+                const { clickedAt } = getClickData();
+                if (!clickedAt) return false;
+                const last = new Date(clickedAt);
+                const now = new Date();
+                return last.toDateString() === now.toDateString();
+            }
+
+            // ===== SHOW/HIDE LOGIC =====
+            let moveAnimationFrame = null;
+            let reappearTimeout = null;
+            let hideTimeout = null;
+            let isHidden = false;
+            let hasBeenClosedThisSession = false;
+
+            // Position setup
+            let posX = window.innerWidth - 320;
+            let posY = window.innerHeight - 240;
+            if (posX < 10) posX = 10;
+            if (posY < 10) posY = 10;
+            notification.style.left = posX + 'px';
+            notification.style.top = posY + 'px';
+
+            let velX = 2.2;
+            let velY = 1.8;
+
+            function moveNotification() {
+                if (!document.body.contains(notification) || isHidden) {
+                    if (moveAnimationFrame) cancelAnimationFrame(moveAnimationFrame);
+                    return;
+                }
+                const rect = notification.getBoundingClientRect();
+                const notifWidth = rect.width;
+                const notifHeight = rect.height;
+                const maxX = window.innerWidth - notifWidth;
+                const maxY = window.innerHeight - notifHeight;
+
+                let currentLeft = parseFloat(notification.style.left) || 0;
+                let currentTop = parseFloat(notification.style.top) || 0;
+
+                let newLeft = currentLeft + velX;
+                let newTop = currentTop + velY;
+
+                if (newLeft <= 0) { newLeft = 0; velX = Math.abs(velX); }
+                else if (newLeft >= maxX) { newLeft = maxX; velX = -Math.abs(velX); }
+
+                if (newTop <= 0) { newTop = 0; velY = Math.abs(velY); }
+                else if (newTop >= maxY) { newTop = maxY; velY = -Math.abs(velY); }
+
+                if (newLeft < 0) newLeft = 0;
+                if (newTop < 0) newTop = 0;
+
+                notification.style.left = newLeft + 'px';
+                notification.style.top = newTop + 'px';
+
+                moveAnimationFrame = requestAnimationFrame(moveNotification);
+            }
+
+            function startMoving() {
+                if (moveAnimationFrame) cancelAnimationFrame(moveAnimationFrame);
+                moveAnimationFrame = requestAnimationFrame(moveNotification);
+            }
+
+            function stopMoving() {
+                if (moveAnimationFrame) {
+                    cancelAnimationFrame(moveAnimationFrame);
+                    moveAnimationFrame = null;
+                }
+            }
+
+            function hideNotification(reason) {
+                isHidden = true;
+                notification.classList.add('hidden');
+                stopMoving();
+                if (reappearTimeout) clearTimeout(reappearTimeout);
+                if (hideTimeout) clearTimeout(hideTimeout);
+
+                // Record last shown time
+                localStorage.setItem(LAST_SHOWN_KEY, new Date().toISOString());
+
+                // Determine how long to stay hidden
+                let hideDuration;
+                if (reason === 'clicked') {
+                    // After clicking, hide for 24 hours (until next day)
+                    hideDuration = 24 * 60 * 60 * 1000;
+                } else {
+                    // After closing (not clicked), reappear after 2 minutes
+                    hideDuration = 2 * 60 * 1000;
+                }
+
+                console.log(`[Support Notification] Hidden. Reason: ${reason}. Will reappear in ${hideDuration/1000/60} minutes.`);
+
+                reappearTimeout = setTimeout(() => {
+                    showNotification();
+                }, hideDuration);
+            }
+
+            function showNotification() {
+                isHidden = false;
+                hasBeenClosedThisSession = false;
+                notification.classList.remove('hidden');
+
+                // Reset position to avoid being stuck at edge
+                const rect = notification.getBoundingClientRect();
+                const maxX = window.innerWidth - rect.width;
+                const maxY = window.innerHeight - rect.height;
+                let left = parseFloat(notification.style.left) || 0;
+                let top = parseFloat(notification.style.top) || 0;
+                if (left > maxX) left = maxX;
+                if (top > maxY) top = maxY;
+                if (left < 0) left = 0;
+                if (top < 0) top = 0;
+                notification.style.left = left + 'px';
+                notification.style.top = top + 'px';
+
+                startMoving();
+                localStorage.setItem(LAST_SHOWN_KEY, new Date().toISOString());
+                console.log('[Support Notification] Shown again.');
+            }
+
+            // ===== INITIAL VISIBILITY CHECK =====
+            // If user already clicked today, don't show at all
+            if (hasClickedToday()) {
+                console.log('[Support Notification] User already clicked today. Hiding for 24 hours.');
+                notification.classList.add('hidden');
+                isHidden = true;
+                // Set reappear for next day
+                const lastClick = new Date(localStorage.getItem(CLICK_KEY));
+                const nextDay = new Date(lastClick.getTime() + 24 * 60 * 60 * 1000);
+                const delay = Math.max(0, nextDay.getTime() - Date.now());
+                reappearTimeout = setTimeout(() => {
+                    showNotification();
+                }, delay);
+            } else {
+                // Start moving after a short delay
+                setTimeout(startMoving, 400);
+            }
+
+            // ===== EVENT LISTENERS =====
+            closeBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                recordClose();
+                hideNotification('closed');
+            });
+
+            supportLink.addEventListener('click', function(e) {
+                recordClick();
+                // Allow navigation to proceed
+                // Hide notification
+                hideNotification('clicked');
+                // Do not preventDefault – let the browser navigate
+            });
+
+            // Pause on hover
+            notification.addEventListener('mouseenter', function() {
+                if (!isHidden) stopMoving();
+            });
+            notification.addEventListener('mouseleave', function() {
+                if (!isHidden) startMoving();
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (!document.body.contains(notification) || isHidden) return;
+                const rect = notification.getBoundingClientRect();
+                let left = parseFloat(notification.style.left) || 0;
+                let top = parseFloat(notification.style.top) || 0;
+                const maxX = window.innerWidth - rect.width;
+                const maxY = window.innerHeight - rect.height;
+                if (left > maxX) left = maxX;
+                if (top > maxY) top = maxY;
+                if (left < 0) left = 0;
+                if (top < 0) top = 0;
+                notification.style.left = left + 'px';
+                notification.style.top = top + 'px';
+            });
+
+            // Expose tracking data for debugging
+            window.getSupportNotificationStats = function() {
+                return {
+                    clickedAt: localStorage.getItem(CLICK_KEY),
+                    clickCount: parseInt(localStorage.getItem(CLICK_COUNT_KEY) || '0', 10),
+                    closeCount: parseInt(localStorage.getItem(CLOSE_COUNT_KEY) || '0', 10),
+                    lastShown: localStorage.getItem(LAST_SHOWN_KEY),
+                    hasClickedToday: hasClickedToday()
+                };
+            };
+
+            console.log('[Support Notification] Initialized. Stats available via window.getSupportNotificationStats()');
+        })();
     </script>
 </body>
 </html>

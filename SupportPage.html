@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support the Developers - Gombe Football Ecosystem</title>
+    <meta name="description" content="Support the Gombe Football Ecosystem developers. Your contribution keeps the platform alive and free for everyone.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8428091201180077" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --primary: #082d5e;
+            --primary-light: #0d3f7a;
+            --secondary: #ffcc00;
+            --accent: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== TOP BAR ===== */
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 0;
+            text-align: center;
+            font-size: 14px;
+        }
+        .top-bar a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .top-bar a:hover { text-decoration: underline; }
+
+        /* ===== HEADER ===== */
+        header {
+            background: rgba(8, 45, 94, 0.98);
+            padding: 14px 0;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .container { width: 92%; max-width: 1200px; margin: 0 auto; }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+        }
+        .logo img { height: 54px; margin-right: 10px; }
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            line-height: 1.15;
+        }
+        .logo-partner {
+            font-size: 9px;
+            display: block;
+            color: var(--secondary);
+            font-weight: 400;
+            margin-top: 3px;
+        }
+        .back-home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--secondary);
+            color: var(--primary);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: var(--transition);
+            min-height: 44px;
+        }
+        .back-home-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+        }
+
+        /* ===== HERO / THANK YOU ===== */
+        .support-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #0f3b66 100%);
+            color: white;
+            padding: 70px 0 90px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .support-hero::before {
+            content: '';
+            position: absolute;
+            top: -50px; right: -50px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,204,0,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .support-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: -80px;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(255,204,0,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .support-hero .container { position: relative; z-index: 2; }
+        .hero-icon {
+            font-size: 4rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .support-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.4);
+        }
+        .support-hero p {
+            font-size: 1.2rem;
+            max-width: 720px;
+            margin: 0 auto 12px;
+            font-weight: 300;
+            color: #e8eef5;
+        }
+
+        /* ===== AD SLOTS ===== */
+        .ad-slot {
+            background: #f0f4f8;
+            border: 2px dashed #b8c9db;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            margin: 30px auto;
+            max-width: 1200px;
+            width: 92%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+        .ad-slot > * { max-width: 100%; display: block; margin: 0 auto; }
+        .ad-slot.banner-ad { min-height: 100px; }
+        .ad-slot.square-ad { min-height: 250px; max-width: 340px; }
+        .ad-slot.footer-ad { min-height: 90px; }
+        .ad-label {
+            position: absolute;
+            top: 4px; left: 8px;
+            font-size: 10px;
+            color: #8fa3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .support-main {
+            padding: 60px 0;
+        }
+        .support-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Single column content */
+        .support-content {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .support-content h2 {
+            color: var(--primary);
+            font-size: 1.9rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 12px;
+        }
+        .support-content h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 70px; height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+        .support-content p {
+            color: #495057;
+            margin-bottom: 18px;
+            font-size: 1.02rem;
+        }
+        .support-content ul {
+            list-style: none;
+            margin: 24px 0;
+        }
+        .support-content ul li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 16px;
+            color: #343a40;
+            font-size: 1rem;
+        }
+        .support-content ul li i {
+            color: var(--secondary);
+            background: var(--primary);
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        /* Thank you note */
+        .thank-you-note {
+            margin-top: 24px;
+            padding: 16px;
+            background: #fff8e1;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            font-size: 0.88rem;
+            color: #6c5d00;
+        }
+        .thank-you-note i {
+            color: #ca6702;
+            margin-right: 6px;
+        }
+
+        /* ===== IMPACT SECTION ===== */
+        .impact-section {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e5e9f0 100%);
+            padding: 70px 0;
+        }
+        .impact-section .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .impact-section .section-title::after {
+            content: '';
+            display: block;
+            width: 70px; height: 4px;
+            background: var(--secondary);
+            margin: 14px auto 40px;
+            border-radius: 2px;
+        }
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+        }
+        .impact-card {
+            background: white;
+            border-radius: 14px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            transition: var(--transition);
+            border-bottom: 4px solid var(--secondary);
+        }
+        .impact-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+        }
+        .impact-card i {
+            font-size: 2.4rem;
+            color: var(--primary);
+            margin-bottom: 14px;
+        }
+        .impact-card h3 {
+            font-size: 1.15rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .impact-card p {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin: 0;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 50px 0 20px;
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 34px;
+            margin-bottom: 30px;
+        }
+        .footer-column h3 {
+            margin-bottom: 18px;
+            font-size: 1.1rem;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 36px; height: 3px;
+            background: var(--secondary);
+        }
+        .footer-column p, .footer-column a {
+            color: #ccc;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .footer-column a:hover { color: var(--secondary); }
+        .social-icons { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px; height: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            color: white;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        .social-icons a:hover {
+            background: var(--secondary);
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        /* ===== BACK TO TOP ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px; height: 48px;
+            background: var(--secondary);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 19px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: var(--transition);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .back-to-top.active { opacity: 1; visibility: visible; }
+        .back-to-top:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .support-hero h1 { font-size: 2.4rem; }
+        }
+        @media (max-width: 600px) {
+            .support-hero { padding: 50px 0 60px; }
+            .support-hero h1 { font-size: 1.9rem; }
+            .support-hero p { font-size: 1rem; }
+            .hero-icon { font-size: 3rem; }
+            .impact-section .section-title { font-size: 1.7rem; }
+            .logo-text { font-size: 14px; }
+            .logo img { height: 44px; }
+            .back-home-btn { padding: 8px 14px; font-size: 12px; }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #2a9d8f;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 50px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top bar -->
+    <div class="top-bar">
+        <i class="fas fa-heart" style="color: var(--secondary); margin-right: 6px;"></i>
+        Thank you for supporting the Gombe Football Ecosystem developers!
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo">
+                    <img src="EcosystemLogo.png" alt="Gombe Football Ecosystem Logo">
+                    <div class="logo-text">GOMBE STATE FOOTBALL ECOSYSTEM
+                        <span class="logo-partner">IN PARTNERSHIP WITH BAJMATH SOLUTIONS</span>
+                    </div>
+                </a>
+                <a href="index.html" class="back-home-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </header>
+<script>(function(s){s.dataset.zone='12477825',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <!-- Hero / Thank you -->
+    <section class="support-hero">
+        <div class="container">
+            <i class="fas fa-hand-holding-heart hero-icon"></i>
+            <h1>Thank You for Your Support!</h1>
+            <p>You clicked to support our program — we truly appreciate it. Your contribution helps keep the Gombe Football Ecosystem free and accessible for every player, coach, and fan across the state.</p>
+        </div>
+    </section>
+
+    <!-- Ad slot #1 — top banner -->
+    <script data-cfasync="false" src="https://capitalhospitals.org/1/93c0a97f60ab64c1c7def2bdc4f39c05"></script>
+    <!-- Main support section -->
+    <section class="support-main">
+        <div class="container">
+            <div class="support-grid">
+<script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
+<div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
+                <!-- Content only (support card removed) -->
+                <div class="support-content">
+                    <h2>Why Your Support Matters</h2>
+                    <p>The Gombe State Football Ecosystem is built and maintained by a small team of passionate developers. Every feature — from live match tracking to player registration — costs time, hosting, and resources.</p>
+                    <p>Your support directly funds:</p>
+                    <ul>
+                        <li>
+                            <i class="fas fa-server"></i>
+                            <div><strong>Server & hosting costs</strong> — keeping the platform online 24/7 for thousands of users.</div>
+                        </li>
+                        <li>
+                            <i class="fas fa-code"></i>
+                            <div><strong>New features</strong> — match analytics, team dashboards, and mobile improvements.</div>
+                        </li>
+                        <li>
+                            <i class="fas fa-shield-alt"></i>
+                            <div><strong>Security & maintenance</strong> — protecting player data and preventing downtime.</div>
+                        </li>
+                        <li>
+                            <i class="fas fa-graduation-cap"></i>
+                            <div><strong>Youth development</strong> — free access for young players across all LGAs.</div>
+                        </li>
+                    </ul>
+
+                    <div class="thank-you-note">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Note:</strong> Viewing the ads on this page also supports us — you don't have to donate to make a difference. Every impression counts!
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+<script data-cfasync="false" src="https://czernik.org/14/c3d29571f7163db0d51bda6b94093c23"></script>
+   <script>
+  atOptions = {
+    'key' : '19ed72de2cb41c3f935b007673834aae',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://czernik.org/22/19ed72de2cb41c3f935b007673834aae"></script>
+
+    <!-- Impact section -->
+    <section class="impact-section">
+        <div class="container">
+            <h2 class="section-title">Your Impact So Far</h2>
+            <div class="impact-grid">
+                <div class="impact-card">
+                    <i class="fas fa-users"></i>
+                    <h3>5,000+</h3>
+                    <p>Players registered across Gombe State</p>
+                </div>
+                <div class="impact-card">
+                    <i class="fas fa-futbol"></i>
+                    <h3>300+</h3>
+                    <p>Matches tracked and managed on the platform</p>
+                </div>
+                <div class="impact-card">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h3>11 LGAs</h3>
+                    <p>Local governments actively participating</p>
+                </div>
+                <div class="impact-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>24/7</h3>
+                    <p>Platform uptime made possible by supporters</p>
+                </div>
+            </div>
+        </div>
+    </section>
+<script src="https://quge5.com/88/tag.min.js" data-zone="322326" async data-cfasync="false"></script>
+   <script>(function(s){s.dataset.zone='12477994',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+   <script>(function(s){s.dataset.zone='12460896',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12460884',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Gombe Football Ecosystem</h3>
+                    <p>Excellence in football development. Built with passion by Bajmath Solutions.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="https://youtube.com/@gombefootballecosystem"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <a href="index.html">Home</a>
+                    <a href="AllAbout.html">About</a>
+                    <a href="Competitions.html">Competitions</a>
+                    <a href="GSFDFLogin.html">Admin</a>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <a href="SupportPage.html">Donate</a>
+                    <a href="#">Contact Developers</a>
+                    <a href="#">Report a Bug</a>
+                    <a href="#">Suggest a Feature</a>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <p><i class="fas fa-map-marker-alt" style="color: var(--secondary); margin-right: 8px;"></i>Gombe City, Gombe State</p>
+                    <p><i class="fas fa-envelope" style="color: var(--secondary); margin-right: 8px;"></i>support@gombefootball.com</p>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 Gombe Football Ecosystem. Partnered with Bajmath Solutions. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <a href="#" class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></a>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== Copy to clipboard =====
+        function copyText(text, message) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
+            } else {
+                fallbackCopy(text, message);
+            }
+        }
+        function fallbackCopy(text, message) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast(message); }
+            catch (e) { showToast('Could not copy — please copy manually.'); }
+            document.body.removeChild(ta);
+        }
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ===== Back to top =====
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            backToTop.classList.toggle('active', window.scrollY > 300);
+        });
+        backToTop.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ===== Track page visit =====
+        (function() {
+            const KEY = 'supportPageVisits';
+            const count = parseInt(localStorage.getItem(KEY) || '0', 10) + 1;
+            localStorage.setItem(KEY, count.toString());
+            console.log(`[Support Page] Visit #${count}`);
+            // Optional: send to server
+            // fetch('/api/track-support-visit', { method: 'POST', body: JSON.stringify({ count }) });
+        })();
+
+        // ===== AdSense auto-refresh on visibility (optional) =====
+        // Uncomment if you want ads to refresh when user returns to tab
+        // document.addEventListener('visibilitychange', function() {
+        //     if (!document.hidden) {
+        //         document.querySelectorAll('.adsbygoogle').forEach(ad => {
+        //             try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) {}
+        //         });
+        //     }
+        // });
+    </script>
+</body>
+</html>
