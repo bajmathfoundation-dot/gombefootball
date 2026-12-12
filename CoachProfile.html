@@ -78,6 +78,8 @@
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid white;
+      background: #e0e0e0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     }
     
     .header-text h1 {
@@ -127,7 +129,7 @@
     
     .btn:hover {
       transform: translateY(-3px);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
     }
     
     /* Dashboard Grid */
@@ -184,7 +186,7 @@
     
     .detail-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
     }
     
@@ -194,41 +196,77 @@
       padding: 15px;
       background: var(--light-gray);
       border-radius: 10px;
+      transition: all 0.2s;
     }
     
     .detail-label {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: var(--gray);
       margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     
     .detail-value {
       font-size: 1.1rem;
       font-weight: 600;
       color: var(--dark);
+      word-break: break-word;
     }
     
-    /* Team Info Styles */
-    .team-info {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    
+    /* Team Overview Section */
     .team-header {
       display: flex;
       align-items: center;
       gap: 20px;
-      margin-bottom: 15px;
+      margin-bottom: 20px;
     }
     
     .team-logo {
       width: 80px;
       height: 80px;
       object-fit: contain;
-      border-radius: 8px;
+      border-radius: 12px;
       background: var(--light-gray);
-      padding: 5px;
+      padding: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    
+    .team-title {
+      flex: 1;
+    }
+    
+    .team-title h3 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    
+    .team-title p {
+      color: var(--gray);
+      font-size: 0.95rem;
+    }
+    
+    .view-details-btn {
+      width: 100%;
+      padding: 12px;
+      background: #f0f7ff;
+      color: var(--secondary);
+      border: 1px solid #cce5ff;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .view-details-btn:hover {
+      background: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
     }
     
     /* Stats Grid */
@@ -251,6 +289,7 @@
     
     .stat-card:hover {
       transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
     }
     
     .stat-icon {
@@ -260,7 +299,7 @@
     }
     
     .stat-number {
-      font-size: 2.5rem;
+      font-size: 2rem;
       font-weight: 700;
       margin-bottom: 10px;
       color: var(--primary);
@@ -303,7 +342,7 @@
       font-size: 1.1rem;
     }
     
-    /* Records Modal */
+    /* General Modal Styles */
     .modal {
       display: none;
       position: fixed;
@@ -314,6 +353,7 @@
       background: rgba(0, 0, 0, 0.7);
       z-index: 1000;
       overflow-y: auto;
+      backdrop-filter: blur(4px);
     }
     
     .modal-content {
@@ -322,20 +362,71 @@
       padding: 30px;
       border-radius: 15px;
       width: 90%;
-      max-width: 800px;
+      max-width: 600px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
       position: relative;
+      animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+      from { transform: translateY(-30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
     
     .close-modal {
       position: absolute;
       top: 15px;
-      right: 15px;
-      font-size: 1.5rem;
+      right: 20px;
+      font-size: 2rem;
       cursor: pointer;
       color: var(--gray);
+      transition: color 0.2s;
     }
     
+    .close-modal:hover {
+      color: var(--danger);
+    }
+    
+    /* Specific Modal Enhancements */
+    .modal-header-title {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--light-gray);
+    }
+    
+    .modal-header-title h2 {
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+    
+    .modal-team-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: var(--light-gray);
+      padding: 5px;
+    }
+    
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+    
+    .modal-grid .detail-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .modal-grid .detail-item.full-width {
+      grid-column: span 2;
+    }
+    
+    /* Records List */
     .records-list {
       margin-top: 20px;
     }
@@ -351,14 +442,8 @@
       border-bottom: none;
     }
     
-    .record-date {
-      font-weight: 600;
-      color: var(--primary);
-    }
-    
     .record-details {
       flex: 1;
-      margin-left: 20px;
     }
     
     /* Responsive Design */
@@ -381,52 +466,43 @@
       
       .profile-section {
         flex-direction: column;
+        align-items: center;
       }
       
-      .detail-grid {
+      .detail-grid, .modal-grid {
         grid-template-columns: 1fr;
+      }
+      
+      .modal-grid .detail-item.full-width {
+        grid-column: span 1;
       }
       
       .modal-content {
         width: 95%;
-        margin: 2% auto;
+        margin: 10% auto;
         padding: 20px;
       }
-	  .stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 30px;
-}
-
-.stat-card-small {
-  background: white;
-  border-radius: 15px;
-  padding: 20px;
-  text-align: center;
-  box-shadow: var(--card-shadow);
-  transition: all 0.3s ease;
-}
-
-.stat-card-small:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-}
-
-.record-item {
-  padding: 20px;
-  background: white;
-  border-radius: 15px;
-  box-shadow: var(--card-shadow);
-  margin-bottom: 20px;
-}
-
-.record-details h3 {
-  color: var(--primary);
-  margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--light-gray);
-}
+    }
+    
+    .stats-grid-small {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .stat-card-small {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease;
+    }
+    
+    .stat-card-small:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     }
   </style>
 </head>
@@ -490,10 +566,10 @@
         </div>
       </div>
       
-      <!-- Team Information Card -->
+      <!-- Team Overview Card -->
       <div class="card">
         <div class="card-header">
-          <h2><i class="fas fa-shield-alt"></i> Team Information</h2>
+          <h2><i class="fas fa-shield-alt"></i> Team Overview</h2>
         </div>
         <div class="card-body" id="teamInfoContainer">
           <div class="empty-state">
@@ -530,7 +606,7 @@
   <!-- Records Modal -->
   <div id="recordsModal" class="modal">
     <div class="modal-content">
-      <span class="close-modal">&times;</span>
+      <span class="close-modal" id="closeRecordsModal">&times;</span>
       <h2><i class="fas fa-user-tie"></i> My Coaching Records</h2>
       <div id="recordsList" class="records-list">
         <div class="empty-state">
@@ -541,11 +617,26 @@
     </div>
   </div>
 
+  <!-- Team Details Modal -->
+  <div id="teamDetailsModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeTeamModal">&times;</span>
+      
+      <div class="modal-header-title">
+        <img id="modalTeamLogo" src="" class="modal-team-logo" alt="Team Logo">
+        <h2 id="modalTeamName">Team Name</h2>
+      </div>
+      
+      <div class="modal-grid" id="teamDetailsGrid">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-check-compat.js"></script>
 
   <script>
     // Firebase configuration
@@ -556,15 +647,9 @@
     };
 
     // Initialize Firebase
-    const app = firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
-    
-    // Initialize App Check
-    const appCheck = firebase.appCheck();
-    appCheck.activate('YOUR_RECAPTCHA_SITE_KEY', {
-      isTokenAutoRefreshEnabled: true
-    });
 
     // Session timeout (30 minutes)
     let inactivityTimer;
@@ -574,7 +659,7 @@
         auth.signOut();
         sessionStorage.clear();
         window.location.href = "CoachLogin.html";
-      }, 30 * 60 * 1000); // 30 minutes
+      }, 30 * 60 * 1000);
     }
 
     // DOM Elements
@@ -592,23 +677,99 @@
     const resultsLink = document.getElementById('resultsLink');
     const recordsBtn = document.getElementById('recordsBtn');
     const recordsModal = document.getElementById('recordsModal');
-    const closeModal = document.querySelector('.close-modal');
+    const closeRecordsModal = document.getElementById('closeRecordsModal');
     const recordsList = document.getElementById('recordsList');
+    
+    // Team Modal Elements
+    const teamDetailsModal = document.getElementById('teamDetailsModal');
+    const closeTeamModal = document.getElementById('closeTeamModal');
+    const modalTeamLogo = document.getElementById('modalTeamLogo');
+    const modalTeamName = document.getElementById('modalTeamName');
+    const teamDetailsGrid = document.getElementById('teamDetailsGrid');
 
-    // Security: Sanitize input to prevent XSS
+    // Global reference to team data so modal can access it
+    let currentTeamData = null;
+
+    // ============================================
+    // PLACEHOLDER IMAGES
+    // ============================================
+    const COACH_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150">
+        <rect width="150" height="150" fill="#e0e0e0"/>
+        <circle cx="75" cy="55" r="25" fill="#9e9e9e"/>
+        <ellipse cx="75" cy="125" rx="45" ry="30" fill="#9e9e9e"/>
+      </svg>
+    `);
+
+    const TEAM_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+        <rect width="80" height="80" fill="#e0e0e0"/>
+        <path d="M40 15 L55 25 L55 45 C55 55 45 65 40 68 C35 65 25 55 25 45 L25 25 Z" fill="#9e9e9e"/>
+        <text x="40" y="45" text-anchor="middle" fill="#fff" font-size="10" font-family="sans-serif">TEAM</text>
+      </svg>
+    `);
+
+    // ============================================
+    // SECURITY: SANITIZE
+    // ============================================
     function sanitize(input) {
       const div = document.createElement("div");
-      div.textContent = input;
+      div.textContent = input == null ? "" : String(input);
       return div.innerHTML;
     }
 
-    // Get coach ID from URL or sessionStorage
+    function escapeAttr(input) {
+      return String(input == null ? "" : input)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // ============================================
+    // IMAGE HELPERS
+    // ============================================
+    function resolveImageUrl(data, candidateFields, fallback) {
+      if (!data) return fallback;
+      for (const field of candidateFields) {
+        const val = data[field];
+        if (typeof val === "string" && val.trim().length > 0) {
+          return addCacheBuster(val.trim());
+        }
+      }
+      return fallback;
+    }
+
+    function addCacheBuster(url) {
+      if (!url) return url;
+      if (url.startsWith("data:")) return url;
+      if (url.includes("raw.githubusercontent.com") || url.includes("githubusercontent.com")) {
+        const sep = url.includes("?") ? "&" : "?";
+        return `${url}${sep}v=${Date.now()}`;
+      }
+      return url;
+    }
+
+    function attachImageFallback(imgEl, fallback) {
+      if (!imgEl) return;
+      imgEl.addEventListener("error", function handleError() {
+        imgEl.removeEventListener("error", handleError);
+        imgEl.src = fallback;
+      });
+    }
+
+    // ============================================
+    // GET COACH ID
+    // ============================================
     function getCoachId() {
       const urlParams = new URLSearchParams(window.location.search);
       return urlParams.get('coachId') || sessionStorage.getItem('coachPSN');
     }
 
-    // Fetch team by name
+    // ============================================
+    // FETCH TEAM BY NAME
+    // ============================================
     async function fetchTeamByName(teamName) {
       try {
         const snapshot = await db.collection("GombeTeams")
@@ -629,7 +790,9 @@
       }
     }
 
-    // Display loading state
+    // ============================================
+    // UI STATES
+    // ============================================
     function showLoading(element) {
       element.innerHTML = `
         <div class="empty-state">
@@ -639,7 +802,6 @@
       `;
     }
 
-    // Display error state
     function showError(element, message) {
       element.innerHTML = `
         <div class="empty-state">
@@ -649,7 +811,9 @@
       `;
     }
 
-    // Update links with coach and team IDs
+    // ============================================
+    // UPDATE LINKS
+    // ============================================
     function updateLinks(coachPSN, teamId) {
       if (coachPSN) {
         const baseHref = `${teamId ? `?coachId=${coachPSN}&teamId=${teamId}` : `?coachId=${coachPSN}`}`;
@@ -664,98 +828,100 @@
       }
     }
 
-   // Fetch coach records from the main document
-async function fetchCoachRecords(coachId) {
-  try {
-    showLoading(recordsList);
-    
-    // Get the coach document directly
-    const coachDoc = await db.collection("GombeCoaches").doc(coachId).get();
-    
-    if (coachDoc.exists) {
-      const coachData = coachDoc.data();
-      recordsList.innerHTML = '';
-      
-      // Create record item with all the requested fields
-      const recordItem = document.createElement('div');
-      recordItem.className = 'record-item';
-      
-      recordItem.innerHTML = `
-        <div class="record-details">
-          <h3>Coaching Statistics</h3>
-          <div class="stats-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px;">
-            <div class="stat-card-small" style="background: #e8f5e8; padding: 15px; border-radius: 10px; text-align: center;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #27ae60;">${coachData.wins || 0}</div>
-              <div style="color: #666;">Wins</div>
-            </div>
-            <div class="stat-card-small" style="background: #ffe8e8; padding: 15px; border-radius: 10px; text-align: center;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #e74c3c;">${coachData.losses || 0}</div>
-              <div style="color: #666;">Losses</div>
-            </div>
-            <div class="stat-card-small" style="background: #f0f0f0; padding: 15px; border-radius: 10px; text-align: center;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #7f8c8d;">${coachData.draws || 0}</div>
-              <div style="color: #666;">Draws</div>
-            </div>
-            <div class="stat-card-small" style="background: #e8f4fd; padding: 15px; border-radius: 10px; text-align: center;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #3498db;">${coachData.matches || 0}</div>
-              <div style="color: #666;">Matches</div>
-            </div>
-            <div class="stat-card-small" style="background: #fff3cd; padding: 15px; border-radius: 10px; text-align: center;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #f39c12;">${coachData.yellowCards || 0}</div>
-              <div style="color: #666;">Yellow Cards</div>
-            </div>
-            <div class="stat-card-small" style="background: #fdecea; padding: 15px; border-radius: 10px; text-align: center;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #c0392b;">${coachData.redCards || 0}</div>
-              <div style="color: #666;">Red Cards</div>
-            </div>
-            <div class="stat-card-small" style="background: #e6f7ff; padding: 15px; border-radius: 10px; text-align: center; grid-column: span 2;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #2980b9;">${coachData.goalsFor || 0}</div>
-              <div style="color: #666;">Goals For</div>
-            </div>
-            <div class="stat-card-small" style="background: #ffe6e6; padding: 15px; border-radius: 10px; text-align: center; grid-column: span 2;">
-              <div style="font-size: 1.8rem; font-weight: bold; color: #c0392b;">${coachData.goalsAgainst || 0}</div>
-              <div style="color: #666;">Goals Against</div>
-            </div>
-          </div>
+    // ============================================
+    // FETCH COACH RECORDS
+    // ============================================
+    async function fetchCoachRecords(coachId) {
+      try {
+        showLoading(recordsList);
+        
+        const coachDoc = await db.collection("GombeCoaches").doc(coachId).get();
+        
+        if (coachDoc.exists) {
+          const coachData = coachDoc.data();
+          recordsList.innerHTML = '';
           
-          ${coachData.wins !== undefined && coachData.matches ? `
-            <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                <span>Win Percentage:</span>
-                <span style="font-weight: bold;">${Math.round((coachData.wins / coachData.matches) * 100)}%</span>
+          const recordItem = document.createElement('div');
+          recordItem.className = 'record-item';
+          
+          recordItem.innerHTML = `
+            <div class="record-details">
+              <h3>Coaching Statistics</h3>
+              <div class="stats-grid-small" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px;">
+                <div class="stat-card-small" style="background: #e8f5e8; padding: 15px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #27ae60;">${coachData.wins || 0}</div>
+                  <div style="color: #666;">Wins</div>
+                </div>
+                <div class="stat-card-small" style="background: #ffe8e8; padding: 15px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #e74c3c;">${coachData.losses || 0}</div>
+                  <div style="color: #666;">Losses</div>
+                </div>
+                <div class="stat-card-small" style="background: #f0f0f0; padding: 15px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #7f8c8d;">${coachData.draws || 0}</div>
+                  <div style="color: #666;">Draws</div>
+                </div>
+                <div class="stat-card-small" style="background: #e8f4fd; padding: 15px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #3498db;">${coachData.matches || 0}</div>
+                  <div style="color: #666;">Matches</div>
+                </div>
+                <div class="stat-card-small" style="background: #fff3cd; padding: 15px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #f39c12;">${coachData.yellowCards || 0}</div>
+                  <div style="color: #666;">Yellow Cards</div>
+                </div>
+                <div class="stat-card-small" style="background: #fdecea; padding: 15px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #c0392b;">${coachData.redCards || 0}</div>
+                  <div style="color: #666;">Red Cards</div>
+                </div>
+                <div class="stat-card-small" style="background: #e6f7ff; padding: 15px; border-radius: 10px; text-align: center; grid-column: span 2;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #2980b9;">${coachData.goalsFor || 0}</div>
+                  <div style="color: #666;">Goals For</div>
+                </div>
+                <div class="stat-card-small" style="background: #ffe6e6; padding: 15px; border-radius: 10px; text-align: center; grid-column: span 2;">
+                  <div style="font-size: 1.8rem; font-weight: bold; color: #c0392b;">${coachData.goalsAgainst || 0}</div>
+                  <div style="color: #666;">Goals Against</div>
+                </div>
               </div>
-              <div style="display: flex; justify-content: space-between;">
-                <span>Goal Difference:</span>
-                <span style="font-weight: bold; color: ${(coachData.goalsFor || 0) - (coachData.goalsAgainst || 0) >= 0 ? '#27ae60' : '#e74c3c'}">
-                  ${(coachData.goalsFor || 0) - (coachData.goalsAgainst || 0)}
-                </span>
-              </div>
+              
+              ${coachData.wins !== undefined && coachData.matches ? `
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Win Percentage:</span>
+                    <span style="font-weight: bold;">${Math.round((coachData.wins / coachData.matches) * 100)}%</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span>Goal Difference:</span>
+                    <span style="font-weight: bold; color: ${(coachData.goalsFor || 0) - (coachData.goalsAgainst || 0) >= 0 ? '#27ae60' : '#e74c3c'}">
+                      ${(coachData.goalsFor || 0) - (coachData.goalsAgainst || 0)}
+                    </span>
+                  </div>
+                </div>
+              ` : ''}
             </div>
-          ` : ''}
-        </div>
-      `;
-      
-      recordsList.appendChild(recordItem);
-    } else {
-      recordsList.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-info-circle"></i>
-          <p>No records found for this coach</p>
-        </div>
-      `;
+          `;
+          
+          recordsList.appendChild(recordItem);
+        } else {
+          recordsList.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-info-circle"></i>
+              <p>No records found for this coach</p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error("Error loading records:", error);
+        recordsList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>Error loading records: ${sanitize(error.message)}</p>
+          </div>
+        `;
+      }
     }
-  } catch (error) {
-    console.error("Error loading records:", error);
-    recordsList.innerHTML = `
-      <div class="empty-state">
-        <i class="fas fa-exclamation-triangle"></i>
-        <p>Error loading records: ${error.message}</p>
-      </div>
-    `;
-  }
-}
 
-    // Fetch coach and team data with error handling
+    // ============================================
+    // FETCH COACH DATA
+    // ============================================
     async function fetchCoachData() {
       const coachPSN = getCoachId();
       
@@ -784,12 +950,13 @@ async function fetchCoachRecords(coachId) {
             const teamResult = await fetchTeamByName(coachData.teamName);
             
             if (teamResult) {
-              displayTeamInfo(teamResult.data);
+              currentTeamData = teamResult.data;
+              displayTeamOverview(teamResult.data);
               updateLinks(coachPSN, teamResult.id);
               sessionStorage.setItem("teamId", teamResult.id);
               sessionStorage.setItem("teamName", coachData.teamName);
             } else {
-              showError(teamInfoContainer, "Team not found");
+              showError(teamInfoContainer, "Team not found in database");
               updateLinks(coachPSN, null);
             }
           } catch (teamError) {
@@ -808,94 +975,155 @@ async function fetchCoachRecords(coachId) {
       }
     }
 
-    // Display coach information
+    // ============================================
+    // DISPLAY COACH INFO (header)
+    // ============================================
     function displayCoachInfo(coachData, coachPSN) {
       coachName.textContent = sanitize(coachData.name || "Coach");
       welcomeMessage.textContent = `Welcome back, ${sanitize(coachData.name || "Coach")}!`;
       
-      coachAvatar.src = coachData.imageURL || "https://via.placeholder.com/80?text=COACH";
+      const headerAvatarUrl = resolveImageUrl(
+        coachData,
+        ['imageURL', 'imageUrl', 'photoURL', 'photoUrl', 'avatar', 'avatarUrl'],
+        COACH_PLACEHOLDER
+      );
+      
+      coachAvatar.onerror = null; 
+      coachAvatar.src = headerAvatarUrl;
+      attachImageFallback(coachAvatar, COACH_PLACEHOLDER);
       
       if (coachPSN) sessionStorage.setItem("coachPSN", coachPSN);
       if (coachData.phone) sessionStorage.setItem("coachPhone", coachData.phone);
       if (coachData.teamName) sessionStorage.setItem("teamName", coachData.teamName);
     }
 
-    // Display profile information
+    // ============================================
+    // DISPLAY PROFILE INFO (card)
+    // ============================================
     function displayProfileInfo(coachData) {
-      if (!coachData) {
-        showError(profileInfoContainer, "No coach data available");
-        return;
-      }
+      if (!coachData) return;
+      
+      const profileAvatarUrl = resolveImageUrl(
+        coachData,
+        ['imageURL', 'imageUrl', 'photoURL', 'photoUrl', 'avatar', 'avatarUrl'],
+        COACH_PLACEHOLDER
+      );
       
       profileInfoContainer.innerHTML = `
         <div class="profile-section">
-          <img src="${coachData.imageURL || 'https://via.placeholder.com/150?text=COACH'}" 
-               alt="Coach Photo" 
-               style="width: 150px; height: 150px; border-radius: 10px; object-fit: cover;">
+          <img id="profilePhotoImg" src="${escapeAttr(profileAvatarUrl)}" alt="Coach Photo" 
+               style="width: 150px; height: 150px; border-radius: 12px; object-fit: cover; background: #f0f0f0; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
           <div class="profile-details">
             <div class="detail-grid">
               <div class="detail-item">
-                <div class="detail-label">Full Name:</div>
+                <div class="detail-label">Full Name</div>
                 <div class="detail-value">${sanitize(coachData.name || "N/A")}</div>
               </div>
               <div class="detail-item">
-                <div class="detail-label">Phone:</div>
+                <div class="detail-label">Phone</div>
                 <div class="detail-value">${sanitize(coachData.phone || "N/A")}</div>
               </div>
-              <div class="detail-item">
-                <div class="detail-label">Team:</div>
+              <div class="detail-item" style="grid-column: span 2;">
+                <div class="detail-label">Assigned Team</div>
                 <div class="detail-value">${sanitize(coachData.teamName || "N/A")}</div>
               </div>
             </div>
           </div>
         </div>
       `;
+      
+      attachImageFallback(document.getElementById('profilePhotoImg'), COACH_PLACEHOLDER);
     }
 
-    // Display team information
-    function displayTeamInfo(teamData) {
+    // ============================================
+    // DISPLAY TEAM OVERVIEW (card) - ENHANCED
+    // ============================================
+    function displayTeamOverview(teamData) {
+      const teamLogoUrl = resolveImageUrl(
+        teamData,
+        ['logo', 'Logo', 'logoUrl', 'LogoUrl', 'imageURL', 'imageUrl', 'badge', 'crest'],
+        TEAM_PLACEHOLDER
+      );
+
+      // We show a clean summary here, and put the rest in the modal
       teamInfoContainer.innerHTML = `
-        <div class="team-info">
-          <div class="team-header">
-            <img src="${teamData.logo || 'https://via.placeholder.com/80?text=TEAM'}" 
-                 alt="${sanitize(teamData.name || 'Team')} Logo" 
-                 class="team-logo">
-            <h3>${sanitize(teamData.name || "N/A")}</h3>
-          </div>
-          <div class="detail-grid">
-            <div class="detail-item">
-              <div class="detail-label">Tier:</div>
-              <div class="detail-value">${sanitize(teamData.tier || "N/A")}</div>
-            </div>
-            <div class="detail-item">
-              <div class="detail-label">State Competition:</div>
-              <div class="detail-value">${sanitize(teamData.StateWideCompetition || "N/A")}</div>
-            </div>
-            <div class="detail-item">
-              <div class="detail-label">Zone:</div>
-              <div class="detail-value">${sanitize(teamData.zone || "N/A")}</div>
-            </div>
-            <div class="detail-item">
-              <div class="detail-label">Ward:</div>
-              <div class="detail-value">${sanitize(teamData.ward || "N/A")}</div>
-            </div>
-            <div class="detail-item">
-              <div class="detail-label">Year Founded:</div>
-              <div class="detail-value">${sanitize(teamData.year || "N/A")}</div>
-            </div>
-			<div class="detail-item">
-              <div class="detail-label">Location:</div>
-              <div class="detail-value">${sanitize(teamData.Location || "N/A")}</div>
-            </div>
-			<div class="detail-item">
-              <div class="detail-label">Stadium:</div>
-              <div class="detail-value">${sanitize(teamData.Stadium || "N/A")}</div>
+        <div class="team-header">
+          <img id="teamLogoImg" src="${escapeAttr(teamLogoUrl)}" alt="Team Logo" class="team-logo">
+          <div class="team-title">
+            <h3>${sanitize(teamData.name || "Unknown Team")}</h3>
+            <p><i class="fas fa-map-marker-alt"></i> ${sanitize(teamData.Location || teamData.location || "Location not set")}</p>
+            <p><i class="fas fa-trophy"></i> Tier ${sanitize(teamData.tier || "N/A")} · ${sanitize(teamData.zone || "No Zone")} Zone</p>
           </div>
         </div>
+        <button class="view-details-btn" onclick="openTeamModal()">
+          <i class="fas fa-expand"></i> View Full Team Details
+        </button>
       `;
+
+      attachImageFallback(document.getElementById('teamLogoImg'), TEAM_PLACEHOLDER);
     }
 
-    // Initialize dashboard
+    // ============================================
+    // OPEN TEAM DETAILS MODAL
+    // ============================================
+    function openTeamModal() {
+      if (!currentTeamData) return;
+
+      const teamData = currentTeamData;
+      const teamLogoUrl = resolveImageUrl(
+        teamData,
+        ['logo', 'Logo', 'logoUrl', 'LogoUrl', 'imageURL', 'imageUrl', 'badge', 'crest'],
+        TEAM_PLACEHOLDER
+      );
+
+      // Populate Modal Header
+      modalTeamName.textContent = sanitize(teamData.name || "Team Details");
+      modalTeamLogo.src = teamLogoUrl;
+      modalTeamLogo.onerror = null;
+      attachImageFallback(modalTeamLogo, TEAM_PLACEHOLDER);
+
+      // Populate Modal Grid
+      teamDetailsGrid.innerHTML = `
+        <div class="detail-item">
+          <div class="detail-label">Team Name</div>
+          <div class="detail-value">${sanitize(teamData.name || "N/A")}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Tier</div>
+          <div class="detail-value">${sanitize(teamData.tier || "N/A")}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Zone</div>
+          <div class="detail-value">${sanitize(teamData.zone || "N/A")}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Ward</div>
+          <div class="detail-value">${sanitize(teamData.ward || "N/A")}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">State Competition</div>
+          <div class="detail-value">${sanitize(teamData.StateWideCompetition || "N/A")}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Year Founded</div>
+          <div class="detail-value">${sanitize(teamData.year || "N/A")}</div>
+        </div>
+        <div class="detail-item full-width">
+          <div class="detail-label">Location</div>
+          <div class="detail-value">${sanitize(teamData.Location || teamData.location || "N/A")}</div>
+        </div>
+        <div class="detail-item full-width">
+          <div class="detail-label">Stadium</div>
+          <div class="detail-value">${sanitize(teamData.Stadium || teamData.stadium || "N/A")}</div>
+        </div>
+      `;
+
+      teamDetailsModal.style.display = 'block';
+    }
+
+    // ============================================
+    // INITIALIZE DASHBOARD
+    // ============================================
     document.addEventListener('DOMContentLoaded', () => {
       // Check authentication state first
       auth.onAuthStateChanged((user) => {
@@ -903,18 +1131,18 @@ async function fetchCoachRecords(coachId) {
           window.location.href = "CoachLogin.html";
         } else {
           fetchCoachData();
-          resetTimer(); // Start inactivity timer
+          resetTimer();
         }
       });
       
-      // Logout functionality
+      // Logout
       logoutBtn.addEventListener('click', () => {
         auth.signOut();
         sessionStorage.clear();
-        window.location.href = "Coachlogin.html";
+        window.location.href = "CoachLogin.html";
       });
       
-      // Records button click handler
+      // Records button
       recordsBtn.addEventListener('click', () => {
         const coachId = getCoachId();
         if (coachId) {
@@ -925,16 +1153,13 @@ async function fetchCoachRecords(coachId) {
         }
       });
       
-      // Close modal when clicking X
-      closeModal.addEventListener('click', () => {
-        recordsModal.style.display = 'none';
-      });
+      // Close Modals
+      closeRecordsModal.addEventListener('click', () => { recordsModal.style.display = 'none'; });
+      closeTeamModal.addEventListener('click', () => { teamDetailsModal.style.display = 'none'; });
       
-      // Close modal when clicking outside
       window.addEventListener('click', (event) => {
-        if (event.target === recordsModal) {
-          recordsModal.style.display = 'none';
-        }
+        if (event.target === recordsModal) recordsModal.style.display = 'none';
+        if (event.target === teamDetailsModal) teamDetailsModal.style.display = 'none';
       });
       
       // Reset timer on user activity

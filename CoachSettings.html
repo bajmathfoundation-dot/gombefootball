@@ -6,313 +6,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     :root {
-      --primary: #1a2a6c;
-      --secondary: #3494e6;
-      --accent: #fdbb2d;
-      --success: #27ae60;
-      --danger: #e74c3c;
-      --light: #f8f9fa;
-      --dark: #343a40;
-      --gray: #6c757d;
-      --light-gray: #e9ecef;
+      --primary: #1a2a6c; --secondary: #3494e6; --accent: #fdbb2d;
+      --success: #27ae60; --danger: #e74c3c; --light: #f8f9fa;
+      --dark: #343a40; --gray: #6c757d; --light-gray: #e9ecef;
       --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
     }
-    
-    body {
-      background: linear-gradient(135deg, #f0f5ff, #e6f0ff);
-      color: #333;
-      min-height: 100vh;
-      padding: 20px;
-    }
-    
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    
-    /* Header Styles */
+    body { background: linear-gradient(135deg, #f0f5ff, #e6f0ff); color: #333; min-height: 100vh; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
     header {
       background: linear-gradient(to right, var(--primary), var(--secondary));
-      color: white;
-      border-radius: 15px;
-      padding: 25px;
-      margin-bottom: 30px;
-      box-shadow: var(--card-shadow);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
+      color: white; border-radius: 15px; padding: 25px; margin-bottom: 30px;
+      box-shadow: var(--card-shadow); display: flex; justify-content: space-between;
+      align-items: center; position: relative; overflow: hidden;
     }
-    
     header::before {
-      content: "";
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
-      z-index: 0;
+      content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%); z-index: 0;
     }
-    
-    .header-content {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    
-    .coach-avatar {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid white;
-    }
-    
-    .header-text h1 {
-      font-size: 2.2rem;
-      margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-    
-    .header-text p {
-      font-size: 1.1rem;
-      opacity: 0.9;
-    }
-    
-    .header-actions {
-      display: flex;
-      gap: 15px;
-      position: relative;
-      z-index: 1;
-    }
-    
+    .header-content { position: relative; z-index: 1; display: flex; align-items: center; gap: 20px; }
+    .coach-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid white; }
+    .header-text h1 { font-size: 2.2rem; margin-bottom: 5px; display: flex; align-items: center; gap: 15px; }
+    .header-text p { font-size: 1.1rem; opacity: 0.9; }
+    .header-actions { display: flex; gap: 15px; position: relative; z-index: 1; }
     .btn {
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: all 0.3s ease; border: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    
-    .btn-primary {
-      background: white;
-      color: var(--primary);
-    }
-    
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.2);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-    
-    .btn-success {
-      background: var(--success);
-      color: white;
-    }
-    
-    .btn-danger {
-      background: var(--danger);
-      color: white;
-    }
-    
-    .btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-    }
-    
-    /* Card Styles */
+    .btn-primary { background: white; color: var(--primary); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid rgba(255, 255, 255, 0.3); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
     .card {
-      background: white;
-      border-radius: 15px;
-      box-shadow: var(--card-shadow);
-      overflow: hidden;
-      transition: transform 0.3s ease;
-      margin-bottom: 30px;
+      background: white; border-radius: 15px; box-shadow: var(--card-shadow);
+      overflow: hidden; transition: transform 0.3s ease; margin-bottom: 30px;
     }
-    
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-    }
-    
+    .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12); }
     .card-header {
       background: linear-gradient(to right, var(--secondary), var(--primary));
-      color: white;
-      padding: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;
     }
-    
-    .card-header h2 {
-      font-size: 1.4rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    .card-body {
-      padding: 25px;
-    }
-    
-    /* Form Styles */
-    .form-group {
-      margin-bottom: 20px;
-    }
-    
-    .form-group label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
-      color: var(--dark);
-    }
-    
+    .card-header h2 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+    .card-body { padding: 25px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark); }
     .form-control {
-      width: 100%;
-      padding: 12px 15px;
-      border: 1px solid var(--light-gray);
-      border-radius: 8px;
-      font-size: 1rem;
-      transition: all 0.3s ease;
+      width: 100%; padding: 12px 15px; border: 1px solid var(--light-gray);
+      border-radius: 8px; font-size: 1rem; transition: all 0.3s ease;
     }
-    
-    .form-control:focus {
-      border-color: var(--secondary);
-      box-shadow: 0 0 0 3px rgba(52, 148, 230, 0.2);
-      outline: none;
+    .form-control:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(52, 148, 230, 0.2); outline: none; }
+    /* Read-only styling */
+    .form-control[readonly] {
+      background: #f1f3f5;
+      color: #495057;
+      cursor: not-allowed;
+      border-color: #e0e3e6;
     }
-    
-    .form-row {
-      display: flex;
-      gap: 20px;
-      margin-bottom: 20px;
+    .readonly-hint { font-size: 0.78rem; color: var(--gray); margin-top: 4px; display: block; }
+    .form-row { display: flex; gap: 20px; margin-bottom: 20px; }
+    .form-col { flex: 1; }
+    .avatar-upload { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-bottom: 20px; }
+    .avatar-preview { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid var(--light-gray); }
+    .avatar-upload-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .upload-progress {
+      display: none; margin-top: 10px; background: #f0f0f0; border-radius: 10px;
+      overflow: hidden; height: 8px; width: 240px; position: relative;
     }
-    
-    .form-col {
-      flex: 1;
+    .upload-progress.active { display: block; }
+    .upload-progress .progress-bar {
+      height: 100%; background: linear-gradient(90deg, var(--success), var(--secondary));
+      width: 0%; transition: width 0.2s ease; border-radius: 10px;
     }
-    
-    /* Avatar Upload */
-    .avatar-upload {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-    
-    .avatar-preview {
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--light-gray);
-    }
-    
-    .avatar-upload-actions {
-      display: flex;
-      gap: 10px;
-    }
-    
-    /* Password Toggle */
-    .password-toggle {
-      position: relative;
-    }
-    
+    .upload-progress-label { font-size: 0.8rem; color: var(--gray); margin-top: 4px; }
+    .password-toggle { position: relative; }
     .password-toggle-icon {
-      position: absolute;
-      right: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      cursor: pointer;
-      color: var(--gray);
+      position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; color: var(--gray);
     }
-    
-    /* Alert Styles */
-    .alert {
-      padding: 15px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    .alert-success {
-      background-color: rgba(39, 174, 96, 0.1);
-      border: 1px solid rgba(39, 174, 96, 0.2);
-      color: var(--success);
-    }
-    
-    .alert-danger {
-      background-color: rgba(231, 76, 60, 0.1);
-      border: 1px solid rgba(231, 76, 60, 0.2);
-      color: var(--danger);
-    }
-
-    /* Password Requirements */
-    .password-requirements {
-      margin-top: 5px;
-      font-size: 0.8rem;
-      color: var(--gray);
-    }
-
-    .password-requirements.valid {
-      color: var(--success);
-    }
-
-    .password-requirements.invalid {
-      color: var(--danger);
-    }
-    
-    /* Responsive Design */
+    .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .alert-success { background-color: rgba(39, 174, 96, 0.1); border: 1px solid rgba(39, 174, 96, 0.2); color: var(--success); }
+    .alert-danger  { background-color: rgba(231, 76, 60, 0.1); border: 1px solid rgba(231, 76, 60, 0.2); color: var(--danger); }
+    .alert-info    { background-color: rgba(52, 148, 230, 0.1); border: 1px solid rgba(52, 148, 230, 0.2); color: var(--secondary); }
+    .password-requirements { margin-top: 5px; font-size: 0.8rem; color: var(--gray); }
+    .password-requirements.valid { color: var(--success); }
+    .password-requirements.invalid { color: var(--danger); }
     @media (max-width: 768px) {
-      header {
-        flex-direction: column;
-        text-align: center;
-        gap: 20px;
-      }
-      
-      .header-content {
-        flex-direction: column;
-        text-align: center;
-      }
-      
-      .header-actions {
-        width: 100%;
-        justify-content: center;
-      }
-      
-      .form-row {
-        flex-direction: column;
-        gap: 0;
-      }
+      header { flex-direction: column; text-align: center; gap: 20px; }
+      .header-content { flex-direction: column; text-align: center; }
+      .header-actions { width: 100%; justify-content: center; }
+      .form-row { flex-direction: column; gap: 0; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Header -->
     <header>
       <div class="header-content">
         <img id="coachAvatar" src="" alt="Coach Avatar" class="coach-avatar">
@@ -321,35 +112,42 @@
           <p>Manage your account information</p>
         </div>
       </div>
-      
       <div class="header-actions">
         <button class="btn btn-primary" id="backBtn"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
       </div>
     </header>
-    
-    <!-- Settings Form -->
+
     <div class="card">
       <div class="card-header">
         <h2><i class="fas fa-user-edit"></i> Profile Settings</h2>
       </div>
       <div class="card-body">
         <div id="alertContainer"></div>
-        
+
         <div class="avatar-upload">
           <img id="avatarPreview" src="" alt="Avatar Preview" class="avatar-preview">
           <div class="avatar-upload-actions">
-            <button class="btn btn-secondary" id="uploadBtn"><i class="fas fa-upload"></i> Upload Image</button>
+            <button class="btn btn-secondary" id="uploadBtn" type="button">
+              <i class="fas fa-upload"></i> Choose Image
+            </button>
             <input type="file" id="imageUpload" accept="image/*" style="display: none;">
-            <button class="btn btn-danger" id="removeImageBtn"><i class="fas fa-trash"></i> Remove</button>
+            <button class="btn btn-danger" id="removeImageBtn" type="button">
+              <i class="fas fa-trash"></i> Remove
+            </button>
           </div>
+          <div class="upload-progress" id="uploadProgress">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="upload-progress-label" id="uploadLabel" style="display:none;"></div>
         </div>
-        
+
         <form id="settingsForm">
           <div class="form-row">
             <div class="form-col">
               <div class="form-group">
                 <label for="name">Full Name</label>
-                <input type="text" id="name" class="form-control" required>
+                <input type="text" id="name" class="form-control" readonly>
+                <small class="readonly-hint">Name cannot be changed here. Contact the registrar if a correction is needed.</small>
               </div>
             </div>
             <div class="form-col">
@@ -359,12 +157,10 @@
               </div>
             </div>
           </div>
-          
           <div class="form-group">
             <label for="bio">Bio/Description</label>
             <textarea id="bio" class="form-control" rows="4"></textarea>
           </div>
-          
           <div class="form-group">
             <label for="currentPassword">Current Password (required for password change)</label>
             <div class="password-toggle">
@@ -372,7 +168,6 @@
               <i class="fas fa-eye password-toggle-icon" id="toggleCurrentPassword"></i>
             </div>
           </div>
-          
           <div class="form-row">
             <div class="form-col">
               <div class="form-group">
@@ -396,9 +191,8 @@
               </div>
             </div>
           </div>
-          
           <div class="form-group" style="margin-top: 30px;">
-            <button type="submit" class="btn btn-success" style="padding: 15px 25px;">
+            <button type="submit" class="btn btn-success" id="saveBtn" style="padding: 15px 25px;">
               <i class="fas fa-save"></i> Save Changes
             </button>
           </div>
@@ -411,9 +205,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-storage-compat.js"></script>
-  
+
   <script>
-    // Firebase configuration
+    // ============================================
+    // FIREBASE CONFIGURATION
+    // ============================================
     const firebaseConfig = {
       apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
       authDomain: "gombefootball.firebaseapp.com",
@@ -421,13 +217,14 @@
       storageBucket: "gombefootball.appspot.com"
     };
 
-    // Initialize Firebase
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const auth = firebase.auth();
     const storage = firebase.storage();
 
-    // DOM Elements
+    // ============================================
+    // DOM ELEMENTS
+    // ============================================
     const coachName = document.getElementById('coachName');
     const coachAvatar = document.getElementById('coachAvatar');
     const backBtn = document.getElementById('backBtn');
@@ -444,29 +241,45 @@
     const newPassword = document.getElementById('newPassword');
     const confirmPassword = document.getElementById('confirmPassword');
     const passwordRequirements = document.getElementById('passwordRequirements');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const progressBar = document.getElementById('progressBar');
+    const uploadLabel = document.getElementById('uploadLabel');
+    const saveBtn = document.getElementById('saveBtn');
 
-    // Get coach ID from URL or localStorage
+    // State
+    let isUploading = false;
+    let pendingImageFile = null;     // File chosen but not yet uploaded
+    let pendingRemoveImage = false;  // User clicked Remove but hasn't saved yet
+    let currentImageURL = null;      // What's currently on the server / in Firestore
+
+    const PLACEHOLDER_PREVIEW = 'https://via.placeholder.com/150?text=COACH';
+    const PLACEHOLDER_HEADER  = 'https://via.placeholder.com/80?text=COACH';
+
+    // ============================================
+    // GET COACH ID
+    // ============================================
     function getCoachId() {
       const urlParams = new URLSearchParams(window.location.search);
       return urlParams.get('coachId') || localStorage.getItem('coachPSN');
     }
 
-    // Show alert message
+    // ============================================
+    // SHOW ALERT
+    // ============================================
     function showAlert(message, type = 'success') {
+      const icon = type === 'success' ? 'check-circle'
+                 : type === 'danger'  ? 'exclamation-circle'
+                 : 'info-circle';
       alertContainer.innerHTML = `
         <div class="alert alert-${type}">
-          <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
-          ${message}
-        </div>
-      `;
-      
-      // Remove alert after 5 seconds
-      setTimeout(() => {
-        alertContainer.innerHTML = '';
-      }, 5000);
+          <i class="fas fa-${icon}"></i> ${message}
+        </div>`;
+      setTimeout(() => { alertContainer.innerHTML = ''; }, 5000);
     }
 
-    // Toggle password visibility
+    // ============================================
+    // PASSWORD VISIBILITY TOGGLE
+    // ============================================
     function setupPasswordToggle(toggleElement, inputElement) {
       toggleElement.addEventListener('click', () => {
         const type = inputElement.getAttribute('type') === 'password' ? 'text' : 'password';
@@ -476,291 +289,388 @@
       });
     }
 
-    // Validate password requirements
+    // ============================================
+    // PASSWORD VALIDATION
+    // ============================================
     function validatePassword(password) {
       const minLength = 8;
       const hasUpperCase = /[A-Z]/.test(password);
       const hasNumber = /[0-9]/.test(password);
-      
       return {
         isValid: password.length >= minLength && hasUpperCase && hasNumber,
-        requirements: {
-          minLength,
-          hasUpperCase,
-          hasNumber
-        }
+        requirements: { minLength, hasUpperCase, hasNumber }
       };
     }
-
-    // Show password requirements feedback
-    function showPasswordRequirements(requirements) {
-      const messages = [];
-      if (requirements.minLength) messages.push(`at least ${requirements.minLength} characters`);
-      if (requirements.hasUpperCase) messages.push(`one uppercase letter`);
-      if (requirements.hasNumber) messages.push(`one number`);
-      
-      return `Password must contain: ${messages.join(', ')}`;
+    function showPasswordRequirements(req) {
+      const m = [];
+      if (req.minLength) m.push(`at least ${req.minLength} characters`);
+      if (req.hasUpperCase) m.push(`one uppercase letter`);
+      if (req.hasNumber) m.push(`one number`);
+      return `Password must contain: ${m.join(', ')}`;
     }
 
-    // Upload image to Firebase Storage
-    async function uploadImage(file, coachPSN) {
-      try {
-        // Create storage reference
-        const storageRef = storage.ref();
-        const filePath = `coach_avatars/${coachPSN}/${file.name}`;
-        const fileRef = storageRef.child(filePath);
-        
-        // Upload file
-        const snapshot = await fileRef.put(file);
-        
-        // Get download URL
-        const downloadURL = await snapshot.ref.getDownloadURL();
-        
-        return downloadURL;
-      } catch (error) {
-        console.error("Error uploading image:", error);
-        throw error;
+    // ============================================
+    // REMOVE BUTTON STATE (Remove vs Upload)
+    // ============================================
+    function hasVisibleImage() {
+      const src = (avatarPreview.getAttribute('src') || '').trim();
+      if (!src) return false;
+      if (src.includes('via.placeholder.com')) return false;
+      return true;
+    }
+    function updateRemoveButtonState() {
+      if (hasVisibleImage()) {
+        removeImageBtn.classList.remove('btn-success');
+        removeImageBtn.classList.add('btn-danger');
+        removeImageBtn.innerHTML = '<i class="fas fa-trash"></i> Remove';
+        removeImageBtn.setAttribute('data-mode', 'remove');
+      } else {
+        removeImageBtn.classList.remove('btn-danger');
+        removeImageBtn.classList.add('btn-success');
+        removeImageBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Image';
+        removeImageBtn.setAttribute('data-mode', 'upload');
       }
     }
 
-    // Secure password update handler
+    // ============================================
+    // 📸 UPLOAD IMAGE TO FIREBASE STORAGE
+    // ============================================
+    function uploadImageToStorage(file, coachPSN) {
+      return new Promise((resolve, reject) => {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const safeName = `${Date.now()}_${coachPSN}.${ext}`;
+        const storagePath = `coachAvatars/${coachPSN}/${safeName}`;
+
+        const storageRef = storage.ref(storagePath);
+        const uploadTask = storageRef.put(file);
+
+        uploadProgress.classList.add('active');
+        uploadLabel.style.display = 'block';
+        uploadLabel.textContent = 'Uploading... 0%';
+
+        uploadTask.on(
+          'state_changed',
+          (snapshot) => {
+            const pct = snapshot.totalBytes
+              ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
+              : 0;
+            progressBar.style.width = pct + '%';
+            uploadLabel.textContent = `Uploading... ${pct}%`;
+          },
+          (error) => {
+            console.error('Storage upload error:', error);
+            uploadProgress.classList.remove('active');
+            uploadLabel.style.display = 'none';
+            progressBar.style.width = '0%';
+            reject(new Error(error.message || 'Upload failed'));
+          },
+          async () => {
+            try {
+              const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+              progressBar.style.width = '100%';
+              uploadLabel.textContent = 'Upload complete ✓';
+              setTimeout(() => {
+                uploadProgress.classList.remove('active');
+                uploadLabel.style.display = 'none';
+                progressBar.style.width = '0%';
+              }, 600);
+              resolve(downloadURL);
+            } catch (err) {
+              reject(new Error(err.message || 'Could not get download URL'));
+            }
+          }
+        );
+      });
+    }
+
+    // ============================================
+    // 🗑️ DELETE OLD AVATAR FROM STORAGE
+    // ============================================
+    async function deleteOldAvatarFromStorage(oldURL) {
+      if (!oldURL || oldURL.includes('via.placeholder.com')) return;
+      try {
+        await storage.refFromURL(oldURL).delete();
+      } catch (err) {
+        console.warn('Old avatar cleanup skipped:', err.code || err.message);
+      }
+    }
+
+    // ============================================
+    // SECURE PASSWORD CHANGE
+    // ============================================
     async function handlePasswordChange(currentPwd, newPwd, confirmPwd) {
-      try {
-        // Validate new password
-        const validation = validatePassword(newPwd);
-        if (!validation.isValid) {
-          throw new Error(showPasswordRequirements(validation.requirements));
-        }
-        
-        if (newPwd !== confirmPwd) {
-          throw new Error("New passwords don't match");
-        }
-        
-        // Get current user
-        const user = auth.currentUser;
-        const coachPSN = getCoachId();
-        
-        if (!user) {
-          // If not authenticated, get coach email and sign in first
-          const coachDoc = await db.collection("GombeCoaches").doc(coachPSN).get();
-          if (!coachDoc.exists) throw new Error("Coach not found");
-          
-          const coachData = coachDoc.data();
-          if (!coachData.email) throw new Error("No email associated with this account");
-          
-          // Re-authenticate user
-          await auth.signInWithEmailAndPassword(coachData.email, currentPwd);
-        } else {
-          // For already authenticated users, reauthenticate before changing password
-          const credential = firebase.auth.EmailAuthProvider.credential(
-            user.email, 
-            currentPwd
-          );
-          await user.reauthenticateWithCredential(credential);
-        }
-        
-        // Update password
-        await auth.currentUser.updatePassword(newPwd);
-        return true;
-        
-      } catch (error) {
-        console.error("Password change error:", error);
-        throw error;
+      const validation = validatePassword(newPwd);
+      if (!validation.isValid) throw new Error(showPasswordRequirements(validation.requirements));
+      if (newPwd !== confirmPwd) throw new Error("New passwords don't match");
+
+      const user = auth.currentUser;
+      const coachPSN = getCoachId();
+
+      if (!user) {
+        const coachDoc = await db.collection("GombeCoaches").doc(coachPSN).get();
+        if (!coachDoc.exists) throw new Error("Coach not found");
+        const coachData = coachDoc.data();
+        if (!coachData.email) throw new Error("No email associated with this account");
+        await auth.signInWithEmailAndPassword(coachData.email, currentPwd);
+      } else {
+        const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPwd);
+        await user.reauthenticateWithCredential(credential);
       }
+      await auth.currentUser.updatePassword(newPwd);
+      return true;
     }
 
-    // Update coach profile in Firestore
+    // ============================================
+    // UPDATE COACH PROFILE
+    // ============================================
     async function updateCoachProfile(coachPSN, updates) {
-      try {
-        await db.collection("GombeCoaches").doc(coachPSN).update(updates);
-        return true;
-      } catch (error) {
-        console.error("Error updating coach profile:", error);
-        throw error;
-      }
+      await db.collection("GombeCoaches").doc(coachPSN).update(updates);
     }
 
-    // Load coach data
+    // ============================================
+    // LOAD COACH DATA
+    // ============================================
     async function loadCoachData() {
       const coachPSN = getCoachId();
-      
       if (!coachPSN) {
         showAlert('No coach ID found. Please login again.', 'danger');
         return;
       }
-
       try {
         const coachDoc = await db.collection("GombeCoaches").doc(coachPSN).get();
-        
         if (!coachDoc.exists) {
           showAlert('Coach profile not found.', 'danger');
           return;
         }
-
         const coachData = coachDoc.data();
-        
-        // Populate form fields
         document.getElementById('name').value = coachData.name || '';
         document.getElementById('phone').value = coachData.phone || '';
         document.getElementById('bio').value = coachData.bio || '';
-        
-        // Set avatar
+
         if (coachData.imageURL) {
+          currentImageURL = coachData.imageURL;
           avatarPreview.src = coachData.imageURL;
           coachAvatar.src = coachData.imageURL;
         } else {
-          avatarPreview.src = 'https://via.placeholder.com/150?text=COACH';
-          coachAvatar.src = 'https://via.placeholder.com/80?text=COACH';
+          currentImageURL = null;
+          avatarPreview.src = PLACEHOLDER_PREVIEW;
+          coachAvatar.src = PLACEHOLDER_HEADER;
         }
-        
+
+        updateRemoveButtonState();
         coachName.textContent = coachData.name || 'Coach';
-        
       } catch (error) {
         console.error("Error loading coach data:", error);
         showAlert('Error loading coach profile.', 'danger');
       }
     }
 
-    // Handle form submission
+    // ============================================
+    // FORM SUBMISSION
+    // ============================================
     async function handleFormSubmit(e) {
       e.preventDefault();
-      
+
+      if (isUploading) {
+        showAlert('Please wait for the image upload to finish.', 'danger');
+        return;
+      }
+
       const coachPSN = getCoachId();
       if (!coachPSN) {
         showAlert('No coach ID found. Please login again.', 'danger');
         return;
       }
-      
-      // Get form values
-      const name = document.getElementById('name').value.trim();
+
+      // NOTE: name is intentionally NOT read here — it is read-only and must not be modified.
       const phone = document.getElementById('phone').value.trim();
       const bio = document.getElementById('bio').value.trim();
       const currentPwd = currentPassword.value;
       const newPwd = newPassword.value;
       const confirmPwd = confirmPassword.value;
-      
-      // Basic validation
-      if (!name || !phone) {
-        showAlert('Name and phone number are required.', 'danger');
+
+      if (!phone) {
+        showAlert('Phone number is required.', 'danger');
         return;
       }
-      
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+      let newImageURL = null;
+      let uploadedDuringThisSubmit = false;
+      let oldImageToDelete = null;
+
       try {
-        // Prepare updates object
+        // ⚠️ IMPORTANT: no `name` key here — name must never be updated from this page.
         const updates = {
-          name,
           phone,
           bio: bio || null,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
-        
-        // Handle image upload if new image selected
-        if (imageUpload.files[0]) {
-          const imageUrl = await uploadImage(imageUpload.files[0], coachPSN);
-          updates.imageURL = imageUrl;
-          avatarPreview.src = imageUrl;
-          coachAvatar.src = imageUrl;
-        } else if (removeImageBtn.dataset.removed === 'true') {
-          updates.imageURL = null;
-          avatarPreview.src = 'https://via.placeholder.com/150?text=COACH';
-          coachAvatar.src = 'https://via.placeholder.com/80?text=COACH';
+
+        // ---- STEP 1: Upload new image (if a file was selected) ----
+        if (pendingImageFile) {
+          isUploading = true;
+          saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading image...';
+          showAlert('Uploading image, please wait...', 'info');
+
+          try {
+            // Use the existing name (from Firestore) for the file path — never the (read-only) input
+            newImageURL = await uploadImageToStorage(pendingImageFile, coachPSN);
+            uploadedDuringThisSubmit = true;
+            oldImageToDelete = currentImageURL;
+            updates.imageURL = newImageURL;
+          } catch (uploadErr) {
+            console.error('Avatar upload failed:', uploadErr);
+            showAlert(`Image upload failed: ${uploadErr.message}. Nothing was saved.`, 'danger');
+            return;
+          } finally {
+            isUploading = false;
+          }
         }
-        
-        // Handle password change if requested
+        // ---- STEP 2: User chose to remove existing image ----
+        else if (pendingRemoveImage) {
+          updates.imageURL = null;
+          oldImageToDelete = currentImageURL;
+        }
+
+        // ---- STEP 3: Password change (if requested) ----
         if (currentPwd || newPwd || confirmPwd) {
           if (!currentPwd || !newPwd || !confirmPwd) {
             throw new Error("All password fields are required to change password");
           }
-          
           await handlePasswordChange(currentPwd, newPwd, confirmPwd);
           showAlert('Password updated successfully!', 'success');
-          
-          // Clear password fields
           currentPassword.value = '';
           newPassword.value = '';
           confirmPassword.value = '';
+          passwordRequirements.className = 'password-requirements';
+          passwordRequirements.innerHTML = '<small>Password must contain: at least 8 characters, one uppercase letter, one number</small>';
         }
-        
-        // Update profile in Firestore
+
+        // ---- STEP 4: Save profile to Firestore ----
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
         await updateCoachProfile(coachPSN, updates);
+
+        // ---- STEP 5: Cleanup old storage file (best-effort) ----
+        if (oldImageToDelete) {
+          deleteOldAvatarFromStorage(oldImageToDelete);
+        }
+
+        // Update local state
+        if (uploadedDuringThisSubmit) {
+          currentImageURL = newImageURL;
+          avatarPreview.src = newImageURL;
+          coachAvatar.src = newImageURL;
+          pendingImageFile = null;
+          imageUpload.value = '';
+        } else if (pendingRemoveImage) {
+          currentImageURL = null;
+          avatarPreview.src = PLACEHOLDER_PREVIEW;
+          coachAvatar.src = PLACEHOLDER_HEADER;
+          pendingRemoveImage = false;
+        }
+
+        updateRemoveButtonState();
         showAlert('Profile updated successfully!', 'success');
-        
-        // Update local storage
+
         localStorage.setItem("coachPSN", coachPSN);
         localStorage.setItem("coachPhone", phone);
-        
+
       } catch (error) {
         console.error("Error updating profile:", error);
         showAlert(`Error: ${error.message}`, 'danger');
+
+        // Roll back orphaned upload if Firestore write failed
+        if (uploadedDuringThisSubmit && newImageURL) {
+          deleteOldAvatarFromStorage(newImageURL);
+        }
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
       }
     }
 
-    // Initialize page
+    // ============================================
+    // INITIALIZE PAGE
+    // ============================================
     document.addEventListener('DOMContentLoaded', () => {
-      // Load coach data
       loadCoachData();
-      
-      // Setup back button
+
       const coachPSN = getCoachId();
       const teamId = localStorage.getItem("teamId");
-      const baseHref = `${teamId ? `?coachId=${coachPSN}&teamId=${teamId}` : `?coachId=${coachPSN}`}`;
-      backBtn.onclick = () => {
-        window.location.href = `CoachProfile.html${baseHref}`;
-      };
-      
-      // Setup image upload
-      uploadBtn.addEventListener('click', () => {
-        imageUpload.click();
-      });
-      
+      const baseHref = teamId ? `?coachId=${coachPSN}&teamId=${teamId}` : `?coachId=${coachPSN}`;
+      backBtn.onclick = () => { window.location.href = `CoachProfile.html${baseHref}`; };
+
+      uploadBtn.addEventListener('click', () => imageUpload.click());
+
       imageUpload.addEventListener('change', (e) => {
-        if (e.target.files[0]) {
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            avatarPreview.src = event.target.result;
-          };
-          reader.readAsDataURL(e.target.files[0]);
-          
-          // Reset remove flag if new image selected
-          removeImageBtn.dataset.removed = 'false';
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (!validTypes.includes(file.type)) {
+          showAlert('Please select a valid image file (JPG, PNG, GIF, WEBP).', 'danger');
+          imageUpload.value = '';
+          return;
         }
+        if (file.size > 2 * 1024 * 1024) {
+          showAlert('Image size must be less than 2MB.', 'danger');
+          imageUpload.value = '';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          avatarPreview.src = event.target.result;
+          updateRemoveButtonState();
+        };
+        reader.readAsDataURL(file);
+
+        pendingImageFile = file;
+        pendingRemoveImage = false;
+        showAlert('Image selected. Click "Save Changes" to upload.', 'info');
       });
-      
-      // Setup image removal
+
       removeImageBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        avatarPreview.src = 'https://via.placeholder.com/150?text=COACH';
-        removeImageBtn.dataset.removed = 'true';
+        const mode = removeImageBtn.getAttribute('data-mode');
+
+        if (mode === 'upload') {
+          imageUpload.click();
+          return;
+        }
+
+        avatarPreview.src = PLACEHOLDER_PREVIEW;
+        coachAvatar.src = PLACEHOLDER_HEADER;
+        imageUpload.value = '';
+        pendingImageFile = null;
+        pendingRemoveImage = true;
+        updateRemoveButtonState();
+        showAlert('Image will be removed when you click "Save Changes".', 'info');
       });
-      
-      // Setup password toggles
+
       setupPasswordToggle(toggleCurrentPassword, currentPassword);
       setupPasswordToggle(toggleNewPassword, newPassword);
       setupPasswordToggle(toggleConfirmPassword, confirmPassword);
-      
-      // Real-time password validation
-      newPassword.addEventListener('input', function() {
+
+      newPassword.addEventListener('input', function () {
         const password = this.value;
         const validation = validatePassword(password);
-        
         if (password.length === 0) {
           passwordRequirements.className = 'password-requirements';
           passwordRequirements.innerHTML = '<small>Password must contain: at least 8 characters, one uppercase letter, one number</small>';
           return;
         }
-        
-        passwordRequirements.className = validation.isValid ? 
-          'password-requirements valid' : 
-          'password-requirements invalid';
-        
-        if (!validation.isValid) {
-          passwordRequirements.innerHTML = `<small>${showPasswordRequirements(validation.requirements)}</small>`;
-        } else {
-          passwordRequirements.innerHTML = '<small>Password meets all requirements</small>';
-        }
+        passwordRequirements.className = validation.isValid
+          ? 'password-requirements valid'
+          : 'password-requirements invalid';
+        passwordRequirements.innerHTML = validation.isValid
+          ? '<small>Password meets all requirements</small>'
+          : `<small>${showPasswordRequirements(validation.requirements)}</small>`;
       });
-      
-      // Form submission
+
       settingsForm.addEventListener('submit', handleFormSubmit);
     });
   </script>
