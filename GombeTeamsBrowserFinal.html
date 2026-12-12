@@ -146,9 +146,50 @@
       margin-top: 10px;
     }
 
+    /* ===== BANNER AD SPACES ===== */
+    .ad-banner {
+      background: #ffffff;
+      border: 2px dashed #c0d6c0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin: 18px auto 22px;
+      max-width: 1200px;
+      text-align: center;
+      color: #6c757d;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 70px;
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .ad-banner i {
+      font-size: 1.3rem;
+      color: #a0b8a0;
+    }
+
+    .ad-banner .ad-label {
+      background: #e8f0e8;
+      padding: 2px 12px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #4a6a4a;
+    }
+
     .search-container {
       max-width: 640px;
-      margin: 24px auto 28px;
+      margin: 0 auto 28px;
       background: white;
       padding: 14px 20px;
       border-radius: 50px;
@@ -191,29 +232,32 @@
       opacity: 0.7;
     }
 
-    /* ===== Reduced card size, more per row ===== */
+    /* ===== team cards – simplified, full card clickable ===== */
     .teams-container {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 16px;
-      margin-bottom: 30px;
+      margin-bottom: 20px;
       position: relative;
       z-index: 2;
     }
 
     .team-card {
       background: white;
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       box-shadow: var(--card-shadow);
       transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       cursor: pointer;
       position: relative;
       border: 2px solid transparent;
+      display: block;
+      text-decoration: none;
+      color: inherit;
     }
 
     .team-card:hover {
-      transform: translateY(-6px) scale(1.02);
+      transform: translateY(-6px) scale(1.03);
       box-shadow: var(--card-hover-shadow);
       border-color: var(--secondary);
     }
@@ -236,18 +280,22 @@
       100% { background-position: 300% 0%; }
     }
 
-    /* ===== Logo / image area (now supports real image) ===== */
     .team-logo-wrapper {
       background: linear-gradient(135deg, #f8faf8, #e8f0e8);
-      padding: 18px 12px 12px;
+      padding: 22px 12px 16px;
       text-align: center;
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
     }
 
     .team-logo {
-      width: 78px;
-      height: 78px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--primary), var(--gradient2));
       display: flex;
@@ -260,6 +308,7 @@
       transition: all 0.35s ease;
       z-index: 1;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .team-logo img {
@@ -271,12 +320,12 @@
     }
 
     .team-card:hover .team-logo {
-      transform: scale(1.06) rotate(-4deg);
+      transform: scale(1.07) rotate(-4deg);
       box-shadow: 0 8px 26px rgba(1, 68, 33, 0.38);
     }
 
     .team-logo i {
-      font-size: 2.2rem;
+      font-size: 2.4rem;
       color: white;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
@@ -287,14 +336,14 @@
       right: -3px;
       background: var(--secondary);
       color: var(--primary);
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.65rem;
+      font-size: 0.7rem;
       border: 2px solid white;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
       z-index: 2;
@@ -306,112 +355,30 @@
       color: var(--primary);
       position: relative;
       z-index: 1;
-      line-height: 1.2;
+      line-height: 1.3;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
+      padding: 0 4px;
     }
 
-    .team-name-display small {
-      display: block;
-      font-weight: 400;
-      color: var(--gray);
-      font-size: 0.7rem;
-      margin-top: 2px;
-    }
-
-    .team-body {
-      padding: 10px 12px 12px;
-      background: white;
-    }
-
-    .team-info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .team-info-item {
-      background: var(--light);
-      padding: 6px 6px;
-      border-radius: 8px;
-      text-align: center;
-      transition: all 0.3s ease;
-    }
-
-    .team-info-item:hover {
-      background: #e0ebe0;
-      transform: scale(1.03);
-    }
-
-    .team-info-item .info-label {
-      display: block;
-      font-size: 0.55rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--gray);
-      font-weight: 600;
-      margin-bottom: 1px;
-    }
-
-    .team-info-item .info-value {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-view {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 9px;
-      background: linear-gradient(135deg, var(--primary), var(--gradient2));
-      color: white;
-      text-align: center;
-      text-decoration: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      transition: all 0.3s ease;
-      border: none;
-      cursor: pointer;
-      letter-spacing: 0.3px;
-    }
-
-    .btn-view:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(1, 68, 33, 0.35);
-      background: linear-gradient(135deg, var(--gradient2), var(--primary));
-    }
-
-    .btn-view i {
-      transition: transform 0.3s ease;
-      font-size: 0.7rem;
-    }
-
-    .btn-view:hover i { transform: translateX(3px); }
-
+    /* removed all info grid, button, etc. – only logo + name visible */
     .team-card .card-badge {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 10px;
+      right: 10px;
       background: var(--secondary);
       color: var(--primary);
-      padding: 2px 9px;
+      padding: 3px 12px;
       border-radius: 20px;
-      font-size: 0.55rem;
+      font-size: 0.6rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       z-index: 2;
       box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
-      max-width: 70%;
+      max-width: 80%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -478,7 +445,7 @@
       margin-bottom: 8px;
     }
 
-    /* ===== Responsive tweaks: more per row on mobile ===== */
+    /* ===== Responsive tweaks ===== */
     @media (max-width: 768px) {
       .header-banner { padding: 1.2em 0; }
       .header-banner h1 { font-size: 1.5rem; }
@@ -493,26 +460,17 @@
       .search-box input { font-size: 0.9rem; }
 
       .teams-container {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
         gap: 12px;
       }
 
-      .team-logo-wrapper { padding: 14px 8px 8px; }
-      .team-logo { width: 64px; height: 64px; border-width: 2px; }
+      .team-logo-wrapper { padding: 16px 8px 12px; min-height: 130px; }
+      .team-logo { width: 70px; height: 70px; border-width: 2px; }
       .team-logo i { font-size: 1.8rem; }
       .team-logo .team-initial { width: 22px; height: 22px; font-size: 0.55rem; }
 
       .team-name-display { font-size: 0.88rem; }
-      .team-name-display small { font-size: 0.62rem; }
-
-      .team-body { padding: 8px 9px 9px; }
-      .team-info-grid { gap: 5px; margin-bottom: 8px; }
-      .team-info-item { padding: 5px 4px; border-radius: 7px; }
-      .team-info-item .info-label { font-size: 0.5rem; }
-      .team-info-item .info-value { font-size: 0.7rem; }
-
-      .btn-view { padding: 7px; font-size: 0.7rem; gap: 4px; }
-      .team-card .card-badge { font-size: 0.48rem; padding: 2px 7px; top: 6px; right: 6px; }
+      .team-card .card-badge { font-size: 0.5rem; padding: 2px 8px; top: 6px; right: 6px; }
     }
 
     @media (max-width: 420px) {
@@ -525,17 +483,12 @@
         gap: 10px;
       }
 
-      .team-logo-wrapper { padding: 12px 6px 6px; }
-      .team-logo { width: 58px; height: 58px; }
+      .team-logo-wrapper { padding: 14px 6px 10px; min-height: 110px; }
+      .team-logo { width: 60px; height: 60px; }
       .team-logo i { font-size: 1.6rem; }
 
       .team-name-display { font-size: 0.8rem; }
-      .team-name-display small { font-size: 0.58rem; }
-
-      .team-body { padding: 7px 7px 8px; }
-      .team-info-item .info-label { font-size: 0.46rem; }
-      .team-info-item .info-value { font-size: 0.65rem; }
-      .btn-view { padding: 6px; font-size: 0.65rem; }
+      .team-card .card-badge { font-size: 0.45rem; padding: 2px 6px; top: 5px; right: 5px; }
     }
   </style>
 </head>
@@ -551,6 +504,16 @@
     </div>
   </div>
 
+  <script>
+  atOptions = {
+    'key' : '19ed72de2cb41c3f935b007673834aae',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+
   <div class="container">
     <div class="search-container">
       <div class="search-box">
@@ -558,6 +521,10 @@
         <input type="text" id="filterInput" placeholder="Search for a team by name..." oninput="filterTeams()">
       </div>
     </div>
+<script data-cfasync="false" src="https://czernik.org/22/19ed72de2cb41c3f935b007673834aae"></script>
+
+
+    
 
     <div class="teams-container" id="teamsContainer">
       <div class="loading">
@@ -565,6 +532,9 @@
         <p>Loading teams...</p>
       </div>
     </div>
+<script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
+<div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
+   <script>(function(s){s.dataset.zone='12460896',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
   </div>
 
   <footer>
@@ -658,7 +628,9 @@
           };
           allTeams.push(team);
 
-          const teamCard = document.createElement('div');
+          // Build full card as an <a> element (entire card clickable)
+          const teamCard = document.createElement('a');
+          teamCard.href = `GombeTeamsProfileFinal.html?teamId=${encodeURIComponent(team.id)}`;
           teamCard.className = 'team-card';
           teamCard.setAttribute('data-team-name', team.name.toLowerCase());
 
@@ -668,23 +640,7 @@
               ${logoMarkup(team)}
               <div class="team-name-display">
                 ${esc(team.name)}
-                <small>${esc(team.lga)} LGA</small>
               </div>
-            </div>
-            <div class="team-body">
-              <div class="team-info-grid">
-                <div class="team-info-item">
-                  <span class="info-label">Tier</span>
-                  <span class="info-value">${esc(team.tier)}</span>
-                </div>
-                <div class="team-info-item">
-                  <span class="info-label">Founded</span>
-                  <span class="info-value">${esc(team.year)}</span>
-                </div>
-              </div>
-              <a href="GombeTeamsProfileFinal.html?teamId=${encodeURIComponent(team.id)}" class="btn-view">
-                View Profile <i class="fas fa-arrow-right"></i>
-              </a>
             </div>
           `;
           teamsContainer.appendChild(teamCard);
