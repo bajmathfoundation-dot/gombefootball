@@ -6,9 +6,13 @@
     <title>Gombe Football Ecosystem - Excellence in Football</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@300;400;600&display=swap">
+
+    <!-- HEAD-LEVEL AD TAGS (safe: no layout contact) -->
     <script src="https://quge5.com/88/tag.min.js" data-zone="322326" async data-cfasync="false"></script>
-	<script>(function(s){s.dataset.zone='12460884',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-	<style>
+    <script>(function(s){s.dataset.zone='12460884',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8428091201180077" crossorigin="anonymous"></script>
+
+    <style>
         :root {
             --primary: #082d5e;
             --secondary: #ffcc00;
@@ -19,11 +23,7 @@
             --transition: all 0.3s ease;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Open Sans', sans-serif;
@@ -40,14 +40,19 @@
             margin-bottom: 1rem;
         }
 
-        /* ---------- SMART AD SLOT ---------- */
+        /* ---------- STRATEGIC AD SLOTS ---------- */
+        /* Contained, isolated, and reserved so ads can NEVER disturb nav */
         .ad-slot {
+            position: relative;
+            z-index: 1;
+            isolation: isolate;          /* traps fixed-position ad children */
+            overflow: hidden;            /* nothing escapes the box */
             background: #f0f4f8;
             border: 2px dashed #b8c9db;
             border-radius: 8px;
             padding: 8px;
             text-align: center;
-            margin: 18px auto;
+            margin: 24px auto;
             max-width: 1200px;
             width: 90%;
             color: #7a8c9e;
@@ -57,9 +62,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 60px;
-            overflow: hidden;
-            position: relative;
+            min-height: 100px;           /* reserved height prevents layout shift */
             transition: min-height 0.2s ease, padding 0.2s ease;
         }
         .ad-slot::before {
@@ -70,10 +73,7 @@
             pointer-events: none;
             transition: opacity 0.2s ease;
         }
-        .ad-slot.filled::before {
-            opacity: 0;
-        }
-        /* When an ad is injected, remove the dashed placeholder look */
+        .ad-slot.filled::before { opacity: 0; }
         .ad-slot.filled {
             background: transparent;
             border: none;
@@ -84,9 +84,12 @@
             display: block;
             margin: 0 auto;
         }
-        .ad-slot.banner-ad { min-height: 90px; }
-        .ad-slot.footer-ad { min-height: 70px; }
-        /* ---------------------------------- */
+        .ad-slot.banner-ad  { min-height: 100px; }
+        .ad-slot.footer-ad  { min-height: 90px; }
+
+        /* Safe-zone guide: ad slots must NEVER appear inside header, nav,
+           dropdowns, carousel controls, cards, or partner grids */
+        /* ---------------------------------------- */
 
         /* Header and Navigation */
         header {
@@ -94,7 +97,9 @@
             top: 0;
             left: 0;
             width: 100%;
-            z-index: 1000;
+            /* TOPMOST layer — above every ad network overlay */
+            z-index: 2147483000;
+            isolation: isolate;           /* creates own stacking context */
             background: rgba(8, 45, 94, 0.95);
             backdrop-filter: blur(10px);
             padding: 12px 0;
@@ -114,17 +119,8 @@
             align-items: center;
         }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .logo img {
-            height: 100px;
-            margin-right: 12px;
-        }
-
+        .logo { display: flex; align-items: center; cursor: pointer; }
+        .logo img { height: 100px; margin-right: 12px; }
         .logo-text {
             color: white;
             font-size: 22px;
@@ -132,11 +128,7 @@
             letter-spacing: 0.5px;
             transition: var(--transition);
         }
-
-        .logo:hover .logo-text {
-            color: var(--secondary);
-        }
-
+        .logo:hover .logo-text { color: var(--secondary); }
         .logo-partner {
             font-size: 10px;
             display: block;
@@ -149,12 +141,7 @@
             list-style: none;
             align-items: center;
         }
-
-        .nav-item {
-            position: relative;
-            margin-left: 20px;
-        }
-
+        .nav-item { position: relative; margin-left: 20px; }
         .nav-link {
             color: white;
             text-decoration: none;
@@ -166,20 +153,9 @@
             font-size: 15px;
             letter-spacing: 0.5px;
         }
-
-        .nav-link:hover {
-            color: var(--secondary);
-        }
-
-        .nav-link i {
-            margin-left: 6px;
-            font-size: 12px;
-            transition: var(--transition);
-        }
-
-        .nav-item:hover .nav-link i {
-            transform: rotate(180deg);
-        }
+        .nav-link:hover { color: var(--secondary); }
+        .nav-link i { margin-left: 6px; font-size: 12px; transition: var(--transition); }
+        .nav-item:hover .nav-link i { transform: rotate(180deg); }
 
         .dropdown {
             position: absolute;
@@ -196,20 +172,14 @@
             transition: var(--transition);
             list-style: none;
             padding: 12px 0;
-            z-index: 1001;
+            z-index: 2147480000;
         }
-
         .nav-item:hover .dropdown {
             opacity: 1;
             visibility: visible;
             transform: translateY(5px);
         }
-
-        .dropdown-item {
-            padding: 8px 0;
-            position: relative;
-        }
-
+        .dropdown-item { padding: 8px 0; position: relative; }
         .dropdown-link {
             color: white;
             text-decoration: none;
@@ -219,14 +189,12 @@
             transition: var(--transition);
             font-size: 14px;
         }
-
         .dropdown-link:hover {
             border-left: 3px solid var(--secondary);
             background: rgba(255, 255, 255, 0.08);
             padding-left: 25px;
         }
 
-        /* Submenu styles - DESKTOP */
         .submenu {
             display: none;
             position: absolute;
@@ -238,22 +206,11 @@
             padding: 10px 0;
             list-style: none;
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            z-index: 1002;
+            z-index: 2147480001;
         }
-
-        .dropdown-item:hover .submenu {
-            display: block;
-        }
-
-        .submenu li {
-            padding: 8px 15px;
-            border-radius: 5px;
-        }
-
-        .submenu li:hover {
-            background: rgba(44, 62, 80, 0.8);
-        }
-
+        .dropdown-item:hover .submenu { display: block; }
+        .submenu li { padding: 8px 15px; border-radius: 5px; }
+        .submenu li:hover { background: rgba(44, 62, 80, 0.8); }
         .submenu a {
             color: #ecf0f1;
             text-decoration: none;
@@ -263,11 +220,7 @@
         }
 
         /* Language Switcher */
-        .language-switcher {
-            position: relative;
-            margin-left: 20px;
-        }
-
+        .language-switcher { position: relative; margin-left: 20px; }
         .language-btn {
             background: transparent;
             border: 2px solid var(--secondary);
@@ -282,12 +235,7 @@
             font-weight: 500;
             min-height: 44px;
         }
-
-        .language-btn:hover {
-            background: var(--secondary);
-            color: var(--primary);
-        }
-
+        .language-btn:hover { background: var(--secondary); color: var(--primary); }
         .language-options {
             position: absolute;
             top: 100%;
@@ -301,15 +249,13 @@
             visibility: hidden;
             transform: translateY(10px);
             transition: var(--transition);
-            z-index: 1001;
+            z-index: 2147480000;
         }
-
         .language-options.active {
             opacity: 1;
             visibility: visible;
             transform: translateY(5px);
         }
-
         .language-option {
             padding: 10px 20px;
             color: white;
@@ -319,18 +265,9 @@
             align-items: center;
             gap: 10px;
         }
+        .language-option:hover { background: rgba(255, 255, 255, 0.1); color: var(--secondary); }
+        .language-option.active { color: var(--secondary); font-weight: 600; }
 
-        .language-option:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--secondary);
-        }
-
-        .language-option.active {
-            color: var(--secondary);
-            font-weight: 600;
-        }
-
-        /* Mobile menu button */
         .mobile-menu-btn {
             display: none;
             background: none;
@@ -354,31 +291,21 @@
             padding-top: 80px;
             position: relative;
         }
-
         .hero::after {
             content: '';
             position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 100px;
+            bottom: 0; left: 0;
+            width: 100%; height: 100px;
             background: linear-gradient(to top, var(--light), transparent);
             z-index: 2;
         }
-
-        .hero-content {
-            max-width: 900px;
-            z-index: 5;
-            padding: 0 20px;
-        }
-
+        .hero-content { max-width: 900px; z-index: 5; padding: 0 20px; }
         .hero-title {
             font-size: 3.8rem;
             margin-bottom: 15px;
             text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
             line-height: 1.2;
         }
-
         .hero-subtitle {
             font-size: 1.5rem;
             margin-bottom: 35px;
@@ -387,7 +314,6 @@
             margin-left: auto;
             margin-right: auto;
         }
-
         .hero-buttons {
             display: flex;
             justify-content: center;
@@ -413,7 +339,6 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
             min-height: 44px;
         }
-
         .btn:hover {
             background: transparent;
             color: white;
@@ -421,54 +346,11 @@
             transform: translateY(-5px);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
         }
-
-        .btn-outline {
-            background: transparent;
-            color: white;
-            border: 2px solid white;
-        }
-
-        .btn-outline:hover {
-            background: white;
-            color: var(--primary);
-        }
-
-        /* Stats Section */
-        .stats {
-            background: var(--primary);
-            color: white;
-            padding: 70px 0;
-            text-align: center;
-        }
-
-        .stats-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 30px;
-        }
-
-        .stat-item {
-            padding: 20px;
-        }
-
-        .stat-number {
-            font-size: 3rem;
-            font-weight: 700;
-            color: var(--secondary);
-            margin-bottom: 10px;
-        }
-
-        .stat-text {
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+        .btn-outline { background: transparent; color: white; border: 2px solid white; }
+        .btn-outline:hover { background: white; color: var(--primary); }
 
         /* Sections */
-        .section {
-            padding: 100px 0;
-        }
-
+        .section { padding: 100px 0; }
         .section-title {
             text-align: center;
             font-size: 2.8rem;
@@ -476,7 +358,6 @@
             color: var(--primary);
             position: relative;
         }
-
         .section-title::after {
             content: '';
             display: block;
@@ -486,7 +367,6 @@
             margin: 15px auto 30px;
             border-radius: 2px;
         }
-
         .section-subtitle {
             text-align: center;
             font-size: 1.2rem;
@@ -501,7 +381,6 @@
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
             gap: 30px;
         }
-
         .card {
             background: white;
             border-radius: 12px;
@@ -511,12 +390,10 @@
             position: relative;
             border: 1px solid rgba(0, 0, 0, 0.05);
         }
-
         .card:hover {
             transform: translateY(-12px);
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
         }
-
         .card-header {
             background: var(--primary);
             color: white;
@@ -525,50 +402,20 @@
             position: relative;
             overflow: hidden;
         }
-
         .card-header::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             background: linear-gradient(45deg, var(--primary), #0d3f7a);
             z-index: -1;
         }
-
-        .card-icon {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-            color: var(--secondary);
-        }
-
-        .card-title {
-            font-size: 1.6rem;
-            margin-bottom: 0;
-        }
-
-        .card-body {
-            padding: 30px;
-        }
-
-        .card-text {
-            margin-bottom: 25px;
-            color: var(--gray);
-            line-height: 1.7;
-        }
-
-        .card-features {
-            list-style: none;
-            margin-bottom: 25px;
-        }
-
-        .card-features li {
-            padding: 8px 0;
-            padding-left: 30px;
-            position: relative;
-        }
-
+        .card-icon { font-size: 2.5rem; margin-bottom: 15px; color: var(--secondary); }
+        .card-title { font-size: 1.6rem; margin-bottom: 0; }
+        .card-body { padding: 30px; }
+        .card-text { margin-bottom: 25px; color: var(--gray); line-height: 1.7; }
+        .card-features { list-style: none; margin-bottom: 25px; }
+        .card-features li { padding: 8px 0; padding-left: 30px; position: relative; }
         .card-features li::before {
             content: '\f00c';
             font-family: 'Font Awesome 5 Free';
@@ -585,25 +432,20 @@
             position: relative;
             overflow: hidden;
         }
-
         .partners::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             background: url('https://www.transparenttextures.com/patterns/45-degree-fabric-light.png');
             opacity: 0.1;
         }
-
         .partners-title {
             text-align: center;
             font-size: 2.8rem;
             margin-bottom: 20px;
             color: var(--primary);
         }
-
         .partners-subtitle {
             text-align: center;
             font-size: 1.2rem;
@@ -611,14 +453,12 @@
             max-width: 700px;
             margin: 0 auto 60px;
         }
-
         .partners-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 30px;
             align-items: center;
         }
-
         .partner-card {
             background: white;
             padding: 30px 20px;
@@ -634,22 +474,17 @@
             overflow: hidden;
             border: 1px solid rgba(0, 0, 0, 0.05);
         }
-
         .partner-card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
+            top: 0; left: 0;
+            width: 100%; height: 5px;
             background: linear-gradient(90deg, var(--primary), var(--secondary));
         }
-
         .partner-card:hover {
             transform: translateY(-10px);
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
         }
-
         .partner-logo {
             max-width: 100%;
             max-height: 70px;
@@ -657,13 +492,11 @@
             filter: grayscale(100%);
             opacity: 0.8;
         }
-
         .partner-card:hover .partner-logo {
             filter: grayscale(0);
             opacity: 1;
             transform: scale(1.05);
         }
-
         .partner-name {
             margin-top: 15px;
             font-weight: 600;
@@ -671,7 +504,6 @@
             text-align: center;
             font-size: 0.9rem;
         }
-
         .partner-role {
             font-size: 0.8rem;
             color: var(--gray);
@@ -686,39 +518,27 @@
             padding: 70px 0 20px;
             position: relative;
         }
-
         .footer-content {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 40px;
             margin-bottom: 50px;
         }
-
         .footer-column h3 {
             margin-bottom: 25px;
             font-size: 1.3rem;
             position: relative;
             padding-bottom: 10px;
         }
-
         .footer-column h3::after {
             content: '';
             position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 40px;
-            height: 3px;
+            bottom: 0; left: 0;
+            width: 40px; height: 3px;
             background: var(--secondary);
         }
-
-        .footer-links {
-            list-style: none;
-        }
-
-        .footer-links li {
-            margin-bottom: 12px;
-        }
-
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 12px; }
         .footer-links a {
             color: #ccc;
             text-decoration: none;
@@ -727,50 +547,35 @@
             min-height: 44px;
             padding: 10px 0;
         }
-
-        .footer-links a:hover {
-            color: var(--secondary);
-            transform: translateX(5px);
-        }
-
+        .footer-links a:hover { color: var(--secondary); transform: translateX(5px); }
         .footer-contact li {
             margin-bottom: 15px;
             display: flex;
             align-items: flex-start;
         }
-
         .footer-contact i {
             margin-right: 15px;
             color: var(--secondary);
             font-size: 18px;
             margin-top: 3px;
         }
-
-        .social-icons {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
+        .social-icons { display: flex; gap: 15px; margin-top: 20px; }
         .social-icons a {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 44px;
-            height: 44px;
+            width: 44px; height: 44px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 50%;
             color: white;
             font-size: 18px;
             transition: var(--transition);
         }
-
         .social-icons a:hover {
             background: var(--secondary);
             color: var(--primary);
             transform: translateY(-3px);
         }
-
         .copyright {
             text-align: center;
             padding-top: 30px;
@@ -784,8 +589,7 @@
             position: fixed;
             bottom: 30px;
             right: 30px;
-            width: 50px;
-            height: 50px;
+            width: 50px; height: 50px;
             background: var(--secondary);
             color: var(--primary);
             border-radius: 50%;
@@ -796,59 +600,39 @@
             font-size: 20px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
             transition: var(--transition);
-            z-index: 99;
+            z-index: 2147470000;
             opacity: 0;
             visibility: hidden;
         }
-
-        .back-to-top.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
+        .back-to-top.active { opacity: 1; visibility: visible; }
         .back-to-top:hover {
             background: var(--primary);
             color: white;
             transform: translateY(-5px);
         }
 
-        /* Responsive Design */
+        /* Responsive */
         @media (max-width: 992px) {
-            .hero-title {
-                font-size: 3rem;
-            }
-            
-            .partners-grid {
-                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            }
+            .hero-title { font-size: 3rem; }
+            .partners-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
         }
-
         @media (max-width: 768px) {
             .nav-menu {
                 position: fixed;
-                top: 70px;
+                top: 0;
                 left: -100%;
                 width: 100%;
-                height: calc(100vh - 70px);
+                height: 100vh;
+                padding-top: 140px; /* clears real header height */
                 background: var(--primary);
                 flex-direction: column;
                 align-items: center;
                 justify-content: flex-start;
-                padding-top: 40px;
                 transition: var(--transition);
                 overflow-y: auto;
             }
-            
-            .nav-menu.active {
-                left: 0;
-            }
-            
-            .nav-item {
-                margin: 15px 0;
-                width: 80%;
-                text-align: center;
-            }
-            
+            .nav-menu.active { left: 0; }
+            .nav-item { margin: 15px 0; width: 80%; text-align: center; }
             .dropdown {
                 position: static;
                 width: 100%;
@@ -863,171 +647,78 @@
                 overflow: hidden;
                 transition: max-height 0.3s ease;
             }
-            
-            .dropdown.show {
-                display: block;
-                max-height: 500px;
-            }
-            
-            /* Hide desktop submenu on mobile */
-            .submenu {
-                display: none !important;
-            }
-            
-            .mobile-menu-btn {
-                display: block;
-            }
-            
-            .hero-title {
-                font-size: 2.5rem;
-            }
-            
-            .hero-subtitle {
-                font-size: 1.2rem;
-            }
-            
-            .hero-buttons {
-                flex-direction: column;
-                gap: 15px;
-            }
-            
-            .btn {
-                width: 100%;
-                max-width: 300px;
-            }
-            
-            .section {
-                padding: 70px 0;
-            }
-            
-            .section-title {
-                font-size: 2.2rem;
-            }
-            
+            .dropdown.show { display: block; max-height: 500px; }
+            .submenu { display: none !important; }
+            .mobile-menu-btn { display: block; }
+            .hero-title { font-size: 2.5rem; }
+            .hero-subtitle { font-size: 1.2rem; }
+            .hero-buttons { flex-direction: column; gap: 15px; }
+            .btn { width: 100%; max-width: 300px; }
+            .section { padding: 70px 0; }
+            .section-title { font-size: 2.2rem; }
             .partners-grid {
                 grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
                 gap: 20px;
             }
-            
-            .partner-card {
-                height: 160px;
-                padding: 20px 15px;
-            }
-            
-            .partner-logo {
-                max-height: 60px;
-            }
-            
-            .language-switcher {
-                margin-left: 0;
-                margin-top: 20px;
-            }
+            .partner-card { height: 160px; padding: 20px 15px; }
+            .partner-logo { max-height: 60px; }
+            .language-switcher { margin-left: 0; margin-top: 20px; }
         }
-
         @media (max-width: 576px) {
-            .logo-text {
-                font-size: 18px;
-            }
-            
-            .hero-title {
-                font-size: 2rem;
-            }
-            
-            .section-title {
-                font-size: 1.8rem;
-            }
-            
-            .partners-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .logo-text { font-size: 18px; }
+            .hero-title { font-size: 2rem; }
+            .section-title { font-size: 1.8rem; }
+            .partners-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         /* Animation */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
         .fade-in {
             opacity: 0;
             transform: translateY(20px);
             transition: opacity 0.6s ease, transform 0.6s ease;
         }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
 
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        
-        .partner-logo.bajmath {
-            width: 300px;
-            height: auto;
-        }
-        
-        /* Carousel Section Styles */
+        .partner-logo.bajmath { width: 300px; height: auto; }
+
+        /* Carousel */
         .carousel-section {
             padding: 80px 0;
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
         }
-
         .carousel-container {
             max-width: 1000px;
             margin: 0 auto;
             position: relative;
         }
-
         .carousel {
             position: relative;
             overflow: hidden;
             border-radius: 12px;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
         }
-
-        .carousel-inner {
-            display: flex;
-            transition: transform 0.5s ease;
-        }
-
-        .carousel-item {
-            min-width: 100%;
-            position: relative;
-        }
-
+        .carousel-inner { display: flex; transition: transform 0.5s ease; }
+        .carousel-item { min-width: 100%; position: relative; }
         .carousel-item img {
             width: 100%;
             height: 500px;
             object-fit: cover;
             display: block;
         }
-
         .carousel-caption {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            bottom: 0; left: 0; right: 0;
             background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
             color: white;
             padding: 30px 20px 20px;
             text-align: center;
         }
-
         .carousel-caption h3 {
             font-size: 1.8rem;
             margin-bottom: 10px;
             color: var(--secondary);
         }
-
-        .carousel-caption p {
-            font-size: 1.1rem;
-            margin-bottom: 0;
-        }
-
+        .carousel-caption p { font-size: 1.1rem; margin-bottom: 0; }
         .carousel-control {
             position: absolute;
             top: 50%;
@@ -1035,113 +726,63 @@
             background: rgba(8, 45, 94, 0.7);
             color: white;
             border: none;
-            width: 50px;
-            height: 50px;
+            width: 50px; height: 50px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: var(--transition);
-            z-index: 10;
+            z-index: 2147470001;
             min-height: 44px;
         }
-
-        .carousel-control.prev {
-            left: 20px;
-        }
-
-        .carousel-control.next {
-            right: 20px;
-        }
-
-        .carousel-control:hover {
-            background: var(--primary);
-        }
-
+        .carousel-control.prev { left: 20px; }
+        .carousel-control.next { right: 20px; }
+        .carousel-control:hover { background: var(--primary); }
         .carousel-indicators {
             position: absolute;
             bottom: 20px;
-            left: 0;
-            right: 0;
+            left: 0; right: 0;
             display: flex;
             justify-content: center;
             gap: 10px;
-            z-index: 10;
+            z-index: 2147470001;
         }
-
         .indicator {
-            width: 12px;
-            height: 12px;
+            width: 12px; height: 12px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.5);
             cursor: pointer;
             transition: var(--transition);
         }
+        .indicator.active { background: var(--secondary); transform: scale(1.2); }
+        .indicator:hover { background: white; }
 
-        .indicator.active {
-            background: var(--secondary);
-            transform: scale(1.2);
-        }
-
-        .indicator:hover {
-            background: white;
-        }
-
-        /* Responsive adjustments for carousel */
         @media (max-width: 768px) {
-            .carousel-item img {
-                height: 350px;
-            }
-            
-            .carousel-caption h3 {
-                font-size: 1.5rem;
-            }
-            
-            .carousel-caption p {
-                font-size: 1rem;
-            }
-            
-            .carousel-control {
-                width: 40px;
-                height: 40px;
-            }
+            .carousel-item img { height: 350px; }
+            .carousel-caption h3 { font-size: 1.5rem; }
+            .carousel-caption p { font-size: 1rem; }
+            .carousel-control { width: 40px; height: 40px; }
+        }
+        @media (max-width: 576px) {
+            .carousel-item img { height: 300px; }
+            .carousel-caption { padding: 20px 15px 15px; }
+            .carousel-caption h3 { font-size: 1.3rem; }
         }
 
-        @media (max-width: 576px) {
-            .carousel-item img {
-                height: 300px;
-            }
-            
-            .carousel-caption {
-                padding: 20px 15px 15px;
-            }
-            
-            .carousel-caption h3 {
-                font-size: 1.3rem;
-            }
-        }
-        
-        /* Mobile Submenu Popup Styles - MOBILE ONLY */
+        /* Mobile Submenu Popup */
         @media (max-width: 768px) {
             .mobile-submenu-popup {
                 display: none;
                 position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
                 background: rgba(0, 0, 0, 0.8);
-                z-index: 2000;
+                z-index: 2147483001;   /* above header */
                 justify-content: center;
                 align-items: center;
             }
-            
-            .mobile-submenu-popup.active {
-                display: flex;
-                animation: popupFadeIn 0.3s ease;
-            }
-            
+            .mobile-submenu-popup.active { display: flex; animation: popupFadeIn 0.3s ease; }
             .mobile-submenu-content {
                 background: var(--primary);
                 width: 90%;
@@ -1155,7 +796,6 @@
                 max-height: 80vh;
                 overflow-y: auto;
             }
-            
             .mobile-submenu-header {
                 display: flex;
                 justify-content: space-between;
@@ -1164,40 +804,23 @@
                 padding-bottom: 15px;
                 border-bottom: 2px solid var(--secondary);
             }
-            
-            .mobile-submenu-title {
-                color: white;
-                font-size: 1.4rem;
-                margin: 0;
-            }
-            
+            .mobile-submenu-title { color: white; font-size: 1.4rem; margin: 0; }
             .mobile-submenu-close {
                 background: none;
                 border: none;
                 color: white;
                 font-size: 1.5rem;
                 cursor: pointer;
-                width: 40px;
-                height: 40px;
+                width: 40px; height: 40px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 border-radius: 50%;
                 transition: var(--transition);
             }
-            
-            .mobile-submenu-close:hover {
-                background: rgba(255, 255, 255, 0.1);
-            }
-            
-            .mobile-submenu-list {
-                list-style: none;
-            }
-            
-            .mobile-submenu-list li {
-                margin-bottom: 10px;
-            }
-            
+            .mobile-submenu-close:hover { background: rgba(255, 255, 255, 0.1); }
+            .mobile-submenu-list { list-style: none; }
+            .mobile-submenu-list li { margin-bottom: 10px; }
             .mobile-submenu-list a {
                 display: block;
                 padding: 12px 15px;
@@ -1208,55 +831,24 @@
                 transition: var(--transition);
                 font-size: 15px;
             }
-            
             .mobile-submenu-list a:hover {
                 background: var(--secondary);
                 color: var(--primary);
                 transform: translateX(5px);
             }
-            
-            @keyframes popupFadeIn {
-                from {
-                    opacity: 0;
-                }
-                to {
-                    opacity: 1;
-                }
-            }
-            
+            @keyframes popupFadeIn { from { opacity: 0; } to { opacity: 1; } }
             @keyframes popupScaleIn {
-                from {
-                    transform: scale(0.9);
-                    opacity: 0;
-                }
-                to {
-                    transform: scale(1);
-                    opacity: 1;
-                }
+                from { transform: scale(0.9); opacity: 0; }
+                to { transform: scale(1); opacity: 1; }
             }
         }
-
-        /* DESKTOP: Hide mobile popup */
         @media (min-width: 769px) {
-            .mobile-submenu-popup {
-                display: none !important;
-            }
+            .mobile-submenu-popup { display: none !important; }
         }
-    </style>	
-	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8428091201180077"
-     crossorigin="anonymous"></script>
+    </style>
 </head>
 <body>
-<script>
-  atOptions = {
-    'key' : 'dc015849fa099b32a508e97554c14186',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-  };
-</script>
-    <!-- Header with Navigation -->
+    <!-- HEADER -->
     <header>
         <div class="container nav-container">
             <div class="logo" onclick="window.location.reload()">
@@ -1273,32 +865,29 @@
                     <a href="GombeTeamsBrowserFinal.html" class="nav-link">Teams <i class="fas fa-chevron-down"></i></a>
                     <ul class="dropdown">
                         <li class="dropdown-item"><a href="GombeTeamsBrowserFinal.html" class="dropdown-link">First Team</a></li>
-                        </ul> 
+                    </ul>
                 </li>
-                        <li class="dropdown-item has-submenu"> 
-						<a href="#" class="dropdown-link">GSFDF <i class="fas fa-chevron-right"></i></a>
-						<ul class="submenu">
-                                <li><a href="GSFDFGroupStageTables.html">Group Tables</a></li>
-                                <li><a href="GSFDFLogin.html">Knockout Stage</a></li>
-                            </ul>
-						</li>
+                <li class="dropdown-item has-submenu">
+                    <a href="#" class="dropdown-link">GSFDF <i class="fas fa-chevron-right"></i></a>
+                    <ul class="submenu">
+                        <li><a href="GSFDFGroupStageTables.html">Group Tables</a></li>
+                        <li><a href="GSFDFLogin.html">Knockout Stage</a></li>
+                    </ul>
+                </li>
                 <li class="nav-item">
                     <a href="#" class="nav-link">About<i class="fas fa-chevron-down"></i></a>
                     <ul class="dropdown">
                         <li class="dropdown-item"><a href="AllAbout.html" class="dropdown-link">League information</a></li>
-						<li class="dropdown-item"><a href="" class="dropdown-link">Project information</a></li>
+                        <li class="dropdown-item"><a href="" class="dropdown-link">Project information</a></li>
                     </ul>
                 </li>
-                
                 <li class="nav-item">
                     <a href="#" class="nav-link">Admin Only<i class="fas fa-chevron-down"></i></a>
                     <ul class="dropdown">
                         <li class="dropdown-item"><a href="GombeFootballAdminLogin.html" class="dropdown-link">Competitions management</a></li>
-						<li class="dropdown-item"><a href="GOMSportsRegistrationPortal.html" class="dropdown-link">Registration</a></li>
+                        <li class="dropdown-item"><a href="GOMSportsRegistrationPortal.html" class="dropdown-link">Registration</a></li>
                     </ul>
                 </li>
-                
-                <!-- Language Switcher -->
                 <li class="nav-item language-switcher">
                     <button class="language-btn" id="languageBtn">
                         <i class="fas fa-globe"></i>
@@ -1320,7 +909,7 @@
         </div>
     </header>
 
-    <!-- Mobile Submenu Popup (Only visible on mobile) -->
+    <!-- Mobile Submenu Popup -->
     <div class="mobile-submenu-popup" id="mobileSubmenuPopup">
         <div class="mobile-submenu-content">
             <div class="mobile-submenu-header">
@@ -1329,48 +918,53 @@
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            <ul class="mobile-submenu-list" id="mobileSubmenuList">
-                <!-- Dynamic content will be inserted here -->
-            </ul>
+            <ul class="mobile-submenu-list" id="mobileSubmenuList"></ul>
         </div>
     </div>
-<script>(function(s){s.dataset.zone='12460896',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-    <!-- ============================================================ -->
-    <!-- AD SLOT #1 – TOP BANNER (BELOW NAV, ABOVE HERO)               -->
-    <!-- ============================================================ -->
-    <div style="height: 80px;"></div> <!-- spacer for fixed header -->
-    <div class="ad-slot banner-ad" data-ad-slot>
-        <!-- Your ad network script will inject here automatically -->
-    </div>
-    <!-- ============================================================ -->
 
-    <!-- Hero Section -->
+    <!-- JS-MEASURED HEADER SPACER (no layout jump) -->
+    <div id="headerSpacer"></div>
+
+    <!-- ============================================================ -->
+    <!-- AD SLOT #1 — BELOW NAV, ABOVE HERO (safe zone)                -->
+    <!-- ============================================================ -->
+    <div class="ad-slot banner-ad" data-ad-slot>
+        <script>
+          atOptions = {
+            'key' : 'dc015849fa099b32a508e97554c14186',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script src="https://czernik.org/22/dc015849fa099b32a508e97554c14186"></script>
+    </div>
+
+    <!-- HERO -->
     <section class="hero">
         <div class="hero-content">
             <h1 class="hero-title fade-in" data-en="GOMSports Application" data-ha="Aikace-aikacen GOMSports">GOMSports Application</h1>
             <p class="hero-subtitle fade-in" data-en="Excellence, Teamwork, and Passion for the Beautiful Game" data-ha="Kyakkyawa, Aikin Tare, da Kishi don Kyakkyawan Wasan">Excellence, Teamwork, and Passion for the Beautiful Game</p>
             <p class="hero-subtitle fade-in" data-en="Powered by Bajmath Solutions - Innovative Football Ecosystem" data-ha="An ƙarfafa ta Bajmath Solutions - Tsarin Wasan Ƙwallon Ƙafa na Sabon Salo">Powered by Bajmath Solutions - Innovative Football Ecosystem</p>
             <div class="hero-buttons">
-				 <a href="AdminPlayerRegistrationFormCopy.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Shigar da Yan wsanka">Add Your players</a>
+                <a href="AdminPlayerRegistrationFormCopy.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Shigar da Yan wsanka">Add Your players</a>
                 <a href="Home.html" class="btn btn-outline fade-in" data-en="Live Matches" data-ha="Wasanni Kai Tsaye">Live Matches</a>
             </div>
         </div>
     </section>
 
     <!-- ============================================================ -->
-    <!-- AD SLOT #2 – MID‑PAGE BANNER (BETWEEN HERO & CAROUSEL)        -->
+    <!-- AD SLOT #2 — BETWEEN HERO & CAROUSEL (safe zone)               -->
     <!-- ============================================================ -->
-    <div class="ad-slot banner-ad" data-ad-slot>
-        <!-- Your ad network script will inject here automatically -->
-    </div>
-    <!-- ============================================================ -->
-    
-    <!-- Image Carousel Section -->
+    <div class="ad-slot banner-ad" data-ad-slot></div>
+
+    <!-- CAROUSEL -->
     <section class="carousel-section">
         <div class="container">
             <h2 class="section-title" data-en="Gombe Football Highlights" data-ha="Abubuwan da suka fi fice a Wasan Ƙwallon Ƙafa na Gombe">Gombe Football Highlights</h2>
             <p class="section-subtitle" data-en="Experience the passion and excitement of football across Gombe State" data-ha="Ji daɗin kishi da farin ciki na ƙwallon ƙafa a duk faɗin Jihar Gombe">Experience the passion and excitement of football across Gombe State</p>
-            
+
             <div class="carousel-container">
                 <div class="carousel">
                     <div class="carousel-inner">
@@ -1396,14 +990,12 @@
                             </div>
                         </div>
                     </div>
-                    
                     <button class="carousel-control prev" onclick="moveSlide(-1)">
                         <i class="fas fa-chevron-left"></i>
                     </button>
                     <button class="carousel-control next" onclick="moveSlide(1)">
                         <i class="fas fa-chevron-right"></i>
                     </button>
-                    
                     <div class="carousel-indicators">
                         <span class="indicator active" onclick="goToSlide(0)"></span>
                         <span class="indicator" onclick="goToSlide(1)"></span>
@@ -1415,15 +1007,14 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- AD SLOT #3 – FULL‑WIDTH BANNER (AFTER CAROUSEL)               -->
+    <!-- AD SLOT #3 — AFTER CAROUSEL, BEFORE REGISTRATION (safe zone) -->
     <!-- ============================================================ -->
     <div class="ad-slot banner-ad" data-ad-slot>
-        <!-- Your ad network script will inject here automatically -->
+        <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
+        <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
     </div>
-    <!-- ============================================================ -->
-<script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
-<div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
-    <!-- Registration Section -->
+
+    <!-- REGISTRATION -->
     <section class="section">
         <div class="container">
             <h2 class="section-title" data-en="Registration Opportunities" data-ha="Damar Rajista">Registration Opportunities</h2>
@@ -1431,9 +1022,7 @@
             <div class="registration-cards">
                 <div class="card fade-in">
                     <div class="card-header">
-                        <div class="card-icon">
-                            <i class="fas fa-running"></i>
-                        </div>
+                        <div class="card-icon"><i class="fas fa-running"></i></div>
                         <h3 class="card-title" data-en="Player Registration" data-ha="Rajista ɗan wasa">Player Registration</h3>
                     </div>
                     <div class="card-body">
@@ -1443,9 +1032,7 @@
                 </div>
                 <div class="card fade-in">
                     <div class="card-header">
-                        <div class="card-icon">
-                            <i class="fas fa-clipboard-list"></i>
-                        </div>
+                        <div class="card-icon"><i class="fas fa-clipboard-list"></i></div>
                         <h3 class="card-title" data-en="Coach Registration" data-ha="Rajista Koci">Coach Registration</h3>
                     </div>
                     <div class="card-body">
@@ -1455,9 +1042,7 @@
                 </div>
                 <div class="card fade-in">
                     <div class="card-header">
-                        <div class="card-icon">
-                            <i class="fas fa-handshake"></i>
-                        </div>
+                        <div class="card-icon"><i class="fas fa-handshake"></i></div>
                         <h3 class="card-title" data-en="Agent Registration" data-ha="Rajista Wakili">Agent Registration</h3>
                     </div>
                     <div class="card-body">
@@ -1470,15 +1055,11 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- AD SLOT #4 – BANNER (BETWEEN REGISTRATION & PARTNERS)         -->
+    <!-- AD SLOT #4 — BETWEEN REGISTRATION & PARTNERS (safe zone)      -->
     <!-- ============================================================ -->
-    <div class="ad-slot banner-ad" data-ad-slot>
-        <!-- Your ad network script will inject here automatically -->
-    </div>
-    <!-- ============================================================ -->
+    <div class="ad-slot banner-ad" data-ad-slot></div>
 
-<script data-cfasync="false" src="https://czernik.org/22/dc015849fa099b32a508e97554c14186"></script>
-    <!-- Partners Section -->
+    <!-- PARTNERS -->
     <section class="partners">
         <div class="container">
             <h2 class="section-title" data-en="Strategic Partners & Sponsors" data-ha="Abokan Haɗin Gwiwa na Dabarun & Masu Tallafawa">Strategic Partners & Sponsors</h2>
@@ -1494,12 +1075,12 @@
                     <div class="partner-name">KAKA GLOBAL</div>
                     <div class="partner-role" data-en="Network Partner" data-ha="Abokin Haɗin Gwiwar Hanyar Sadarwa">Network Partner</div>
                 </div>
-				<div class="partner-card fade-in clickable" onclick="window.open('https://www.instagram.com/zamani_clothing_hub/?hl=en', '_blank')">
+                <div class="partner-card fade-in clickable" onclick="window.open('https://www.instagram.com/zamani_clothing_hub/?hl=en', '_blank')">
                     <img src="Zamani.png" alt="ZAMANI CLOTHING HUB" class="partner-logo">
                     <div class="partner-name">ZAMANI CLOTHING HUB</div>
                     <div class="partner-role" data-en="Network Partner" data-ha="Abokin Kasuwanci">Business Partner</div>
                 </div>
-				<div class="partner-card fade-in clickable" onclick="window.open('https://tpot.com.ng/', '_blank')">
+                <div class="partner-card fade-in clickable" onclick="window.open('https://tpot.com.ng/', '_blank')">
                     <img src="TPOT.png" alt="TPOT & SNACKs" class="partner-logo">
                     <div class="partner-name">TPOT & SNACKs</div>
                     <div class="partner-role" data-en="Network Partner" data-ha="Gidan Dadi da walwala">Refreshment Partner</div>
@@ -1509,16 +1090,14 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- AD SLOT #5 – FOOTER BANNER (ABOVE FOOTER)                     -->
+    <!-- AD SLOT #5 — PRE-FOOTER (safe zone)                           -->
     <!-- ============================================================ -->
     <div class="ad-slot footer-ad" data-ad-slot>
-        <!-- Your ad network script will inject here automatically -->
+        <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
+        <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
     </div>
-    <!-- ============================================================ -->
 
-<script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
-<div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer>
         <div class="container">
             <div class="footer-content">
@@ -1536,13 +1115,12 @@
                 <div class="footer-column">
                     <h3 data-en="Quick Links" data-ha="Mahada Mai Sauri">Quick Links</h3>
                     <ul class="footer-links">
-                        <li><a href="GombeTeamsBrowserFinal.html" data-en="Teams" data-ha="Ƙungiyoyi">Teams</a></li>       
+                        <li><a href="GombeTeamsBrowserFinal.html" data-en="Teams" data-ha="Ƙungiyoyi">Teams</a></li>
                         <li><a href="#" data-en="News" data-ha="Labarai">News</a></li>
                         <li><a href="AllAbout.html" data-en="About" data-ha="Bayanin">About</a></li>
                         <li><a href="Competitions.html" data-en="Competitions" data-ha="Gasanni">Competitions</a></li>
-						<li><a href="SponsorForms.html" data-en="Forms" data-ha="Fom">Forms</a></li>
-						<li><a href="GSFDFLogin.html" data-en="Admin" data-ha="Admin">GSFDF</a></li>
-
+                        <li><a href="SponsorForms.html" data-en="Forms" data-ha="Fom">Forms</a></li>
+                        <li><a href="GSFDFLogin.html" data-en="Admin" data-ha="Admin">GSFDF</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
@@ -1554,7 +1132,7 @@
                         <li><a href="teamManagerAccess.html" data-en="Register as Manager" data-ha="Yi Rajista a matsayin manaja">Register as Manager</a></li>
                         <li><a href="MatchCommissionerAccess.html" data-en="Register as Match Commissioner" data-ha="Yi Rajista a matsayin kwamishinan wasa">Register as Match Commissioner</a></li>
                         <li><a href="RefereeAccessLoading.html" data-en="Register as Referee" data-ha="Yi Rajista a matsayin alkalin wasa">Register as Referee</a></li>
-						<li><a href="FootballCompetitionGenerator.html" data-en="Create your Competitions" data-ha="Yi Rajista Gasan kallon kafanka">Create your Competitions</a></li>
+                        <li><a href="FootballCompetitionGenerator.html" data-en="Create your Competitions" data-ha="Yi Rajista Gasan kallon kafanka">Create your Competitions</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
@@ -1576,57 +1154,66 @@
         <i class="fas fa-arrow-up"></i>
     </a>
 
+    <!-- ============================================================ -->
+    <!-- AD SLOT #6 — POST-FOOTER (safe dumping ground for vignette)   -->
+    <!-- Contained + isolated so it can NEVER cover nav                -->
+    <!-- ============================================================ -->
+    <div class="ad-slot footer-ad" data-ad-slot>
+        <script>(function(s){s.dataset.zone='12460896',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    </div>
+
     <script>
-        // Language switching functionality
+        /* ============================================================
+           1. HEADER HEIGHT SPACER (prevents layout jump)
+           ============================================================ */
+        function setHeaderSpacer() {
+            const h = document.querySelector('header').offsetHeight;
+            document.getElementById('headerSpacer').style.height = h + 'px';
+        }
+        window.addEventListener('load', setHeaderSpacer);
+        window.addEventListener('resize', setHeaderSpacer);
+        setHeaderSpacer(); // run immediately
+
+        /* ============================================================
+           2. LANGUAGE SWITCHING
+           ============================================================ */
         const languageBtn = document.getElementById('languageBtn');
         const languageOptions = document.getElementById('languageOptions');
         const currentLanguage = document.getElementById('currentLanguage');
-        
-        // Toggle language options
+
         languageBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             languageOptions.classList.toggle('active');
         });
-        
-        // Close language options when clicking outside
+
         document.addEventListener('click', () => {
             languageOptions.classList.remove('active');
         });
-        
-        // Change language
+
         document.querySelectorAll('.language-option').forEach(option => {
             option.addEventListener('click', function() {
                 const selectedLang = this.getAttribute('data-lang');
-                
-                // Update active language in options
+
                 document.querySelectorAll('.language-option').forEach(opt => {
                     opt.classList.remove('active');
                     opt.querySelector('i').style.visibility = 'hidden';
                 });
                 this.classList.add('active');
                 this.querySelector('i').style.visibility = 'visible';
-                
-                // Update current language display
+
                 currentLanguage.textContent = selectedLang === 'en' ? 'English' : 'Hausa';
-                
-                // Change page language
                 changeLanguage(selectedLang);
-                
-                // Close language options
                 languageOptions.classList.remove('active');
             });
         });
-        
-        // Function to change language
+
         function changeLanguage(lang) {
-            // Update html lang attribute
             document.documentElement.lang = lang;
-            
-            // Update all elements with data attributes
+
             document.querySelectorAll('[data-en], [data-ha]').forEach(element => {
                 if (element.hasAttribute(`data-${lang}`)) {
                     const newText = element.getAttribute(`data-${lang}`);
-                    
+
                     if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
                         element.value = newText;
                     } else if (element.hasAttribute('placeholder')) {
@@ -1636,75 +1223,67 @@
                     }
                 }
             });
-            
-            // Save language preference to localStorage
+
             localStorage.setItem('preferredLanguage', lang);
         }
-        
-        // Check for saved language preference on page load
+
         document.addEventListener('DOMContentLoaded', () => {
             const savedLanguage = localStorage.getItem('preferredLanguage') || 'en';
-            
+
             if (savedLanguage === 'ha') {
-                // Update active language in options
                 document.querySelectorAll('.language-option').forEach(opt => {
                     opt.classList.remove('active');
                     opt.querySelector('i').style.visibility = 'hidden';
                 });
-                
+
                 const haOption = document.querySelector('.language-option[data-lang="ha"]');
                 haOption.classList.add('active');
                 haOption.querySelector('i').style.visibility = 'visible';
-                
-                // Update current language display
+
                 currentLanguage.textContent = 'Hausa';
-                
-                // Change page language
                 changeLanguage('ha');
             }
         });
 
-        // Mobile menu functionality
+        /* ============================================================
+           3. MOBILE MENU
+           ============================================================ */
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const navMenu = document.getElementById('navMenu');
-        
+
         mobileMenuBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             navMenu.classList.toggle('active');
-            mobileMenuBtn.innerHTML = navMenu.classList.contains('active') ? 
+            mobileMenuBtn.innerHTML = navMenu.classList.contains('active') ?
                 '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
         });
 
-        // Close mobile menu when clicking outside
         document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 768 && navMenu.classList.contains('active') && 
+            if (window.innerWidth <= 768 && navMenu.classList.contains('active') &&
                 !navMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
                 navMenu.classList.remove('active');
                 mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
-                
-                // Close all dropdowns
+
                 document.querySelectorAll('.dropdown').forEach(dropdown => {
                     dropdown.classList.remove('show');
                 });
             }
         });
 
-        // Mobile dropdowns
         const navItems = document.querySelectorAll('.nav-item');
-        
+
         navItems.forEach(item => {
             if (item.querySelector('.dropdown')) {
                 item.addEventListener('click', function(e) {
                     if (window.innerWidth <= 768) {
-                        if (e.target.classList.contains('nav-link') || 
+                        if (e.target.classList.contains('nav-link') ||
                             e.target.closest('.nav-link')) {
                             e.preventDefault();
                         }
-                        
+
                         const dropdown = this.querySelector('.dropdown');
                         dropdown.classList.toggle('show');
-                        
-                        // Close other open dropdowns
+
                         document.querySelectorAll('.dropdown').forEach(otherDropdown => {
                             if (otherDropdown !== dropdown) {
                                 otherDropdown.classList.remove('show');
@@ -1715,96 +1294,79 @@
             }
         });
 
-        // Function to check if we're on mobile
-        function isMobile() {
-            return window.innerWidth <= 768;
-        }
+        function isMobile() { return window.innerWidth <= 768; }
 
-        // Mobile Submenu Popup Functionality
+        /* ============================================================
+           4. MOBILE SUBMENU POPUP
+           ============================================================ */
         const mobileSubmenuPopup = document.getElementById('mobileSubmenuPopup');
         const mobileSubmenuTitle = document.getElementById('mobileSubmenuTitle');
         const mobileSubmenuList = document.getElementById('mobileSubmenuList');
         const mobileSubmenuClose = document.getElementById('mobileSubmenuClose');
-        
-        // Add event listeners to submenu items - MOBILE ONLY
+
         document.querySelectorAll('.has-submenu > .dropdown-link').forEach(trigger => {
             trigger.addEventListener('click', function(e) {
                 if (isMobile()) {
-                    // MOBILE BEHAVIOR: Show popup
                     e.preventDefault();
                     e.stopPropagation();
-                    
-                    // Get the submenu items
+
                     const submenu = this.nextElementSibling;
                     const items = submenu.querySelectorAll('li a');
                     const menuTitle = this.textContent.trim();
-                    
-                    // Set the popup title
+
                     mobileSubmenuTitle.textContent = menuTitle;
-                    
-                    // Clear and populate the list
                     mobileSubmenuList.innerHTML = '';
                     items.forEach(item => {
                         const li = document.createElement('li');
                         li.innerHTML = `<a href="${item.getAttribute('href')}">${item.textContent}</a>`;
                         mobileSubmenuList.appendChild(li);
                     });
-                    
-                    // Show the popup
+
                     mobileSubmenuPopup.classList.add('active');
-                    
-                    // Close the mobile menu
+
                     navMenu.classList.remove('active');
                     mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
                 }
-                // DESKTOP: Let the normal hover behavior work (do nothing)
             });
         });
-        
-        // Close popup when close button is clicked
+
         mobileSubmenuClose.addEventListener('click', () => {
             mobileSubmenuPopup.classList.remove('active');
         });
-        
-        // Close popup when clicking outside the content
+
         mobileSubmenuPopup.addEventListener('click', (e) => {
             if (e.target === mobileSubmenuPopup) {
                 mobileSubmenuPopup.classList.remove('active');
             }
         });
-        
-        // Close popup when pressing Escape key
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && mobileSubmenuPopup.classList.contains('active')) {
                 mobileSubmenuPopup.classList.remove('active');
             }
         });
-        
-        // Ensure links in popup work correctly
+
         mobileSubmenuList.addEventListener('click', (e) => {
             if (e.target.tagName === 'A') {
-                // Close the popup after a short delay to allow navigation
                 setTimeout(() => {
                     mobileSubmenuPopup.classList.remove('active');
                 }, 300);
             }
         });
 
-        // Handle window resize - if user resizes to desktop, close mobile popup
         window.addEventListener('resize', () => {
             if (!isMobile() && mobileSubmenuPopup.classList.contains('active')) {
                 mobileSubmenuPopup.classList.remove('active');
             }
         });
 
-        // Ensure links work on mobile
         document.querySelectorAll('.dropdown-link, .submenu a').forEach(link => {
             link.addEventListener('click', function(e) {
                 if (window.innerWidth <= 768 && navMenu.classList.contains('active')) {
                     setTimeout(() => {
                         navMenu.classList.remove('active');
                         mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
-                        
+
                         document.querySelectorAll('.dropdown').forEach(menu => {
                             menu.classList.remove('show');
                         });
@@ -1813,9 +1375,11 @@
             });
         });
 
-        // Back to top button
+        /* ============================================================
+           5. BACK TO TOP
+           ============================================================ */
         const backToTopBtn = document.getElementById('backToTop');
-        
+
         window.addEventListener('scroll', () => {
             if (window.scrollY > 300) {
                 backToTopBtn.classList.add('active');
@@ -1823,21 +1387,25 @@
                 backToTopBtn.classList.remove('active');
             }
         });
-        
+
         backToTopBtn.addEventListener('click', (e) => {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // Logo home functionality
+        /* ============================================================
+           6. LOGO HOME
+           ============================================================ */
         const logo = document.querySelector('.logo');
         logo.addEventListener('click', () => {
             window.location.reload();
         });
 
-        // Fade in animation on scroll
+        /* ============================================================
+           7. FADE IN ANIMATION
+           ============================================================ */
         const fadeElements = document.querySelectorAll('.fade-in');
-        
+
         const fadeInObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -1845,12 +1413,14 @@
                 }
             });
         }, { threshold: 0.1 });
-        
+
         fadeElements.forEach(el => {
             fadeInObserver.observe(el);
         });
 
-        // Header scroll effect
+        /* ============================================================
+           8. HEADER SCROLL EFFECT (spacer updated too)
+           ============================================================ */
         window.addEventListener('scroll', function() {
             const header = document.querySelector('header');
             if (window.scrollY > 100) {
@@ -1860,32 +1430,33 @@
                 header.style.background = 'rgba(8, 45, 94, 0.95)';
                 header.style.padding = '12px 0';
             }
+            setHeaderSpacer();
         });
 
-        // Carousel functionality
+        /* ============================================================
+           9. CAROUSEL
+           ============================================================ */
         let currentSlide = 0;
         let slideInterval;
 
         function startCarousel() {
-            slideInterval = setInterval(() => {
-                moveSlide(1);
-            }, 5000);
+            slideInterval = setInterval(() => { moveSlide(1); }, 5000);
         }
 
         function moveSlide(direction) {
             const items = document.querySelectorAll('.carousel-item');
             const indicators = document.querySelectorAll('.indicator');
-            
+
             items[currentSlide].classList.remove('active');
             indicators[currentSlide].classList.remove('active');
-            
+
             currentSlide = (currentSlide + direction + items.length) % items.length;
-            
+
             items[currentSlide].classList.add('active');
             indicators[currentSlide].classList.add('active');
-            
+
             document.querySelector('.carousel-inner').style.transform = `translateX(-${currentSlide * 100}%)`;
-            
+
             clearInterval(slideInterval);
             startCarousel();
         }
@@ -1893,144 +1464,90 @@
         function goToSlide(index) {
             const items = document.querySelectorAll('.carousel-item');
             const indicators = document.querySelectorAll('.indicator');
-            
+
             items[currentSlide].classList.remove('active');
             indicators[currentSlide].classList.remove('active');
-            
+
             currentSlide = index;
-            
+
             items[currentSlide].classList.add('active');
             indicators[currentSlide].classList.add('active');
-            
+
             document.querySelector('.carousel-inner').style.transform = `translateX(-${currentSlide * 100}%)`;
-            
+
             clearInterval(slideInterval);
             startCarousel();
         }
 
-        // Initialize carousel when page loads
-        window.addEventListener('load', () => {
-            startCarousel();
-        });
+        window.addEventListener('load', () => { startCarousel(); });
 
-        // Pause carousel on hover
         document.querySelector('.carousel').addEventListener('mouseenter', () => {
             clearInterval(slideInterval);
         });
 
-        // Resume carousel when mouse leaves
         document.querySelector('.carousel').addEventListener('mouseleave', () => {
             startCarousel();
         });
 
         /* ============================================================
-           SMART AD SENSING & ALIGNMENT
-           Detects when an ad network injects content into a slot
-           and automatically aligns it, removes the placeholder look,
-           and adjusts the slot height to fit the ad.
+           10. SMART AD SENSING
+           Detects ad injection, removes placeholder, aligns content.
+           Isolation + overflow on .ad-slot means ads can NEVER
+           escape upward toward the header.
            ============================================================ */
         (function smartAdSlots() {
             const adSlots = document.querySelectorAll('[data-ad-slot]');
-
             if (adSlots.length === 0) return;
 
-            // Observer watches each ad slot for child nodes being added/removed
+            function hasRealContent(slot) {
+                return Array.from(slot.childNodes).some(node => {
+                    if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim() !== '';
+                    return true;
+                });
+            }
+
+            function fillSlot(slot) {
+                slot.classList.add('filled');
+                slot.style.display = 'flex';
+                slot.style.alignItems = 'center';
+                slot.style.justifyContent = 'center';
+                slot.style.minHeight = '0';
+
+                Array.from(slot.children).forEach(child => {
+                    if (child.tagName === 'IFRAME') {
+                        child.style.maxWidth = '100%';
+                        child.style.display = 'block';
+                    }
+                });
+            }
+
             const observer = new MutationObserver((mutations) => {
                 mutations.forEach((mutation) => {
                     const slot = mutation.target;
-
-                    // Count real child nodes (ignore whitespace text nodes)
-                    const realChildren = Array.from(slot.childNodes).filter(node => {
-                        if (node.nodeType === Node.TEXT_NODE) {
-                            return node.textContent.trim() !== '';
-                        }
-                        return true;
-                    });
-
-                    if (realChildren.length > 0) {
-                        // Ad has been injected → mark as filled
-                        slot.classList.add('filled');
-
-                        // Ensure the ad is centred and never overflows
-                        slot.style.display = 'flex';
-                        slot.style.alignItems = 'center';
-                        slot.style.justifyContent = 'center';
-
-                        // Let the ad define the height (remove min-height lock)
-                        slot.style.minHeight = '0';
-
-                        // If the ad is an iframe, make it responsive
-                        realChildren.forEach(child => {
-                            if (child.tagName === 'IFRAME') {
-                                child.style.maxWidth = '100%';
-                                child.style.display = 'block';
-                            }
-                        });
+                    if (hasRealContent(slot)) {
+                        fillSlot(slot);
                     } else {
-                        // Ad was removed → restore placeholder look
                         slot.classList.remove('filled');
-                        slot.style.minHeight = ''; // back to CSS default
+                        slot.style.minHeight = '';
                     }
                 });
             });
 
             adSlots.forEach(slot => {
                 observer.observe(slot, { childList: true, subtree: true });
-
-                // Also check immediately in case the ad is already present
-                const realChildren = Array.from(slot.childNodes).filter(node => {
-                    if (node.nodeType === Node.TEXT_NODE) {
-                        return node.textContent.trim() !== '';
-                    }
-                    return true;
-                });
-
-                if (realChildren.length > 0) {
-                    slot.classList.add('filled');
-                    slot.style.display = 'flex';
-                    slot.style.alignItems = 'center';
-                    slot.style.justifyContent = 'center';
-                    slot.style.minHeight = '0';
-
-                    realChildren.forEach(child => {
-                        if (child.tagName === 'IFRAME') {
-                            child.style.maxWidth = '100%';
-                            child.style.display = 'block';
-                        }
-                    });
-                }
+                if (hasRealContent(slot)) fillSlot(slot);
             });
 
-            // Fallback: some ad networks inject after a delay.
-            // Re-scan a few times to catch late injections.
+            // Fallback re-scan for late ad injection
             let checks = 0;
             const recheck = setInterval(() => {
                 checks++;
                 adSlots.forEach(slot => {
-                    const realChildren = Array.from(slot.childNodes).filter(node => {
-                        if (node.nodeType === Node.TEXT_NODE) {
-                            return node.textContent.trim() !== '';
-                        }
-                        return true;
-                    });
-
-                    if (realChildren.length > 0 && !slot.classList.contains('filled')) {
-                        slot.classList.add('filled');
-                        slot.style.display = 'flex';
-                        slot.style.alignItems = 'center';
-                        slot.style.justifyContent = 'center';
-                        slot.style.minHeight = '0';
-
-                        realChildren.forEach(child => {
-                            if (child.tagName === 'IFRAME') {
-                                child.style.maxWidth = '100%';
-                                child.style.display = 'block';
-                            }
-                        });
+                    if (hasRealContent(slot) && !slot.classList.contains('filled')) {
+                        fillSlot(slot);
                     }
                 });
-
-                if (checks >= 10) clearInterval(recheck); // stop after ~5 seconds
+                if (checks >= 10) clearInterval(recheck);
             }, 500);
         })();
     </script>
