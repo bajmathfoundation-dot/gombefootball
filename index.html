@@ -7,9 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@300;400;600&display=swap">
 
-    <!-- HEAD-LEVEL AD TAGS (safe: no layout contact) -->
-    <script src="https://quge5.com/88/tag.min.js" data-zone="322326" async data-cfasync="false"></script>
-    <script>(function(s){s.dataset.zone='12460884',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <!-- Google AdSense (kept for future approval; harmless) -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8428091201180077" crossorigin="anonymous"></script>
 
     <style>
@@ -41,12 +39,13 @@
         }
 
         /* ---------- STRATEGIC AD SLOTS ---------- */
-        /* Contained, isolated, and reserved so ads can NEVER disturb nav */
         .ad-slot {
             position: relative;
             z-index: 1;
-            isolation: isolate;          /* traps fixed-position ad children */
-            overflow: hidden;            /* nothing escapes the box */
+            isolation: isolate;
+            overflow: hidden;
+            /* Defensive: creates a containing block that traps position:fixed children */
+            transform: translateZ(0);
             background: #f0f4f8;
             border: 2px dashed #b8c9db;
             border-radius: 8px;
@@ -62,7 +61,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100px;           /* reserved height prevents layout shift */
+            min-height: 100px;
             transition: min-height 0.2s ease, padding 0.2s ease;
         }
         .ad-slot::before {
@@ -87,19 +86,14 @@
         .ad-slot.banner-ad  { min-height: 100px; }
         .ad-slot.footer-ad  { min-height: 90px; }
 
-        /* Safe-zone guide: ad slots must NEVER appear inside header, nav,
-           dropdowns, carousel controls, cards, or partner grids */
-        /* ---------------------------------------- */
-
         /* Header and Navigation */
         header {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            /* TOPMOST layer — above every ad network overlay */
             z-index: 2147483000;
-            isolation: isolate;           /* creates own stacking context */
+            isolation: isolate;
             background: rgba(8, 45, 94, 0.95);
             backdrop-filter: blur(10px);
             padding: 12px 0;
@@ -623,7 +617,7 @@
                 left: -100%;
                 width: 100%;
                 height: 100vh;
-                padding-top: 140px; /* clears real header height */
+                padding-top: 140px;
                 background: var(--primary);
                 flex-direction: column;
                 align-items: center;
@@ -778,7 +772,7 @@
                 top: 0; left: 0;
                 width: 100%; height: 100%;
                 background: rgba(0, 0, 0, 0.8);
-                z-index: 2147483001;   /* above header */
+                z-index: 2147483001;
                 justify-content: center;
                 align-items: center;
             }
@@ -927,6 +921,7 @@
 
     <!-- ============================================================ -->
     <!-- AD SLOT #1 — BELOW NAV, ABOVE HERO (safe zone)                -->
+    <!-- Kept: contained 320x50 iframe banner                          -->
     <!-- ============================================================ -->
     <div class="ad-slot banner-ad" data-ad-slot>
         <script>
@@ -956,6 +951,7 @@
 
     <!-- ============================================================ -->
     <!-- AD SLOT #2 — BETWEEN HERO & CAROUSEL (safe zone)               -->
+    <!-- EMPTY: paste a standard Adsterra banner (300x250 / 320x50)     -->
     <!-- ============================================================ -->
     <div class="ad-slot banner-ad" data-ad-slot></div>
 
@@ -1008,11 +1004,9 @@
 
     <!-- ============================================================ -->
     <!-- AD SLOT #3 — AFTER CAROUSEL, BEFORE REGISTRATION (safe zone) -->
+    <!-- EMPTY: paste Adsterra Native Banner #1 here                   -->
     <!-- ============================================================ -->
-    <div class="ad-slot banner-ad" data-ad-slot>
-        <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
-        <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
-    </div>
+    <div class="ad-slot banner-ad" data-ad-slot></div>
 
     <!-- REGISTRATION -->
     <section class="section">
@@ -1056,6 +1050,7 @@
 
     <!-- ============================================================ -->
     <!-- AD SLOT #4 — BETWEEN REGISTRATION & PARTNERS (safe zone)      -->
+    <!-- EMPTY: paste Adsterra Native Banner #2 here                   -->
     <!-- ============================================================ -->
     <div class="ad-slot banner-ad" data-ad-slot></div>
 
@@ -1091,11 +1086,9 @@
 
     <!-- ============================================================ -->
     <!-- AD SLOT #5 — PRE-FOOTER (safe zone)                           -->
+    <!-- EMPTY: paste a standard Adsterra banner (300x250 / 320x50)     -->
     <!-- ============================================================ -->
-    <div class="ad-slot footer-ad" data-ad-slot>
-        <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
-        <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
-    </div>
+    <div class="ad-slot footer-ad" data-ad-slot></div>
 
     <!-- FOOTER -->
     <footer>
@@ -1155,12 +1148,11 @@
     </a>
 
     <!-- ============================================================ -->
-    <!-- AD SLOT #6 — POST-FOOTER (safe dumping ground for vignette)   -->
-    <!-- Contained + isolated so it can NEVER cover nav                -->
+    <!-- AD SLOT #6 — POST-FOOTER (safe dumping ground for OnClick)    -->
+    <!-- EMPTY: paste your Monetag OnClick code here                   -->
+    <!-- Placed at end of body so it cannot block header/nav.          -->
     <!-- ============================================================ -->
-    <div class="ad-slot footer-ad" data-ad-slot>
-        <script>(function(s){s.dataset.zone='12460896',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-    </div>
+    <div class="ad-slot footer-ad" data-ad-slot></div>
 
     <script>
         /* ============================================================
@@ -1172,7 +1164,7 @@
         }
         window.addEventListener('load', setHeaderSpacer);
         window.addEventListener('resize', setHeaderSpacer);
-        setHeaderSpacer(); // run immediately
+        setHeaderSpacer();
 
         /* ============================================================
            2. LANGUAGE SWITCHING
@@ -1492,8 +1484,8 @@
         /* ============================================================
            10. SMART AD SENSING
            Detects ad injection, removes placeholder, aligns content.
-           Isolation + overflow on .ad-slot means ads can NEVER
-           escape upward toward the header.
+           Isolation + overflow + transform on .ad-slot means
+           position:fixed children are trapped inside the slot.
            ============================================================ */
         (function smartAdSlots() {
             const adSlots = document.querySelectorAll('[data-ad-slot]');
@@ -1538,7 +1530,6 @@
                 if (hasRealContent(slot)) fillSlot(slot);
             });
 
-            // Fallback re-scan for late ad injection
             let checks = 0;
             const recheck = setInterval(() => {
                 checks++;
