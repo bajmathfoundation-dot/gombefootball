@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coach Registration | Gombe Football</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #eef2f5;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #014421;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.8em;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    header small {
+      display: block;
+      font-size: 0.45em;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+      margin-top: 6px;
+    }
+    form {
+      background: white;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+    label {
+      font-weight: bold;
+      margin-top: 15px;
+      display: block;
+      color: #014421;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #014421;
+      box-shadow: 0 0 0 3px rgba(1, 68, 33, 0.1);
+    }
+    button {
+      background-color: #014421;
+      color: white;
+      padding: 12px 18px;
+      font-size: 1em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+    }
+    button:hover { background-color: #02743a; }
+    button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+    /* Searchable dropdown */
+    .searchable-dropdown {
+      position: relative;
+      margin-bottom: 15px;
+    }
+    .searchable-dropdown .dropdown-input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+      margin: 0;
+    }
+    .searchable-dropdown .dropdown-input:focus {
+      outline: none;
+      border-color: #014421;
+      box-shadow: 0 0 0 3px rgba(1, 68, 33, 0.1);
+    }
+    .searchable-dropdown .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      border-top: none;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 10;
+      border-radius: 0 0 4px 4px;
+      display: none;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      margin-top: -1px;
+    }
+    .searchable-dropdown .dropdown-list.show { display: block; }
+    .searchable-dropdown .dropdown-list div {
+      padding: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #eee;
+      font-size: 0.95em;
+    }
+    .searchable-dropdown .dropdown-list div:hover { background: #e8f5e9; }
+    .searchable-dropdown .dropdown-list div.taken {
+      color: #999;
+      cursor: not-allowed;
+      background: #fafafa;
+    }
+    .searchable-dropdown .dropdown-list div.taken:hover { background: #fafafa; }
+    .searchable-dropdown .dropdown-list .no-result {
+      color: #999;
+      cursor: default;
+    }
+    .searchable-dropdown .dropdown-list .no-result:hover { background: white; }
+    .selected-team-badge {
+      background: #e8f5e9;
+      color: #014421;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      display: none;
+    }
+    .selected-team-badge.show { display: block; }
+
+    /* File upload */
+    .file-upload-wrapper { position: relative; width: 100%; margin-bottom: 10px; }
+    .file-upload-wrapper input[type="file"] {
+      position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%;
+      cursor: pointer; z-index: 2;
+    }
+    .file-upload-label {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; background: #f8f9fa;
+      border: 2px dashed #ccc; border-radius: 8px;
+      cursor: pointer; transition: all 0.3s ease;
+      color: #555; font-weight: 500;
+    }
+    .file-upload-label:hover { border-color: #014421; background: #f0f4f0; }
+    .file-upload-label .file-name { color: #1a1a1a; font-weight: 600; flex: 1; }
+    .image-preview {
+      margin-top: 10px; display: none; position: relative;
+      border-radius: 8px; overflow: hidden; max-width: 160px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .image-preview img { width: 100%; height: 120px; object-fit: cover; display: block; }
+    .image-preview .remove-image {
+      position: absolute; top: 5px; right: 5px;
+      background: rgba(220,53,69,0.9); color: white;
+      border: none; border-radius: 50%; width: 28px; height: 28px;
+      cursor: pointer; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .image-preview .remove-image:hover { background: #dc3545; }
+    .image-preview.show { display: block; }
+    .upload-progress {
+      display: none; margin-top: 10px; background: #f0f0f0;
+      border-radius: 10px; overflow: hidden; height: 6px;
+    }
+    .upload-progress.active { display: block; }
+    .upload-progress .progress-bar {
+      height: 100%; background: linear-gradient(90deg, #014421, #02743a);
+      width: 0%; transition: width 0.3s ease; border-radius: 10px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8); z-index: 999;
+      display: none; justify-content: center; align-items: center; padding: 15px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: white; border-radius: 16px; padding: 30px 25px;
+      max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto;
+      position: relative; animation: modalSlideIn 0.4s ease;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    }
+    @keyframes modalSlideIn {
+      from { transform: translateY(-50px) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal .success-icon { font-size: 4em; text-align: center; display: block; margin-bottom: 10px; }
+    .modal h2 { color: #014421; text-align: center; margin-bottom: 10px; font-size: 1.6em; }
+    .modal .subtitle {
+      text-align: center; color: #555; font-size: 0.95em; margin-bottom: 20px;
+    }
+
+    /* PSN hero card */
+    .psn-card {
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: white;
+      border-radius: 14px;
+      padding: 22px 20px;
+      text-align: center;
+      margin: 10px 0 20px;
+      box-shadow: 0 10px 30px rgba(1,68,33,0.35);
+    }
+    .psn-card .psn-label {
+      font-size: 0.8em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+    .psn-card .psn-value {
+      font-size: 2.6em;
+      font-weight: 900;
+      letter-spacing: 6px;
+      margin: 6px 0 14px;
+      font-family: 'Courier New', monospace;
+      word-break: break-all;
+    }
+    .psn-card .copy-btn {
+      background: rgba(255,255,255,0.18);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.55);
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.95em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .psn-card .copy-btn:hover {
+      background: rgba(255,255,255,0.3);
+      border-color: white;
+    }
+    .psn-card .copy-btn.copied {
+      background: #2e7d32;
+      border-color: #2e7d32;
+    }
+
+    .modal .details {
+      background: #f8f9fa; padding: 18px; border-radius: 12px; margin: 15px 0;
+    }
+    .modal .details p {
+      margin: 8px 0; color: #1a1a1a; display: flex;
+      justify-content: space-between; align-items: center;
+      padding: 5px 0; border-bottom: 1px solid #e0e0e0;
+      gap: 12px;
+    }
+    .modal .details p:last-child { border-bottom: none; }
+    .modal .details .label { font-weight: 600; color: #555; }
+    .modal .details .value { font-weight: 700; color: #014421; text-align: right; }
+    .modal .info-note {
+      background: #fff8e1; border: 2px solid #f0c000;
+      padding: 14px; border-radius: 10px; color: #7a5a00;
+      font-size: 0.88em; margin: 10px 0; text-align: center; font-weight: 600;
+      line-height: 1.5;
+    }
+    .modal .btn-close {
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: white; padding: 12px; border: none; border-radius: 10px;
+      font-size: 1em; font-weight: 700; cursor: pointer;
+      width: 100%; margin-top: 15px; text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .modal .btn-close:hover { background: linear-gradient(135deg, #02743a, #03a050); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+      background: #014421; color: white; padding: 15px 30px;
+      border-radius: 12px; font-weight: 600; z-index: 1000;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      animation: slideUp 0.5s ease; display: none;
+      max-width: 90vw; text-align: center;
+    }
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 640px) {
+      form { margin: 20px 12px; padding: 20px; }
+      header { font-size: 1.4em; padding: 15px; }
+      .modal { padding: 22px 18px; }
+      .psn-card .psn-value { font-size: 2em; letter-spacing: 4px; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <header>
+    Register as a Coach
+    <small>Gombe Football Association</small>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <form id="coachForm">
+    <label for="name">Coach Name</label>
+    <input type="text" id="name" required />
+
+    <label for="phone">Phone Number</label>
+    <input type="tel" id="phone" required placeholder="+234..." />
+
+    <label for="teamSearch">Assign to Team</label>
+    <div class="searchable-dropdown" id="teamDropdownWrapper">
+      <input type="text" id="teamSearch" class="dropdown-input" placeholder="Search or select a team..." autocomplete="off" required />
+      <div class="dropdown-list" id="teamDropdownList"></div>
+    </div>
+    <input type="hidden" id="teamName" />
+    <div class="selected-team-badge" id="selectedTeamBadge"></div>
+
+    <label for="image">Coach Photo</label>
+    <div class="file-upload-wrapper">
+      <input type="file" id="image" accept="image/*" />
+      <div class="file-upload-label">
+        <span class="file-name">Choose a photo...</span>
+        <span style="font-size:0.8rem; color:#999;">(JPG, PNG, GIF)</span>
+      </div>
+    </div>
+    <div class="image-preview" id="imagePreview">
+      <img id="previewImg" src="#" alt="Coach preview" />
+      <button type="button" class="remove-image" id="removeImageBtn">✕</button>
+    </div>
+    <div class="upload-progress" id="uploadProgress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <label for="bio">Short Bio</label>
+    <input type="text" id="bio" placeholder="e.g. Former player now tactical expert" />
+
+    <button type="submit" id="submitBtn">Register Coach</button>
+  </form>
+
+  <!-- Success Modal with PSN + Copy -->
+  <div id="successModal" class="modal-overlay">
+    <div class="modal">
+      <span class="success-icon">✅</span>
+      <h2>Registration Successful!</h2>
+      <div class="subtitle">Your coach PSN has been generated</div>
+
+      <div class="psn-card">
+        <div class="psn-label">Your Coach PSN</div>
+        <div class="psn-value" id="modalPsn">—</div>
+        <button type="button" class="copy-btn" id="copyPsnBtn">
+          <span id="copyBtnIcon">📋</span>
+          <span id="copyBtnText">Copy PSN</span>
+        </button>
+      </div>
+
+      <div class="details">
+        <p><span class="label">Coach Name</span> <span class="value" id="modalCoachName"></span></p>
+        <p><span class="label">Team</span> <span class="value" id="modalTeamName"></span></p>
+        <p><span class="label">Phone</span> <span class="value" id="modalPhone"></span></p>
+        <p><span class="label">Bio</span> <span class="value" id="modalBio"></span></p>
+        <p><span class="label">Image</span> <span class="value" id="modalImageStatus">✅ Uploaded</span></p>
+      </div>
+
+      <div class="info-note">
+        ⚠️ <strong>Save your PSN now.</strong><br/>
+        Copy it or take a screenshot. You will need it to check your
+        approval status later.
+      </div>
+
+      <button class="btn-close" id="closeModalBtn">Continue</button>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+      authDomain: "gombefootball.firebaseapp.com",
+      projectId: "gombefootball"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const teamSearchInput = document.getElementById("teamSearch");
+    const teamDropdownList = document.getElementById("teamDropdownList");
+    const teamDropdownWrapper = document.getElementById("teamDropdownWrapper");
+    const teamNameHidden = document.getElementById("teamName");
+    const selectedTeamBadge = document.getElementById("selectedTeamBadge");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const imageInput = document.getElementById("image");
+    const imageFileName = document.querySelector(".file-upload-label .file-name");
+    const imagePreview = document.getElementById("imagePreview");
+    const previewImg = document.getElementById("previewImg");
+    const removeImageBtn = document.getElementById("removeImageBtn");
+    const uploadProgress = document.getElementById("uploadProgress");
+    const progressBar = document.getElementById("progressBar");
+
+    const successModal = document.getElementById("successModal");
+    const modalPsn = document.getElementById("modalPsn");
+    const modalCoachName = document.getElementById("modalCoachName");
+    const modalTeamName = document.getElementById("modalTeamName");
+    const modalPhone = document.getElementById("modalPhone");
+    const modalBio = document.getElementById("modalBio");
+    const modalImageStatus = document.getElementById("modalImageStatus");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const copyPsnBtn = document.getElementById("copyPsnBtn");
+    const copyBtnText = document.getElementById("copyBtnText");
+    const copyBtnIcon = document.getElementById("copyBtnIcon");
+    const toast = document.getElementById("toast");
+
+    let allTeams = [];
+    let takenTeams = new Set();
+    let lastPsn = "";
+
+    // ---------- Toast ----------
+    function showToast(message, isError = false) {
+      toast.textContent = message;
+      toast.style.background = isError ? "#dc3545" : "#014421";
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // ---------- Team name resolution ----------
+    function getTeamNameFromDoc(doc) {
+      const d = doc.data() || {};
+      const candidates = [d.name, d.teamName, d.team, d.clubName, d.officialName];
+      for (const c of candidates) {
+        if (typeof c === "string" && c.trim()) return c.trim();
+      }
+      return (doc.id || "").trim();
+    }
+
+    // ---------- Live: GombeTeams ----------
+    db.collection("GombeTeams").onSnapshot(snapshot => {
+      const set = new Set();
+      snapshot.forEach(doc => {
+        const name = getTeamNameFromDoc(doc);
+        if (name) set.add(name);
+      });
+      allTeams = Array.from(set).sort((a, b) => a.localeCompare(b));
+      console.log("✅ GombeTeams loaded:", allTeams.length);
+
+      if (teamNameHidden.value && !allTeams.includes(teamNameHidden.value)) {
+        teamNameHidden.value = "";
+        teamSearchInput.value = "";
+        selectedTeamBadge.classList.remove("show");
+        showToast("⚠️ Your selected team was removed. Please pick another.", true);
+      }
+
+      if (teamDropdownList.classList.contains("show")) {
+        renderTeamList(teamSearchInput.value);
+      }
+    }, err => {
+      console.error("GombeTeams load error:", err);
+      showToast("❌ Could not load teams", true);
+    });
+
+    // ---------- Live: taken teams ----------
+    db.collection("GombeCoaches").onSnapshot(snapshot => {
+      takenTeams = new Set();
+      snapshot.forEach(doc => {
+        const t = doc.data().teamName;
+        if (t) takenTeams.add(t);
+      });
+      if (teamDropdownList.classList.contains("show")) {
+        renderTeamList(teamSearchInput.value);
+      }
+    }, err => {
+      console.error("GombeCoaches load error:", err);
+    });
+
+    // ---------- Searchable team dropdown ----------
+    function renderTeamList(filterText = "") {
+      const query = (filterText || "").trim().toLowerCase();
+      teamDropdownList.innerHTML = "";
+
+      const matches = query
+        ? allTeams.filter(team => team.toLowerCase().includes(query))
+        : allTeams;
+
+      if (matches.length === 0) {
+        const div = document.createElement("div");
+        div.textContent = allTeams.length === 0 ? "Loading teams..." : "No teams found";
+        div.className = "no-result";
+        teamDropdownList.appendChild(div);
+        teamDropdownList.classList.add("show");
+        return;
+      }
+
+      matches.forEach(team => {
+        const div = document.createElement("div");
+        const taken = takenTeams.has(team);
+        div.textContent = taken ? `${team} (already assigned)` : team;
+        if (taken) {
+          div.classList.add("taken");
+        } else {
+          div.addEventListener("click", () => selectTeam(team));
+        }
+        teamDropdownList.appendChild(div);
+      });
+
+      teamDropdownList.classList.add("show");
+    }
+
+    function selectTeam(team) {
+      if (takenTeams.has(team)) {
+        showToast(`⚠️ ${team} already has a coach.`, true);
+        return;
+      }
+      teamSearchInput.value = team;
+      teamNameHidden.value = team;
+      selectedTeamBadge.textContent = "✅ Selected: " + team;
+      selectedTeamBadge.classList.add("show");
+      teamDropdownList.classList.remove("show");
+    }
+
+    teamSearchInput.addEventListener("focus", function () { renderTeamList(this.value); });
+    teamSearchInput.addEventListener("click", function () { renderTeamList(this.value); });
+    teamSearchInput.addEventListener("input", function () {
+      if (this.value !== teamNameHidden.value) {
+        teamNameHidden.value = "";
+        selectedTeamBadge.classList.remove("show");
+      }
+      renderTeamList(this.value);
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!teamDropdownWrapper.contains(e.target)) {
+        teamDropdownList.classList.remove("show");
+      }
+    });
+
+    // ---------- Image preview ----------
+    imageInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+      if (!validTypes.includes(file.type)) {
+        showToast("❌ Please select a valid image (JPG, PNG, GIF, WEBP)", true);
+        this.value = "";
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("❌ Image must be less than 2MB", true);
+        this.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImg.src = e.target.result;
+        imagePreview.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+      imageFileName.textContent = file.name;
+    });
+
+    removeImageBtn.addEventListener("click", function () {
+      imageInput.value = "";
+      imageFileName.textContent = "Choose a photo...";
+      imagePreview.classList.remove("show");
+      previewImg.src = "#";
+    });
+
+    // ---------- Image upload via Vercel API ----------
+    function uploadImageToServer(file, coachName, teamName) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async function (event) {
+          try {
+            const base64Data = event.target.result.split(",")[1];
+            uploadProgress.classList.add("active");
+            progressBar.style.width = "30%";
+
+            const response = await fetch("/api/upload-image", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                imageData: base64Data,
+                fileName: file.name,
+                playerName: coachName,
+                teamName: teamName
+              })
+            });
+
+            progressBar.style.width = "70%";
+
+            if (!response.ok) {
+              const errorData = await response.json().catch(() => ({}));
+              throw new Error(errorData.error || "Upload failed");
+            }
+
+            const data = await response.json();
+            progressBar.style.width = "100%";
+            setTimeout(() => {
+              uploadProgress.classList.remove("active");
+              progressBar.style.width = "0%";
+            }, 500);
+
+            resolve(data.imageUrl);
+          } catch (error) {
+            console.error("Upload error:", error);
+            uploadProgress.classList.remove("active");
+            progressBar.style.width = "0%";
+            reject(error);
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---------- Copy PSN ----------
+    async function copyPsnToClipboard() {
+      if (!lastPsn) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(lastPsn);
+        } else {
+          // Fallback for older browsers / non-HTTPS
+          const ta = document.createElement("textarea");
+          ta.value = lastPsn;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        copyPsnBtn.classList.add("copied");
+        copyBtnIcon.textContent = "✅";
+        copyBtnText.textContent = "Copied!";
+        showToast("✅ PSN copied to clipboard");
+        setTimeout(() => {
+          copyPsnBtn.classList.remove("copied");
+          copyBtnIcon.textContent = "📋";
+          copyBtnText.textContent = "Copy PSN";
+        }, 2000);
+      } catch (err) {
+        console.error("Copy failed:", err);
+        showToast("❌ Could not copy. Please select and copy manually.", true);
+      }
+    }
+
+    copyPsnBtn.addEventListener("click", copyPsnToClipboard);
+
+    // ---------- Form submit ----------
+    document.getElementById("coachForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const teamName = teamNameHidden.value;
+      const bio = document.getElementById("bio").value.trim();
+      const imageFile = imageInput.files[0];
+
+      if (!name) return alert("⚠️ Please enter the coach's name.");
+      if (!phone) return alert("⚠️ Please enter the coach's phone number.");
+      if (!teamName) return alert("⚠️ Please select a team from the dropdown.");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "⏳ Processing...";
+
+      try {
+        // 1) Team must still exist in GombeTeams
+        const teamsSnap = await db.collection("GombeTeams").get();
+        const liveTeams = new Set();
+        teamsSnap.forEach(doc => {
+          const n = getTeamNameFromDoc(doc);
+          if (n) liveTeams.add(n);
+        });
+        if (!liveTeams.has(teamName)) {
+          alert(`⚠️ "${teamName}" no longer exists. Please pick another team.`);
+          teamNameHidden.value = "";
+          teamSearchInput.value = "";
+          selectedTeamBadge.classList.remove("show");
+          return;
+        }
+
+        // 2) No duplicate coach for this team
+        const assigned = await db.collection("GombeCoaches")
+          .where("teamName", "==", teamName).get();
+        if (!assigned.empty) {
+          alert(`⚠️ ${teamName} already has a coach.`);
+          return;
+        }
+
+        // 3) Upload image
+        let imageUrl = "https://via.placeholder.com/150?text=Coach";
+        if (imageFile) {
+          submitBtn.textContent = "⏳ Uploading Image...";
+          try {
+            imageUrl = await uploadImageToServer(imageFile, name, teamName);
+          } catch (err) {
+            console.error("Image upload failed:", err);
+            const proceed = confirm(`⚠️ Image upload failed: ${err.message}\n\nContinue without image?`);
+            if (!proceed) return;
+          }
+        }
+
+        submitBtn.textContent = "⏳ Saving...";
+
+        const counterRef = db.collection("counters").doc("coachPSN");
+        let generatedPsn = "";
+
+        await db.runTransaction(async tx => {
+          const counterDoc = await tx.get(counterRef);
+          const latest = counterDoc.exists ? counterDoc.data().latest || 0 : 0;
+          const next = latest + 1;
+          const psn = next.toString().padStart(3, "0"); // "001"
+          const teamID = `${psn}_${teamName}`;
+          generatedPsn = psn;
+
+          const coachData = {
+            name,
+            phone,
+            teamName,
+            teamID,
+            assigned: true,
+            bio,
+            imageUrl,
+            registrationDate: new Date().toISOString(),
+            coachIdSent: false,
+            source: "public"   // mark as public self-registration
+          };
+
+          tx.set(db.collection("GombeCoaches").doc(psn), coachData);
+          tx.set(counterRef, { latest: next }, { merge: true });
+        });
+
+        lastPsn = generatedPsn;
+
+        // Populate modal
+        modalPsn.textContent = generatedPsn;
+        modalCoachName.textContent = name;
+        modalTeamName.textContent = teamName;
+        modalPhone.textContent = phone;
+        modalBio.textContent = bio || "N/A";
+        modalImageStatus.textContent = imageFile ? "✅ Uploaded" : "⏭️ Skipped";
+
+        // reset copy button state
+        copyPsnBtn.classList.remove("copied");
+        copyBtnIcon.textContent = "📋";
+        copyBtnText.textContent = "Copy PSN";
+
+        successModal.classList.add("active");
+
+        // Reset form
+        document.getElementById("coachForm").reset();
+        teamNameHidden.value = "";
+        selectedTeamBadge.classList.remove("show");
+        teamDropdownList.classList.remove("show");
+        imageFileName.textContent = "Choose a photo...";
+        imagePreview.classList.remove("show");
+        previewImg.src = "#";
+
+      } catch (err) {
+        console.error("❌ Error registering coach:", err);
+        alert("Something went wrong: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Register Coach";
+      }
+    });
+
+    // ---------- Modal controls ----------
+    closeModalBtn.addEventListener("click", function () {
+      successModal.classList.remove("active");
+    });
+    successModal.addEventListener("click", function (e) {
+      if (e.target === this) successModal.classList.remove("active");
+    });
+  </script>
+</body>
+</html>
