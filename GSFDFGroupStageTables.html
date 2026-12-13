@@ -466,7 +466,7 @@
         <header>
             <h1><i class="fas fa-trophy"></i> Gombe State Football Developer's Football Competition</h1>
             <h2>GSFDF — Group Stage Standings</h2>
-            <p>Live tables 16 Groups (A–P)</p>
+            <p>Live tables with team logos · 16 Groups (A–P) · Auto-sorted by best record</p>
         </header>
 
         <div class="summary-bar">
@@ -574,7 +574,7 @@
         // ============================================================
         const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
         let groupData = {};
-        let currentSort = 'points';     // ← default: best record first
+        let currentSort = 'points';
         let currentView = 'tables';
         let visibleStats = { points: true, goals: true, cards: false, form: false };
 
@@ -636,21 +636,49 @@
             });
         });
 
-        refreshBtn.addEventListener('click', loadGroupData);
+        refreshBtn.addEventListener('click', () => loadGroupData(true)); // Force true on manual refresh
 
         // ============================================================
-        // Load group data + team logos
+        // Load group data + team logos (WITH 12-HOUR CACHE)
         // ============================================================
-        async function loadGroupData() {
+        async function loadGroupData(forceRefresh = false) {
             try {
+                const CACHE_KEY = 'gsfdf_group_data_cache';
+                const CACHE_TIME_KEY = 'gsfdf_group_data_time';
+                const LOGO_CACHE_KEY = 'gsfdf_logo_cache';
+                const CACHE_DURATION = 12 * 60 * 60 * 1000; // 12 hours in ms
+
+                const now = new Date().getTime();
+                const lastFetch = localStorage.getItem(CACHE_TIME_KEY);
+
+                // 1. Check Cache
+                if (!forceRefresh && lastFetch && (now - lastFetch < CACHE_DURATION)) {
+                    const cachedData = localStorage.getItem(CACHE_KEY);
+                    const cachedLogos = localStorage.getItem(LOGO_CACHE_KEY);
+                    
+                    if (cachedData) {
+                        groupData = JSON.parse(cachedData);
+                        if (cachedLogos) {
+                            const logoObj = JSON.parse(cachedLogos);
+                            Object.keys(logoObj).forEach(key => logoCache.set(key, logoObj[key]));
+                        }
+                        
+                        updateSummary();
+                        renderAll();
+                        showStatus('✅ Loaded from cache (Auto-updates every 12 hours).', 'success');
+                        return;
+                    }
+                }
+
+                // 2. Fetch from Firestore
                 refreshBtn.disabled = true;
                 refreshBtn.innerHTML = '<span class="loader" style="width:16px;height:16px;border-width:2px;"></span> Loading...';
-                showStatus('Loading group standings and team logos...', 'success');
+                showStatus('Fetching latest data from server...', 'success');
 
                 groupData = {};
                 logoCache.clear();
 
-                // 1) Fetch all 16 group docs
+                // Fetch all 16 group docs
                 const groupRefs = GROUP_LETTERS.map(letter =>
                     db.collection('GombeChampionsCup')
                       .doc('Groupstage')
@@ -660,7 +688,7 @@
                 );
                 const groupSnaps = await Promise.all(groupRefs);
 
-                // 2) Build initial group data + collect unique team IDs
+                // Build initial group data + collect unique team IDs
                 const teamIdSet = new Set();
                 groupSnaps.forEach((snap, i) => {
                     const letter = GROUP_LETTERS[i];
@@ -691,7 +719,6 @@
                         };
                     });
 
-                    // ALWAYS sort by best record: Pts → GD → GF → name
                     processedTeams.sort((a, b) => {
                         if (b.points !== a.points) return b.points - a.points;
                         if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
@@ -709,13 +736,21 @@
                     };
                 });
 
-                // 3) Fetch logos for all unique teams
+                // Fetch logos for all unique teams
                 const teamIds = Array.from(teamIdSet);
                 if (teamIds.length > 0) {
                     await fetchLogosForTeams(teamIds);
                 }
 
-                // 4) Render
+                // Save to Cache
+                localStorage.setItem(CACHE_KEY, JSON.stringify(groupData));
+                localStorage.setItem(CACHE_TIME_KEY, String(now));
+                
+                const logoObj = {};
+                logoCache.forEach((val, key) => { logoObj[key] = val; });
+                localStorage.setItem(LOGO_CACHE_KEY, JSON.stringify(logoObj));
+
+                // Render
                 updateSummary();
                 renderAll();
 
@@ -729,7 +764,7 @@
                     groupsContainer.style.display = 'grid';
                     const logosFound = Array.from(logoCache.values()).filter(Boolean).length;
                     showStatus(
-                        `✅ Loaded ${count} group(s) · ${teamIds.length} team(s) · ${logosFound} logo(s) found.`,
+                        `✅ Fetched ${count} group(s) · ${teamIds.length} team(s) · ${logosFound} logo(s). Cached for 12 hours.`,
                         'success'
                     );
                 }
@@ -765,12 +800,9 @@
             if (logoCache.has(teamDocId)) return;
 
             try {
-                // First try: direct doc lookup in GombeTeams
                 let snap = await db.collection('GombeTeams').doc(teamDocId).get();
                 let data = snap.exists ? (snap.data() || {}) : null;
 
-                // If not found by docId, try querying by teamId / id field
-                // (in case the draw saved a teamId field instead of the Firestore doc ID)
                 if (!data) {
                     try {
                         const q1 = await db.collection('GombeTeams').where('teamId', '==', teamDocId).limit(1).get();
@@ -789,7 +821,6 @@
                     return;
                 }
 
-                // Find first non-empty logo field
                 let logoUrl = null;
                 for (const field of LOGO_FIELDS) {
                     const value = data[field];
@@ -808,7 +839,7 @@
         }
 
         // ============================================================
-        // Logo HTML renderer — wrapper div handles fallback reliably
+        // Logo HTML renderer
         // ============================================================
         function renderTeamLogo(team, size = 34) {
             const logoUrl = logoCache.get(team.id);
@@ -857,9 +888,6 @@
             }
         }
 
-        // ------------------------------------------------------------
-        // Render group tables — groups sorted by best record by default
-        // ------------------------------------------------------------
         function renderGroups() {
             if (Object.keys(groupData).length === 0) {
                 groupsContainer.innerHTML = '';
@@ -955,7 +983,6 @@
                     rows += `</tr>`;
                 });
 
-                // NOTE: drawMeta removed entirely — no "Drawn:" date shown
                 card.innerHTML = `
                     <div class="group-header">
                         <div class="group-title">
@@ -981,9 +1008,6 @@
             });
         }
 
-        // ------------------------------------------------------------
-        // Render cross-reference
-        // ------------------------------------------------------------
         function renderCrossref() {
             const allTeams = [];
             Object.entries(groupData).forEach(([letter, group]) => {
@@ -1051,7 +1075,7 @@
         // ============================================================
         // GO
         // ============================================================
-        document.addEventListener('DOMContentLoaded', loadGroupData);
+        document.addEventListener('DOMContentLoaded', () => loadGroupData(false));
     </script>
 </body>
 </html>

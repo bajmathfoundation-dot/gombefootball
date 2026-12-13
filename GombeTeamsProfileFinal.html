@@ -46,7 +46,7 @@
       min-height: 100vh;
     }
     
-    /* Header Banner with Team Colors */
+    /* Header Banner */
     .header-banner {
       color: white;
       padding: 0;
@@ -409,21 +409,9 @@
       letter-spacing: 0.5px;
     }
     
-    .match-status.upcoming {
-      background: #e3f2fd;
-      color: #1976d2;
-    }
-    
-    .match-status.completed {
-      background: #f5f5f5;
-      color: #757575;
-    }
-    
-    .match-status.live {
-      background: #e8f5e9;
-      color: var(--win);
-      animation: blink 1s infinite;
-    }
+    .match-status.upcoming { background: #e3f2fd; color: #1976d2; }
+    .match-status.completed { background: #f5f5f5; color: #757575; }
+    .match-status.live { background: #e8f5e9; color: var(--win); animation: blink 1s infinite; }
     
     @keyframes blink {
       0%, 100% { opacity: 1; }
@@ -488,20 +476,9 @@
       transition: all 0.3s ease;
     }
     
-    .match-score.win {
-      background: var(--win);
-      color: white;
-    }
-    
-    .match-score.draw {
-      background: var(--draw);
-      color: white;
-    }
-    
-    .match-score.loss {
-      background: var(--loss);
-      color: white;
-    }
+    .match-score.win { background: var(--win); color: white; }
+    .match-score.draw { background: var(--draw); color: white; }
+    .match-score.loss { background: var(--loss); color: white; }
     
     .vs-text {
       color: var(--gray);
@@ -659,9 +636,7 @@
       gap: 12px;
     }
     
-    .zone-header i {
-      font-size: 1.5rem;
-    }
+    .zone-header i { font-size: 1.5rem; }
     
     .qualification-legend {
       display: flex;
@@ -687,24 +662,6 @@
     .legend-item:hover {
       background: rgba(1, 68, 33, 0.05);
       transform: translateY(-2px);
-    }
-    
-    /* NEW — clickable legend item styling for GSFDF Tables */
-    .legend-item.clickable {
-      cursor: pointer;
-      border: 1px dashed transparent;
-      transition: all 0.25s ease;
-    }
-    
-    .legend-item.clickable:hover {
-      border-color: var(--primary);
-      background: rgba(1, 68, 33, 0.08);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(1, 68, 33, 0.15);
-    }
-    
-    .legend-item.clickable:active {
-      transform: translateY(0);
     }
     
     .legend-color {
@@ -775,17 +732,8 @@
       color: var(--primary);
     }
     
-    .position {
-      font-weight: 700;
-      text-align: center;
-      width: 50px;
-    }
-    
-    .stats {
-      text-align: center;
-      width: 45px;
-      font-weight: 600;
-    }
+    .position { font-weight: 700; text-align: center; width: 50px; }
+    .stats { text-align: center; width: 45px; font-weight: 600; }
     
     /* Loading & Error States */
     .loading {
@@ -828,129 +776,136 @@
     
     /* Responsive */
     @media (max-width: 768px) {
-      .team-header-wrapper {
-        flex-direction: column;
-        text-align: center;
-      }
-      
-      .team-info h1 {
-        font-size: 2rem;
-      }
-      
-      .team-meta {
-        justify-content: center;
-      }
-      
-      .kit-strip {
-        gap: 15px;
-      }
-      
-      .kit-box {
-        width: 50px;
-        height: 70px;
-      }
-      
-      .nav-tabs {
-        gap: 5px;
-        padding: 5px;
-        border-radius: 12px;
-      }
-      
-      .tab-button {
-        padding: 10px 16px;
-        font-size: 0.85rem;
-        border-radius: 8px;
-      }
-      
-      .fixture-content {
-        flex-direction: column;
-        gap: 15px;
-      }
-      
-      .vs-container {
-        min-width: unset;
-      }
-      
-      .match-score {
-        font-size: 1.4rem;
-        padding: 6px 16px;
-      }
-      
-      .fixture-header {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      
-      .fixture-footer {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      
-      .match-info {
-        justify-content: center;
-      }
-      
-      .squad-grid {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      }
-      
-      .qualification-legend {
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-      }
-      
-      .league-table {
-        font-size: 0.8rem;
-      }
-      
-      .league-table th,
-      .league-table td {
-        padding: 8px 6px;
-      }
-      
-      .section-title {
-        font-size: 1.4rem;
-      }
-      
-      .zone-header {
-        font-size: 1.1rem;
-        padding: 15px;
-      }
+      .team-header-wrapper { flex-direction: column; text-align: center; }
+      .team-info h1 { font-size: 2rem; }
+      .team-meta { justify-content: center; }
+      .kit-strip { gap: 15px; }
+      .kit-box { width: 50px; height: 70px; }
+      .nav-tabs { gap: 5px; padding: 5px; border-radius: 12px; }
+      .tab-button { padding: 10px 16px; font-size: 0.85rem; border-radius: 8px; }
+      .fixture-content { flex-direction: column; gap: 15px; }
+      .vs-container { min-width: unset; }
+      .match-score { font-size: 1.4rem; padding: 6px 16px; }
+      .fixture-header { flex-direction: column; align-items: flex-start; }
+      .fixture-footer { flex-direction: column; align-items: stretch; }
+      .match-info { justify-content: center; }
+      .squad-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .qualification-legend { flex-direction: column; align-items: center; gap: 10px; }
+      .league-table { font-size: 0.8rem; }
+      .league-table th, .league-table td { padding: 8px 6px; }
+      .section-title { font-size: 1.4rem; }
+      .zone-header { font-size: 1.1rem; padding: 15px; }
     }
     
     @media (max-width: 480px) {
-      .team-info h1 {
-        font-size: 1.6rem;
+      .team-info h1 { font-size: 1.6rem; }
+      .team-logo { width: 90px; height: 90px; }
+      .squad-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      .player-photo { height: 150px; }
+      .tab-button { padding: 8px 12px; font-size: 0.75rem; }
+      .tab-button i { margin-right: 4px; }
+    }
+
+    /* ===== FLOATING SUPPORT NOTIFICATION ===== */
+    .moving-support {
+      position: fixed;
+      z-index: 2147483647;
+      width: 300px;
+      max-width: 85vw;
+      background: linear-gradient(145deg, #0a2a4a, #0f3b66);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 20px 20px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 204, 0, 0.5);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.4s ease;
+      user-select: none;
+      pointer-events: auto;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 204, 0, 0.6);
+      animation: softGlow 2.5s infinite alternate;
+    }
+    .moving-support.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .moving-support:hover {
+      transform: scale(1.02);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7), 0 0 0 4px var(--secondary);
+    }
+    @keyframes softGlow {
+      0% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 204, 0, 0.3); }
+      100% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(255, 204, 0, 0.7); }
+    }
+    .moving-support .support-icon {
+      font-size: 2.2rem;
+      color: var(--secondary);
+      margin-bottom: 8px;
+      display: block;
+      text-shadow: 0 2px 10px rgba(255, 204, 0, 0.5);
+    }
+    .moving-support h4 {
+      font-size: 1.2rem;
+      margin: 0 0 6px 0;
+      color: var(--secondary);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .moving-support p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin: 0 0 10px 0;
+      color: #f0f0f0;
+      font-weight: 400;
+    }
+    .moving-support .support-btn {
+      display: inline-block;
+      background: var(--secondary);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 10px 22px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      letter-spacing: 0.8px;
+      transition: background 0.25s ease, transform 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      border: 2px solid transparent;
+      margin-top: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .moving-support .support-btn:hover {
+      background: #fff;
+      color: var(--primary);
+      transform: scale(1.03);
+    }
+    @media (max-width: 480px) {
+      .moving-support {
+        width: 260px;
+        padding: 14px 12px 16px 12px;
       }
-      
-      .team-logo {
-        width: 90px;
-        height: 90px;
-      }
-      
-      .squad-grid {
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      }
-      
-      .player-photo {
-        height: 150px;
-      }
-      
-      .tab-button {
-        padding: 8px 12px;
-        font-size: 0.75rem;
-      }
-      
-      .tab-button i {
-        margin-right: 4px;
-      }
+      .moving-support h4 { font-size: 1rem; }
+      .moving-support p { font-size: 0.85rem; }
+      .moving-support .support-btn { padding: 8px 14px; font-size: 0.8rem; }
     }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
+  <!-- FLOATING SUPPORT NOTIFICATION -->
+  <div id="movingSupportNotification" class="moving-support hidden" role="alert" aria-live="polite">
+    <i class="fas fa-hand-holding-heart support-icon"></i>
+    <h4>Support Us</h4>
+    <p>Help the developers. Click to support!</p>
+    <a href="SupportPage.html" class="support-btn" id="supportPageLink">Support Now <i class="fas fa-arrow-right" style="margin-left:6px;"></i></a>
+  </div>
+
   <div class="header-banner" id="headerBanner">
     <div class="container">
       <div class="header-content">
@@ -1021,7 +976,7 @@
       <h2 class="section-title"><i class="fas fa-trophy"></i> League Standings</h2>
       <div class="standings-container">
         <div class="qualification-legend">
-          <div class="legend-item clickable" id="gsfdf-tables-btn" title="Open GSFDF Group Stage Tables">
+          <div class="legend-item" id="gsfdf-tables-btn" title="Open GSFDF Group Tables">
             <div class="legend-color champions-color"></div>
             <span><i class="fas fa-table"></i> GSFDF Tables</span>
             <i class="fas fa-arrow-up-right-from-square" style="margin-left: 6px; font-size: 0.75rem; opacity: 0.7;"></i>
@@ -1101,14 +1056,13 @@
     const urlParams = new URLSearchParams(window.location.search);
     const teamId = urlParams.get('teamId');
     
-    // Team cache to resolve IDs to names and vice versa
+    // Caches
     const teamNameCache = {};
     const teamIdCache = {};
     let currentTeamName = '';
     let currentSeason = '';
     let currentTeamTier = '';
     let currentTeamZone = '';
-    let currentTeamGroup = '';    // ← NEW: cached group letter for GSFDF tables
     let teamColors = {
       home: '#014421',
       away: '#ffffff',
@@ -1155,45 +1109,50 @@
         await Promise.all([loadSquad(), loadFixtures()]);
         updateSEO();
         
-        // Resolve this team's group from the saved draw (for GSFDF Tables button)
-        await resolveTeamGroup();
-
         // Event listeners for qualification zone buttons
-        const gsfdfBtn = document.getElementById('gsfdf-tables-btn');
-        if (gsfdfBtn) {
-          gsfdfBtn.addEventListener('click', openGsfdfTablesForTeam);
-        }
-
-        const warriorsBtn = document.getElementById('warriors-cup-btn');
-        if (warriorsBtn) {
-          warriorsBtn.addEventListener('click', () => {
-            highlightQualificationZone('warriors-cup');
-          });
-        }
-
-        const relegationBtn = document.getElementById('relegation-btn');
-        if (relegationBtn) {
-          relegationBtn.addEventListener('click', () => {
-            highlightQualificationZone('relegated');
-          });
-        }
-
+        document.getElementById('gsfdf-tables-btn').addEventListener('click', () => {
+          highlightQualificationZone('champions-league');
+        });
+        document.getElementById('warriors-cup-btn').addEventListener('click', () => {
+          highlightQualificationZone('warriors-cup');
+        });
+        document.getElementById('relegation-btn').addEventListener('click', () => {
+          highlightQualificationZone('relegated');
+        });
       } catch (error) {
         console.error("Initialization error:", error);
         showError("Failed to load team data. Please try again later.");
       }
     }
     
-    // Load all teams for name-to-ID mapping
+    // Load all teams for name-to-ID mapping (WITH CACHE)
     async function loadAllTeams() {
       try {
+        const cached = localStorage.getItem('gombeTeamsCache');
+        const cacheTime = localStorage.getItem('gombeTeamsCacheTime');
+        const now = new Date().getTime();
+        const ONE_DAY = 24 * 60 * 60 * 1000;
+
+        if (cached && cacheTime && (now - cacheTime < ONE_DAY)) {
+          const teams = JSON.parse(cached);
+          teams.forEach(team => {
+            teamNameCache[team.id] = team.name;
+            teamIdCache[team.name] = team.id;
+          });
+          return;
+        }
+
         const teamsSnapshot = await db.collection("GombeTeams").get();
+        const teams = [];
         teamsSnapshot.forEach(doc => {
           const teamData = doc.data();
           const teamName = teamData.name;
           teamNameCache[doc.id] = teamName;
           teamIdCache[teamName] = doc.id;
+          teams.push({id: doc.id, name: teamName});
         });
+        localStorage.setItem('gombeTeamsCache', JSON.stringify(teams));
+        localStorage.setItem('gombeTeamsCacheTime', String(now));
       } catch (error) {
         console.error("Error loading all teams:", error);
       }
@@ -1213,16 +1172,13 @@
         currentTeamName = team.name || 'Unknown FC';
         teamNameCache[teamId] = currentTeamName;
         
-        // Store colors
         teamColors.home = team.kitColorHome || '#014421';
         teamColors.away = team.kitColorAway || '#ffffff';
         teamColors.third = team.kitColorThird || '#ffd700';
         
-        // Update header background with team colors
         const headerBanner = document.getElementById('headerBanner');
         headerBanner.style.background = `linear-gradient(135deg, ${teamColors.home}, ${adjustColor(teamColors.home, -30)})`;
         
-        // Team Logo
         const logoImg = document.getElementById('teamLogo');
         const logoPlaceholder = document.getElementById('logoPlaceholder');
         if (team.logoUrl) {
@@ -1235,11 +1191,9 @@
           logoPlaceholder.style.color = teamColors.home;
         }
         
-        // Team Name
         document.getElementById('teamName').textContent = currentTeamName;
         document.getElementById('teamTagline').textContent = team.tagline || 'Gombe State Football Association';
         
-        // Build metadata
         const metaItems = [];
         if (team.zone) metaItems.push(`<div class="meta-item"><i class="fas fa-map-pin"></i> ${team.zone}</div>`);
         if (team.lga) metaItems.push(`<div class="meta-item"><i class="fas fa-map-marker-alt"></i> ${team.lga}</div>`);
@@ -1255,13 +1209,11 @@
         
         document.getElementById('teamMeta').innerHTML = metaItems.join('');
         
-        // Kit Colors
         document.getElementById('homeKit').style.background = teamColors.home;
         document.getElementById('awayKit').style.background = teamColors.away;
         document.getElementById('awayKit').style.border = teamColors.away === '#ffffff' ? '1px solid #ddd' : 'none';
         document.getElementById('thirdKit').style.background = teamColors.third;
         
-        // Update CSS variables for team colors
         document.documentElement.style.setProperty('--primary', teamColors.home);
         document.documentElement.style.setProperty('--primary-light', adjustColor(teamColors.home, 40));
         
@@ -1271,7 +1223,6 @@
       }
     }
     
-    // Helper: Adjust color brightness
     function adjustColor(hex, percent) {
       const num = parseInt(hex.replace('#', ''), 16);
       const amt = Math.round(2.55 * percent);
@@ -1311,27 +1262,33 @@
       }
     }
     
-    // Load Squad
+    // Load Squad (WITH CACHE)
     async function loadSquad() {
       try {
         const squadGrid = document.getElementById('squadGrid');
         squadGrid.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading squad...</p></div>';
 
-        const allPlayersSnapshot = await db.collection("playerRegistry").get();
-        
-        if (allPlayersSnapshot.empty) {
-          squadGrid.innerHTML = '<div class="error"><i class="fas fa-exclamation-circle"></i> No players found</div>';
-          return;
+        let allPlayers = [];
+        const cachedSquad = localStorage.getItem('gombeSquadCache');
+        const squadCacheTime = localStorage.getItem('gombeSquadCacheTime');
+        const now = new Date().getTime();
+        const ONE_DAY = 24 * 60 * 60 * 1000;
+
+        if (cachedSquad && squadCacheTime && (now - squadCacheTime < ONE_DAY)) {
+          allPlayers = JSON.parse(cachedSquad);
+        } else {
+          const allPlayersSnapshot = await db.collection("playerRegistry").get();
+          allPlayersSnapshot.forEach(doc => {
+            allPlayers.push({...doc.data(), id: doc.id});
+          });
+          localStorage.setItem('gombeSquadCache', JSON.stringify(allPlayers));
+          localStorage.setItem('gombeSquadCacheTime', String(now));
         }
 
-        const teamPlayers = [];
-        allPlayersSnapshot.forEach(doc => {
-          const player = doc.data();
-          if ((player.teamId && player.teamId === currentTeamName) || 
-              (player.teamName && player.teamName === currentTeamName)) {
-            teamPlayers.push({...player, id: doc.id});
-          }
-        });
+        const teamPlayers = allPlayers.filter(player => 
+          (player.teamId && player.teamId === currentTeamName) || 
+          (player.teamName && player.teamName === currentTeamName)
+        );
 
         if (teamPlayers.length === 0) {
           squadGrid.innerHTML = '<div class="error"><i class="fas fa-user-slash"></i> No squad information available</div>';
@@ -1416,7 +1373,6 @@
           return;
         }
         
-        // Sort by date
         allFixtures.sort((a, b) => {
           const dateA = a.date ? new Date(a.date) : new Date(0);
           const dateB = b.date ? new Date(b.date) : new Date(0);
@@ -1443,10 +1399,7 @@
       
       const fixtureDate = fixture.date ? new Date(fixture.date) : null;
       const formattedDate = fixtureDate ? fixtureDate.toLocaleDateString('en-NG', { 
-        weekday: 'short', 
-        day: 'numeric', 
-        month: 'short', 
-        year: 'numeric' 
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' 
       }) : 'TBD';
       const formattedTime = fixtureDate ? fixtureDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'TBD';
       
@@ -1458,7 +1411,6 @@
       const homeTeamId = teamIdCache[homeTeam] || null;
       const awayTeamId = teamIdCache[awayTeam] || null;
       
-      // Determine score
       let score = 'VS';
       let scoreClass = '';
       let homeScore = 0;
@@ -1543,7 +1495,6 @@
         </div>
       `;
       
-      // Make card clickable
       fixtureCard.addEventListener('click', () => {
         if (isCompleted) {
           const resultText = scoreClass === 'win' ? '🏆 Win' : scoreClass === 'loss' ? '❌ Loss' : '⚖️ Draw';
@@ -1685,69 +1636,6 @@
         });
       }, 3000);
     }
-
-    // ============================================================
-    // NEW — Resolve the team's group from the saved draw (cache it)
-    // ============================================================
-    async function resolveTeamGroup() {
-      try {
-        const snap = await db
-          .collection('GombeChampionsCup')
-          .doc('Groupstage')
-          .collection('Groups')
-          .get();
-
-        for (const doc of snap.docs) {
-          const data = doc.data() || {};
-          const teams = Array.isArray(data.teams) ? data.teams : [];
-          const found = teams.some(t => {
-            if (!t) return false;
-            if (t.id && t.id === teamId) return true;
-            const tn = String(t.name || '').toLowerCase().trim();
-            const cn = String(currentTeamName || '').toLowerCase().trim();
-            return tn && cn && tn === cn;
-          });
-          if (found) {
-            currentTeamGroup = data.groupId || doc.id.replace('Group', '');
-            return currentTeamGroup;
-          }
-        }
-      } catch (err) {
-        console.warn('[GSFDF] Could not resolve team group:', err.message);
-      }
-      return null;
-    }
-
-    // ============================================================
-    // NEW — Open GSFDF Group Stage Tables, focused on this team's group
-    // ============================================================
-    async function openGsfdfTablesForTeam(event) {
-      if (event) event.preventDefault();
-
-      const btn = document.getElementById('gsfdf-tables-btn');
-      const originalHTML = btn.innerHTML;
-
-      // Show spinner while resolving (if not already cached)
-      if (!currentTeamGroup) {
-        btn.innerHTML = `<div class="legend-color champions-color"></div>
-                         <span><i class="fas fa-spinner fa-spin"></i> Opening…</span>`;
-        btn.style.pointerEvents = 'none';
-        await resolveTeamGroup();
-      }
-
-      // Build URL with ?group=X (and ?teamId for safety)
-      const baseUrl = 'GSFDFGroupStageTablesTeamFocus.html';
-      const params = new URLSearchParams();
-      if (currentTeamGroup) params.set('group', currentTeamGroup);
-      if (teamId) params.set('teamId', teamId);
-      const url = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
-
-      // Restore button (in case navigation is slow on slow connections)
-      btn.innerHTML = originalHTML;
-      btn.style.pointerEvents = '';
-
-      window.location.href = url;
-    }
     
     // Update SEO meta tags
     function updateSEO() {
@@ -1760,7 +1648,6 @@
       document.getElementById('ogTitle').content = title;
       document.getElementById('ogDescription').content = description;
       
-      // Update canonical URL with team ID
       const canonical = document.querySelector('link[rel="canonical"]');
       if (canonical) {
         canonical.href = `https://gombefootball.web.app/GombeTeamsProfileFinal.html?teamId=${teamId}`;
@@ -1778,6 +1665,157 @@
     
     // Initialize
     document.addEventListener('DOMContentLoaded', initPage);
+
+    // ===== FLOATING SUPPORT NOTIFICATION =====
+    (function() {
+      const notification = document.getElementById('movingSupportNotification');
+      const supportLink = document.getElementById('supportPageLink');
+      if (!notification) return;
+
+      const MAX_SHOWS_PER_DAY = 3;
+      const SHOW_COUNT_KEY = 'supportNotifShowCount';
+      const SHOW_DATE_KEY = 'supportNotifShowDate';
+      const CLICK_COUNT_KEY = 'supportNotifClickCount';
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getShowCount() {
+        const today = getTodayKey();
+        const storedDate = localStorage.getItem(SHOW_DATE_KEY);
+        if (storedDate !== today) {
+          localStorage.setItem(SHOW_DATE_KEY, today);
+          localStorage.setItem(SHOW_COUNT_KEY, '0');
+          return 0;
+        }
+        return parseInt(localStorage.getItem(SHOW_COUNT_KEY) || '0', 10);
+      }
+
+      function incrementShowCount() {
+        const count = getShowCount() + 1;
+        localStorage.setItem(SHOW_COUNT_KEY, String(count));
+        return count;
+      }
+
+      function canShow() {
+        return getShowCount() < MAX_SHOWS_PER_DAY;
+      }
+
+      let moveAnimationFrame = null;
+      let isHidden = true;
+      let posX = window.innerWidth - 320;
+      let posY = window.innerHeight - 240;
+      if (posX < 10) posX = 10;
+      if (posY < 10) posY = 10;
+      notification.style.left = posX + 'px';
+      notification.style.top = posY + 'px';
+
+      let velX = 2.2;
+      let velY = 1.8;
+
+      function moveNotification() {
+        if (!document.body.contains(notification) || isHidden) {
+          if (moveAnimationFrame) cancelAnimationFrame(moveAnimationFrame);
+          return;
+        }
+        const rect = notification.getBoundingClientRect();
+        const notifWidth = rect.width;
+        const notifHeight = rect.height;
+        const maxX = window.innerWidth - notifWidth;
+        const maxY = window.innerHeight - notifHeight;
+
+        let currentLeft = parseFloat(notification.style.left) || 0;
+        let currentTop = parseFloat(notification.style.top) || 0;
+
+        let newLeft = currentLeft + velX;
+        let newTop = currentTop + velY;
+
+        if (newLeft <= 0) { newLeft = 0; velX = Math.abs(velX); }
+        else if (newLeft >= maxX) { newLeft = maxX; velX = -Math.abs(velX); }
+
+        if (newTop <= 0) { newTop = 0; velY = Math.abs(velY); }
+        else if (newTop >= maxY) { newTop = maxY; velY = -Math.abs(velY); }
+
+        if (newLeft < 0) newLeft = 0;
+        if (newTop < 0) newTop = 0;
+
+        notification.style.left = newLeft + 'px';
+        notification.style.top = newTop + 'px';
+
+        moveAnimationFrame = requestAnimationFrame(moveNotification);
+      }
+
+      function startMoving() {
+        if (moveAnimationFrame) cancelAnimationFrame(moveAnimationFrame);
+        moveAnimationFrame = requestAnimationFrame(moveNotification);
+      }
+
+      function stopMoving() {
+        if (moveAnimationFrame) {
+          cancelAnimationFrame(moveAnimationFrame);
+          moveAnimationFrame = null;
+        }
+      }
+
+      function showNotification() {
+        if (!canShow()) return;
+        incrementShowCount();
+        isHidden = false;
+        notification.classList.remove('hidden');
+
+        const rect = notification.getBoundingClientRect();
+        const maxX = window.innerWidth - rect.width;
+        const maxY = window.innerHeight - rect.height;
+        let left = parseFloat(notification.style.left) || 0;
+        let top = parseFloat(notification.style.top) || 0;
+        if (left > maxX) left = maxX;
+        if (top > maxY) top = maxY;
+        if (left < 0) left = 0;
+        if (top < 0) top = 0;
+        notification.style.left = left + 'px';
+        notification.style.top = top + 'px';
+
+        startMoving();
+      }
+
+      function hideNotification() {
+        isHidden = true;
+        notification.classList.add('hidden');
+        stopMoving();
+      }
+
+      supportLink.addEventListener('click', function() {
+        hideNotification();
+      });
+
+      notification.addEventListener('mouseenter', function() {
+        if (!isHidden) stopMoving();
+      });
+      notification.addEventListener('mouseleave', function() {
+        if (!isHidden) startMoving();
+      });
+
+      window.addEventListener('resize', function() {
+        if (isHidden || !document.body.contains(notification)) return;
+        const rect = notification.getBoundingClientRect();
+        let left = parseFloat(notification.style.left) || 0;
+        let top = parseFloat(notification.style.top) || 0;
+        const maxX = window.innerWidth - rect.width;
+        const maxY = window.innerHeight - rect.height;
+        if (left > maxX) left = maxX;
+        if (top > maxY) top = maxY;
+        if (left < 0) left = 0;
+        if (top < 0) top = 0;
+        notification.style.left = left + 'px';
+        notification.style.top = top + 'px';
+      });
+
+      setTimeout(function() {
+        if (canShow()) showNotification();
+      }, 1200);
+    })();
   </script>
 </body>
 </html>
