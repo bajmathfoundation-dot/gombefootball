@@ -693,8 +693,23 @@
     async function loadTeams() {
       try {
         const teamsContainer = document.getElementById('teamsContainer');
-        teamsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading teams...</p></div>';
+        
+        // 1. Check if we have cached data in the browser
+        const cachedData = localStorage.getItem('gombeTeamsCache');
+        const cacheTime = localStorage.getItem('gombeTeamsCacheTime');
+        const now = new Date().getTime();
+        const ONE_DAY = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
+        // 2. If cache exists and is less than 24 hours old, use it (0 Reads!)
+        if (cachedData && cacheTime && (now - cacheTime < ONE_DAY)) {
+          console.log("Loading from cache (0 reads)");
+          allTeams = JSON.parse(cachedData);
+          renderTeams(allTeams);
+          return;
+        }
+
+        // 3. Otherwise, fetch from Firestore (72 Reads)
+        teamsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading teams...</p></div>';
         const snapshot = await db.collection("GombeTeams").get();
         allTeams = [];
 
@@ -703,41 +718,54 @@
           return;
         }
 
-        teamsContainer.innerHTML = '';
         snapshot.forEach(doc => {
           const teamData = doc.data();
-          const team = {
+          allTeams.push({
             id: doc.id,
             name: teamData.name || 'Unknown Team',
             lga: teamData.lga || 'Unknown LGA',
             tier: teamData.tier || 'N/A',
             year: teamData.year || 'N/A',
             logoUrl: teamData.logoUrl || ''
-          };
-          allTeams.push(team);
-
-          const teamCard = document.createElement('a');
-          teamCard.href = `GombeTeamsProfileFinal.html?teamId=${encodeURIComponent(team.id)}`;
-          teamCard.className = 'team-card';
-          teamCard.setAttribute('data-team-name', team.name.toLowerCase());
-
-          teamCard.innerHTML = `
-            <div class="card-badge"><i class="fas fa-flag"></i> ${esc(team.lga)}</div>
-            <div class="team-logo-wrapper">
-              ${logoMarkup(team)}
-              <div class="team-name-display">
-                ${esc(team.name)}
-              </div>
-            </div>
-          `;
-          teamsContainer.appendChild(teamCard);
+          });
         });
+
+        // 4. Save to cache for next time
+        localStorage.setItem('gombeTeamsCache', JSON.stringify(allTeams));
+        localStorage.setItem('gombeTeamsCacheTime', String(now));
+
+        // 5. Render the teams
+        renderTeams(allTeams);
 
       } catch (error) {
         console.error("Error loading teams:", error);
         document.getElementById('teamsContainer').innerHTML =
           '<div class="error"><i class="fas fa-exclamation-triangle"></i>Error loading teams. Please try again later.</div>';
       }
+    }
+
+    // Helper function to render the HTML
+    function renderTeams(teams) {
+      const teamsContainer = document.getElementById('teamsContainer');
+      teamsContainer.innerHTML = '';
+      
+      teams.forEach(team => {
+        const teamCard = document.createElement('a');
+        teamCard.href = `GombeTeamsProfileFinal.html?teamId=${encodeURIComponent(team.id)}`;
+        teamCard.className = 'team-card';
+        teamCard.setAttribute('data-team-name', team.name.toLowerCase());
+
+        teamCard.innerHTML = `
+          <div class="card-badge"><i class="fas fa-flag"></i> ${esc(team.lga)}</div>
+          <div class="team-logo-wrapper">
+            ${logoMarkup(team)}
+            <div class="team-name-display">
+              ${esc(team.name)}
+            </div>
+          </div>
+        `;
+        teamsContainer.appendChild(teamCard);
+      });
     }
 
     function filterTeams() {
