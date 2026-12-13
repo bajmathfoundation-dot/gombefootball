@@ -109,6 +109,14 @@
     .searchable-dropdown .dropdown-list div:hover {
       background: #e8f5e9;
     }
+    .searchable-dropdown .dropdown-list div.taken {
+      color: #999;
+      cursor: not-allowed;
+      background: #fafafa;
+    }
+    .searchable-dropdown .dropdown-list div.taken:hover {
+      background: #fafafa;
+    }
     .searchable-dropdown .dropdown-list .no-result {
       color: #999;
       cursor: default;
@@ -252,7 +260,6 @@
     Logout
   </button>
 </div>
-</div>
   <header>Register a New Coach</header>
 
   <div id="toast" class="toast"></div>
@@ -353,7 +360,8 @@
     const closeModalBtn = document.getElementById("closeModalBtn");
     const toast = document.getElementById("toast");
 
-    let allTeams = [];
+    let allTeams = [];        // names from GombeTeams (live)
+    let takenTeams = new Set(); // team names already assigned to a coach
 
     // ---------- Toast ----------
     function showToast(message, isError = false) {
@@ -363,23 +371,62 @@
       setTimeout(() => toast.classList.remove("show"), 3000);
     }
 
-    // ---------- Load teams ----------
-    db.collection("leaguezones").get().then(snapshot => {
-      allTeams = [];
+    // ---------- Team name resolution ----------
+    // GombeTeams docs may store the name in different fields depending on data.
+    // We check the common ones and fall back to the document ID.
+    function getTeamNameFromDoc(doc) {
+      const d = doc.data() || {};
+      const candidates = [d.name, d.teamName, d.team, d.clubName, d.officialName];
+      for (const c of candidates) {
+        if (typeof c === "string" && c.trim()) return c.trim();
+      }
+      return (doc.id || "").trim();
+    }
+
+    // ---------- Live load: GombeTeams ----------
+    db.collection("GombeTeams").onSnapshot(snapshot => {
+      const set = new Set();
       snapshot.forEach(doc => {
-        const arr = doc.data().teams;
-        if (Array.isArray(arr)) allTeams.push(...arr);
+        const name = getTeamNameFromDoc(doc);
+        if (name) set.add(name);
       });
-      allTeams.sort();
-      console.log("✅ Teams loaded:", allTeams.length);
-    }).catch(err => {
-      console.error("Team load error:", err);
+      allTeams = Array.from(set).sort((a, b) => a.localeCompare(b));
+      console.log("✅ GombeTeams loaded:", allTeams.length);
+
+      // If currently selected team no longer exists, clear it
+      if (teamNameHidden.value && !allTeams.includes(teamNameHidden.value)) {
+        teamNameHidden.value = "";
+        teamSearchInput.value = "";
+        selectedTeamBadge.classList.remove("show");
+        showToast("⚠️ Your selected team was removed. Please pick another.", true);
+      }
+
+      // Refresh open dropdown
+      if (teamDropdownList.classList.contains("show")) {
+        renderTeamList(teamSearchInput.value);
+      }
+    }, err => {
+      console.error("GombeTeams load error:", err);
       showToast("❌ Could not load teams", true);
+    });
+
+    // ---------- Live load: existing coaches (to flag taken teams) ----------
+    db.collection("GombeCoaches").onSnapshot(snapshot => {
+      takenTeams = new Set();
+      snapshot.forEach(doc => {
+        const t = doc.data().teamName;
+        if (t) takenTeams.add(t);
+      });
+      if (teamDropdownList.classList.contains("show")) {
+        renderTeamList(teamSearchInput.value);
+      }
+    }, err => {
+      console.error("GombeCoaches load error:", err);
     });
 
     // ---------- Searchable team dropdown ----------
     function renderTeamList(filterText = "") {
-      const query = filterText.trim().toLowerCase();
+      const query = (filterText || "").trim().toLowerCase();
       teamDropdownList.innerHTML = "";
 
       const matches = query
@@ -388,7 +435,9 @@
 
       if (matches.length === 0) {
         const div = document.createElement("div");
-        div.textContent = "No teams found";
+        div.textContent = allTeams.length === 0
+          ? "Loading teams..."
+          : "No teams found";
         div.className = "no-result";
         teamDropdownList.appendChild(div);
         teamDropdownList.classList.add("show");
@@ -397,8 +446,13 @@
 
       matches.forEach(team => {
         const div = document.createElement("div");
-        div.textContent = team;
-        div.addEventListener("click", () => selectTeam(team));
+        const taken = takenTeams.has(team);
+        div.textContent = taken ? `${team} (already assigned)` : team;
+        if (taken) {
+          div.classList.add("taken");
+        } else {
+          div.addEventListener("click", () => selectTeam(team));
+        }
         teamDropdownList.appendChild(div);
       });
 
@@ -406,6 +460,10 @@
     }
 
     function selectTeam(team) {
+      if (takenTeams.has(team)) {
+        showToast(`⚠️ ${team} already has a coach.`, true);
+        return;
+      }
       teamSearchInput.value = team;
       teamNameHidden.value = team;
       selectedTeamBadge.textContent = "✅ Selected: " + team;
@@ -533,7 +591,24 @@
       submitBtn.textContent = "⏳ Processing...";
 
       try {
-        // Prevent duplicate team assignment
+        // 1) Re-validate the selected team still exists in GombeTeams (live check)
+        const teamsSnap = await db.collection("GombeTeams").get();
+        const liveTeams = new Set();
+        teamsSnap.forEach(doc => {
+          const n = getTeamNameFromDoc(doc);
+          if (n) liveTeams.add(n);
+        });
+        if (!liveTeams.has(teamName)) {
+          alert(`⚠️ "${teamName}" no longer exists in the team database. Please pick another team.`);
+          teamNameHidden.value = "";
+          teamSearchInput.value = "";
+          selectedTeamBadge.classList.remove("show");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Register Coach";
+          return;
+        }
+
+        // 2) Prevent duplicate team assignment
         const assigned = await db.collection("GombeCoaches")
           .where("teamName", "==", teamName).get();
 
@@ -544,7 +619,7 @@
           return;
         }
 
-        // Upload image if provided
+        // 3) Upload image if provided
         let imageUrl = "https://via.placeholder.com/150?text=Coach";
         if (imageFile) {
           submitBtn.textContent = "⏳ Uploading Image...";
@@ -587,16 +662,15 @@
 
           tx.set(db.collection("GombeCoaches").doc(psn), coachData);
           tx.set(counterRef, { latest: next }, { merge: true });
-
-          // Populate modal (no Coach ID shown)
-          modalCoachName.textContent = name;
-          modalTeamName.textContent = teamName;
-          modalPhone.textContent = phone;
-          modalBio.textContent = bio || "N/A";
-          modalImageStatus.textContent = imageFile ? "✅ Uploaded" : "⏭️ Skipped";
-
-          successModal.classList.add("active");
         });
+
+        // Populate modal (no Coach ID shown)
+        modalCoachName.textContent = name;
+        modalTeamName.textContent = teamName;
+        modalPhone.textContent = phone;
+        modalBio.textContent = bio || "N/A";
+        modalImageStatus.textContent = imageFile ? "✅ Uploaded" : "⏭️ Skipped";
+        successModal.classList.add("active");
 
         // Reset form
         document.getElementById("coachForm").reset();
