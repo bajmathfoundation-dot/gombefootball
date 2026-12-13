@@ -42,6 +42,16 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
     .back-btn:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+    .refresh-btn {
+      background: rgba(255,255,255,0.2); border: none; color: white;
+      padding: 10px 20px; border-radius: 30px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      transition: all 0.3s; font-weight: 500;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .refresh-btn:hover { background: rgba(255,255,255,0.3); }
+    .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .team-banner {
       text-align: center; margin: 20px auto; padding: 20px;
       background: white; border-radius: 12px;
@@ -49,6 +59,9 @@
       max-width: 800px; border: 1px solid var(--border);
     }
     .team-banner strong { color: var(--primary); font-weight: 700; font-size: 1.2em; }
+    .cache-badge { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 12px; margin-left: 8px; font-weight: 500; }
+    .cache-badge.fresh { background: #e3fcef; color: #27ae60; }
+    .cache-badge.stale { background: #fef3cd; color: #856404; }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
     .season-controls {
       margin: 30px auto; padding: 25px;
@@ -79,7 +92,7 @@
       gap: 10px; transition: all 0.3s; width: 100%;
       font-size: 1.1rem; box-shadow: 0 4px 10px rgba(26,108,255,0.3);
     }
-    .search-btn:hover { background: var(--primary); transform: translateY(-3px); box-shadow: 0 6px 15px rgba(26,42,108,0.3); }
+    .search-btn:hover:not(:disabled) { background: var(--primary); transform: translateY(-3px); box-shadow: 0 6px 15px rgba(26,42,108,0.3); }
     .search-btn:disabled { background: var(--border); color: var(--text-light); cursor: not-allowed; transform: none; box-shadow: none; }
     .search-btn.searching { background: #f39c12; }
     .status-message {
@@ -150,7 +163,7 @@
       cursor: pointer; display: flex; align-items: center; gap: 8px;
       transition: all 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
-    .download-btn:hover { background: #219653; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+    .download-btn:hover:not(:disabled) { background: #219653; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
     .download-btn:disabled { background: var(--border); color: var(--text-light); cursor: not-allowed; transform: none; }
     .match-status {
       position: absolute; top: 0; right: 0;
@@ -196,9 +209,14 @@
         <span>Gombe Football</span>
       </div>
       <h1>View Fixtures</h1>
-      <button class="back-btn" onclick="goToProfile()">
-        <i class="fas fa-arrow-left"></i> Back to Profile
-      </button>
+      <div class="header-actions">
+        <button class="refresh-btn" id="forceRefreshBtn" title="Force refresh from server (costs reads)">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        <button class="back-btn" onclick="goToProfile()">
+          <i class="fas fa-arrow-left"></i> Back to Profile
+        </button>
+      </div>
     </div>
   </header>
 
@@ -263,7 +281,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
 
   <script>
-    /* ===== FIREBASE ===== */
+    /* ============================================================
+     * FIREBASE
+     * ============================================================ */
     const firebaseConfig = {
       apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
       authDomain: "gombefootball.firebaseapp.com",
@@ -273,7 +293,43 @@
     const db = firebase.firestore();
     const auth = firebase.auth();
 
-    /* ===== DOM ===== */
+    /* ============================================================
+     * CACHE CONFIG (SHARED with FormationsLineup.html)
+     * ============================================================ */
+    const CACHE_CONFIG = {
+      TEAM_DOC: { key: 'formations_team_doc', timeKey: 'formations_team_doc_time', ttl: 24 * 60 * 60 * 1000 },   // 24h — shared
+      FIXTURES: { key: 'formations_fixtures', timeKey: 'formations_fixtures_time', ttl: 10 * 60 * 1000 }         // 10min — shared
+    };
+
+    function readCache(config) {
+      try {
+        const cached = localStorage.getItem(config.key);
+        const cachedTime = parseInt(localStorage.getItem(config.timeKey) || '0', 10);
+        if (cached && (Date.now() - cachedTime < config.ttl)) {
+          return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: true };
+        }
+        if (cached) {
+          return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: false };
+        }
+      } catch (e) { console.warn('Cache read error', e); }
+      return null;
+    }
+
+    function writeCache(config, data) {
+      try {
+        localStorage.setItem(config.key, JSON.stringify(data));
+        localStorage.setItem(config.timeKey, String(Date.now()));
+      } catch (e) { console.warn('Cache write error', e); }
+    }
+
+    function clearCache(config) {
+      localStorage.removeItem(config.key);
+      localStorage.removeItem(config.timeKey);
+    }
+
+    /* ============================================================
+     * DOM
+     * ============================================================ */
     const teamBanner = document.getElementById("teamBanner");
     const seasonInput = document.getElementById("seasonInput");
     const searchBtn = document.getElementById("searchBtn");
@@ -284,16 +340,20 @@
     const competitionSelect = document.getElementById("competitionSelect");
     const lockIcon = document.getElementById("lockIcon");
     const lockText = document.getElementById("lockText");
+    const forceRefreshBtn = document.getElementById("forceRefreshBtn");
 
-    /* ===== STATE ===== */
+    /* ============================================================
+     * STATE
+     * ============================================================ */
     let seasonLocked = false;
     let coachTeam = null;
     let coachPSN = null;
     let currentSeasonMatches = [];
+    let teamDocCache = null;
 
-    /* =========================================================
-       CANONICAL COMPETITION LIST 
-       ========================================================= */
+    /* ============================================================
+     * CANONICAL COMPETITION LIST
+     * ============================================================ */
     const KNOWN_FIXTURE_COLLECTIONS = [
       "GombeSeason",
       "GombeChampionsCupMatchesDemo",
@@ -309,7 +369,9 @@
       "GombeWorriorsCupMatches": "Worriors Cup"
     };
 
-    /* ===== HELPERS ===== */
+    /* ============================================================
+     * HELPERS
+     * ============================================================ */
     function sanitize(input) {
       const div = document.createElement("div");
       div.textContent = input == null ? "" : String(input);
@@ -342,18 +404,93 @@
         }
       }, 5000);
     }
+    function updateCacheBadge(cacheInfo) {
+      if (!cacheInfo) return;
+      const banner = document.getElementById('teamBanner');
+      if (!banner) return;
+      let badge = banner.querySelector('.cache-badge');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'cache-badge';
+        banner.appendChild(badge);
+      }
+      const age = Math.round(cacheInfo.age / 1000);
+      if (cacheInfo.fresh) {
+        badge.className = 'cache-badge fresh';
+        badge.textContent = age < 10 ? '🟢 Live' : `🟢 ${age < 60 ? age + 's' : Math.round(age/60) + 'm'}`;
+      } else {
+        badge.className = 'cache-badge stale';
+        badge.textContent = `🟡 ${age < 3600 ? Math.round(age/60) + 'm' : Math.round(age/3600) + 'h'} old`;
+      }
+    }
 
-    /* =========================================================
-       DROPDOWN SETUP — Enables UI instantly, appends extras later
-       ========================================================= */
-    async function populateCompetitionDropdown() {
+    /* ============================================================
+     * CACHED TEAM DOC
+     * ============================================================ */
+    async function fetchTeamDoc(force = false) {
+      if (!coachTeam) return null;
+
+      // Memory cache
+      if (!force && teamDocCache) {
+        console.log('✅ Team doc from memory cache');
+        return teamDocCache;
+      }
+
+      // localStorage cache
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.TEAM_DOC);
+        if (cached && cached.fresh && cached.data.name === coachTeam) {
+          console.log(`✅ Team doc from localStorage cache (age: ${Math.round(cached.age/1000)}s)`);
+          teamDocCache = cached.data;
+          updateCacheBadge(cached);
+          return cached.data;
+        }
+        if (cached && cached.data.name === coachTeam) {
+          // Stale — use it and revalidate in background
+          console.log('🟡 Team doc stale, using cache + revalidating');
+          teamDocCache = cached.data;
+          updateCacheBadge(cached);
+          revalidateTeamDoc();
+          return cached.data;
+        }
+      }
+
+      try {
+        const q = await db.collection("GombeTeams").where("name", "==", coachTeam).limit(1).get();
+        if (!q.empty) {
+          const doc = { id: q.docs[0].id, ...q.docs[0].data() };
+          teamDocCache = doc;
+          writeCache(CACHE_CONFIG.TEAM_DOC, doc);
+          updateCacheBadge({ data: doc, age: 0, fresh: true });
+          console.log('🔥 Team doc from Firestore');
+          return doc;
+        }
+      } catch (e) {
+        console.warn('Team query failed', e);
+      }
+      return null;
+    }
+
+    async function revalidateTeamDoc() {
+      try {
+        const q = await db.collection("GombeTeams").where("name", "==", coachTeam).limit(1).get();
+        if (!q.empty) {
+          const doc = { id: q.docs[0].id, ...q.docs[0].data() };
+          writeCache(CACHE_CONFIG.TEAM_DOC, doc);
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    /* ============================================================
+     * DROPDOWN SETUP
+     * ============================================================ */
+    async function populateCompetitionDropdown(force = false) {
       competitionSelect.innerHTML = "";
       const placeholder = document.createElement("option");
       placeholder.value = "";
       placeholder.textContent = "-- Select Competition --";
       competitionSelect.appendChild(placeholder);
 
-      // 1. Add the 5 known collections immediately
       KNOWN_FIXTURE_COLLECTIONS.forEach(col => {
         const opt = document.createElement("option");
         opt.value = col;
@@ -361,20 +498,16 @@
         competitionSelect.appendChild(opt);
       });
 
-      // 2. Enable UI immediately so button is clickable
       competitionSelect.disabled = false;
       searchBtn.disabled = false;
 
-      // 3. Try to load extras in the background (does not block the user)
       if (coachTeam) {
         try {
-          const q = await db.collection("GombeTeams").where("name", "==", coachTeam).limit(1).get();
-          if (!q.empty) {
-            const teamData = q.docs[0].data() || {};
+          const teamData = await fetchTeamDoc(force);
+          if (teamData) {
             const extras = Array.isArray(teamData.OtherCompetitions) ? teamData.OtherCompetitions : [];
             extras.forEach(ex => {
               if (!KNOWN_FIXTURE_COLLECTIONS.includes(ex)) {
-                // Check if already added to prevent duplicates
                 if (!Array.from(competitionSelect.options).some(o => o.value === ex)) {
                   const opt = document.createElement("option");
                   opt.value = ex;
@@ -390,10 +523,10 @@
       }
     }
 
-    /* =========================================================
-       LOAD FIXTURES (Identical to Lineup Builder)
-       ========================================================= */
-    async function loadFixtures() {
+    /* ============================================================
+     * LOAD FIXTURES (CACHED)
+     * ============================================================ */
+    async function loadFixtures(force = false) {
       const season = seasonInput.value.trim();
       const competition = competitionSelect.value;
 
@@ -406,17 +539,34 @@
 
       const selectedOpt = competitionSelect.options[competitionSelect.selectedIndex];
       const competitionLabel = selectedOpt ? selectedOpt.textContent : competition;
+      const cacheKey = `${competition}::${season}`;
+
+      // Disable button immediately to prevent double-clicks
+      searchBtn.disabled = true;
+      searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+      searchBtn.classList.add("searching");
 
       try {
-        searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-        searchBtn.classList.add("searching");
+        // Try cache first
+        if (!force) {
+          const allFixturesCache = readCache(CACHE_CONFIG.FIXTURES);
+          if (allFixturesCache && allFixturesCache.fresh && allFixturesCache.data[cacheKey]) {
+            const cached = allFixturesCache.data[cacheKey];
+            currentSeasonMatches = cached;
+            seasonTitle.innerHTML = `<span class="season-title">${sanitize(season)}</span> ${sanitize(competitionLabel)} Fixtures`;
+            renderFixtures(competitionLabel);
+            showStatus(`✅ Loaded ${cached.length} fixtures from cache (age: ${Math.round(allFixturesCache.age/1000/60)}m)`, "success");
+            downloadPdfBtn.disabled = cached.length === 0;
+            lockSeason(true);
+            return;
+          }
+        }
+
         fixtureList.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>Loading fixtures for ${sanitize(season)}...</p></div>`;
         seasonTitle.innerHTML = `<span class="season-title">${sanitize(season)}</span> ${sanitize(competitionLabel)} Fixtures`;
 
-        // ⬇⬇⬇ EXACT SAME QUERY AS FormationsLineup.html ⬇⬇⬇
         const ref = db.collection(competition).doc(coachTeam).collection(season);
         const snapshot = await ref.get();
-        // ⬆⬆⬆ EXACT SAME QUERY AS FormationsLineup.html ⬆⬆⬆
 
         currentSeasonMatches = [];
         fixtureList.innerHTML = "";
@@ -428,11 +578,10 @@
           return;
         }
 
-        // Process and filter
         snapshot.forEach(doc => {
           const match = doc.data();
           if (doc.id.startsWith("_")) return;
-          if (match.matchCompleted) return;  // upcoming-only
+          if (match.matchCompleted) return;
           currentSeasonMatches.push({ id: doc.id, competition, ...match });
         });
 
@@ -443,12 +592,16 @@
           return;
         }
 
-        // Client-side sort
         currentSeasonMatches.sort((a, b) => new Date(a.date) - new Date(b.date));
 
-        renderFixtures(competitionLabel);
+        // Save to cache
+        const existingCache = readCache(CACHE_CONFIG.FIXTURES);
+        const cacheData = existingCache ? existingCache.data : {};
+        cacheData[cacheKey] = currentSeasonMatches;
+        writeCache(CACHE_CONFIG.FIXTURES, cacheData);
 
-        showStatus(`Loaded ${currentSeasonMatches.length} upcoming matches`, "success");
+        renderFixtures(competitionLabel);
+        showStatus(`🔥 Loaded ${currentSeasonMatches.length} upcoming matches from server`, "success");
         downloadPdfBtn.disabled = false;
         lockSeason(true);
 
@@ -464,7 +617,9 @@
       }
     }
 
-    /* ===== RENDER ===== */
+    /* ============================================================
+     * RENDER
+     * ============================================================ */
     function renderFixtures(competitionLabel) {
       fixtureList.innerHTML = "";
       currentSeasonMatches.forEach(match => {
@@ -511,7 +666,9 @@
       });
     }
 
-    /* ===== PDF ===== */
+    /* ============================================================
+     * PDF
+     * ============================================================ */
     function downloadFixturesPDF() {
       const { jsPDF } = window.jspdf;
       const fixtureContainer = document.querySelector(".fixture-container");
@@ -540,15 +697,43 @@
 
     function goToProfile() { window.location.href = "CoachProfile.html"; }
 
-    /* ===== EVENTS ===== */
-    searchBtn.addEventListener("click", loadFixtures);
+    /* ============================================================
+     * FORCE REFRESH
+     * ============================================================ */
+    forceRefreshBtn.addEventListener('click', async () => {
+      if (!confirm("Force refresh from server? This will clear the cache and re-fetch everything.")) return;
+      forceRefreshBtn.disabled = true;
+      forceRefreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+      try {
+        clearCache(CACHE_CONFIG.TEAM_DOC);
+        clearCache(CACHE_CONFIG.FIXTURES);
+        teamDocCache = null;
+        await populateCompetitionDropdown(true);
+        if (seasonLocked && competitionSelect.value && seasonInput.value) {
+          await loadFixtures(true);
+        }
+        showStatus("✅ Force-refreshed from server", "success");
+      } catch (e) {
+        showStatus("❌ Refresh failed: " + e.message, "error");
+      } finally {
+        forceRefreshBtn.disabled = false;
+        forceRefreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+      }
+    });
+
+    /* ============================================================
+     * EVENTS
+     * ============================================================ */
+    searchBtn.addEventListener("click", () => loadFixtures(false));
     downloadPdfBtn.addEventListener("click", downloadFixturesPDF);
     lockIcon.addEventListener("click", () => lockSeason(!seasonLocked));
     seasonInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter" && !seasonLocked) loadFixtures();
+      if (e.key === "Enter" && !seasonLocked) loadFixtures(false);
     });
 
-    /* ===== INIT ===== */
+    /* ============================================================
+     * INIT
+     * ============================================================ */
     auth.onAuthStateChanged(async (user) => {
       if (!user) { window.location.href = "CoachLogin.html"; return; }
       coachTeam = sessionStorage.getItem("teamName");
@@ -556,14 +741,14 @@
 
       if (coachTeam) {
         teamBanner.innerHTML = `Viewing fixtures for: <strong>${sanitize(coachTeam)}</strong>`;
-        await populateCompetitionDropdown();
+        await populateCompetitionDropdown(false);
         const now = new Date();
         const y = now.getFullYear();
         const next = (y + 1).toString().slice(-2);
         seasonInput.value = `Season${y}-${next}`;
       } else {
         teamBanner.innerHTML = "⚠️ Team information not available";
-        await populateCompetitionDropdown();
+        await populateCompetitionDropdown(false);
         fixtureList.innerHTML = `<div class="no-fixtures"><i class="fas fa-exclamation-triangle"></i><p>Team information not found</p><p>Please return to profile</p></div>`;
         showStatus("Team information not found. Main competitions still available.", "warning");
       }
