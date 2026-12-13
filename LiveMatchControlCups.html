@@ -128,7 +128,6 @@
   </div>
 
   <div class="main-content">
-    <!-- Match Control -->
     <div class="card">
       <div class="card-header"><i class="fas fa-futbol"></i><h2>Match Control</h2></div>
 
@@ -161,7 +160,6 @@
         </div>
       </div>
 
-      <!-- Penalty shootout -->
       <div class="penalty-shootout-container" id="penaltyShootoutContainer" style="display:none;">
         <div class="penalty-shootout-title"><i class="fas fa-crosshairs"></i> Penalty Shootout</div>
         <div class="penalty-shootout-scores">
@@ -176,7 +174,6 @@
             <div class="penalty-attempts" id="penaltyAwayAttempts"></div>
           </div>
         </div>
-
         <div class="toggle-row">
           <label for="shootoutTeam">Team</label>
           <select id="shootoutTeam" class="form-control" style="padding:6px;">
@@ -210,7 +207,6 @@
       </div>
     </div>
 
-    <!-- Actions -->
     <div class="card">
       <div class="card-header"><i class="fas fa-tasks"></i><h2>Match Actions</h2></div>
 
@@ -241,7 +237,6 @@
 
 <div class="auto-save-indicator" id="autoSaveIndicator"><i class="fas fa-sync-alt fa-spin"></i> Auto-saving...</div>
 
-<!-- Modal -->
 <div class="modal" id="event-modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -272,45 +267,29 @@ const db = firebase.firestore();
 const S = {
   isLive: false,
   isPaused: false,
-  minutes: 0,
-  seconds: 0,
-  timer: null,
-  homeScore: 0,
-  awayScore: 0,
+  minutes: 0, seconds: 0, timer: null,
+  homeScore: 0, awayScore: 0,
   events: [],
-  homeTeam: "",
-  awayTeam: "",
-  homeCoach: "",
-  awayCoach: "",
-  homeCoachId: "",
-  awayCoachId: "",
-  homeStarters: [],
-  awayStarters: [],
-  homeSubstitutes: [],
-  awaySubstitutes: [],
-  matchPath: "",
-  matchId: "",
-  seasonId: "",
+  homeTeam: "", awayTeam: "",
+  homeCoach: "", awayCoach: "",
+  homeCoachId: "", awayCoachId: "",
+  homeStarters: [], awayStarters: [],
+  homeSubstitutes: [], awaySubstitutes: [],
+  matchPath: "", matchId: "", seasonId: "",
   competitionCollection: "GombeChampionsCupMatches",
-  competitionType: "",
-  matchStatus: "",
-  group: "",
-  mainRefereeId: "",
-  linesman1Id: "",
-  linesman2Id: "",
-  netman1Id: "",
-  netman2Id: "",
+  competitionType: "", matchStatus: "", group: "",
+  mainRefereeId: "", linesman1Id: "", linesman2Id: "", netman1Id: "", netman2Id: "",
   redCardedPlayers: [],
   playerPositions: {},
   autoSaveInterval: null,
   lastSaveTime: null,
   penaltyShootoutActive: false,
-  homePenaltyScore: 0,
-  awayPenaltyScore: 0,
+  homePenaltyScore: 0, awayPenaltyScore: 0,
   penaltyShootoutEvents: [],
-  homePenaltyAttempts: 0,
-  awayPenaltyAttempts: 0,
-  rawMatchData: null
+  homePenaltyAttempts: 0, awayPenaltyAttempts: 0,
+  rawMatchData: null,
+  originalMatchDoc: null,
+  matchDocRef: null
 };
 
 /* ============================================================
@@ -375,23 +354,19 @@ function escapeHtml(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-
 function showError(msg) {
   dataErrorEl.textContent = msg;
   dataErrorEl.style.display = 'block';
   setTimeout(() => { dataErrorEl.style.display = 'none'; }, 8000);
 }
-
 function showAutoSaveIndicator() {
   autoSaveIndicator.classList.add('show');
   setTimeout(() => autoSaveIndicator.classList.remove('show'), 1800);
 }
-
 function updateLastSaveTime() {
   S.lastSaveTime = new Date();
   lastSaveTimeEl.textContent = `Last auto-save: ${S.lastSaveTime.toLocaleTimeString()}`;
 }
-
 function getCompetitionType(matchId, matchStatus) {
   if (/CHMatch/i.test(matchId)) return 'Champions Cup';
   if (/FMatch/i.test(matchId)) return 'FA Cup';
@@ -400,7 +375,6 @@ function getCompetitionType(matchId, matchStatus) {
   if (typeof matchStatus === 'string' && /round/i.test(matchStatus)) return 'GSFDF Knockout';
   return 'GSFDF';
 }
-
 function updateProgress(pct, msg) {
   progressBar.style.width = pct + '%';
   statusPctEl.textContent = pct + '%';
@@ -436,7 +410,6 @@ async function initApp() {
     S.netman1Id = data.netmanId || data.netman1Id || '';
     S.netman2Id = data.netman2Id || '';
 
-    // Basic UI
     homeTeamEl.textContent = S.homeTeam;
     awayTeamEl.textContent = S.awayTeam;
     mainRefEl.textContent = data.mainReferee || 'Not assigned';
@@ -450,8 +423,21 @@ async function initApp() {
       groupBadgeEl.style.display = 'inline-block';
     }
 
-    // Load lineups from matchPath if available (FormationsLineup shape)
-    await loadLineupsFromPath(data);
+    // Resolve match doc reference (used for reads/writes)
+    if (S.matchPath) {
+      const parts = S.matchPath.split('/').filter(Boolean);
+      if (parts.length >= 4) {
+        S.matchDocRef = db.collection(parts[0]).doc(parts[1])
+          .collection(parts[2]).doc(parts[3]);
+      } else {
+        S.matchDocRef = db.doc(S.matchPath);
+      }
+    }
+
+    // Load match doc + lineups in one read
+    await loadMatchAndLineups();
+
+    // Load coaches (cached, single query)
     await loadCoaches();
 
     updateTimerDisplay();
@@ -460,7 +446,6 @@ async function initApp() {
     updateProgress(100, 'Match data loaded');
     updateShootoutUI();
 
-    // Seed penalty team names
     penHomeTeamEl.textContent = S.homeTeam;
     penAwayTeamEl.textContent = S.awayTeam;
   } catch (err) {
@@ -469,92 +454,93 @@ async function initApp() {
   }
 }
 
-async function loadLineupsFromPath(data) {
+async function loadMatchAndLineups() {
   try {
-    let matchDoc = null;
-    if (S.matchPath) {
-      // matchPath may be "GombeChampionsCupMatches/Team/Season/Match" style
-      const parts = S.matchPath.split('/').filter(Boolean);
-      if (parts.length >= 4) {
-        matchDoc = await db.collection(parts[0]).doc(parts[1])
-          .collection(parts[2]).doc(parts[3]).get();
-      } else {
-        matchDoc = await db.doc(S.matchPath).get();
+    // Read the match doc ONCE
+    if (S.matchDocRef) {
+      const snap = await S.matchDocRef.get();
+      if (snap.exists) {
+        S.originalMatchDoc = { id: snap.id, ...snap.data() };
       }
     }
 
+    const data = S.rawMatchData;
     let homeLineup = data.homeLineup || null;
     let awayLineup = data.awayLineup || null;
 
-    if (matchDoc && matchDoc.exists) {
-      const md = matchDoc.data();
-      homeLineup = homeLineup || md.homeLineup;
-      awayLineup = awayLineup || md.awayLineup;
+    // Match doc may have the authoritative lineups
+    if (S.originalMatchDoc) {
+      homeLineup = homeLineup || S.originalMatchDoc.homeLineup;
+      awayLineup = awayLineup || S.originalMatchDoc.awayLineup;
     }
 
-    // Home
+    // Collect all player IDs (starters + squad) for both teams in ONE batch
+    const allIds = new Set();
     if (homeLineup) {
-      S.homeStarters = await getPlayerDetails(homeLineup.starters || []);
+      (homeLineup.starters || []).forEach(id => allIds.add(id));
+      (homeLineup.squad || []).forEach(id => allIds.add(id));
+    }
+    if (awayLineup) {
+      (awayLineup.starters || []).forEach(id => allIds.add(id));
+      (awayLineup.squad || []).forEach(id => allIds.add(id));
+    }
+
+    // Fetch all players in parallel (one shot)
+    const playerMap = {};
+    if (allIds.size > 0) {
+      const snaps = await Promise.all(
+        Array.from(allIds).map(id => db.collection('playerRegistry').doc(id).get())
+      );
+      snaps.forEach(s => {
+        if (s.exists) {
+          const d = s.data();
+          playerMap[s.id] = {
+            id: s.id,
+            name: d.name || 'Unknown',
+            jerseyNumber: d.jerseyNumber || '-',
+            position: d.position || 'Unknown'
+          };
+        }
+      });
+    }
+
+    // Assign to starters/subs
+    if (homeLineup) {
       const starterIds = homeLineup.starters || [];
       const squad = homeLineup.squad || [];
-      S.homeSubstitutes = await getPlayerDetails(squad.filter(id => !starterIds.includes(id)));
+      S.homeStarters = starterIds.map(id => playerMap[id]).filter(Boolean);
+      S.homeSubstitutes = squad.filter(id => !starterIds.includes(id))
+        .map(id => playerMap[id]).filter(Boolean);
     }
-    // Away
     if (awayLineup) {
-      S.awayStarters = await getPlayerDetails(awayLineup.starters || []);
       const starterIds = awayLineup.starters || [];
       const squad = awayLineup.squad || [];
-      S.awaySubstitutes = await getPlayerDetails(squad.filter(id => !starterIds.includes(id)));
+      S.awayStarters = starterIds.map(id => playerMap[id]).filter(Boolean);
+      S.awaySubstitutes = squad.filter(id => !starterIds.includes(id))
+        .map(id => playerMap[id]).filter(Boolean);
     }
 
-    // Identify positions
-    await identifyPlayerPositions();
-  } catch (err) {
-    console.error('loadLineupsFromPath error', err);
-  }
-}
-
-async function getPlayerDetails(playerIds) {
-  if (!playerIds || !playerIds.length) return [];
-  try {
-    const snaps = await Promise.all(playerIds.map(id => db.collection('playerRegistry').doc(id).get()));
-    return snaps.filter(s => s.exists).map(s => ({
-      id: s.id,
-      name: s.data().name || 'Unknown',
-      jerseyNumber: s.data().jerseyNumber || '-'
-    }));
-  } catch (err) {
-    console.error('getPlayerDetails error', err);
-    return [];
-  }
-}
-
-async function identifyPlayerPositions() {
-  try {
-    const ids = [
-      ...S.homeStarters, ...S.homeSubstitutes,
-      ...S.awayStarters, ...S.awaySubstitutes
-    ].map(p => p.id);
-    if (!ids.length) return;
-    const snaps = await Promise.all(ids.map(id => db.collection('playerRegistry').doc(id).get()));
-    snaps.forEach(s => {
-      if (s.exists) S.playerPositions[s.id] = s.data().position || 'Unknown';
+    // Cache positions
+    Object.values(playerMap).forEach(p => {
+      S.playerPositions[p.id] = p.position;
     });
   } catch (err) {
-    console.error('identifyPlayerPositions error', err);
+    console.error('loadMatchAndLineups error', err);
   }
 }
 
 async function loadCoaches() {
   try {
-    const homeQ = await db.collection('GombeCoaches').where('teamName', '==', S.homeTeam).get();
+    // Single query per team (no way to batch "teamName in [...]" cleanly — but we only do it once)
+    const [homeQ, awayQ] = await Promise.all([
+      db.collection('GombeCoaches').where('teamName', '==', S.homeTeam).limit(1).get(),
+      db.collection('GombeCoaches').where('teamName', '==', S.awayTeam).limit(1).get()
+    ]);
     if (!homeQ.empty) {
       S.homeCoach = homeQ.docs[0].data().name || '';
       S.homeCoachId = homeQ.docs[0].id;
       homeCoachEl.textContent = 'Coach: ' + S.homeCoach;
     } else homeCoachEl.textContent = 'Coach: Not assigned';
-
-    const awayQ = await db.collection('GombeCoaches').where('teamName', '==', S.awayTeam).get();
     if (!awayQ.empty) {
       S.awayCoach = awayQ.docs[0].data().name || '';
       S.awayCoachId = awayQ.docs[0].id;
@@ -571,7 +557,6 @@ async function loadCoaches() {
 function updateTimerDisplay() {
   timerEl.textContent = String(S.minutes).padStart(2, '0') + ':' + String(S.seconds).padStart(2, '0');
 }
-
 function updateMatchStatus() {
   if (S.isLive && !S.isPaused) {
     statusEl.textContent = 'MATCH LIVE';
@@ -587,17 +572,14 @@ function updateMatchStatus() {
     statusEl.className = 'match-status status-pending';
   }
 }
-
 function tick() {
   S.seconds++;
   if (S.seconds >= 60) { S.minutes++; S.seconds = 0; }
   updateTimerDisplay();
 }
-
 function startMatch() {
   if (S.isLive) return;
-  S.isLive = true;
-  S.isPaused = false;
+  S.isLive = true; S.isPaused = false;
   startPauseBtn.style.display = 'none';
   pauseBtn.style.display = 'inline-flex';
   pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
@@ -608,7 +590,6 @@ function startMatch() {
   updateMatchStatus();
   startAutoSave();
 }
-
 function pauseMatch() {
   if (!S.isLive || S.isPaused) return;
   clearInterval(S.timer);
@@ -617,7 +598,6 @@ function pauseMatch() {
   addEvent('match', 'Match paused');
   updateMatchStatus();
 }
-
 function resumeMatch() {
   if (!S.isLive || !S.isPaused) return;
   S.isPaused = false;
@@ -626,12 +606,10 @@ function resumeMatch() {
   addEvent('match', 'Match resumed');
   updateMatchStatus();
 }
-
 function stopMatch() {
   if (!S.isLive) return;
   clearInterval(S.timer);
-  S.isLive = false;
-  S.isPaused = false;
+  S.isLive = false; S.isPaused = false;
   stopBtn.disabled = true;
   pauseBtn.style.display = 'none';
   startPauseBtn.style.display = 'inline-flex';
@@ -639,13 +617,10 @@ function stopMatch() {
   addEvent('match', 'Match ended');
   updateMatchStatus();
   stopAutoSave();
-
-  // Show penalty shootout option if draw
   if (S.homeScore === S.awayScore) {
     penaltyShootoutBtn.style.display = 'inline-flex';
   }
 }
-
 function updateScores() {
   homeScoreEl.textContent = S.homeScore;
   awayScoreEl.textContent = S.awayScore;
@@ -660,7 +635,6 @@ function addEvent(type, details, playerId = null, team = null, extra = {}) {
   S.events.push(event);
   renderEvent(event);
 }
-
 function renderEvent(event) {
   if (eventLogEl.querySelector('.no-events')) eventLogEl.innerHTML = '';
   const div = document.createElement('div');
@@ -681,7 +655,6 @@ function renderEvent(event) {
     <div class="event-details">${escapeHtml(event.details)}</div>`;
   eventLogEl.prepend(div);
 }
-
 function findPlayerById(id) {
   return [...S.homeStarters, ...S.homeSubstitutes, ...S.awayStarters, ...S.awaySubstitutes]
     .find(p => p.id === id);
@@ -717,11 +690,9 @@ function recordGoal() {
     <button class="submit-btn" id="submit-goal">Record Goal</button>`;
   openModal('Record Goal', html);
   populateTeamPlayers('goal-player', 'goal-assist', 'home');
-
   $('goal-team').addEventListener('change', e => {
     populateTeamPlayers('goal-player', 'goal-assist', e.target.value);
   });
-
   $('submit-goal').addEventListener('click', () => {
     const team = $('goal-team').value;
     const playerId = $('goal-player').value;
@@ -740,7 +711,6 @@ function recordGoal() {
     maybeShowPenaltyButton();
   });
 }
-
 function recordCard(type) {
   const label = type === 'yellow' ? 'Yellow Card' : 'Red Card';
   const html = `
@@ -759,9 +729,7 @@ function recordCard(type) {
     <button class="submit-btn" id="submit-card">Record ${label}</button>`;
   openModal('Record ' + label, html);
   populateCardParticipants('card-participant', 'home');
-
   $('card-team').addEventListener('change', e => populateCardParticipants('card-participant', e.target.value));
-
   $('submit-card').addEventListener('click', () => {
     const team = $('card-team').value;
     const val = $('card-participant').value;
@@ -782,7 +750,6 @@ function recordCard(type) {
     closeEventModal();
   });
 }
-
 function recordSubstitution() {
   const html = `
     <div class="form-group"><label>Team</label>
@@ -800,9 +767,7 @@ function recordSubstitution() {
     <button class="submit-btn" id="submit-sub">Record Substitution</button>`;
   openModal('Record Substitution', html);
   populateSubPlayers('home');
-
   $('sub-team').addEventListener('change', e => populateSubPlayers(e.target.value));
-
   $('submit-sub').addEventListener('click', () => {
     const team = $('sub-team').value;
     const offId = $('sub-off').value;
@@ -811,17 +776,14 @@ function recordSubstitution() {
     const offP = findPlayerById(offId);
     const onP = findPlayerById(onId);
     if (!offP || !onP) return;
-
     const startersKey = team === 'home' ? 'homeStarters' : 'awayStarters';
     const subsKey = team === 'home' ? 'homeSubstitutes' : 'awaySubstitutes';
     S[startersKey] = S[startersKey].filter(p => p.id !== offId).concat([onP]);
     S[subsKey] = S[subsKey].filter(p => p.id !== onId).concat([offP]);
-
     addEvent('sub', `${offP.name} off, ${onP.name} on for ${team === 'home' ? S.homeTeam : S.awayTeam}`, offId, team);
     closeEventModal();
   });
 }
-
 function populateTeamPlayers(primaryId, secondaryId, team) {
   const primary = $(primaryId);
   const secondary = secondaryId ? $(secondaryId) : null;
@@ -837,7 +799,6 @@ function populateTeamPlayers(primaryId, secondaryId, team) {
     if (secondary) secondary.appendChild(opt.cloneNode(true));
   });
 }
-
 function populateCardParticipants(selectId, team) {
   const sel = $(selectId);
   sel.innerHTML = '';
@@ -857,7 +818,6 @@ function populateCardParticipants(selectId, team) {
     sel.appendChild(opt);
   }
 }
-
 function populateSubPlayers(team) {
   const off = $('sub-off');
   const on = $('sub-on');
@@ -877,7 +837,6 @@ function populateSubPlayers(team) {
     on.appendChild(o);
   });
 }
-
 function recordDisallowedGoal() {
   const html = `
     <div class="form-group"><label>Team</label>
@@ -906,7 +865,6 @@ function recordDisallowedGoal() {
     closeEventModal();
   });
 }
-
 function recordPenaltyKick() {
   const html = `
     <div class="form-group"><label>Team</label>
@@ -953,7 +911,6 @@ function maybeShowPenaltyButton() {
     penaltyShootoutBtn.style.display = 'inline-flex';
   }
 }
-
 function openPenaltyShootout() {
   S.penaltyShootoutActive = true;
   penShootoutContainer.style.display = 'block';
@@ -963,7 +920,6 @@ function openPenaltyShootout() {
   updateShootoutUI();
   addEvent('shootout', 'Penalty shootout started');
 }
-
 function populateShootoutPlayers() {
   const team = shootoutTeam.value;
   const players = team === 'home' ? S.homeStarters : S.awayStarters;
@@ -975,7 +931,6 @@ function populateShootoutPlayers() {
     shootoutPlayer.appendChild(o);
   });
 }
-
 function logShootoutAttempt(result) {
   if (!S.penaltyShootoutActive) return;
   const team = shootoutTeam.value;
@@ -983,7 +938,6 @@ function logShootoutAttempt(result) {
   if (!playerId) { alert('Select a player'); return; }
   const player = findPlayerById(playerId);
   const teamName = team === 'home' ? S.homeTeam : S.awayTeam;
-
   const attempt = {
     team, playerId,
     playerName: player ? player.name : 'Unknown',
@@ -991,7 +945,6 @@ function logShootoutAttempt(result) {
     time: String(S.minutes).padStart(2, '0') + ':' + String(S.seconds).padStart(2, '0')
   };
   S.penaltyShootoutEvents.push(attempt);
-
   if (team === 'home') {
     S.homePenaltyAttempts++;
     if (result === 'scored') S.homePenaltyScore++;
@@ -999,25 +952,20 @@ function logShootoutAttempt(result) {
     S.awayPenaltyAttempts++;
     if (result === 'scored') S.awayPenaltyScore++;
   }
-
   addEvent('shootout', `Shootout: ${attempt.playerName} (${teamName}) - ${result.toUpperCase()}`, playerId, team, { result });
   updateShootoutUI();
 }
-
 function updateShootoutUI() {
   penHomeScoreEl.textContent = S.homePenaltyScore;
   penAwayScoreEl.textContent = S.awayPenaltyScore;
   penHomeAttemptsEl.textContent = `Attempts: ${S.homePenaltyAttempts}`;
   penAwayAttemptsEl.textContent = `Attempts: ${S.awayPenaltyAttempts}`;
 }
-
 function resetShootout() {
   if (!confirm('Reset penalty shootout? All attempts will be cleared.')) return;
   S.penaltyShootoutActive = false;
-  S.homePenaltyScore = 0;
-  S.awayPenaltyScore = 0;
-  S.homePenaltyAttempts = 0;
-  S.awayPenaltyAttempts = 0;
+  S.homePenaltyScore = 0; S.awayPenaltyScore = 0;
+  S.homePenaltyAttempts = 0; S.awayPenaltyAttempts = 0;
   S.penaltyShootoutEvents = [];
   penShootoutContainer.style.display = 'none';
   penShootoutContainer.classList.remove('penalty-shootout-active');
@@ -1041,19 +989,16 @@ function startAutoSave() {
     }
   }, 20000);
 }
-
 function stopAutoSave() {
   if (S.autoSaveInterval) {
     clearInterval(S.autoSaveInterval);
     S.autoSaveInterval = null;
   }
 }
-
 function buildTeamDocRef(team) {
   if (S.matchPath) {
     const parts = S.matchPath.split('/').filter(Boolean);
     if (parts.length >= 4) {
-      // Use path as template: replace team segment
       parts[1] = team;
       return db.collection(parts[0]).doc(parts[1]).collection(parts[2]).doc(parts[3]);
     }
@@ -1061,7 +1006,6 @@ function buildTeamDocRef(team) {
   return db.collection(S.competitionCollection).doc(team)
     .collection(S.seasonId).doc(S.matchId);
 }
-
 async function saveLiveState() {
   const base = {
     liveMinutes: S.minutes,
@@ -1075,7 +1019,8 @@ async function saveLiveState() {
     penaltyShootoutEvents: S.penaltyShootoutEvents,
     homePenaltyAttempts: S.homePenaltyAttempts,
     awayPenaltyAttempts: S.awayPenaltyAttempts,
-    matchCompleted: false
+    isLive: S.isLive,
+    isPaused: S.isPaused
   };
   const homeRef = buildTeamDocRef(S.homeTeam);
   const awayRef = buildTeamDocRef(S.awayTeam);
@@ -1086,7 +1031,7 @@ async function saveLiveState() {
 }
 
 /* ============================================================
- * CONFIRM FINAL RESULT
+ * CONFIRM FINAL RESULT (fixed — no data overwrite)
  * ============================================================ */
 function confirmResults() {
   const shootoutNote = S.penaltyShootoutActive
@@ -1102,16 +1047,17 @@ function confirmResults() {
       <button class="submit-btn" id="final-confirm">Confirm Final Result</button>
     </div>`;
   openModal('Confirm Final Result', html);
-
   $('final-confirm').addEventListener('click', async () => {
     try {
       updateProgress(10, 'Saving match results...');
       await saveFinalMatchResults();
-      updateProgress(40, 'Updating coaches...');
+      updateProgress(30, 'Updating group tables...');
+      await updateGroupTables();
+      updateProgress(45, 'Updating coaches...');
       await updateCoachesRecords();
-      updateProgress(55, 'Updating referees...');
+      updateProgress(60, 'Updating referees...');
       await updateRefereesRecords();
-      updateProgress(70, 'Updating player stats...');
+      updateProgress(75, 'Updating player stats...');
       await updatePlayerStats();
       updateProgress(90, 'Updating season records...');
       await saveSeasonRecords();
@@ -1134,7 +1080,6 @@ async function saveFinalMatchResults() {
   const awayWon = S.awayScore > S.homeScore;
   const isDraw = S.homeScore === S.awayScore;
 
-  // Shootout winner (if any)
   let shootoutWinner = null;
   if (S.penaltyShootoutActive) {
     if (S.homePenaltyScore > S.awayPenaltyScore) shootoutWinner = 'home';
@@ -1144,10 +1089,11 @@ async function saveFinalMatchResults() {
   const homeRef = buildTeamDocRef(S.homeTeam);
   const awayRef = buildTeamDocRef(S.awayTeam);
 
-  const [homeDoc, awayDoc] = await Promise.all([homeRef.get(), awayRef.get()]);
-
+  // Common fields — these are the AUTHORITATIVE final values
   const common = {
     matchCompleted: true,
+    isLive: false,
+    isPaused: false,
     homeScore: S.homeScore,
     awayScore: S.awayScore,
     events: S.events,
@@ -1166,10 +1112,11 @@ async function saveFinalMatchResults() {
     confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
+  // Home perspective
   const homeData = {
     ...common,
-    goalScored: homeWon ? S.homeScore : S.awayScore,
-    goalConceded: homeWon ? S.awayScore : S.homeScore,
+    goalScored: S.homeScore,
+    goalConceded: S.awayScore,
     points: homeWon ? 3 : awayWon ? 0 : 1,
     won: homeWon || shootoutWinner === 'home',
     lost: awayWon || shootoutWinner === 'away',
@@ -1178,14 +1125,14 @@ async function saveFinalMatchResults() {
     redCards: stats.homeRedCards,
     scorers: stats.homeScorers,
     assists: stats.homeAssists,
-    chanceCreators: stats.homeChanceCreators,
-    ...(homeDoc.exists ? homeDoc.data() : {})
+    chanceCreators: stats.homeChanceCreators
   };
 
+  // Away perspective
   const awayData = {
     ...common,
-    goalScored: awayWon ? S.awayScore : S.homeScore,
-    goalConceded: awayWon ? S.homeScore : S.awayScore,
+    goalScored: S.awayScore,
+    goalConceded: S.homeScore,
     points: awayWon ? 3 : homeWon ? 0 : 1,
     won: awayWon || shootoutWinner === 'away',
     lost: homeWon || shootoutWinner === 'home',
@@ -1194,34 +1141,118 @@ async function saveFinalMatchResults() {
     redCards: stats.awayRedCards,
     scorers: stats.awayScorers,
     assists: stats.awayAssists,
-    chanceCreators: stats.awayChanceCreators,
-    ...(awayDoc.exists ? awayDoc.data() : {})
+    chanceCreators: stats.awayChanceCreators
   };
 
-  // Preserve final values AFTER spread so they win
-  Object.assign(homeData, common, {
-    goalScored: homeData.goalScored,
-    goalConceded: homeData.goalConceded,
-    points: homeData.points
-  });
-  Object.assign(awayData, common, {
-    goalScored: awayData.goalScored,
-    goalConceded: awayData.goalConceded,
-    points: awayData.points
-  });
-
+  // Write with merge: true — this preserves fields not in our object,
+  // but our fields WIN over anything already there.
   await Promise.all([
     homeRef.set(homeData, { merge: true }),
     awayRef.set(awayData, { merge: true })
   ]);
 
-  // Mark commissioner assignment completed if present
+  // Mark commissioner assignment completed
   try {
     const assignRef = db.collection('GombeCommissionerAssignments').doc(S.matchId);
     await assignRef.set({ matchCompleted: true, completedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
   } catch (e) { /* ignore */ }
 }
 
+/* ============================================================
+ * GROUP TABLE UPDATE (NEW — critical fix)
+ * ============================================================ */
+async function updateGroupTables() {
+  // Only applies to group stage matches
+  if (S.matchStatus !== 'GroupStage') {
+    console.log('Not a group stage match, skipping group update');
+    return;
+  }
+  if (!S.group) {
+    console.warn('Group missing — cannot update group table');
+    return;
+  }
+
+  const groupDocRef = db.collection('GombeChampionsCup')
+    .doc('Groupstage')
+    .collection('Groups')
+    .doc(`Group${S.group}`);
+
+  const groupSnap = await groupDocRef.get();
+  if (!groupSnap.exists) {
+    console.warn('Group doc not found:', `Group${S.group}`);
+    return;
+  }
+
+  const groupData = groupSnap.data() || {};
+  const teams = Array.isArray(groupData.teams) ? [...groupData.teams] : [];
+
+  // Find home and away team rows
+  const homeIdx = teams.findIndex(t => (t.name || '').trim() === S.homeTeam.trim());
+  const awayIdx = teams.findIndex(t => (t.name || '').trim() === S.awayTeam.trim());
+
+  if (homeIdx === -1 || awayIdx === -1) {
+    console.warn('Team not found in group table:', { home: S.homeTeam, away: S.awayTeam });
+    return;
+  }
+
+  // Determine winner for points
+  let shootoutWinner = null;
+  if (S.penaltyShootoutActive) {
+    if (S.homePenaltyScore > S.awayPenaltyScore) shootoutWinner = 'home';
+    else if (S.awayPenaltyScore > S.homePenaltyScore) shootoutWinner = 'away';
+  }
+
+  const homeWon = S.homeScore > S.awayScore || shootoutWinner === 'home';
+  const awayWon = S.awayScore > S.homeScore || shootoutWinner === 'away';
+  const isDraw = S.homeScore === S.awayScore && !shootoutWinner;
+
+  // Build updated rows
+  const home = { ...teams[homeIdx] };
+  const away = { ...teams[awayIdx] };
+
+  home.matchesPlayed = (Number(home.matchesPlayed) || 0) + 1;
+  home.goalsFor = (Number(home.goalsFor) || 0) + S.homeScore;
+  home.goalsAgainst = (Number(home.goalsAgainst) || 0) + S.awayScore;
+  home.points = (Number(home.points) || 0) + (homeWon ? 3 : awayWon ? 0 : 1);
+  home.wins = (Number(home.wins) || 0) + (homeWon ? 1 : 0);
+  home.draws = (Number(home.draws) || 0) + (isDraw ? 1 : 0);
+  home.losses = (Number(home.losses) || 0) + (awayWon ? 1 : 0);
+  home.goalDifference = (Number(home.goalsFor) || 0) - (Number(home.goalsAgainst) || 0);
+
+  away.matchesPlayed = (Number(away.matchesPlayed) || 0) + 1;
+  away.goalsFor = (Number(away.goalsFor) || 0) + S.awayScore;
+  away.goalsAgainst = (Number(away.goalsAgainst) || 0) + S.homeScore;
+  away.points = (Number(away.points) || 0) + (awayWon ? 3 : homeWon ? 0 : 1);
+  away.wins = (Number(away.wins) || 0) + (awayWon ? 1 : 0);
+  away.draws = (Number(away.draws) || 0) + (isDraw ? 1 : 0);
+  away.losses = (Number(away.losses) || 0) + (homeWon ? 1 : 0);
+  away.goalDifference = (Number(away.goalsFor) || 0) - (Number(away.goalsAgainst) || 0);
+
+  // Card counts
+  home.yellowCards = (Number(home.yellowCards) || 0) + calculateMatchStats().homeYellowCards.length;
+  home.redCards = (Number(home.redCards) || 0) + calculateMatchStats().homeRedCards.length;
+  away.yellowCards = (Number(away.yellowCards) || 0) + calculateMatchStats().awayYellowCards.length;
+  away.redCards = (Number(away.redCards) || 0) + calculateMatchStats().awayRedCards.length;
+
+  // Form (last 3 results)
+  const homeResult = homeWon ? 'W' : awayWon ? 'L' : 'D';
+  const awayResult = awayWon ? 'W' : homeWon ? 'L' : 'D';
+  home.form = [...(home.form || []), homeResult].slice(-5);
+  away.form = [...(away.form || []), awayResult].slice(-5);
+
+  teams[homeIdx] = home;
+  teams[awayIdx] = away;
+
+  // Also write the per-team match doc inside the group doc if the group page uses that
+  // (The GSFDFGroupStageTables.html reads from GombeChampionsCupMatches/{team}/{season}/{matchId}
+  //  AND from the group doc — so we update both.)
+  await groupDocRef.update({ teams });
+  console.log('✅ Group table updated for Group', S.group);
+}
+
+/* ============================================================
+ * OTHER DOWNSTREAM UPDATES
+ * ============================================================ */
 function calculateMatchStats() {
   const stats = {
     homeYellowCards: [], homeRedCards: [], homeScorers: [], homeAssists: [], homeChanceCreators: [],
@@ -1247,9 +1278,6 @@ function calculateMatchStats() {
   return stats;
 }
 
-/* ============================================================
- * DOWNSTREAM UPDATES
- * ============================================================ */
 async function updateCoachesRecords() {
   const homeWon = S.homeScore > S.awayScore;
   const awayWon = S.awayScore > S.homeScore;
@@ -1276,7 +1304,6 @@ async function updateRefereesRecords() {
     if (e.type === 'red') c.red++;
     return c;
   }, { yellow: 0, red: 0 });
-
   const tasks = [];
   if (S.mainRefereeId) {
     tasks.push(db.collection('MatchReferees').doc(S.mainRefereeId).set({
@@ -1300,7 +1327,6 @@ async function updatePlayerStats() {
     ...S.homeStarters, ...S.homeSubstitutes,
     ...S.awayStarters, ...S.awaySubstitutes
   ];
-
   const homeCleanSheet = S.awayScore === 0;
   const awayCleanSheet = S.homeScore === 0;
 
@@ -1341,7 +1367,6 @@ async function updatePlayerStats() {
 
 async function saveSeasonRecords() {
   try {
-    // Cup season records stored under GombeSeasonRecord/Cups/{competitionType}/{seasonId}
     const ref = db.collection('GombeSeasonRecord')
       .doc('Cups')
       .collection(S.competitionType || 'Cup')
@@ -1441,7 +1466,6 @@ shootoutSaveBtn.addEventListener('click', () => logShootoutAttempt('saved'));
 shootoutMissBtn.addEventListener('click', () => logShootoutAttempt('missed'));
 shootoutResetBtn.addEventListener('click', resetShootout);
 
-// Boot
 initApp();
 </script>
 </body>
