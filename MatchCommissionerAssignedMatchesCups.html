@@ -1,717 +1,717 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Match Assignments | Gombe Football</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background: linear-gradient(135deg, #014421, #3a7d44); min-height: 100vh; color: #333; padding: 16px 0 40px; }
-  .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
-
-  header {
-    background: rgba(255,255,255,0.97); padding: 18px 22px; border-radius: 14px;
-    margin-bottom: 22px; box-shadow: 0 6px 20px rgba(0,0,0,0.12);
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 14px;
-  }
-  .profile-info { display: flex; align-items: center; gap: 16px; }
-  .profile-pic {
-    width: 72px; height: 72px; border-radius: 50%; background: #e8f5e9;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.9rem; color: #014421; overflow: hidden; flex-shrink: 0;
-    border: 3px solid #014421;
-  }
-  .profile-pic img { width: 100%; height: 100%; object-fit: cover; }
-  .profile-text h1 { color: #014421; font-size: 1.3rem; margin-bottom: 3px; }
-  .profile-text p { color: #666; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  .back-btn {
-    background: #014421; color: #fff; border: none; padding: 10px 18px;
-    border-radius: 50px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
-    display: flex; align-items: center; gap: 8px; text-decoration: none; transition: 0.2s;
-  }
-  .back-btn:hover { background: #01311a; transform: translateY(-1px); }
-
-  .main-content {
-    background: rgba(255,255,255,0.97); border-radius: 14px; padding: 24px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
-  }
-  .section-title {
-    color: #014421; margin-bottom: 18px; padding-bottom: 12px;
-    border-bottom: 2px solid #e8f5e9; display: flex; align-items: center;
-    gap: 10px; font-size: 1.25rem;
-  }
-
-  .season-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 16px; }
-  .season-field { flex: 1; min-width: 220px; }
-  .season-field label { display: block; margin-bottom: 6px; font-weight: 600; color: #014421; font-size: 0.85rem; }
-  .season-input {
-    width: 100%; padding: 11px 14px; border: 2px solid #ddd; border-radius: 10px;
-    font-size: 0.95rem; transition: 0.2s;
-  }
-  .season-input:focus { border-color: #014421; box-shadow: 0 0 0 3px rgba(1,68,33,0.15); outline: none; }
-  .load-btn {
-    background: #014421; color: #fff; border: none; padding: 11px 22px;
-    border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
-    display: flex; align-items: center; gap: 8px; transition: 0.2s; min-height: 44px;
-  }
-  .load-btn:hover:not(:disabled) { background: #01311a; transform: translateY(-1px); }
-  .load-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  .status-box { padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 16px; display: none; }
-  .status-box.show { display: block; }
-  .status-box.success { background: #e8f5e9; color: #1b5e20; border-left: 4px solid #2e7d32; }
-  .status-box.error { background: #ffebee; color: #b71c1c; border-left: 4px solid #d32f2f; }
-  .status-box.info { background: #e3f2fd; color: #0d47a1; border-left: 4px solid #1565c0; }
-  .status-box.warn { background: #fff3e0; color: #e65100; border-left: 4px solid #ff9800; }
-
-  .diag-panel {
-    background: #1a1a1a; color: #00ff88; border-radius: 10px; padding: 14px 16px;
-    font-family: 'Consolas', 'Courier New', monospace; font-size: 0.78rem;
-    line-height: 1.6; margin-bottom: 16px; max-height: 280px; overflow-y: auto; display: none;
-  }
-  .diag-panel.show { display: block; }
-  .diag-panel .diag-title {
-    color: #ffcc00; font-weight: 700; margin-bottom: 6px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .diag-panel .diag-line { white-space: pre-wrap; word-break: break-word; }
-  .diag-panel .diag-ok { color: #00ff88; }
-  .diag-panel .diag-fail { color: #ff5252; }
-  .diag-panel .diag-info { color: #4fc3f7; }
-  .diag-close {
-    background: transparent; border: 1px solid #444; color: #999;
-    padding: 2px 8px; border-radius: 6px; cursor: pointer; font-size: 0.7rem;
-  }
-
-  .diag-toggle {
-    background: #f5f5f5; border: 1px solid #ddd; color: #666;
-    padding: 6px 12px; border-radius: 8px; font-size: 0.75rem;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    margin-bottom: 12px;
-  }
-  .diag-toggle:hover { background: #eee; }
-
-  .fixture-container {
-    background: #fafafa; border-radius: 12px; padding: 20px;
-    border: 1px solid #e0e0e0; min-height: 180px;
-  }
-  .competition-section { margin-bottom: 26px; }
-  .competition-section:last-child { margin-bottom: 0; }
-  .competition-header {
-    color: #014421; font-size: 1.1rem; margin-bottom: 12px;
-    padding-bottom: 8px; border-bottom: 1px solid #e0e0e0;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .competition-header .count-badge {
-    background: #014421; color: #fff; font-size: 0.7rem; padding: 2px 8px;
-    border-radius: 20px; font-weight: 600;
-  }
-
-  .fixture-card {
-    background: #fff; border-radius: 10px; padding: 16px 18px;
-    border: 1px solid #e0e0e0; margin-bottom: 12px;
-    position: relative; cursor: pointer; transition: 0.2s;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-  }
-  .fixture-card:hover {
-    transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); border-color: #014421;
-  }
-  .fixture-card.completed { border-left: 4px solid #dc3545; }
-  .fixture-card.upcoming { border-left: 4px solid #ffcc00; }
-  .fixture-card.live { border-left: 4px solid #28a745; }
-
-  .match-status-badge {
-    position: absolute; top: 10px; right: 12px;
-    padding: 3px 10px; border-radius: 20px; font-size: 0.7rem;
-    font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-  }
-  .match-status-badge.completed { background: #ffebee; color: #c62828; }
-  .match-status-badge.upcoming { background: #fff8e1; color: #e65100; }
-  .match-status-badge.live { background: #e8f5e9; color: #2e7d32; }
-
-  .match-id-row {
-    font-size: 0.72rem; color: #558b2f; font-weight: 600;
-    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
-  }
-  .teams-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; margin-bottom: 14px;
-  }
-  .team-block { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-  .team-block.home { text-align: left; }
-  .team-block.away { text-align: right; }
-  .team-name {
-    font-weight: 700; font-size: 1rem; color: #1b5e20;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .team-side {
-    font-size: 0.68rem; color: #999; text-transform: uppercase;
-    letter-spacing: 0.5px; font-weight: 600;
-  }
-  .score-box {
-    background: #014421; color: #fff; padding: 6px 14px; border-radius: 30px;
-    font-weight: 700; font-size: 0.95rem; min-width: 60px; text-align: center; flex-shrink: 0;
-  }
-  .score-box.vs { background: #e8f5e9; color: #014421; font-size: 0.8rem; }
-
-  .meta-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 8px; padding-top: 12px; border-top: 1px solid #f0f0f0;
-  }
-  .meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #666; }
-  .meta-item i { color: #014421; width: 14px; text-align: center; }
-
-  .empty-state { text-align: center; padding: 40px 20px; color: #888; }
-  .empty-state i { font-size: 3rem; color: #ccc; margin-bottom: 12px; display: block; }
-  .empty-state p { font-size: 0.95rem; margin-bottom: 4px; }
-  .empty-state .hint { font-size: 0.8rem; color: #aaa; margin-top: 8px; }
-
-  .loading-state { text-align: center; padding: 40px 20px; color: #014421; }
-  .loading-state i { font-size: 2.5rem; animation: spin 1s linear infinite; margin-bottom: 12px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  @media (max-width: 600px) {
-    header { flex-direction: column; text-align: center; }
-    .profile-info { flex-direction: column; }
-    .back-btn { width: 100%; justify-content: center; }
-    .season-row { flex-direction: column; }
-    .load-btn { width: 100%; justify-content: center; }
-    .teams-row { flex-direction: column; gap: 8px; }
-    .team-block.home, .team-block.away { text-align: center; }
-    .score-box { order: -1; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match Details | Gombe Football</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #0d3b1e, #2a6e37); min-height: 100vh; color: #333; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 12px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative; overflow: hidden; }
+    .container::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 8px; background: linear-gradient(90deg, #0d3b1e, #2a6e37); }
+    .back-btn { background: #0d3b1e; color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .back-btn:hover { background: #0a2e17; transform: translateY(-2px); }
+    .refresh-btn { background: #2a6e37; color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px; margin-left: 10px; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .refresh-btn:hover { background: #1e5a2d; transform: translateY(-2px); }
+    .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px; background: #f8f9fa; border-radius: 10px; padding: 20px; position: relative; overflow: hidden; }
+    .match-header::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #0d3b1e, #2a6e37); }
+    .teams { display: flex; align-items: center; gap: 30px; font-size: 1.3rem; }
+    .team { display: flex; flex-direction: column; align-items: center; min-width: 180px; }
+    .team-name { font-weight: 700; margin-bottom: 8px; font-size: 1.4rem; text-align: center; }
+    .home-team .team-name { color: #0d3b1e; }
+    .away-team .team-name { color: #1e5a2d; }
+    .team-venue { display: flex; align-items: center; gap: 8px; font-size: 1rem; color: #555; padding: 6px 15px; border-radius: 20px; background: #e9f5eb; }
+    .vs { font-size: 1.8rem; font-weight: bold; color: #0d3b1e; padding: 0 15px; }
+    .match-date { background: #0d3b1e; color: white; padding: 10px 20px; border-radius: 30px; font-weight: 600; text-align: center; min-width: 250px; }
+    .match-info { background: #f8f9fa; padding: 25px; border-radius: 10px; margin-bottom: 30px; border: 1px solid #e9ecef; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .section-title { color: #0d3b1e; margin: 25px 0 15px; padding-bottom: 10px; border-bottom: 2px solid #e0e7e1; font-size: 1.4rem; display: flex; align-items: center; gap: 12px; }
+    .section-title i { background: #e9f5eb; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .info-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-radius: 8px; background: white; box-shadow: 0 3px 8px rgba(0,0,0,0.05); border-left: 4px solid #0d3b1e; }
+    .group-info .info-item { border-left: 4px solid #1976d2; }
+    .info-icon { color: #0d3b1e; width: 30px; text-align: center; font-size: 1.3rem; }
+    .group-info .info-icon { color: #1976d2; }
+    .lineups-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+    .lineup { background: #f8f9fa; padding: 25px; border-radius: 10px; border: 1px solid #e9ecef; box-shadow: 0 4px 12px rgba(0,0,0,0.05); position: relative; overflow: hidden; }
+    .lineup::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: #0d3b1e; }
+    .lineup-title { color: #0d3b1e; margin-bottom: 15px; text-align: center; font-size: 1.3rem; font-weight: 700; }
+    .formation { font-weight: bold; margin-bottom: 20px; text-align: center; font-size: 1.1rem; padding: 8px; background: #e9f5eb; border-radius: 6px; display: inline-block; width: 100%; }
+    .players-section { margin-bottom: 25px; }
+    .players-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 2px solid #0d3b1e; margin-bottom: 15px; }
+    .players-header h4 { color: #0d3b1e; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .players-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .player { padding: 10px 15px; border-radius: 6px; display: flex; align-items: center; gap: 15px; transition: all 0.2s; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .player:hover { background-color: #f0f8f1; transform: translateX(5px); }
+    .player-number { background: #0d3b1e; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; font-size: 1.1rem; }
+    .player.substitute .player-number { background: #2a6e37; }
+    .player-info { display: flex; flex-direction: column; flex-grow: 1; }
+    .player-name { font-weight: 600; font-size: 1.05rem; }
+    .player-position { font-size: 0.9rem; color: #666; }
+    .submit-btn { background: linear-gradient(to right, #0d3b1e, #2a6e37); color: white; border: none; padding: 16px 30px; border-radius: 10px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; transition: all 0.3s ease; width: 100%; justify-content: center; font-size: 1.1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .error-message { color: #dc3545; background-color: rgba(220,53,69,0.1); padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; border: 1px solid rgba(220,53,69,0.2); font-size: 1rem; }
+    .loading { text-align: center; padding: 30px; color: #0d3b1e; font-size: 1.1rem; }
+    .loading i { font-size: 2.5rem; animation: spin 1.5s infinite linear; margin-bottom: 15px; color: #0d3b1e; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) {
+      .lineups-container { grid-template-columns: 1fr; }
+      .teams { flex-direction: column; gap: 15px; }
+      .match-header { flex-direction: column; text-align: center; }
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .status-badge { position: absolute; top: 20px; right: 20px; padding: 6px 15px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; }
+    .status-upcoming { background: #ffcc00; color: #333; }
+    .status-completed { background: #dc3545; color: white; }
+    .status-live { background: #28a745; color: white; }
+    .team-logo { width: 60px; height: 60px; border-radius: 50%; background: #e9f5eb; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #0d3b1e; margin-bottom: 10px; }
+    .competition-badge { position: absolute; top: 20px; left: 20px; padding: 6px 15px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; background: #3a7d44; color: white; }
+    .group-stage-badge { background: #1976d2; color: white; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: 600; margin-left: 10px; }
+    .group-info { background: linear-gradient(135deg, #e3f2fd, #bbdefb); }
+    .debug-info { background: #fff3cd; border: 1px solid #ffe082; color: #6d4c41; padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; margin: 10px 0; display: none; }
+    .debug-info.show { display: block; }
+    .cache-badge { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 12px; margin-left: 8px; font-weight: 500; vertical-align: middle; }
+    .cache-badge.fresh { background: #e3fcef; color: #27ae60; }
+    .cache-badge.stale { background: #fef3cd; color: #856404; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 15px; }
+  </style>
 </head>
 <body>
-<div class="container">
-
-  <header>
-    <div class="profile-info">
-      <div class="profile-pic" id="profilePic"><i class="fas fa-user-tie"></i></div>
-      <div class="profile-text">
-        <h1 id="commName">Loading...</h1>
-        <p><i class="fas fa-id-card"></i> <span id="commPsn">PSN: —</span></p>
-        <p><i class="fas fa-map-marker-alt"></i> <span id="commZone">Zone: —</span></p>
-      </div>
-    </div>
-    <a href="MatchCommissionerProfile.html" class="back-btn">
-      <i class="fas fa-arrow-left"></i> Back to Profile
-    </a>
-  </header>
-
-  <div class="main-content">
-    <h2 class="section-title"><i class="fas fa-list-check"></i> My Cup Match Assignments</h2>
-
-    <div class="season-row">
-      <div class="season-field">
-        <label for="seasonInput"><i class="fas fa-calendar-alt"></i> Season</label>
-        <input type="text" id="seasonInput" class="season-input"
-               placeholder="SeasonYYYY-YY" value="Season2025-26">
-      </div>
-      <button id="loadBtn" class="load-btn">
-        <i class="fas fa-search"></i> Load Matches
+  <div class="container">
+    <div class="header-actions">
+      <button class="back-btn" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i> Back to Matches
       </button>
+      <button class="refresh-btn" id="forceRefreshBtn">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+      <span id="cacheBadge" class="cache-badge" style="display:none;"></span>
     </div>
 
-    <button class="diag-toggle" id="diagToggle">
-      <i class="fas fa-bug"></i> Show Diagnostics
+    <div class="debug-info" id="debugInfo"></div>
+
+    <div class="match-header">
+      <div class="competition-badge" id="competitionBadge">Competition</div>
+      <div class="teams">
+        <div class="team home-team">
+          <div class="team-logo"><i class="fas fa-shield-alt"></i></div>
+          <div class="team-name" id="homeTeam">Loading...</div>
+          <div class="team-venue"><i class="fas fa-home"></i> Home</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="team away-team">
+          <div class="team-logo"><i class="fas fa-shield-alt"></i></div>
+          <div class="team-name" id="awayTeam">Loading...</div>
+          <div class="team-venue"><i class="fas fa-route"></i> Away</div>
+        </div>
+      </div>
+      <div class="match-date" id="matchDate">matchStatus: Loading...</div>
+      <div class="status-badge status-upcoming" id="statusBadge">Upcoming</div>
+    </div>
+
+    <div class="match-info">
+      <h2 class="section-title"><i class="fas fa-whistle"></i> Match Officials</h2>
+      <div class="info-grid" id="officials">
+        <div class="info-item"><div class="info-icon"><i class="fas fa-whistle"></i></div><div><strong>Referee:</strong> Loading...</div></div>
+        <div class="info-item"><div class="info-icon"><i class="fas fa-flag"></i></div><div><strong>Linesman 1:</strong> Loading...</div></div>
+        <div class="info-item"><div class="info-icon"><i class="fas fa-flag"></i></div><div><strong>Linesman 2:</strong> Loading...</div></div>
+        <div class="info-item"><div class="info-icon"><i class="fas fa-network-wired"></i></div><div><strong>Netman:</strong> Loading...</div></div>
+      </div>
+    </div>
+
+    <div class="match-info group-info" id="groupInfo" style="display: none;">
+      <h2 class="section-title"><i class="fas fa-layer-group"></i> Group Stage Information</h2>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-icon"><i class="fas fa-users"></i></div><div><strong>Group:</strong> <span id="groupValue">Loading...</span></div></div>
+      </div>
+    </div>
+
+    <h2 class="section-title"><i class="fas fa-users"></i> Team Lineups</h2>
+    <div id="lineupError" class="error-message" style="display: none;"></div>
+
+    <div class="lineups-container">
+      <div class="lineup">
+        <h3 class="lineup-title" id="homeLineupTitle">Home Team</h3>
+        <div class="formation" id="homeFormation">Formation: Loading...</div>
+        <div class="players-section">
+          <div class="players-header">
+            <h4><i class="fas fa-star"></i> Starting XI</h4>
+            <span id="homeStartersCount">0 players</span>
+          </div>
+          <div class="players-list" id="homeStarters">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading starters...</p></div>
+          </div>
+        </div>
+        <div class="players-section">
+          <div class="players-header">
+            <h4><i class="fas fa-exchange-alt"></i> Substitutes</h4>
+            <span id="homeSubstitutesCount">0 players</span>
+          </div>
+          <div class="players-list" id="homeSubstitutes">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading substitutes...</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lineup">
+        <h3 class="lineup-title" id="awayLineupTitle">Away Team</h3>
+        <div class="formation" id="awayFormation">Formation: Loading...</div>
+        <div class="players-section">
+          <div class="players-header">
+            <h4><i class="fas fa-star"></i> Starting XI</h4>
+            <span id="awayStartersCount">0 players</span>
+          </div>
+          <div class="players-list" id="awayStarters">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading starters...</p></div>
+          </div>
+        </div>
+        <div class="players-section">
+          <div class="players-header">
+            <h4><i class="fas fa-exchange-alt"></i> Substitutes</h4>
+            <span id="awaySubstitutesCount">0 players</span>
+          </div>
+          <div class="players-list" id="awaySubstitutes">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Loading substitutes...</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitToLiveBtn">
+      <i class="fas fa-paper-plane"></i> Submit to Live Match
     </button>
-
-    <div id="statusBox" class="status-box"></div>
-
-    <div id="diagPanel" class="diag-panel">
-      <div class="diag-title">
-        <span>Diagnostics</span>
-        <button class="diag-close" id="diagClose">Hide</button>
-      </div>
-      <div id="diagLog"></div>
-    </div>
-
-    <div class="fixture-container" id="fixtureContainer">
-      <div class="empty-state">
-        <i class="fas fa-calendar-alt"></i>
-        <p>Enter a season and click Load Matches</p>
-        <div class="hint">Reads assignments from GombeCommissionerAssignments/{PSN}/{season}/assignments</div>
-      </div>
-    </div>
   </div>
-</div>
 
-<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
-<script>
-  // ============================================================
-  // FIREBASE
-  // ============================================================
-  const firebaseConfig = {
-    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
-    authDomain: "gombefootball.firebaseapp.com",
-    projectId: "gombefootball"
-  };
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+  <script>
+    /* ============================================================
+     * FIREBASE
+     * ============================================================ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+      authDomain: "gombefootball.firebaseapp.com",
+      projectId: "gombefootball"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
 
-  // ============================================================
-  // DOM
-  // ============================================================
-  const $ = id => document.getElementById(id);
-  const commNameEl = $('commName');
-  const commPsnEl = $('commPsn');
-  const commZoneEl = $('commZone');
-  const profilePicEl = $('profilePic');
-  const seasonInput = $('seasonInput');
-  const loadBtn = $('loadBtn');
-  const statusBox = $('statusBox');
-  const diagPanel = $('diagPanel');
-  const diagLog = $('diagLog');
-  const diagToggle = $('diagToggle');
-  const diagClose = $('diagClose');
-  const fixtureContainer = $('fixtureContainer');
+    /* ============================================================
+     * CACHE CONFIG
+     * ============================================================ */
+    const CACHE_CONFIG = {
+      MATCH_DOC: { key: 'commish_match_doc', timeKey: 'commish_match_doc_time', ttl: 5 * 60 * 1000 },       // 5min
+      LINEUP_DOC: { key: 'commish_lineup_doc', timeKey: 'commish_lineup_doc_time', ttl: 10 * 60 * 1000 },  // 10min
+      PLAYER: { key: 'commish_player', timeKey: 'commish_player_time', ttl: 24 * 60 * 60 * 1000 }           // 24h per player
+    };
 
-  // ============================================================
-  // DIAGNOSTICS
-  // ============================================================
-  let diagOpen = false;
-  let diagLines = [];
-
-  function logDiag(msg, type = 'info') {
-    const cls = type === 'ok' ? 'diag-ok' : type === 'fail' ? 'diag-fail' : 'diag-info';
-    diagLines.push(`<div class="diag-line ${cls}">[${new Date().toLocaleTimeString()}] ${escapeHtml(msg)}</div>`);
-    if (diagOpen) renderDiag();
-  }
-
-  function renderDiag() {
-    diagLog.innerHTML = diagLines.join('');
-    diagLog.scrollTop = diagLog.scrollHeight;
-  }
-
-  function toggleDiag(show) {
-    diagOpen = show === undefined ? !diagOpen : show;
-    diagPanel.classList.toggle('show', diagOpen);
-    if (diagOpen) renderDiag();
-  }
-
-  diagToggle.addEventListener('click', () => toggleDiag());
-  diagClose.addEventListener('click', () => toggleDiag(false));
-
-  function clearDiag() { diagLines = []; renderDiag(); }
-
-  // ============================================================
-  // STATUS
-  // ============================================================
-  function showStatus(msg, type = 'info') {
-    statusBox.textContent = msg;
-    statusBox.className = `status-box show ${type}`;
-    clearTimeout(showStatus._t);
-    showStatus._t = setTimeout(() => statusBox.classList.remove('show'), 10000);
-  }
-
-  // ============================================================
-  // HELPERS
-  // ============================================================
-  function escapeHtml(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  function toDateObj(v) {
-    if (!v) return null;
-    if (typeof v.toDate === 'function') return v.toDate();
-    if (v.seconds !== undefined) return new Date(v.seconds * 1000);
-    const d = new Date(v);
-    return isNaN(d.getTime()) ? null : d;
-  }
-
-  function fmtDate(v) {
-    const d = toDateObj(v);
-    if (!d) return 'Date TBD';
-    return d.toLocaleDateString('en-GB', {
-      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-    });
-  }
-
-  function fmtTime(v) {
-    const d = toDateObj(v);
-    if (!d) return 'Time TBD';
-    return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  }
-
-  // ============================================================
-  // PSN / NAME / ZONE
-  // ============================================================
-  function getCommissionerPSN() {
-    const keys = [
-      'commissionerPSN', 'commissionerPsn', 'commissioner_psn',
-      'psn', 'PSN', 'matchCommissionerPSN', 'userPSN', 'userPsn'
-    ];
-    for (const k of keys) {
-      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
-      if (v && v.trim()) {
-        logDiag(`Found PSN in key "${k}" = "${v}"`, 'ok');
-        return v.trim();
-      }
-    }
-    logDiag('No PSN found in localStorage/sessionStorage', 'fail');
-    return null;
-  }
-
-  function getName() {
-    for (const k of ['commissionerName', 'commissioner_name', 'name', 'fullName']) {
-      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
-      if (v) return v;
-    }
-    return 'Commissioner';
-  }
-
-  function getZone() {
-    for (const k of ['commissionerZone', 'zone', 'commZone']) {
-      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
-      if (v) return v;
-    }
-    return 'N/A';
-  }
-
-  // ============================================================
-  // MATCH ID → COMPETITION NAME
-  // ============================================================
-  function getCompetitionName(matchId, matchStatus) {
-    if (!matchId) return 'GSFDF Cup';
-    if (/CHMatch/i.test(matchId)) return 'Champions Cup';
-    if (/FMatch/i.test(matchId)) return 'FA Cup';
-    if (/WMatch/i.test(matchId)) return 'Worriors Cup';
-    // GSFDF group / knockout IDs have no prefix, e.g. "GMatch01" or "R32Match01"
-    if (matchStatus === 'GroupStage') return 'GSFDF Group Stage';
-    if (typeof matchStatus === 'string' && matchStatus.includes('Round')) return 'GSFDF Knockout';
-    return 'GSFDF Cup';
-  }
-
-  // ============================================================
-  // FIND MATCH DOC — ONLY GombeChampionsCupMatches (per save pages)
-  // ============================================================
-  async function findMatchDoc(assignment, season) {
-    const home = assignment.homeTeam;
-    const away = assignment.awayTeam;
-    const matchId = assignment.matchId;
-
-    if (!home || !away || !matchId) {
-      logDiag(`Skipping — missing fields: home=${home}, away=${away}, matchId=${matchId}`, 'fail');
+    function readCache(config, idSuffix) {
+      try {
+        const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+        const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+        const cached = localStorage.getItem(key);
+        const cachedTime = parseInt(localStorage.getItem(timeKey) || '0', 10);
+        if (cached && (Date.now() - cachedTime < config.ttl)) {
+          return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: true };
+        }
+        if (cached) return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: false };
+      } catch (e) { console.warn('Cache read error', e); }
       return null;
     }
 
-    // Exactly where the save pages write:
-    //   GombeChampionsCupMatches/{teamName}/{season}/{matchId}
-    const candidates = [
-      `GombeChampionsCupMatches/${home}/${season}/${matchId}`,
-      `GombeChampionsCupMatches/${away}/${season}/${matchId}`
-    ];
-
-    for (const path of candidates) {
+    function writeCache(config, data, idSuffix) {
       try {
-        const doc = await db.doc(path).get();
-        if (doc.exists) {
-          logDiag(`✓ Found: ${path}`, 'ok');
-          const data = doc.data();
-          const isHome = path.includes(`/${home}/`);
-          return {
-            ...data,
-            matchId,
-            path: doc.ref.path,
-            homeTeamName: home,
-            awayTeamName: away,
-            isHome
-          };
-        } else {
-          logDiag(`  ✗ not found: ${path}`);
-        }
-      } catch (e) {
-        logDiag(`  ✗ error reading ${path}: ${e.message}`, 'fail');
-      }
+        const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+        const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+        localStorage.setItem(key, JSON.stringify(data));
+        localStorage.setItem(timeKey, String(Date.now()));
+      } catch (e) { console.warn('Cache write error', e); }
     }
 
-    logDiag(`✗ Match ${matchId} not found for teams "${home}" / "${away}"`, 'fail');
-    return null;
-  }
-
-  // ============================================================
-  // RENDER MATCH CARD
-  // ============================================================
-  function renderMatchCard(match) {
-    const card = document.createElement('div');
-
-    let status = 'upcoming';
-    if (match.matchCompleted === true) status = 'completed';
-    else if (match.path && match.path.includes('liveMatchControl')) status = 'live';
-
-    const statusText = status === 'completed' ? 'Completed'
-                     : status === 'live' ? 'Live' : 'Upcoming';
-
-    let homeScore = null, awayScore = null;
-    if (status === 'completed') {
-      const gs = Number(match.goalScored) || 0;
-      const gc = Number(match.goalConceded) || 0;
-      if (match.isHome) { homeScore = gs; awayScore = gc; }
-      else { homeScore = gc; awayScore = gs; }
+    function clearCache(config, idSuffix) {
+      const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+      const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+      localStorage.removeItem(key);
+      localStorage.removeItem(timeKey);
     }
 
-    const homeName = match.homeTeamName || 'Home';
-    const awayName = match.awayTeamName || 'Away';
-
-    let roundLabel = match.matchStatus || match.round || 'Cup Match';
-    if (typeof roundLabel === 'string') {
-      roundLabel = roundLabel.replace(/([A-Z])/g, ' $1').trim();
-    }
-
-    const groupLabel = (match.matchStatus === 'GroupStage' && match.group)
-      ? `Group ${match.group}` : '';
-
-    const competition = getCompetitionName(match.matchId, match.matchStatus);
-
-    card.className = `fixture-card ${status}`;
-    card.innerHTML = `
-      <div class="match-status-badge ${status}">${statusText}</div>
-      <div class="match-id-row">
-        <i class="fas fa-hashtag"></i> ${escapeHtml(match.matchId)}
-        <span style="margin-left:auto;font-weight:500;color:#999;">${escapeHtml(competition)}</span>
-      </div>
-      <div class="teams-row">
-        <div class="team-block home">
-          <span class="team-side">Home</span>
-          <span class="team-name">${escapeHtml(homeName)}</span>
-        </div>
-        <div class="score-box ${status === 'completed' ? '' : 'vs'}">
-          ${status === 'completed' ? `${homeScore} - ${awayScore}` : 'VS'}
-        </div>
-        <div class="team-block away">
-          <span class="team-side">Away</span>
-          <span class="team-name">${escapeHtml(awayName)}</span>
-        </div>
-      </div>
-      <div class="meta-grid">
-        <div class="meta-item"><i class="fas fa-calendar-day"></i><span>${fmtDate(match.date)}</span></div>
-        <div class="meta-item"><i class="fas fa-clock"></i><span>${fmtTime(match.date)}</span></div>
-        <div class="meta-item"><i class="fas fa-flag-checkered"></i><span>${escapeHtml(roundLabel)}</span></div>
-        ${groupLabel ? `<div class="meta-item"><i class="fas fa-layer-group"></i><span>${escapeHtml(groupLabel)}</span></div>` : ''}
-        <div class="meta-item"><i class="fas fa-map-marker-alt"></i><span>${escapeHtml(match.venue || 'Venue TBD')}</span></div>
-        <div class="meta-item"><i class="fas fa-trophy"></i><span>${escapeHtml(competition)}</span></div>
-      </div>
-    `;
-
-    card.addEventListener('click', () => {
-      if (status === 'completed') {
-        showStatus('Completed matches cannot be edited', 'error');
-        return;
-      }
-      localStorage.setItem('currentMatchId', match.matchId);
-      localStorage.setItem('currentMatchPath', match.path);
-      window.location.href = 'MatchCommissionerDetailsCups.html';
-    });
-
-    return card;
-  }
-
-  // ============================================================
-  // RENDER GROUPED FIXTURES
-  // ============================================================
-  function renderFixtures(matches) {
-    fixtureContainer.innerHTML = '';
-
-    const grouped = {};
-    matches.forEach(m => {
-      const comp = getCompetitionName(m.matchId, m.matchStatus);
-      if (!grouped[comp]) grouped[comp] = [];
-      grouped[comp].push(m);
-    });
-
-    const order = ['Champions Cup', 'FA Cup', 'Worriors Cup', 'GSFDF Group Stage', 'GSFDF Knockout', 'GSFDF Cup', 'Other Competition'];
-    const sorted = Object.keys(grouped).sort((a, b) => {
-      const ia = order.indexOf(a), ib = order.indexOf(b);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
-
-    sorted.forEach(comp => {
-      const section = document.createElement('div');
-      section.className = 'competition-section';
-
-      const header = document.createElement('h3');
-      header.className = 'competition-header';
-      header.innerHTML = `<i class="fas fa-trophy"></i> ${escapeHtml(comp)}
-        <span class="count-badge">${grouped[comp].length}</span>`;
-      section.appendChild(header);
-
-      grouped[comp]
-        .sort((a, b) => {
-          const da = toDateObj(a.date), db2 = toDateObj(b.date);
-          if (!da && !db2) return 0;
-          if (!da) return 1;
-          if (!db2) return -1;
-          return da - db2;
-        })
-        .forEach(m => section.appendChild(renderMatchCard(m)));
-
-      fixtureContainer.appendChild(section);
-    });
-  }
-
-  // ============================================================
-  // LOAD
-  // ============================================================
-  async function loadMatches() {
-    clearDiag();
-    toggleDiag(false);
-
-    const season = seasonInput.value.trim();
-    logDiag(`=== Load for season "${season}" ===`);
-
-    if (!/^Season\d{4}-\d{2}$/.test(season)) {
-      showStatus('Invalid season format. Use SeasonYYYY-YY', 'error');
-      logDiag(`Bad season format: "${season}"`, 'fail');
-      return;
-    }
-
-    const psn = getCommissionerPSN();
-    if (!psn) {
-      showStatus('Not logged in — no commissioner PSN', 'error');
-      return;
-    }
-
-    loadBtn.disabled = true;
-    loadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-    fixtureContainer.innerHTML = `<div class="loading-state"><i class="fas fa-spinner"></i><p>Loading assignments...</p></div>`;
-
-    try {
-      // STEP 1 — Read assignments doc
-      const assignPath = `GombeCommissionerAssignments/${psn}/${season}/assignments`;
-      logDiag(`Reading: ${assignPath}`);
-      const assignDoc = await db.collection('GombeCommissionerAssignments')
-        .doc(psn).collection(season).doc('assignments').get();
-
-      if (!assignDoc.exists) {
-        logDiag(`✗ Assignment doc missing: ${assignPath}`, 'fail');
-        showStatus(`No assignments found for ${season}`, 'warn');
-        fixtureContainer.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-folder-open"></i>
-            <p>No assignment document found</p>
-            <div class="hint">Looked at: <code>${escapeHtml(assignPath)}</code></div>
-          </div>`;
-        toggleDiag(true);
-        return;
-      }
-
-      const allAssignments = Array.isArray(assignDoc.data()?.matches)
-        ? assignDoc.data().matches : [];
-      logDiag(`✓ Assignment doc found — ${allAssignments.length} match(es)`, 'ok');
-
-      if (allAssignments.length === 0) {
-        showStatus('Assignment doc is empty', 'warn');
-        fixtureContainer.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-inbox"></i>
-            <p>No matches assigned for ${escapeHtml(season)}</p>
-          </div>`;
-        return;
-      }
-
-      // STEP 2 — Filter out league / champions-league matches only
-      const cupAssignments = allAssignments.filter(a => {
-        const id = a.matchId || '';
-        return !/^(LMatch|CMatch)\d+$/i.test(id);
+    function clearAllCaches() {
+      // Clear all commish_* keys (this page's caches)
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('commish_')) localStorage.removeItem(k);
       });
-      logDiag(`Cup assignments (after dropping LMatch/CMatch): ${cupAssignments.length}`, 'ok');
+      playerCache.clear();
+    }
 
-      if (cupAssignments.length === 0) {
-        showStatus('All your assignments are league matches', 'warn');
-        fixtureContainer.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-futbol"></i>
-            <p>No cup matches</p>
-            <div class="hint">You have ${allAssignments.length} assignment(s), all league.</div>
-          </div>`;
+    /* ============================================================
+     * HELPERS
+     * ============================================================ */
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showLineupError(message) {
+      const el = document.getElementById('lineupError');
+      el.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${escapeHtml(message)}`;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 8000);
+    }
+    function showDebug(html) {
+      const el = document.getElementById('debugInfo');
+      el.innerHTML = html;
+      el.classList.add('show');
+    }
+    function updateCacheBadge(cacheInfo) {
+      if (!cacheInfo) return;
+      const badge = document.getElementById('cacheBadge');
+      badge.style.display = 'inline-block';
+      const age = Math.round(cacheInfo.age / 1000);
+      if (cacheInfo.fresh) {
+        badge.className = 'cache-badge fresh';
+        badge.textContent = age < 10 ? '🟢 Live' : `🟢 ${age < 60 ? age + 's' : Math.round(age/60) + 'm'}`;
+      } else {
+        badge.className = 'cache-badge stale';
+        badge.textContent = `🟡 ${age < 3600 ? Math.round(age/60) + 'm' : Math.round(age/3600) + 'h'} old`;
+      }
+    }
+
+    /* ============================================================
+     * COMPETITION MAPPING (unchanged)
+     * ============================================================ */
+    function getCompetitionType(matchId, matchStatus) {
+      if (/CHMatch/i.test(matchId)) return "Champions Cup";
+      if (/FMatch/i.test(matchId)) return "FA Cup";
+      if (/WMatch/i.test(matchId)) return "Worriors Cup";
+      if (/LMatch/i.test(matchId)) return "League";
+      if (/CMatch/i.test(matchId)) return "Community Shield";
+      if (matchStatus === "GroupStage") return "GSFDF Group Stage";
+      if (typeof matchStatus === "string" && /round/i.test(matchStatus)) return "GSFDF Knockout";
+      return "GSFDF";
+    }
+    function getFixtureCollection(competitionType) {
+      switch (competitionType) {
+        case "Champions Cup": return "GombeChampionsCupMatchesDemo";
+        case "FA Cup": return "GombeFAcupsMatch";
+        case "Worriors Cup": return "GombeWorriorsCupMatches";
+        case "League": return "GombeSeason";
+        case "Community Shield": return "GombeCommunityShieldMatches";
+        case "GSFDF Group Stage":
+        case "GSFDF Knockout":
+        case "GSFDF":
+        default: return "GombeChampionsCupMatches";
+      }
+    }
+    function normalizeTeamName(name) { return String(name || '').trim(); }
+
+    /* ============================================================
+     * CACHED: MATCH DOC
+     * ============================================================ */
+    let currentMatchData = null;
+
+    async function fetchMatchDoc(matchPath, force = false) {
+      if (!force && currentMatchData && currentMatchData._path === matchPath) {
+        console.log('✅ Match doc from memory cache');
+        return currentMatchData;
+      }
+
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.MATCH_DOC);
+        if (cached && cached.fresh && cached.data._path === matchPath) {
+          console.log(`✅ Match doc from cache (${Math.round(cached.age/1000)}s old)`);
+          currentMatchData = cached.data;
+          updateCacheBadge(cached);
+          return cached.data;
+        }
+      }
+
+      const docRef = db.doc(matchPath);
+      const doc = await docRef.get();
+      if (!doc.exists) throw new Error('Match document not found at: ' + matchPath);
+      const data = { ...doc.data(), _path: matchPath };
+      currentMatchData = data;
+      writeCache(CACHE_CONFIG.MATCH_DOC, data);
+      console.log('🔥 Match doc from Firestore');
+      return data;
+    }
+
+    /* ============================================================
+     * CACHED: LINEUP DOC
+     * ============================================================ */
+    async function resolveLineupDoc(competitionCollection, teamName, seasonId, matchId, force = false) {
+      const team = normalizeTeamName(teamName);
+      const cacheSuffix = `${competitionCollection}__${team}__${seasonId}__${matchId}`;
+
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.LINEUP_DOC, cacheSuffix);
+        if (cached) {
+          return { data: cached.data, path: cached.data._path, team, fromCache: true, fresh: cached.fresh };
+        }
+      }
+
+      // 1) Exact match
+      const exactPath = `${competitionCollection}/${team}/${seasonId}/${matchId}`;
+      try {
+        const doc = await db.doc(exactPath).get();
+        if (doc.exists) {
+          const data = { ...doc.data(), _path: exactPath };
+          writeCache(CACHE_CONFIG.LINEUP_DOC, data, cacheSuffix);
+          return { data, path: exactPath, team, fromCache: false, fresh: true };
+        }
+      } catch (e) { /* ignore */ }
+
+      // 2) Case-insensitive fallback
+      try {
+        const teamDocs = await db.collection(competitionCollection).get();
+        for (const td of teamDocs.docs) {
+          if (td.id.toLowerCase() === team.toLowerCase()) {
+            const tryPath = `${competitionCollection}/${td.id}/${seasonId}/${matchId}`;
+            const doc = await db.doc(tryPath).get();
+            if (doc.exists) {
+              const data = { ...doc.data(), _path: tryPath };
+              writeCache(CACHE_CONFIG.LINEUP_DOC, data, cacheSuffix);
+              return { data, path: tryPath, team: td.id, fromCache: false, fresh: true };
+            }
+          }
+        }
+      } catch (e) { /* ignore */ }
+
+      return null;
+    }
+
+    /* ============================================================
+     * CACHED: PLAYER DETAILS
+     * ============================================================ */
+    const playerCache = new Map();
+
+    async function getPlayerDetails(playerId, force = false) {
+      if (!playerId) return { name: "Unknown Player", jerseyNumber: "?", position: "N/A" };
+
+      // Memory cache
+      if (!force && playerCache.has(playerId)) {
+        return playerCache.get(playerId);
+      }
+
+      // localStorage cache (24h)
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.PLAYER, playerId);
+        if (cached && cached.fresh) {
+          playerCache.set(playerId, cached.data);
+          return cached.data;
+        }
+      }
+
+      try {
+        const playerDoc = await db.collection("playerRegistry").doc(playerId).get();
+        if (!playerDoc.exists) {
+          const fallback = { name: "Unknown Player", jerseyNumber: "?", position: "N/A" };
+          playerCache.set(playerId, fallback);
+          writeCache(CACHE_CONFIG.PLAYER, fallback, playerId);
+          return fallback;
+        }
+        const data = playerDoc.data();
+        const result = {
+          name: data.name || "Unknown Player",
+          jerseyNumber: data.jerseyNumber ?? "?",
+          position: data.position || "N/A"
+        };
+        playerCache.set(playerId, result);
+        writeCache(CACHE_CONFIG.PLAYER, result, playerId);
+        return result;
+      } catch (error) {
+        console.error(`Error fetching player ${playerId}:`, error);
+        const fallback = { name: "Unknown Player", jerseyNumber: "?", position: "N/A" };
+        playerCache.set(playerId, fallback);
+        return fallback;
+      }
+    }
+
+    /* ============================================================
+     * LOAD TEAM LINEUP (cached)
+     * ============================================================ */
+    async function loadTeamLineup(teamName, side, competitionCollection, seasonId, matchId, force = false) {
+      const prefix = side;
+
+      try {
+        const resolved = await resolveLineupDoc(competitionCollection, teamName, seasonId, matchId, force);
+
+        if (!resolved) {
+          document.getElementById(`${prefix}Formation`).textContent = 'Formation: Not submitted';
+          document.getElementById(`${prefix}Starters`).innerHTML =
+            '<div class="player">No lineup submitted yet by this team</div>';
+          document.getElementById(`${prefix}StartersCount`).textContent = '0 players';
+          document.getElementById(`${prefix}Substitutes`).innerHTML = '';
+          document.getElementById(`${prefix}SubstitutesCount`).textContent = '0 players';
+          return { squad: [], starters: [], formation: 'N/A', submitted: false };
+        }
+
+        const data = resolved.data;
+        const sideLineup = data[`${prefix}Lineup`];
+        const sideFormation = data[`${prefix}Formation`];
+
+        if (!sideLineup) {
+          document.getElementById(`${prefix}Formation`).textContent = 'Formation: Not submitted';
+          document.getElementById(`${prefix}Starters`).innerHTML =
+            '<div class="player">No lineup submitted yet by this team</div>';
+          document.getElementById(`${prefix}StartersCount`).textContent = '0 players';
+          document.getElementById(`${prefix}Substitutes`).innerHTML = '';
+          document.getElementById(`${prefix}SubstitutesCount`).textContent = '0 players';
+          return { squad: [], starters: [], formation: 'N/A', submitted: false };
+        }
+
+        const formation = sideLineup.formation || sideFormation || 'N/A';
+        const squad = Array.isArray(sideLineup.squad) ? sideLineup.squad : [];
+        const starters = Array.isArray(sideLineup.starters) ? sideLineup.starters : [];
+
+        document.getElementById(`${prefix}Formation`).textContent = `Formation: ${formation}`;
+
+        const players = await Promise.all(squad.map(id => getPlayerDetails(id, force)));
+        const playerMap = new Map();
+        squad.forEach((id, i) => playerMap.set(id, players[i]));
+
+        // Starting XI
+        const startersContainer = document.getElementById(`${prefix}Starters`);
+        const startersCount = document.getElementById(`${prefix}StartersCount`);
+        startersContainer.innerHTML = '';
+        if (starters.length === 0) {
+          startersContainer.innerHTML = '<div class="player">No starters selected</div>';
+          startersCount.textContent = '0 players';
+        } else {
+          starters.forEach(playerId => {
+            const player = playerMap.get(playerId) || { name: "Unknown", jerseyNumber: "?", position: "N/A" };
+            const el = document.createElement('div');
+            el.className = 'player';
+            el.innerHTML = `
+              <div class="player-number">${player.jerseyNumber}</div>
+              <div class="player-info">
+                <div class="player-name">${escapeHtml(player.name)}</div>
+                <div class="player-position">${escapeHtml(player.position)}</div>
+              </div>`;
+            startersContainer.appendChild(el);
+          });
+          startersCount.textContent = `${starters.length} players`;
+        }
+
+        // Substitutes
+        const substitutesContainer = document.getElementById(`${prefix}Substitutes`);
+        const substitutesCount = document.getElementById(`${prefix}SubstitutesCount`);
+        substitutesContainer.innerHTML = '';
+        const subs = squad.filter(id => !starters.includes(id));
+        if (subs.length === 0) {
+          substitutesContainer.innerHTML = '<div class="player">No substitutes available</div>';
+          substitutesCount.textContent = '0 players';
+        } else {
+          subs.forEach(playerId => {
+            const player = playerMap.get(playerId) || { name: "Unknown", jerseyNumber: "?", position: "N/A" };
+            const el = document.createElement('div');
+            el.className = 'player substitute';
+            el.innerHTML = `
+              <div class="player-number">${player.jerseyNumber}</div>
+              <div class="player-info">
+                <div class="player-name">${escapeHtml(player.name)}</div>
+                <div class="player-position">${escapeHtml(player.position)}</div>
+              </div>`;
+            substitutesContainer.appendChild(el);
+          });
+          substitutesCount.textContent = `${subs.length} players`;
+        }
+
+        return { squad, starters, formation, submitted: true };
+
+      } catch (error) {
+        console.error(`Error loading ${prefix} lineup:`, error);
+        document.getElementById(`${prefix}Formation`).textContent = 'Formation: Not available';
+        document.getElementById(`${prefix}Starters`).innerHTML =
+          `<div class="error-message"><i class="fas fa-exclamation-circle"></i> ${escapeHtml(error.message)}</div>`;
+        document.getElementById(`${prefix}Substitutes`).innerHTML = '';
+        return { squad: [], starters: [], formation: 'N/A', submitted: false };
+      }
+    }
+
+    /* ============================================================
+     * MAIN LOADER
+     * ============================================================ */
+    async function loadMatchDetails(force = false) {
+      const matchId = localStorage.getItem("currentMatchId");
+      const matchPath = localStorage.getItem("currentMatchPath");
+
+      if (!matchId || !matchPath) {
+        showLineupError('Match information not found in local storage');
         return;
       }
 
-      // STEP 3 — Load each match doc from GombeChampionsCupMatches
-      const loaded = [];
-      for (const a of cupAssignments) {
-        const m = await findMatchDoc(a, season);
-        if (m) loaded.push(m);
+      try {
+        if (force) {
+          clearAllCaches();
+          currentMatchData = null;
+        }
+
+        // 1) Match doc (cached 5min)
+        const match = await fetchMatchDoc(matchPath, force);
+
+        const competitionType = getCompetitionType(matchId, match.matchStatus);
+        const competitionCollection = getFixtureCollection(competitionType);
+        document.getElementById('competitionBadge').textContent = competitionType;
+
+        const pathParts = matchPath.split('/');
+        if (pathParts.length < 4) throw new Error('Invalid match path format');
+        const seasonId = pathParts[2];
+        const matchIdFromPath = pathParts[3];
+        const teamId = pathParts[1];
+        const opponentName = match.opponent || 'Opponent';
+
+        const isHomeGame = match.venue === 'home';
+        const homeTeamName = isHomeGame ? teamId : opponentName;
+        const awayTeamName = isHomeGame ? opponentName : teamId;
+
+        document.getElementById('homeTeam').textContent = homeTeamName;
+        document.getElementById('awayTeam').textContent = awayTeamName;
+        document.getElementById('homeLineupTitle').textContent = homeTeamName;
+        document.getElementById('awayLineupTitle').textContent = awayTeamName;
+
+        // Status
+        const statusBadge = document.getElementById('statusBadge');
+        statusBadge.className = 'status-badge';
+        if (match.matchCompleted === true || match.status === 'completed') {
+          statusBadge.classList.add('status-completed');
+          statusBadge.textContent = 'Completed';
+        } else if (match.status === 'live') {
+          statusBadge.classList.add('status-live');
+          statusBadge.textContent = 'Live';
+        } else {
+          statusBadge.classList.add('status-upcoming');
+          statusBadge.textContent = 'Upcoming';
+        }
+
+        // Date
+        let matchDate;
+        if (match.date?.seconds) matchDate = new Date(match.date.seconds * 1000);
+        else if (match.date) matchDate = new Date(match.date);
+        else matchDate = new Date();
+        const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('matchDate').textContent =
+          `${match.matchStatus || 'Match'} - ${matchDate.toLocaleDateString('en-US', opts)}`;
+
+        // Officials
+        document.getElementById('officials').innerHTML = `
+          <div class="info-item"><div class="info-icon"><i class="fas fa-whistle"></i></div><div><strong>Referee:</strong> ${escapeHtml(match.referee || match.Referee || 'Not assigned')}</div></div>
+          <div class="info-item"><div class="info-icon"><i class="fas fa-flag"></i></div><div><strong>Linesman 1:</strong> ${escapeHtml(match.linesman1 || match.Linesman1 || 'Not assigned')}</div></div>
+          <div class="info-item"><div class="info-icon"><i class="fas fa-flag"></i></div><div><strong>Linesman 2:</strong> ${escapeHtml(match.linesman2 || match.Linesman2 || 'Not assigned')}</div></div>
+          <div class="info-item"><div class="info-icon"><i class="fas fa-network-wired"></i></div><div><strong>Netman:</strong> ${escapeHtml(match.netman || match.Netman || 'Not assigned')}</div></div>
+        `;
+
+        // Group info
+        const groupInfoElement = document.getElementById('groupInfo');
+        if (match.matchStatus === 'GroupStage' && match.group) {
+          groupInfoElement.style.display = 'block';
+          document.getElementById('groupValue').textContent = match.group;
+          document.getElementById('competitionBadge').innerHTML =
+            `${competitionType} <span class="group-stage-badge">Group ${match.group}</span>`;
+        } else {
+          groupInfoElement.style.display = 'none';
+        }
+
+        // Debug
+        showDebug(`
+          <strong>Debug:</strong>
+          collection=<code>${escapeHtml(competitionCollection)}</code> ·
+          home=<code>${escapeHtml(homeTeamName)}</code> ·
+          away=<code>${escapeHtml(awayTeamName)}</code> ·
+          season=<code>${escapeHtml(seasonId)}</code> ·
+          match=<code>${escapeHtml(matchIdFromPath)}</code>
+        `);
+
+        // Load both lineups (cached)
+        const [homeLineupData, awayLineupData] = await Promise.all([
+          loadTeamLineup(homeTeamName, 'home', competitionCollection, seasonId, matchIdFromPath, force),
+          loadTeamLineup(awayTeamName, 'away', competitionCollection, seasonId, matchIdFromPath, force)
+        ]);
+
+        window.matchLineupData = {
+          homeLineup: homeLineupData,
+          awayLineup: awayLineupData,
+          homeTeam: homeTeamName,
+          awayTeam: awayTeamName,
+          seasonId,
+          matchId: matchIdFromPath,
+          competitionType,
+          competitionCollection,
+          group: match.group || ""
+        };
+
+      } catch (error) {
+        console.error("Error loading match details:", error);
+        showLineupError(`Failed to load match details: ${error.message}`);
       }
-      logDiag(`Loaded ${loaded.length} / ${cupAssignments.length} match doc(s)`, loaded.length ? 'ok' : 'fail');
-
-      if (loaded.length === 0) {
-        showStatus('Assignments exist but match docs are missing', 'error');
-        fixtureContainer.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-exclamation-triangle" style="color:#d32f2f;"></i>
-            <p>Could not load match documents</p>
-            <div class="hint">Check diagnostics — shows every path tried.</div>
-          </div>`;
-        toggleDiag(true);
-        return;
-      }
-
-      // STEP 4 — Render
-      renderFixtures(loaded);
-      showStatus(`Loaded ${loaded.length} cup match(es) for ${season}`, 'success');
-      logDiag(`=== Done ===`, 'ok');
-
-    } catch (err) {
-      console.error(err);
-      logDiag(`✗ Exception: ${err.message}`, 'fail');
-      showStatus('Error: ' + err.message, 'error');
-      fixtureContainer.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-exclamation-triangle" style="color:#d32f2f;"></i>
-          <p>Error loading</p>
-          <div class="hint">${escapeHtml(err.message)}</div>
-        </div>`;
-      toggleDiag(true);
-    } finally {
-      loadBtn.disabled = false;
-      loadBtn.innerHTML = '<i class="fas fa-search"></i> Load Matches';
     }
-  }
 
-  // ============================================================
-  // INIT
-  // ============================================================
-  function init() {
-    const psn = getCommissionerPSN();
-    commNameEl.textContent = getName();
-    commPsnEl.textContent = `PSN: ${psn || 'Not logged in'}`;
-    commZoneEl.textContent = `Zone: ${getZone()}`;
+    /* ============================================================
+     * SUBMIT TO LIVE MATCH (no re-read — uses cached match data)
+     * ============================================================ */
+    document.getElementById('submitToLiveBtn').addEventListener('click', async function() {
+      const matchId = localStorage.getItem("currentMatchId");
+      const matchPath = localStorage.getItem("currentMatchPath");
 
-    if (!psn) {
-      showStatus('Not logged in — no commissioner PSN', 'error');
-      fixtureContainer.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-user-lock" style="color:#d32f2f;"></i>
-          <p>Not logged in</p>
-          <div class="hint">No PSN found in localStorage or sessionStorage.</div>
-        </div>`;
-      toggleDiag(true);
-      return;
-    }
+      if (!matchId || !matchPath) return showLineupError('No match selected');
+      if (!window.matchLineupData) return showLineupError('Lineup data not loaded yet. Please wait.');
 
-    db.collection('MatchCommissioners').doc(psn).get().then(doc => {
-      if (doc.exists) {
-        const d = doc.data();
-        if (d.imageUrl) profilePicEl.innerHTML = `<img src="${d.imageUrl}" alt="">`;
-        if (d.name && !localStorage.getItem('commissionerName')) commNameEl.textContent = d.name;
-        if (d.zone && !localStorage.getItem('commissionerZone')) commZoneEl.textContent = `Zone: ${d.zone}`;
+      try {
+        // Use in-memory cached match data instead of re-reading
+        let match = currentMatchData;
+        if (!match || match._path !== matchPath) {
+          match = await fetchMatchDoc(matchPath, false);
+        }
+
+        const liveMatchData = {
+          matchId,
+          matchPath,
+          seasonId: window.matchLineupData.seasonId,
+          homeTeam: window.matchLineupData.homeTeam,
+          awayTeam: window.matchLineupData.awayTeam,
+          homeLineup: window.matchLineupData.homeLineup,
+          awayLineup: window.matchLineupData.awayLineup,
+          competitionType: window.matchLineupData.competitionType,
+          competitionCollection: window.matchLineupData.competitionCollection,
+          referee: match.referee || match.Referee || 'Not assigned',
+          linesman1: match.linesman1 || match.Linesman1 || 'Not assigned',
+          linesman2: match.linesman2 || match.Linesman2 || 'Not assigned',
+          netman: match.netman || match.Netman || 'Not assigned',
+          refereeId: match.refereeId || "",
+          linesman1Id: match.linesman1Id || "",
+          linesman2Id: match.linesman2Id || "",
+          netmanId: match.netmanId || "",
+          matchStatus: match.matchStatus || "",
+          group: match.group || ""
+        };
+
+        localStorage.setItem('liveMatchData', JSON.stringify(liveMatchData));
+        window.location.href = 'LiveMatchControlCups.html';
+      } catch (error) {
+        showLineupError(`Error preparing for live match: ${error.message}`);
       }
-    }).catch(e => console.warn('Profile load failed:', e));
+    });
 
-    loadBtn.addEventListener('click', loadMatches);
-    seasonInput.addEventListener('keypress', e => { if (e.key === 'Enter') loadMatches(); });
+    /* ============================================================
+     * FORCE REFRESH
+     * ============================================================ */
+    document.getElementById('forceRefreshBtn').addEventListener('click', async function() {
+      if (!confirm("Force refresh from server? This will clear caches and re-fetch everything.")) return;
+      const btn = this;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+      try {
+        await loadMatchDetails(true);
+        showLineupError('✅ Refreshed from server');
+      } catch (e) {
+        showLineupError('❌ Refresh failed: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+      }
+    });
 
-    setTimeout(loadMatches, 300);
-  }
-
-  init();
-</script>
+    window.addEventListener('DOMContentLoaded', () => loadMatchDetails(false));
+  </script>
 </body>
 </html>
