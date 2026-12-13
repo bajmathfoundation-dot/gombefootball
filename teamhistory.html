@@ -16,129 +16,58 @@
       --trophy-gold:#FFD700;
     }
     * { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      font-family:'Segoe UI',system-ui,sans-serif;
-      background:linear-gradient(135deg,#f8fafc 0%,#e6f0ff 100%);
-      color:var(--text); min-height:100vh; line-height:1.6;
-    }
-    header {
-      background:linear-gradient(135deg,var(--primary),var(--secondary));
-      color:white; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.15);
-      position:relative; z-index:10;
-    }
-    .header-content {
-      max-width:1200px; margin:0 auto;
-      display:flex; justify-content:space-between; align-items:center;
-      flex-wrap:wrap; gap:15px;
-    }
+    body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(135deg,#f8fafc 0%,#e6f0ff 100%); color:var(--text); min-height:100vh; line-height:1.6; }
+    header { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:white; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.15); position:relative; z-index:10; }
+    .header-content { max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; }
     .logo { display:flex; align-items:center; gap:10px; font-size:1.5rem; font-weight:600; }
     .logo i { color:var(--light); animation:pulse 2s infinite; }
-    .back-btn {
-      background:rgba(255,255,255,0.2); border:none; color:white;
-      padding:10px 20px; border-radius:30px; cursor:pointer;
-      display:flex; align-items:center; gap:8px; transition:all 0.3s;
-      font-weight:500; box-shadow:0 2px 5px rgba(0,0,0,0.1);
-    }
+    .back-btn { background:rgba(255,255,255,0.2); border:none; color:white; padding:10px 20px; border-radius:30px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.3s; font-weight:500; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
     .back-btn:hover { background:rgba(255,255,255,0.3); transform:translateY(-2px); }
-    .team-banner {
-      text-align:center; margin:20px auto; padding:20px;
-      background:white; border-radius:12px;
-      box-shadow:0 4px 20px rgba(0,0,0,0.08);
-      max-width:800px; border:1px solid var(--border);
-    }
+    .refresh-btn { background:rgba(255,255,255,0.2); border:none; color:white; padding:10px 20px; border-radius:30px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.3s; font-weight:500; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    .refresh-btn:hover { background:rgba(255,255,255,0.3); }
+    .refresh-btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .header-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .team-banner { text-align:center; margin:20px auto; padding:20px; background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.08); max-width:800px; border:1px solid var(--border); }
     .team-banner strong { color:var(--primary); font-weight:700; font-size:1.2em; }
+    .cache-badge { display:inline-block; font-size:0.75rem; padding:2px 10px; border-radius:12px; margin-left:8px; font-weight:500; }
+    .cache-badge.fresh { background:#e3fcef; color:#27ae60; }
+    .cache-badge.stale { background:#fef3cd; color:#856404; }
     .container { max-width:1200px; margin:0 auto; padding:0 20px 40px; }
-    .season-controls {
-      background:white; border-radius:12px; padding:20px;
-      box-shadow:0 4px 20px rgba(0,0,0,0.08);
-      border:1px solid var(--border); max-width:800px; margin:20px auto;
-    }
+    .season-controls { background:white; border-radius:12px; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.08); border:1px solid var(--border); max-width:800px; margin:20px auto; }
     .form-group { margin-bottom:15px; }
-    .form-label {
-      display:block; margin-bottom:8px; font-weight:600;
-      color:var(--primary); display:flex; align-items:center; gap:10px;
-    }
-    .season-select {
-      width:100%; padding:12px 15px;
-      border:2px solid var(--border); border-radius:8px;
-      font-size:1rem; margin-bottom:15px;
-    }
+    .form-label { display:block; margin-bottom:8px; font-weight:600; color:var(--primary); display:flex; align-items:center; gap:10px; }
+    .season-select { width:100%; padding:12px 15px; border:2px solid var(--border); border-radius:8px; font-size:1rem; margin-bottom:15px; }
     .season-select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(26,108,255,0.15); }
     .season-select:disabled { background:#f3f6fb; cursor:not-allowed; }
-    .search-btn {
-      background:var(--accent); color:white; border:none;
-      padding:12px 20px; border-radius:8px; font-weight:600;
-      cursor:pointer; width:100%; transition:all 0.3s;
-      display:flex; align-items:center; justify-content:center; gap:10px;
-    }
-    .search-btn:hover { background:var(--primary); transform:translateY(-2px); box-shadow:0 4px 10px rgba(26,42,108,0.3); }
+    .search-btn { background:var(--accent); color:white; border:none; padding:12px 20px; border-radius:8px; font-weight:600; cursor:pointer; width:100%; transition:all 0.3s; display:flex; align-items:center; justify-content:center; gap:10px; }
+    .search-btn:hover:not(:disabled) { background:var(--primary); transform:translateY(-2px); box-shadow:0 4px 10px rgba(26,42,108,0.3); }
     .search-btn:disabled { background:#ccc; cursor:not-allowed; transform:none; box-shadow:none; }
     .input-hint { display:block; font-size:0.85rem; color:var(--text-light); margin-top:5px; }
-    .section-title {
-      color:var(--primary); font-size:1.8rem; margin:30px 0 20px;
-      display:flex; align-items:center; gap:15px;
-      padding-bottom:15px; border-bottom:2px solid var(--border);
-    }
+    .section-title { color:var(--primary); font-size:1.8rem; margin:30px 0 20px; display:flex; align-items:center; gap:15px; padding-bottom:15px; border-bottom:2px solid var(--border); }
     .section-title i { color:var(--accent); }
-    .stats-container {
-      display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-      gap:25px; margin-bottom:40px;
-    }
-    .stats-card {
-      background:white; border-radius:12px; padding:25px;
-      box-shadow:0 4px 20px rgba(0,0,0,0.08);
-      border:1px solid var(--border); position:relative; overflow:hidden;
-      transition:transform 0.3s ease;
-    }
+    .stats-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:25px; margin-bottom:40px; }
+    .stats-card { background:white; border-radius:12px; padding:25px; box-shadow:0 4px 20px rgba(0,0,0,0.08); border:1px solid var(--border); position:relative; overflow:hidden; transition:transform 0.3s ease; }
     .stats-card:hover { transform:translateY(-5px); box-shadow:0 8px 25px rgba(0,0,0,0.15); }
-    .stats-card-header {
-      display:flex; justify-content:space-between; align-items:center;
-      margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid var(--border);
-    }
+    .stats-card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid var(--border); }
     .stats-card-title { font-size:1.4rem; font-weight:600; color:var(--primary); }
-    .competition-icon {
-      width:50px; height:50px; border-radius:50%;
-      display:flex; align-items:center; justify-content:center;
-      font-size:1.5rem; color:white; background:var(--primary);
-    }
+    .competition-icon { width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:white; background:var(--primary); }
     .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; }
-    .stat-item {
-      background:var(--card-bg); padding:15px; border-radius:10px;
-      border:1px solid var(--border); text-align:center; transition:transform 0.3s ease;
-    }
+    .stat-item { background:var(--card-bg); padding:15px; border-radius:10px; border:1px solid var(--border); text-align:center; transition:transform 0.3s ease; }
     .stat-item:hover { transform:scale(1.03); }
     .stat-value { font-size:2rem; font-weight:700; color:var(--primary); margin:5px 0; }
     .stat-label { color:var(--text-light); font-size:0.95rem; }
     .win-stat .stat-value { color:var(--win); }
     .draw-stat .stat-value { color:var(--draw); }
     .loss-stat .stat-value { color:var(--loss); }
-    .trophies-container {
-      background:white; border-radius:12px; padding:30px;
-      box-shadow:0 4px 20px rgba(0,0,0,0.08);
-      border:1px solid var(--border); margin-bottom:40px;
-    }
-    .trophies-grid {
-      display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-      gap:25px; margin-top:20px;
-    }
-    .trophy-card {
-      background:linear-gradient(135deg,#fff9db 0%,#ffec99 100%);
-      border-radius:12px; padding:25px; text-align:center;
-      border:1px solid #ffe066;
-      box-shadow:0 4px 15px rgba(0,0,0,0.08);
-      position:relative; overflow:hidden;
-      transition:transform 0.3s ease, box-shadow 0.3s ease;
-    }
+    .trophies-container { background:white; border-radius:12px; padding:30px; box-shadow:0 4px 20px rgba(0,0,0,0.08); border:1px solid var(--border); margin-bottom:40px; }
+    .trophies-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:25px; margin-top:20px; }
+    .trophy-card { background:linear-gradient(135deg,#fff9db 0%,#ffec99 100%); border-radius:12px; padding:25px; text-align:center; border:1px solid #ffe066; box-shadow:0 4px 15px rgba(0,0,0,0.08); position:relative; overflow:hidden; transition:transform 0.3s ease, box-shadow 0.3s ease; }
     .trophy-card:hover { transform:translateY(-5px); box-shadow:0 8px 25px rgba(0,0,0,0.15); }
     .trophy-icon { font-size:4rem; color:var(--trophy-gold); margin-bottom:15px; text-shadow:0 2px 4px rgba(0,0,0,0.2); }
     .trophy-name { font-size:1.4rem; font-weight:700; color:var(--dark); margin-bottom:5px; }
     .trophy-season { color:var(--text-light); font-size:1.1rem; margin-bottom:10px; }
     .trophy-years-container { display:flex; flex-wrap:wrap; gap:8px; margin-top:15px; justify-content:center; }
-    .trophy-year-badge {
-      background:rgba(255,215,0,0.2); border:1px solid var(--trophy-gold);
-      color:var(--dark); padding:3px 10px; border-radius:20px;
-      font-size:0.85rem; font-weight:500;
-    }
+    .trophy-year-badge { background:rgba(255,215,0,0.2); border:1px solid var(--trophy-gold); color:var(--dark); padding:3px 10px; border-radius:20px; font-size:0.85rem; font-weight:500; }
     .trophy-count { font-size:1rem; font-weight:600; color:var(--primary); margin-top:10px; }
     .loading { text-align:center; padding:40px 30px; color:var(--primary); }
     .loading i { font-size:2.5rem; animation:spin 1.5s infinite linear; margin-bottom:15px; }
@@ -161,15 +90,20 @@
     <div class="header-content">
       <div class="logo"><i class="fas fa-futbol"></i><span>Gombe Football</span></div>
       <h1>Team History</h1>
-      <button class="back-btn" onclick="goBack()">
-        <i class="fas fa-arrow-left"></i> Back to Dashboard
-      </button>
+      <div class="header-actions">
+        <button class="refresh-btn" id="forceRefreshBtn" title="Force refresh from server (costs reads)">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        <button class="back-btn" onclick="goBack()">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </div>
     </div>
   </header>
 
   <div class="container">
     <div class="team-banner">
-      <h2>Team History: <strong id="teamName">Loading...</strong></h2>
+      <h2>Team History: <strong id="teamName">Loading...</strong><span id="cacheBadge" class="cache-badge" style="display:none;"></span></h2>
       <p>Comprehensive statistics and achievements across all competitions</p>
     </div>
 
@@ -209,6 +143,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
 
   <script>
+    /* ============================================================
+     * FIREBASE
+     * ============================================================ */
     const firebaseConfig = {
       apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
       authDomain: "gombefootball.firebaseapp.com",
@@ -218,12 +155,57 @@
     const db = firebase.firestore();
     const auth = firebase.auth();
 
+    /* ============================================================
+     * CACHE CONFIG
+     * ============================================================ */
+    const CACHE_CONFIG = {
+      TEAM_DOC: { key: 'teamhistory_team_doc', timeKey: 'teamhistory_team_doc_time', ttl: 24 * 60 * 60 * 1000 },       // 24h
+      COMPETITIONS: { key: 'teamhistory_competitions', timeKey: 'teamhistory_competitions_time', ttl: 24 * 60 * 60 * 1000 }, // 24h
+      TROPHIES: { key: 'teamhistory_trophies', timeKey: 'teamhistory_trophies_time', ttl: 24 * 60 * 60 * 1000 },         // 24h
+      STATS: { key: 'teamhistory_stats', timeKey: 'teamhistory_stats_time', ttl: 10 * 60 * 1000 }                          // 10min
+    };
+
+    function readCache(config, idSuffix) {
+      try {
+        const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+        const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+        const cached = localStorage.getItem(key);
+        const cachedTime = parseInt(localStorage.getItem(timeKey) || '0', 10);
+        if (cached && (Date.now() - cachedTime < config.ttl)) {
+          return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: true };
+        }
+        if (cached) return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: false };
+      } catch (e) { console.warn('Cache read error', e); }
+      return null;
+    }
+
+    function writeCache(config, data, idSuffix) {
+      try {
+        const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+        const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+        localStorage.setItem(key, JSON.stringify(data));
+        localStorage.setItem(timeKey, String(Date.now()));
+      } catch (e) { console.warn('Cache write error', e); }
+    }
+
+    function clearCache(config, idSuffix) {
+      const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+      const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+      localStorage.removeItem(key);
+      localStorage.removeItem(timeKey);
+    }
+
+    /* ============================================================
+     * DOM
+     * ============================================================ */
     const seasonInput = document.getElementById("seasonInput");
     const loadStatsBtn = document.getElementById("loadStatsBtn");
     const statsContainer = document.getElementById("statsContainer");
     const trophiesContainer = document.getElementById("trophiesContainer");
     const teamNameElement = document.getElementById("teamName");
     const statusMessage = document.getElementById("statusMessage");
+    const cacheBadge = document.getElementById("cacheBadge");
+    const forceRefreshBtn = document.getElementById("forceRefreshBtn");
 
     let coachTeam = null;
     let coachTeamId = null;
@@ -231,8 +213,11 @@
     let teamCompetitions = [];
     let teamStats = {};
     let trophies = [];
+    let teamDocCache = null;
 
-    /* ===== CANONICAL ===== */
+    /* ============================================================
+     * CANONICAL
+     * ============================================================ */
     const KNOWN_FIXTURE_COLLECTIONS = [
       "GombeSeason",
       "GombeChampionsCupMatchesDemo",
@@ -248,6 +233,9 @@
       "GombeWorriorsCupMatches": "Worriors Cup"
     };
 
+    /* ============================================================
+     * HELPERS
+     * ============================================================ */
     function sanitize(input) {
       const div = document.createElement("div");
       div.textContent = input == null ? "" : String(input);
@@ -271,6 +259,18 @@
       clearTimeout(statusMessage._t);
       statusMessage._t = setTimeout(() => { statusMessage.style.display = "none"; }, 6000);
     }
+    function updateCacheBadge(cacheInfo) {
+      if (!cacheInfo) return;
+      cacheBadge.style.display = 'inline-block';
+      const age = Math.round(cacheInfo.age / 1000);
+      if (cacheInfo.fresh) {
+        cacheBadge.className = 'cache-badge fresh';
+        cacheBadge.textContent = age < 10 ? '🟢 Live' : `🟢 ${age < 60 ? age + 's' : Math.round(age/60) + 'm'}`;
+      } else {
+        cacheBadge.className = 'cache-badge stale';
+        cacheBadge.textContent = `🟡 ${age < 3600 ? Math.round(age/60) + 'm' : Math.round(age/3600) + 'h'} old`;
+      }
+    }
     function pickIconForCompetition(name, meta) {
       const n = (name || "").toLowerCase();
       const f = (meta && meta.format ? String(meta.format) : "").toLowerCase();
@@ -283,123 +283,274 @@
       return "trophy";
     }
 
-    async function resolveTeamDoc(teamName) {
-      if (!teamName) return null;
+    /* ============================================================
+     * CACHED: RESOLVE TEAM DOC
+     * ============================================================ */
+    async function resolveTeamDoc(force = false) {
+      if (!coachTeam) return null;
+
+      if (!force && teamDocCache) {
+        console.log('✅ Team doc from memory cache');
+        return teamDocCache;
+      }
+
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.TEAM_DOC);
+        if (cached && cached.fresh) {
+          console.log(`✅ Team doc from cache (age: ${Math.round(cached.age/1000)}s)`);
+          teamDocCache = cached.data;
+          updateCacheBadge(cached);
+          return cached.data;
+        }
+      }
+
       try {
-        const direct = await db.collection("GombeTeams").doc(teamName).get();
-        if (direct.exists) return direct;
+        const direct = await db.collection("GombeTeams").doc(coachTeam).get();
+        if (direct.exists) {
+          const doc = { id: direct.id, ...direct.data() };
+          teamDocCache = doc;
+          writeCache(CACHE_CONFIG.TEAM_DOC, doc);
+          updateCacheBadge({ data: doc, age: 0, fresh: true });
+          console.log('🔥 Team doc from Firestore (direct)');
+          return doc;
+        }
       } catch (e) {}
+
       try {
-        const q = await db.collection("GombeTeams").where("name","==",teamName).limit(1).get();
-        if (!q.empty) return q.docs[0];
+        const q = await db.collection("GombeTeams").where("name","==",coachTeam).limit(1).get();
+        if (!q.empty) {
+          const doc = { id: q.docs[0].id, ...q.docs[0].data() };
+          teamDocCache = doc;
+          writeCache(CACHE_CONFIG.TEAM_DOC, doc);
+          updateCacheBadge({ data: doc, age: 0, fresh: true });
+          console.log('🔥 Team doc from Firestore (query)');
+          return doc;
+        }
       } catch (e) {}
+
       return null;
     }
 
-    async function fetchCompetitionMeta(compName) {
-      try {
-        const primary = await db.collection("CompetitionsRecords").doc(compName).get();
-        if (primary.exists) return primary.data();
-      } catch (e) {}
-      try {
-        const mirror = await db.collection("OtherCompetitions").doc(compName).get();
-        if (mirror.exists) return mirror.data();
-      } catch (e) {}
-      return null;
-    }
+    /* ============================================================
+     * CACHED: DISCOVER COMPETITIONS
+     * (No more listCollections() metadata scan)
+     * ============================================================ */
+    async function discoverCompetitions(teamData, teamId, force = false) {
+      const cacheSuffix = teamId || 'unknown';
 
-    function resolveFixtureCollectionFromMeta(compName, meta) {
-      if (meta) {
-        const explicit =
-          (typeof meta.fixtureCollection === "string" && meta.fixtureCollection.trim()) ||
-          (typeof meta.collection === "string" && meta.collection.trim()) ||
-          (typeof meta.storageCollection === "string" && meta.storageCollection.trim());
-        if (explicit) return explicit;
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.COMPETITIONS, cacheSuffix);
+        if (cached && cached.fresh) {
+          console.log(`✅ Competitions from cache (age: ${Math.round(cached.age/1000/60)}m)`);
+          return cached.data;
+        }
       }
-      if (KNOWN_FIXTURE_COLLECTIONS.includes(compName)) return compName;
-      const fmt = (meta && meta.format ? String(meta.format) : "").toLowerCase();
-      if (fmt === "league" || fmt === "group") return "GombeSeason";
-      if (fmt === "cup") {
-        const lower = compName.toLowerCase();
-        if (lower.includes("champions") || lower.includes("gsfdf")) return "GombeChampionsCupMatches";
-        if (lower.includes("fa cup") || lower.includes("facup")) return "GombeFAcupsMatch";
-        if (lower.includes("worriors") || lower.includes("warriors")) return "GombeWorriorsCupMatches";
-      }
-      return compName;
-    }
 
-    async function discoverCompetitions(teamData, teamId) {
-      const discovered = new Map();
+      const discovered = [];
       const declared = Array.isArray(teamData.OtherCompetitions)
         ? teamData.OtherCompetitions.filter(Boolean) : [];
 
+      // Only declared competitions are considered — no listCollections() scan
       for (const compName of declared) {
-        const meta = await fetchCompetitionMeta(compName);
-        const collection = resolveFixtureCollectionFromMeta(compName, meta);
-        discovered.set(compName, { collection, meta, source: "declared" });
+        if (KNOWN_FIXTURE_COLLECTIONS.includes(compName)) {
+          // Known: add with its canonical label
+          if (!discovered.find(d => d.name === KNOWN_COLLECTION_LABELS[compName] || d.collection === compName)) {
+            discovered.push({
+              name: compName,
+              label: KNOWN_COLLECTION_LABELS[compName] || compName,
+              collection: compName,
+              format: '',
+              seasonYear: '',
+              icon: pickIconForCompetition(compName, null),
+              source: 'declared'
+            });
+          }
+        } else {
+          // Unknown: add with its raw name
+          if (!discovered.find(d => d.name === compName)) {
+            discovered.push({
+              name: compName,
+              label: compName,
+              collection: compName,
+              format: '',
+              seasonYear: '',
+              icon: pickIconForCompetition(compName, null),
+              source: 'declared'
+            });
+          }
+        }
       }
 
+      // Also include the 5 canonical collections if the team has any doc in them
+      // BUT only check via a single listCollections-like probe per collection.
+      // This is much cheaper than 5 listCollections() calls — we just try to read
+      // the team's doc in each canonical collection once and only include those that exist.
       for (const coll of KNOWN_FIXTURE_COLLECTIONS) {
-        let already = false;
-        for (const [, info] of discovered.entries()) {
-          if (info.collection === coll) { already = true; break; }
-        }
-        if (already) continue;
+        if (discovered.find(d => d.collection === coll)) continue;
         try {
-          const teamDocRef = db.collection(coll).doc(teamId);
-          const subs = await teamDocRef.listCollections();
-          if (subs.length > 0) {
-            const label = KNOWN_COLLECTION_LABELS[coll] || coll;
-            discovered.set(label, { collection: coll, meta: null, source: "detected" });
+          const probe = await db.collection(coll).doc(teamId).get();
+          if (probe.exists) {
+            discovered.push({
+              name: KNOWN_COLLECTION_LABELS[coll] || coll,
+              label: KNOWN_COLLECTION_LABELS[coll] || coll,
+              collection: coll,
+              format: '',
+              seasonYear: '',
+              icon: pickIconForCompetition(KNOWN_COLLECTION_LABELS[coll] || coll, null),
+              source: 'detected'
+            });
           }
         } catch (e) {}
+      }
+
+      // Only write to cache if we found something
+      if (discovered.length > 0) {
+        writeCache(CACHE_CONFIG.COMPETITIONS, discovered, cacheSuffix);
+        console.log(`🔥 ${discovered.length} competitions from Firestore`);
       }
 
       return discovered;
     }
 
-    async function loadTeamCompetitions() {
-      teamCompetitions = [];
-      teamStats = {};
-      if (!coachTeam) return;
+    /* ============================================================
+     * CACHED: TROPHIES
+     * ============================================================ */
+    async function fetchTrophies(force = false) {
+      const cacheSuffix = coachTeamId || 'unknown';
 
-      const teamDoc = await resolveTeamDoc(coachTeam);
-      if (!teamDoc) throw new Error(`Team "${coachTeam}" was not found in GombeTeams.`);
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.TROPHIES, cacheSuffix);
+        if (cached && cached.fresh) {
+          console.log(`✅ Trophies from cache (age: ${Math.round(cached.age/1000/60)}m)`);
+          return cached.data;
+        }
+      }
 
-      coachTeamId = teamDoc.id;
-      const teamData = teamDoc.data() || {};
+      const allTrophies = [];
+      if (teamCompetitions.length === 0) return allTrophies;
 
-      const competitionMap = await discoverCompetitions(teamData, coachTeamId);
-      if (competitionMap.size === 0) return;
+      // Reuse team doc for zone (already loaded)
+      let teamZone = "All Zones";
+      if (teamDocCache && teamDocCache.zone) teamZone = teamDocCache.zone;
+      const zonePath = teamZone.replace(/ /g, "-").toLowerCase();
 
-      competitionMap.forEach((info, compName) => {
-        const seasonYear = info.meta && info.meta.seasonYear ? info.meta.seasonYear : "";
-        const format = info.meta && info.meta.format ? info.meta.format : "";
-        const formatLabel = format ? ` · ${format}` : "";
-        const sourceTag = info.source === "detected" ? " (detected)" : "";
-        const label = seasonYear
-          ? `${compName} (${seasonYear}${formatLabel})${sourceTag}`
-          : `${compName}${formatLabel}${sourceTag}`;
+      const results = await Promise.all(
+        teamCompetitions.map(comp => fetchTrophiesForCompetition(comp, teamZone, zonePath))
+      );
+      const flat = results.flat();
 
-        teamCompetitions.push({
-          name: compName,
-          label: label,
-          collection: info.collection,
-          format: format,
-          seasonYear: seasonYear,
-          icon: pickIconForCompetition(compName, info.meta),
-          source: info.source
-        });
-
-        teamStats[compName] = {
-          matches: 0, wins: 0, draws: 0, losses: 0,
-          goalsScored: 0, goalsConceded: 0
-        };
-      });
-
-      teamCompetitions.sort((a, b) => a.name.localeCompare(b.name));
+      writeCache(CACHE_CONFIG.TROPHIES, flat, cacheSuffix);
+      console.log(`🔥 ${flat.length} trophies from Firestore`);
+      return flat;
     }
 
+    async function fetchTrophiesForCompetition(comp, teamZone, zonePath) {
+      const collected = [];
+      const candidates = [
+        { path: [comp.name], zoneBased: false },
+        { path: [comp.name, teamZone, "Teams"], zoneBased: true },
+        { path: [comp.name, zonePath, "Teams"], zoneBased: true },
+        { path: [comp.name, teamZone, "WinnerRecords"], zoneBased: true },
+        { path: [comp.name, zonePath, "WinnerRecords"], zoneBased: true },
+        { path: [comp.name, "WinnerRecords", "Teams"], zoneBased: false }
+      ];
+
+      const seen = new Set();
+      const unique = candidates.filter(c => {
+        const key = c.path.join("/");
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      for (const cand of unique) {
+        try {
+          let snap = null;
+          if (cand.path.length === 1) {
+            snap = await db.collection(cand.path[0]).where("teamName","==",coachTeam).get();
+          } else if (cand.path.length === 3) {
+            snap = await db.collection(cand.path[0])
+              .doc(cand.path[1])
+              .collection(cand.path[2])
+              .where("teamName","==",coachTeam)
+              .get();
+          }
+          if (snap && !snap.empty) {
+            snap.forEach(doc => {
+              const data = doc.data();
+              if (Array.isArray(data.years)) {
+                data.years.forEach(year => collected.push({
+                  competition: comp.name, year, icon: comp.icon,
+                  zone: cand.zoneBased ? teamZone : undefined
+                }));
+              } else if (data.year) {
+                collected.push({
+                  competition: comp.name, year: data.year, icon: comp.icon,
+                  zone: cand.zoneBased ? teamZone : undefined
+                });
+              }
+            });
+            if (collected.length > 0) break;
+          }
+        } catch (e) {}
+      }
+      return collected;
+    }
+
+    /* ============================================================
+     * CACHED: COMPETITION STATS
+     * ============================================================ */
+    async function fetchCompetitionStats(comp, season, force = false) {
+      const cacheSuffix = `${coachTeamId || 'unknown'}::${comp.collection || comp.name}::${season}`;
+
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.STATS, cacheSuffix);
+        if (cached && cached.fresh) {
+          console.log(`✅ Stats for ${comp.name} from cache`);
+          return cached.data;
+        }
+      }
+
+      const stats = { matches:0, wins:0, draws:0, losses:0, goalsScored:0, goalsConceded:0 };
+
+      const candidates = [comp.collection];
+      KNOWN_FIXTURE_COLLECTIONS.forEach(c => {
+        if (!candidates.includes(c)) candidates.push(c);
+      });
+      if (!candidates.includes(comp.name)) candidates.push(comp.name);
+
+      let snapshot = null;
+      for (const col of candidates) {
+        try {
+          const s = await db.collection(col).doc(coachTeam).collection(season).get();
+          if (!s.empty) { snapshot = s; break; }
+        } catch (e) {}
+      }
+      if (!snapshot || snapshot.empty) {
+        writeCache(CACHE_CONFIG.STATS, stats, cacheSuffix);
+        return stats;
+      }
+
+      snapshot.forEach(doc => {
+        if (doc.id.startsWith("_")) return;
+        const match = doc.data();
+        if (!match.matchCompleted) return;
+        stats.matches++;
+        stats.goalsScored += match.goalsScored || 0;
+        stats.goalsConceded += match.goalsConceded || 0;
+        if (match.goalsScored > match.goalsConceded) stats.wins++;
+        else if (match.goalsScored < match.goalsConceded) stats.losses++;
+        else stats.draws++;
+      });
+
+      writeCache(CACHE_CONFIG.STATS, stats, cacheSuffix);
+      console.log(`🔥 Stats for ${comp.name} from Firestore`);
+      return stats;
+    }
+
+    /* ============================================================
+     * RENDER
+     * ============================================================ */
     function renderStats() {
       statsContainer.innerHTML = "";
       if (teamCompetitions.length === 0) {
@@ -468,121 +619,10 @@
       });
     }
 
-    async function fetchCompetitionStats(comp, season) {
-      teamStats[comp.name] = {
-        matches: 0, wins: 0, draws: 0, losses: 0,
-        goalsScored: 0, goalsConceded: 0
-      };
-
-      const candidates = [comp.collection];
-      KNOWN_FIXTURE_COLLECTIONS.forEach(c => {
-        if (!candidates.includes(c)) candidates.push(c);
-      });
-      if (!candidates.includes(comp.name)) candidates.push(comp.name);
-
-      let snapshot = null;
-      for (const col of candidates) {
-        try {
-          const s = await db.collection(col).doc(coachTeam).collection(season).get();
-          if (!s.empty) { snapshot = s; break; }
-        } catch (e) {}
-      }
-      if (!snapshot || snapshot.empty) return;
-
-      snapshot.forEach(doc => {
-        if (doc.id.startsWith("_")) return;
-        const match = doc.data();
-        if (!match.matchCompleted) return;
-
-        const stats = teamStats[comp.name];
-        stats.matches++;
-        stats.goalsScored += match.goalsScored || 0;
-        stats.goalsConceded += match.goalsConceded || 0;
-
-        if (match.goalsScored > match.goalsConceded) stats.wins++;
-        else if (match.goalsScored < match.goalsConceded) stats.losses++;
-        else stats.draws++;
-      });
-    }
-
-    /* ===== TROPHIES ===== */
-    async function fetchTrophies() {
-      trophies = [];
-      if (teamCompetitions.length === 0) return;
-
-      let teamZone = "All Zones";
-      try {
-        const teamDoc = await db.collection("GombeTeams").doc(coachTeamId).get();
-        if (teamDoc.exists && teamDoc.data().zone) teamZone = teamDoc.data().zone;
-      } catch (e) {}
-      const zonePath = teamZone.replace(/ /g, "-").toLowerCase();
-
-      const results = await Promise.all(
-        teamCompetitions.map(comp => fetchTrophiesForCompetition(comp, teamZone, zonePath))
-      );
-      trophies = results.flat();
-    }
-
-    async function fetchTrophiesForCompetition(comp, teamZone, zonePath) {
-      const collected = [];
-
-      const candidates = [
-        // Explicit GSFDF / canonical collections already covered by comp.name
-        { path: [comp.name], zoneBased: false },
-        { path: [comp.name, teamZone, "Teams"], zoneBased: true },
-        { path: [comp.name, zonePath, "Teams"], zoneBased: true },
-        { path: [comp.name, teamZone, "WinnerRecords"], zoneBased: true },
-        { path: [comp.name, zonePath, "WinnerRecords"], zoneBased: true },
-        { path: [comp.name, "WinnerRecords", "Teams"], zoneBased: false },
-        // Legacy / prefixed variants (in case generator used a prefix)
-        { path: [`Gombe${comp.name}`], zoneBased: false },
-        { path: [`Gombe${comp.name}`, "WinnerRecords", "Teams"], zoneBased: false }
-      ];
-
-      const seen = new Set();
-      const unique = candidates.filter(c => {
-        const key = c.path.join("/");
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-
-      for (const cand of unique) {
-        try {
-          let snap = null;
-          if (cand.path.length === 1) {
-            snap = await db.collection(cand.path[0]).where("teamName","==",coachTeam).get();
-          } else if (cand.path.length === 3) {
-            snap = await db.collection(cand.path[0])
-              .doc(cand.path[1])
-              .collection(cand.path[2])
-              .where("teamName","==",coachTeam)
-              .get();
-          }
-          if (snap && !snap.empty) {
-            snap.forEach(doc => {
-              const data = doc.data();
-              if (Array.isArray(data.years)) {
-                data.years.forEach(year => collected.push({
-                  competition: comp.name, year, icon: comp.icon,
-                  zone: cand.zoneBased ? teamZone : undefined
-                }));
-              } else if (data.year) {
-                collected.push({
-                  competition: comp.name, year: data.year, icon: comp.icon,
-                  zone: cand.zoneBased ? teamZone : undefined
-                });
-              }
-            });
-            if (collected.length > 0) break;
-          }
-        } catch (e) {}
-      }
-
-      return collected;
-    }
-
-    async function loadStats() {
+    /* ============================================================
+     * LOAD STATS
+     * ============================================================ */
+    async function loadStats(force = false) {
       const season = seasonInput.value.trim();
 
       if (!season) { showStatus("Please enter a season", "error"); return; }
@@ -603,7 +643,14 @@
           teamStats[comp.name] = { matches:0, wins:0, draws:0, losses:0, goalsScored:0, goalsConceded:0 };
         });
 
-        await Promise.all(teamCompetitions.map(comp => fetchCompetitionStats(comp, season)));
+        const allStats = await Promise.all(
+          teamCompetitions.map(comp => fetchCompetitionStats(comp, season, force))
+        );
+
+        teamCompetitions.forEach((comp, i) => {
+          teamStats[comp.name] = allStats[i];
+        });
+
         renderStats();
 
         const totalMatches = teamCompetitions.reduce((sum, c) => sum + (teamStats[c.name].matches || 0), 0);
@@ -622,13 +669,33 @@
       }
     }
 
-    async function loadData() {
+    /* ============================================================
+     * LOAD DATA
+     * ============================================================ */
+    async function loadData(force = false) {
       try {
         if (!coachTeam) throw new Error("Missing team information");
         teamNameElement.textContent = coachTeam;
 
+        if (force) {
+          clearCache(CACHE_CONFIG.TEAM_DOC);
+          clearCache(CACHE_CONFIG.COMPETITIONS);
+          clearCache(CACHE_CONFIG.TROPHIES);
+          clearCache(CACHE_CONFIG.STATS);
+          teamDocCache = null;
+        }
+
         statsContainer.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>Loading your competitions...</p></div>`;
-        await loadTeamCompetitions();
+
+        // 1. Resolve team doc (cached 24h)
+        const teamDoc = await resolveTeamDoc(force);
+        if (!teamDoc) throw new Error(`Team "${coachTeam}" not found.`);
+
+        coachTeamId = teamDoc.id;
+        const teamData = teamDoc;
+
+        // 2. Discover competitions (cached 24h)
+        teamCompetitions = await discoverCompetitions(teamData, coachTeamId, force);
 
         if (teamCompetitions.length === 0) {
           statsContainer.innerHTML = `<div class="no-records"><i class="fas fa-info-circle"></i><p>Your team is not registered in any competition yet.</p></div>`;
@@ -636,10 +703,16 @@
           return;
         }
 
+        // 3. Initialize empty stats
+        teamCompetitions.forEach(comp => {
+          teamStats[comp.name] = { matches:0, wins:0, draws:0, losses:0, goalsScored:0, goalsConceded:0 };
+        });
+
         statsContainer.innerHTML = `<div class="no-records"><i class="fas fa-calendar-alt"></i><p>Enter a season above and click "Load Statistics" to view your record across all your competitions.</p></div>`;
 
+        // 4. Load trophies (cached 24h)
         trophiesContainer.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>Loading trophy data...</p></div>`;
-        await fetchTrophies();
+        trophies = await fetchTrophies(force);
         renderTrophies();
       } catch (error) {
         console.error("Error loading data:", error);
@@ -650,8 +723,32 @@
 
     function goBack() { window.location.href = "CoachProfile.html"; }
 
-    loadStatsBtn.addEventListener('click', loadStats);
-    seasonInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') loadStats(); });
+    /* ============================================================
+     * FORCE REFRESH
+     * ============================================================ */
+    forceRefreshBtn.addEventListener('click', async () => {
+      if (!confirm("Force refresh from server? This will clear all caches and re-fetch everything.")) return;
+      forceRefreshBtn.disabled = true;
+      forceRefreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+      try {
+        await loadData(true);
+        if (teamCompetitions.length > 0 && seasonInput.value.trim()) {
+          await loadStats(true);
+        }
+        showStatus("✅ Force-refreshed from server", "success");
+      } catch (e) {
+        showStatus("❌ Refresh failed: " + e.message, "error");
+      } finally {
+        forceRefreshBtn.disabled = false;
+        forceRefreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+      }
+    });
+
+    /* ============================================================
+     * EVENTS & INIT
+     * ============================================================ */
+    loadStatsBtn.addEventListener('click', () => loadStats(false));
+    seasonInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') loadStats(false); });
 
     auth.onAuthStateChanged((user) => {
       if (!user) { window.location.href = "CoachLogin.html"; return; }
@@ -670,7 +767,7 @@
       const next = (y + 1).toString().slice(-2);
       seasonInput.value = `Season${y}-${next}`;
 
-      loadData();
+      loadData(false);
     });
   </script>
 </body>
