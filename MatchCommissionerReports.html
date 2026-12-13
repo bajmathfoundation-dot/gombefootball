@@ -1,972 +1,1311 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Match Reports | Gombe Football</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    
-    body {
-      background: linear-gradient(135deg, #014421, #3a7d44);
-      min-height: 100vh;
-      color: #333;
-    }
-    
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-    
-    header {
-      background: rgba(255, 255, 255, 0.95);
-      padding: 20px;
-      border-radius: 10px;
-      margin-bottom: 30px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .profile-info {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    
-    .profile-pic {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: #f0f0f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      color: #014421;
-      overflow: hidden;
-    }
-    
-    .profile-pic img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    
-    .profile-text h1 {
-      color: #014421;
-      margin-bottom: 5px;
-    }
-    
-    .profile-text p {
-      color: #666;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .back-btn {
-      background: #014421;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 50px;
-      cursor: pointer;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-    }
-    
-    .back-btn:hover {
-      background: #01311a;
-    }
-    
-    .main-content {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 25px;
-    }
-    
-    @media (max-width: 768px) {
-      .main-content {
-        grid-template-columns: 1fr;
-      }
-    }
-    
-    /* Sidebar */
-    .sidebar {
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 5px15px rgba(0, 0, 0, 0.1);
-    }
-    
-    .sidebar-menu {
-      list-style: none;
-    }
-    
-    .sidebar-menu li {
-      margin-bottom: 15px;
-    }
-    
-    .sidebar-menu a {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 15px;
-      color: #333;
-      text-decoration: none;
-      border-radius: 8px;
-      transition: all 0.3s ease;
-    }
-    
-    .sidebar-menu a:hover, .sidebar-menu a.active {
-      background: #e3f2fd;
-      color: #014421;
-    }
-    
-    .sidebar-menu i {
-      width: 20px;
-      text-align: center;
-    }
-    
-    /* Reports Content */
-    .reports {
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 10px;
-      padding: 25px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    }
-    
-    .section-title {
-      color: #014421;
-      margin-bottom: 20px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #f0f00;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    /* Form Styles */
-    .reports-form {
-      max-width: 800px;
-    }
-    
-    .form-group {
-      margin-bottom: 20px;
-    }
-    
-    .form-group label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
-      color: #333;
-    }
-    
-    .form-control {
-      width: 100%;
-      padding: 12px 15px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 1rem;
-      transition: border-color 0.3s;
-    }
-    
- .form-control:focus {
-      outline: none;
-      border-color: #014421;
-      box-shadow: 0 0 0 2px rgba(1, 68, 33, 0.2);
-    }
-    
-    textarea.form-control {
-      min-height: 120px;
-      resize: vertical;
-    }
-    
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-    }
-    
-    @media (max-width: 576px) {
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-    }
-    
-    .btn-group {
-      display: flex;
-      gap: 15px;
-      margin-top: 30px;
-    }
-    
-    .btn {
-      padding: 12px 25px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.3s;
-    }
-    
-    .btn-primary {
-      background: #014421;
-      color: white;
-    }
-    
-    .btn-primary:hover {
-      background: #01311a;
-    }
-    
-    .btn-secondary {
-      background: #f0f0f0;
-      color: #333;
-    }
-    
-    .btn-secondary:hover {
-      background: #e0e0e0;
-    }
-    
-    /* Alert Messages */
-    .alert {
-      padding: 15px;
-      border-radius: 6px;
-      margin-bottom: 20px;
-      display: none;
-    }
-    
-    .alert-success {
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
-    }
-    
-    .alert-error {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
-    }
-    
-    /* Match Selection */
-    .match-selection {
-      background: #f8f9fa;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 25px;
-    }
-    
-    .match-selection-title {
-      color: #014421;
-      margin-bottom: 15px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    /* Match Details Preview */
-    .match-preview {
-      background: white;
-      border-radius: 8px;
-      padding: 20px;
-      margin-top: 20px;
-      border: 1px solid #e0e0e0;
-      display: none;
-    }
-    
-    .match-teams {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-    }
-    
-    .team {
-      text-align: center;
-      flex: 1;
-    }
-    
-    .team-name {
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-    
-    .vs {
-      margin: 0 15px;
-      font-weight: 700;
-      color: #666;
-    }
-    
-    .match-info {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      margin-top: 15px;
-      padding-top: 15px;
-      border-top: 1px solid #f0f0f0;
-    }
-    
-    .info-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    .info-icon {
-      color: #014421;
-      width: 20px;
-      text-align: center;
-    }
-    
-    /* Loading Spinner */
-    .loading {
-      text-align: center;
-      padding: 20px;
-      color: #014421;
-    }
-    
-    .loading i {
-      font-size: 2rem;
-      animation: spin 1.5s infinite linear;
-    }
-    
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    
-    /* Input hints and validation */
-    .input-hint {
-      margin-top: 8px;
-      font-size: 0.9rem;
-      color: #666;
-    }
-    
-    .input-error {
-      color: #dc3545;
-      font-size: 0.9rem;
-      margin-top: 5px;
-      display: none;
-    }
-    
-    .season-suggestions {
-      display: flex;
-      gap: 10px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    
-    .season-suggestion {
-      background: #e3f2fd;
-      padding: 5px 10px;
-      border-radius: 4px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.3s;
-    }
-    
-    .season-suggestion:hover {
-      background: #bbdefb;
-    }
-    
-    .completed-match-note {
-      background: #fff3cd;
-      color: #856404;
-      padding: 10px;
-      border-radius: 5px;
-      margin-top: 10px;
-      border-left: 4px solid #ffc107;
-      display: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Cup Assignments & Reports | Gombe Football</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: linear-gradient(135deg, #014421, #3a7d44); min-height: 100vh; color: #333; padding: 16px 0 40px; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+  header {
+    background: rgba(255,255,255,0.97); padding: 18px 22px; border-radius: 14px;
+    margin-bottom: 22px; box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 14px;
+  }
+  .profile-info { display: flex; align-items: center; gap: 16px; }
+  .profile-pic {
+    width: 72px; height: 72px; border-radius: 50%; background: #e8f5e9;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.9rem; color: #014421; overflow: hidden; flex-shrink: 0;
+    border: 3px solid #014421;
+  }
+  .profile-pic img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-text h1 { color: #014421; font-size: 1.3rem; margin-bottom: 3px; }
+  .profile-text p { color: #666; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .back-btn {
+    background: #014421; color: #fff; border: none; padding: 10px 18px;
+    border-radius: 50px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 8px; text-decoration: none; transition: 0.2s;
+  }
+  .back-btn:hover { background: #01311a; transform: translateY(-1px); }
+
+  .main-content {
+    background: rgba(255,255,255,0.97); border-radius: 14px; padding: 24px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  }
+  .section-title {
+    color: #014421; margin-bottom: 18px; padding-bottom: 12px;
+    border-bottom: 2px solid #e8f5e9; display: flex; align-items: center;
+    gap: 10px; font-size: 1.25rem;
+  }
+
+  .season-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 16px; }
+  .season-field { flex: 1; min-width: 220px; }
+  .season-field label { display: block; margin-bottom: 6px; font-weight: 600; color: #014421; font-size: 0.85rem; }
+  .season-input {
+    width: 100%; padding: 11px 14px; border: 2px solid #ddd; border-radius: 10px;
+    font-size: 0.95rem; transition: 0.2s;
+  }
+  .season-input:focus { border-color: #014421; box-shadow: 0 0 0 3px rgba(1,68,33,0.15); outline: none; }
+  .load-btn {
+    background: #014421; color: #fff; border: none; padding: 11px 22px;
+    border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    display: flex; align-items: center; gap: 8px; transition: 0.2s; min-height: 44px;
+  }
+  .load-btn:hover:not(:disabled) { background: #01311a; transform: translateY(-1px); }
+  .load-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter-chip {
+    padding: 7px 14px; border-radius: 20px; background: #f0f0f0; color: #555;
+    border: 1px solid #ddd; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+  }
+  .filter-chip:hover { background: #e8f5e9; }
+  .filter-chip.active { background: #014421; color: #fff; border-color: #014421; }
+  .filter-chip .count { background: rgba(255,255,255,0.25); padding: 1px 7px; border-radius: 10px; font-size: 0.7rem; }
+  .filter-chip:not(.active) .count { background: rgba(0,0,0,0.1); }
+
+  .status-box { padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 16px; display: none; }
+  .status-box.show { display: block; }
+  .status-box.success { background: #e8f5e9; color: #1b5e20; border-left: 4px solid #2e7d32; }
+  .status-box.error { background: #ffebee; color: #b71c1c; border-left: 4px solid #d32f2f; }
+  .status-box.info { background: #e3f2fd; color: #0d47a1; border-left: 4px solid #1565c0; }
+  .status-box.warn { background: #fff3e0; color: #e65100; border-left: 4px solid #ff9800; }
+
+  .diag-panel {
+    background: #1a1a1a; color: #00ff88; border-radius: 10px; padding: 14px 16px;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 0.78rem;
+    line-height: 1.6; margin-bottom: 16px; max-height: 280px; overflow-y: auto; display: none;
+  }
+  .diag-panel.show { display: block; }
+  .diag-panel .diag-title {
+    color: #ffcc00; font-weight: 700; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .diag-panel .diag-line { white-space: pre-wrap; word-break: break-word; }
+  .diag-panel .diag-ok { color: #00ff88; }
+  .diag-panel .diag-fail { color: #ff5252; }
+  .diag-panel .diag-info { color: #4fc3f7; }
+  .diag-close {
+    background: transparent; border: 1px solid #444; color: #999;
+    padding: 2px 8px; border-radius: 6px; cursor: pointer; font-size: 0.7rem;
+  }
+  .diag-toggle {
+    background: #f5f5f5; border: 1px solid #ddd; color: #666;
+    padding: 6px 12px; border-radius: 8px; font-size: 0.75rem;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    margin-bottom: 12px;
+  }
+  .diag-toggle:hover { background: #eee; }
+
+  .fixture-container {
+    background: #fafafa; border-radius: 12px; padding: 20px;
+    border: 1px solid #e0e0e0; min-height: 180px;
+  }
+  .competition-section { margin-bottom: 26px; }
+  .competition-section:last-child { margin-bottom: 0; }
+  .competition-header {
+    color: #014421; font-size: 1.1rem; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid #e0e0e0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .competition-header .count-badge {
+    background: #014421; color: #fff; font-size: 0.7rem; padding: 2px 8px;
+    border-radius: 20px; font-weight: 600;
+  }
+
+  .fixture-card {
+    background: #fff; border-radius: 10px; padding: 16px 18px;
+    border: 1px solid #e0e0e0; margin-bottom: 12px;
+    position: relative; transition: 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .fixture-card:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.1); border-color: #014421; }
+  .fixture-card.completed { border-left: 4px solid #dc3545; }
+  .fixture-card.upcoming { border-left: 4px solid #ffcc00; }
+  .fixture-card.live { border-left: 4px solid #28a745; }
+  .fixture-card.postponed { border-left: 4px solid #ff9800; }
+  .fixture-card.cancelled { border-left: 4px solid #9e9e9e; opacity: 0.85; }
+
+  .match-status-badge {
+    position: absolute; top: 10px; right: 12px;
+    padding: 3px 10px; border-radius: 20px; font-size: 0.7rem;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .match-status-badge.completed { background: #ffebee; color: #c62828; }
+  .match-status-badge.upcoming { background: #fff8e1; color: #e65100; }
+  .match-status-badge.live { background: #e8f5e9; color: #2e7d32; animation: pulse 2s infinite; }
+  .match-status-badge.postponed { background: #fff3e0; color: #e65100; }
+  .match-status-badge.cancelled { background: #eee; color: #555; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
+
+  .match-id-row {
+    font-size: 0.72rem; color: #558b2f; font-weight: 600;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    padding-right: 90px;
+  }
+  .teams-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px;
+  }
+  .team-block { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .team-block.home { text-align: left; }
+  .team-block.away { text-align: right; }
+  .team-name {
+    font-weight: 700; font-size: 1rem; color: #1b5e20;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .team-side {
+    font-size: 0.68rem; color: #999; text-transform: uppercase;
+    letter-spacing: 0.5px; font-weight: 600;
+  }
+  .score-box {
+    background: #014421; color: #fff; padding: 6px 14px; border-radius: 30px;
+    font-weight: 700; font-size: 0.95rem; min-width: 60px; text-align: center; flex-shrink: 0;
+  }
+  .score-box.vs { background: #e8f5e9; color: #014421; font-size: 0.8rem; }
+
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px; padding-top: 12px; border-top: 1px solid #f0f0f0;
+  }
+  .meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #666; }
+  .meta-item i { color: #014421; width: 14px; text-align: center; }
+
+  /* ===== REPORTS SECTION ===== */
+  .reports-bar {
+    margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e0e0e0;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .reports-summary {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; font-weight: 600; color: #014421;
+  }
+  .reports-summary .rep-badge {
+    background: #014421; color: #fff; padding: 2px 9px;
+    border-radius: 20px; font-size: 0.72rem;
+  }
+  .reports-summary .rep-badge.zero { background: #ccc; color: #555; }
+  .reports-toggle {
+    background: transparent; border: 1px solid #014421; color: #014421;
+    padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+  }
+  .reports-toggle:hover { background: #014421; color: #fff; }
+  .reports-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .add-report-toggle {
+    background: linear-gradient(to right, #e65100, #ff9800);
+    color: #fff; border: none; padding: 7px 14px; border-radius: 8px;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+    box-shadow: 0 2px 6px rgba(230,81,0,0.25);
+  }
+  .add-report-toggle:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(230,81,0,0.35); }
+
+  .reports-list {
+    margin-top: 10px; display: none;
+    background: #f8fbf8; border-radius: 8px; padding: 10px;
+    border: 1px solid #e0ede0;
+  }
+  .reports-list.open { display: block; animation: slideDown 0.25s ease; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .report-item {
+    background: #fff; border-radius: 6px; padding: 10px 12px;
+    margin-bottom: 8px; border-left: 3px solid #ff9800;
+    font-size: 0.82rem;
+  }
+  .report-item:last-child { margin-bottom: 0; }
+  .report-item.resolved { border-left-color: #2e7d32; }
+  .report-item.dismissed { border-left-color: #999; opacity: 0.75; }
+  .report-item.high-impact { border-left-color: #d32f2f; background: #fff5f5; }
+
+  .report-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 6px; flex-wrap: wrap;
+  }
+  .report-type {
+    font-weight: 700; color: #e65100; text-transform: uppercase;
+    font-size: 0.72rem; letter-spacing: 0.4px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .report-type i { color: #e65100; }
+  .report-status {
+    font-size: 0.65rem; padding: 2px 8px; border-radius: 10px;
+    font-weight: 700; text-transform: uppercase;
+  }
+  .report-status.pending { background: #fff3e0; color: #e65100; }
+  .report-status.resolved { background: #e8f5e9; color: #2e7d32; }
+  .report-status.dismissed { background: #eee; color: #777; }
+  .report-desc { color: #333; line-height: 1.5; margin-bottom: 4px; }
+  .report-resolution { color: #555; font-size: 0.78rem; font-style: italic; margin-bottom: 4px; }
+  .report-action-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    background: #ffe0b2; color: #e65100; font-size: 0.68rem; font-weight: 700;
+    margin-right: 6px; margin-bottom: 4px;
+  }
+  .report-meta { color: #888; font-size: 0.72rem; display: flex; gap: 12px; flex-wrap: wrap; }
+  .report-meta i { margin-right: 4px; }
+  .reports-empty { text-align: center; color: #999; padding: 10px; font-size: 0.8rem; font-style: italic; }
+
+  /* ===== INLINE REPORT FORM ===== */
+  .report-form {
+    margin-top: 10px; background: #fffaf2; border: 1px solid #ffe0b2;
+    border-radius: 10px; padding: 14px; display: none;
+  }
+  .report-form.open { display: block; animation: slideDown 0.25s ease; }
+
+  .report-form .form-row { margin-bottom: 10px; }
+  .report-form label {
+    display: block; font-size: 0.75rem; font-weight: 700; color: #014421;
+    margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .report-form input[type="text"],
+  .report-form textarea,
+  .report-form select {
+    width: 100%; padding: 9px 11px; border: 1px solid #ddd; border-radius: 7px;
+    font-size: 0.85rem; font-family: inherit; transition: 0.2s;
+  }
+  .report-form input:focus,
+  .report-form textarea:focus,
+  .report-form select:focus {
+    border-color: #e65100; outline: none;
+    box-shadow: 0 0 0 3px rgba(230,81,0,0.12);
+  }
+  .report-form textarea { min-height: 70px; resize: vertical; }
+
+  .quick-actions {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 6px; margin-bottom: 10px;
+  }
+  .quick-btn {
+    padding: 9px 8px; border-radius: 7px; border: 1px solid #ddd;
+    background: #fff; color: #444; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; text-align: center; transition: 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .quick-btn i { font-size: 1rem; }
+  .quick-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  .quick-btn.selected { color: #fff; border-color: transparent; }
+  .quick-btn[data-action="postpone"].selected { background: #ff9800; }
+  .quick-btn[data-action="cancel"].selected { background: #9e9e9e; }
+  .quick-btn[data-action="fight"].selected { background: #d32f2f; }
+  .quick-btn[data-action="abandon"].selected { background: #b71c1c; }
+  .quick-btn[data-action="facility"].selected { background: #1565c0; }
+  .quick-btn[data-action="safety"].selected { background: #6a1b9a; }
+  .quick-btn[data-action="other"].selected { background: #455a64; }
+
+  .impact-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .impact-row label {
+    margin: 0; display: inline-flex; align-items: center; gap: 6px;
+    text-transform: none; letter-spacing: 0; font-size: 0.8rem; font-weight: 600;
+    color: #444; cursor: pointer;
+  }
+  .impact-row select { max-width: 200px; }
+
+  .form-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .btn-cancel {
+    background: #f0f0f0; color: #555; border: 1px solid #ddd;
+    padding: 9px 16px; border-radius: 7px; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; transition: 0.2s;
+  }
+  .btn-cancel:hover { background: #e0e0e0; }
+  .btn-submit {
+    background: linear-gradient(to right, #014421, #3a7d44); color: #fff;
+    border: none; padding: 9px 18px; border-radius: 7px; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: 0.2s;
+  }
+  .btn-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(1,68,33,0.25); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .form-error {
+    color: #d32f2f; font-size: 0.75rem; margin-top: 6px; display: none;
+  }
+  .form-error.show { display: block; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: #888; }
+  .empty-state i { font-size: 3rem; color: #ccc; margin-bottom: 12px; display: block; }
+  .empty-state p { font-size: 0.95rem; margin-bottom: 4px; }
+  .empty-state .hint { font-size: 0.8rem; color: #aaa; margin-top: 8px; }
+
+  .loading-state { text-align: center; padding: 40px 20px; color: #014421; }
+  .loading-state i { font-size: 2.5rem; animation: spin 1s linear infinite; margin-bottom: 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    header { flex-direction: column; text-align: center; }
+    .profile-info { flex-direction: column; }
+    .back-btn { width: 100%; justify-content: center; }
+    .season-row { flex-direction: column; }
+    .load-btn { width: 100%; justify-content: center; }
+    .teams-row { flex-direction: column; gap: 8px; }
+    .team-block.home, .team-block.away { text-align: center; }
+    .score-box { order: -1; }
+    .match-id-row { padding-right: 0; }
+    .match-status-badge { position: static; margin-bottom: 8px; display: inline-block; }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header with Profile Info -->
-    <header>
-      <div class="profile-info">
-        <div class="profile-pic" id="profile-pic">
-          <i class="fas fa-user"></i>
-        </div>
-        <div class="profile-text">
-          <h1 id="commissioner-name">Loading...</h1>
-          <p><i class="fas fa-id-card"></i> <span id="commissioner-psn">PSN: -</span></p>
-          <p><i class="fas fa-map-marker-alt"></i> <span id="commissioner-zone">Zone: -</span></p>
-        </div>
+<div class="container">
+
+  <header>
+    <div class="profile-info">
+      <div class="profile-pic" id="profilePic"><i class="fas fa-user-tie"></i></div>
+      <div class="profile-text">
+        <h1 id="commName">Loading...</h1>
+        <p><i class="fas fa-id-card"></i> <span id="commPsn">PSN: —</span></p>
+        <p><i class="fas fa-map-marker-alt"></i> <span id="commZone">Zone: —</span></p>
       </div>
-      <a href="MatchCommissionerProfile.html" class="back-btn">
-        <i class="fas fa-arrow-left"></i> Back to Profile
-      </a>
-    </header>
-    
-    <div class="main-content">
-      <!-- Sidebar -->
-      <div class="sidebar">
-        <ul class="sidebar-menu">
-          <li><a href="MatchCommissionerProfile.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-          <li><a href="MatchCommissionerAssignedMatches.html"><i class="fas fa-calendar-alt"></i> Matches Assigned</a></li>
-          <li><a href="#" class="active"><i class="fas fa-file-alt"></i> Reports</a></li>
-          <li><a href="MatchCommissionerSettings.html"><i class="fas fa-cog"></i> Settings</a></li>
-          <li><a href="MatchCommissionerAssignedMatchesCups.html"><i class="fas fa-trophy"></i> Cups Matches</a></li>
-        </ul>
+    </div>
+    <a href="MatchCommissionerProfile.html" class="back-btn">
+      <i class="fas fa-arrow-left"></i> Back to Profile
+    </a>
+  </header>
+
+  <div class="main-content">
+    <h2 class="section-title"><i class="fas fa-list-check"></i> My Cup Assignments &amp; Reports</h2>
+
+    <div class="season-row">
+      <div class="season-field">
+        <label for="seasonInput"><i class="fas fa-calendar-alt"></i> Season</label>
+        <input type="text" id="seasonInput" class="season-input"
+               placeholder="SeasonYYYY-YY" value="Season2025-26">
       </div>
-      
-      <!-- Reports Content -->
-      <div class="reports">
-        <h2 class="section-title"><i class="fas fa-file-alt"></i> Match Issue Reports</h2>
-        
-        <!-- Alert Messages -->
-        <div class="alert alert-success" id="success-alert">
-          <i class="fas fa-check-circle"></i> Report submitted successfully!
-        </div>
-        
-        <div class="alert alert-error" id="error-alert">
-          <i class="fas fa-exclamation-circle"></i> <span id="error-message">Error submitting report</span>
-        </div>
-        
-        <!-- Match Selection -->
-        <div class="match-selection">
-          <h3 class="match-selection-title"><i class="fas fa-futbol"></i> Select Match</h3>
-          
-          <div class="form-row">
-            <div class="form-group">
-              <label for="season">Season</label>
-              <input type="text" id="season" class="form-control" 
-                     placeholder="Enter season (e.g., Season2025-26)" required>
-              <div class="input-hint">Format: SeasonYYYY-YY (e.g., Season2025-26)</div>
-              <div class="input-error" id="season-error">Please enter a valid season format (SeasonYYYY-YY)</div>
-              
-              <div class="season-suggestions">
-                <div class="season-suggestion" data-season="Season2025-26">Season2025-26</div>
-                <div class="season-suggestion" data-season="Season2024-25">Season2024-25</div>
-                <div class="season-suggestion" data-season="Season2023-24">Season2023-24</div>
-              </div>
-            </div>
-            
-            <div class="form-group">
-              <label for="competition-type">Competition Type</label>
-              <select id="competition-type" class="form-control" required>
-                <option value="">Select Competition</option>
-                <option value="league">League Match</option>
-                <option value="champions-cup">Champions Cup</option>
-                <option value="fa-cup">FA Cup</option>
-                <option value="worriors-cup">Worriors Cup</option>
-              </select>
-            </div>
-          </div>
-          
-          <div class="form-group">
-            <label for="match-select">Select Match</label>
-            <select id="match-select" class="form-control" disabled required>
-              <option value="">Please enter season and select competition first</option>
-            </select>
-          </div>
-          
-          <div class="completed-match-note" id="completed-match-note">
-            <i class="fas fa-info-circle"></i> Only upcoming and live matches are shown. Completed matches cannot be reported.
-          </div>
-          
-          <!-- Match Preview -->
-          <div class="match-preview" id="match-preview">
-            <div class="match-teams">
-              <div class="team">
-                <div class="team-name" id="preview-home-team">Home Team</div>
-              </div>
-              <div class="vs">VS</div>
-              <div class="team">
-                <div class="team-name" id="preview-away-team">Away Team</div>
-              </div>
-            </div>
-            
-            <div class="match-info">
-              <div class="info-item">
-                <div class="info-icon"><i class="fas fa-calendar-day"></i></div>
-                <div>Date: <span id="preview-date">-</span></div>
-              </div>
-              <div class="info-item">
-                <div class="info-icon"><i class="fas fa-clock"></i></div>
-                <div>Time: <span id="preview-time">-</span></div>
-              </div>
-              <div class="info-item">
-                <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
-                <div>Venue: <span id="preview-venue">-</span></div>
-              </div>
-              <div class="info-item">
-                <div class="info-icon"><i class="fas fa-trophy"></i></div>
-                <div>Competition: <span id="preview-competition">-</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Report Form -->
-        <form class="reports-form" id="report-form">
-          <div class="form-group">
-            <label for="issue-type">Issue Type</label>
-            <select id="issue-type" class="form-control" required>
-              <option value="">Select Issue Type</option>
-              <option value="facility">Facility Issue</option>
-              <option value="equipment">Equipment Problem</option>
-              <option value="behavior">Player/Official Behavior</option>
-              <option value="safety">Safety Concern</option>
-              <option value="dispute">Match Dispute</option>
-              <option value="other">Other Issue</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="issue-description">Issue Description</label>
-            <textarea id="issue-description" class="form-control" placeholder="Please describe the issue in detail..." required></textarea>
-          </div>
-          
-          <div class="form-group">
-            <label for="suggested-resolution">Suggested Resolution</label>
-            <textarea id="suggested-resolution" class="form-control" placeholder="What resolution do you suggest for this issue?"></textarea>
-          </div>
-          
-          <div class="btn-group">
-            <button type="submit" class="btn btn-primary" id="submit-btn">
-              <i class="fas fa-paper-plane"></i> Submit Report
-            </button>
-            <button type="reset" class="btn btn-secondary">
-              <i class="fas fa-times"></i> Clear Form
-            </button>
-          </div>
-        </form>
+      <button id="loadBtn" class="load-btn">
+        <i class="fas fa-search"></i> Load Matches
+      </button>
+    </div>
+
+    <div class="filter-row" id="filterRow" style="display:none;">
+      <button class="filter-chip active" data-filter="all">All <span class="count" id="cntAll">0</span></button>
+      <button class="filter-chip" data-filter="reports">With Reports <span class="count" id="cntReports">0</span></button>
+      <button class="filter-chip" data-filter="upcoming">Upcoming <span class="count" id="cntUpcoming">0</span></button>
+      <button class="filter-chip" data-filter="live">Live <span class="count" id="cntLive">0</span></button>
+      <button class="filter-chip" data-filter="completed">Completed <span class="count" id="cntCompleted">0</span></button>
+      <button class="filter-chip" data-filter="postponed">Postponed <span class="count" id="cntPostponed">0</span></button>
+      <button class="filter-chip" data-filter="cancelled">Cancelled <span class="count" id="cntCancelled">0</span></button>
+    </div>
+
+    <button class="diag-toggle" id="diagToggle">
+      <i class="fas fa-bug"></i> Show Diagnostics
+    </button>
+
+    <div id="statusBox" class="status-box"></div>
+
+    <div id="diagPanel" class="diag-panel">
+      <div class="diag-title">
+        <span>Diagnostics</span>
+        <button class="diag-close" id="diagClose">Hide</button>
+      </div>
+      <div id="diagLog"></div>
+    </div>
+
+    <div class="fixture-container" id="fixtureContainer">
+      <div class="empty-state">
+        <i class="fas fa-calendar-alt"></i>
+        <p>Enter a season and click Load Matches</p>
+        <div class="hint">Reads assignments from GombeCommissionerAssignments/{PSN}/{season}/assignments</div>
       </div>
     </div>
   </div>
+</div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
-  <script>
-    // Firebase configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
-      authDomain: "gombefootball.firebaseapp.com",
-      projectId: "gombefootball"
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+<script>
+  // ============================================================
+  // FIREBASE
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ============================================================
+  // DOM
+  // ============================================================
+  const $ = id => document.getElementById(id);
+  const commNameEl = $('commName');
+  const commPsnEl = $('commPsn');
+  const commZoneEl = $('commZone');
+  const profilePicEl = $('profilePic');
+  const seasonInput = $('seasonInput');
+  const loadBtn = $('loadBtn');
+  const statusBox = $('statusBox');
+  const diagPanel = $('diagPanel');
+  const diagLog = $('diagLog');
+  const diagToggle = $('diagToggle');
+  const diagClose = $('diagClose');
+  const fixtureContainer = $('fixtureContainer');
+  const filterRow = $('filterRow');
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  let allLoadedMatches = [];
+  let currentFilter = 'all';
+  let diagOpen = false;
+  let diagLines = [];
+
+  // ============================================================
+  // QUICK ACTION OPTIONS
+  // ============================================================
+  const QUICK_ACTIONS = [
+    { key: 'postpone',  label: 'Postpone',  icon: 'fa-calendar-times', matchStatus: 'Postponed', completed: false, highImpact: true  },
+    { key: 'cancel',    label: 'Cancel',    icon: 'fa-ban',            matchStatus: 'Cancelled', completed: true,  highImpact: true  },
+    { key: 'fight',     label: 'Fight',     icon: 'fa-hand-fist',      matchStatus: null,        completed: null,  highImpact: true  },
+    { key: 'abandon',   label: 'Abandon',   icon: 'fa-person-walking-arrow-right', matchStatus: 'Abandoned', completed: true, highImpact: true },
+    { key: 'facility',  label: 'Facility',  icon: 'fa-building',       matchStatus: null,        completed: null,  highImpact: false },
+    { key: 'safety',    label: 'Safety',    icon: 'fa-triangle-exclamation', matchStatus: null, completed: null, highImpact: false },
+    { key: 'other',     label: 'Other',     icon: 'fa-ellipsis',       matchStatus: null,        completed: null,  highImpact: false }
+  ];
+  const QUICK_BY_KEY = Object.fromEntries(QUICK_ACTIONS.map(a => [a.key, a]));
+
+  // ============================================================
+  // DIAGNOSTICS
+  // ============================================================
+  function logDiag(msg, type = 'info') {
+    const cls = type === 'ok' ? 'diag-ok' : type === 'fail' ? 'diag-fail' : 'diag-info';
+    diagLines.push(`<div class="diag-line ${cls}">[${new Date().toLocaleTimeString()}] ${escapeHtml(msg)}</div>`);
+    if (diagOpen) renderDiag();
+  }
+  function renderDiag() {
+    diagLog.innerHTML = diagLines.join('');
+    diagLog.scrollTop = diagLog.scrollHeight;
+  }
+  function toggleDiag(show) {
+    diagOpen = show === undefined ? !diagOpen : show;
+    diagPanel.classList.toggle('show', diagOpen);
+    if (diagOpen) renderDiag();
+  }
+  diagToggle.addEventListener('click', () => toggleDiag());
+  diagClose.addEventListener('click', () => toggleDiag(false));
+  function clearDiag() { diagLines = []; renderDiag(); }
+
+  // ============================================================
+  // STATUS
+  // ============================================================
+  function showStatus(msg, type = 'info') {
+    statusBox.textContent = msg;
+    statusBox.className = `status-box show ${type}`;
+    clearTimeout(showStatus._t);
+    showStatus._t = setTimeout(() => statusBox.classList.remove('show'), 10000);
+  }
+
+  // ============================================================
+  // HELPERS
+  // ============================================================
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function toDateObj(v) {
+    if (!v) return null;
+    if (typeof v.toDate === 'function') return v.toDate();
+    if (v.seconds !== undefined) return new Date(v.seconds * 1000);
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function fmtDate(v) {
+    const d = toDateObj(v);
+    if (!d) return 'Date TBD';
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function fmtTime(v) {
+    const d = toDateObj(v);
+    if (!d) return 'Time TBD';
+    return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+  function fmtDateTime(v) {
+    const d = toDateObj(v);
+    if (!d) return '—';
+    return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function getCommissionerPSN() {
+    const keys = ['commissionerPSN','commissionerPsn','commissioner_psn','psn','PSN','matchCommissionerPSN','userPSN','userPsn'];
+    for (const k of keys) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v && v.trim()) { logDiag(`Found PSN in "${k}" = "${v}"`, 'ok'); return v.trim(); }
+    }
+    logDiag('No PSN found', 'fail');
+    return null;
+  }
+  function getName() {
+    for (const k of ['commissionerName','commissioner_name','name','fullName']) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v) return v;
+    }
+    return 'Commissioner';
+  }
+  function getZone() {
+    for (const k of ['commissionerZone','zone','commZone']) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v) return v;
+    }
+    return 'N/A';
+  }
+  function getCommissionerEmail() {
+    for (const k of ['commissionerEmail','email']) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v) return v;
+    }
+    return '';
+  }
+
+  // ============================================================
+  // COMPETITION → COLLECTION MAP
+  // ============================================================
+  function getCompetitionInfo(matchId, matchStatus) {
+    if (!matchId) return { name: 'GSFDF Cup', collections: ['GombeChampionsCupMatches'] };
+    if (/CHMatch/i.test(matchId)) return { name: 'Champions Cup', collections: ['GombeChampionsCupMatches'] };
+    if (/FMatch/i.test(matchId))  return { name: 'FA Cup', collections: ['GombeFAcupsMatch', 'GombeFACupMatches'] };
+    if (/WMatch/i.test(matchId))  return { name: 'Worriors Cup', collections: ['GombeWorriorsCupMatches'] };
+    if (matchStatus === 'GroupStage') return { name: 'GSFDF Group Stage', collections: ['GombeChampionsCupMatches'] };
+    if (typeof matchStatus === 'string' && matchStatus.includes('Round')) return { name: 'GSFDF Knockout', collections: ['GombeChampionsCupMatches'] };
+    return { name: 'GSFDF Cup', collections: ['GombeChampionsCupMatches'] };
+  }
+
+  // ============================================================
+  // FIND MATCH DOC
+  // ============================================================
+  async function findMatchDoc(assignment, season) {
+    const home = assignment.homeTeam;
+    const away = assignment.awayTeam;
+    const matchId = assignment.matchId;
+
+    if (!home || !away || !matchId) {
+      logDiag(`Skip — missing: home=${home} away=${away} id=${matchId}`, 'fail');
+      return null;
+    }
+
+    const { collections } = getCompetitionInfo(matchId, assignment.matchStatus);
+    const paths = [];
+    for (const coll of collections) {
+      paths.push(`${coll}/${home}/${season}/${matchId}`);
+      paths.push(`${coll}/${away}/${season}/${matchId}`);
+    }
+
+    for (const path of paths) {
+      try {
+        const doc = await db.doc(path).get();
+        if (doc.exists) {
+          logDiag(`✓ Found: ${path}`, 'ok');
+          const data = doc.data();
+          const isHome = path.includes(`/${home}/`);
+          return {
+            ...data,
+            matchId,
+            path: doc.ref.path,
+            homeTeamName: home,
+            awayTeamName: away,
+            isHome
+          };
+        }
+      } catch (e) {
+        logDiag(`  ✗ error ${path}: ${e.message}`, 'fail');
+      }
+    }
+    logDiag(`✗ Not found for "${matchId}" (${home} / ${away})`, 'fail');
+    return null;
+  }
+
+  // ============================================================
+  // FETCH REPORTS
+  // ============================================================
+  async function fetchReportsForMatch(match) {
+    const reports = [];
+    const seen = new Set();
+
+    const mirror = Array.isArray(match.reports) ? match.reports : [];
+    for (const r of mirror) {
+      const id = r.reportId || `${r.reportedBy}_${r.issueType}_${r.reportDate || r.createdAt}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      reports.push(normalizeReport(r, id));
+    }
+
+    try {
+      const snap = await db.doc(match.path).collection('reports').get();
+      snap.forEach(doc => {
+        const data = doc.data();
+        const id = data.reportId || doc.id;
+        if (seen.has(id)) return;
+        seen.add(id);
+        reports.push(normalizeReport(data, id));
+      });
+    } catch (e) {
+      logDiag(`  reports subcollection read skipped: ${e.message}`);
+    }
+
+    reports.sort((a, b) => {
+      const da = toDateObj(a.createdAt) || toDateObj(a.reportDate) || new Date(0);
+      const db2 = toDateObj(b.createdAt) || toDateObj(b.reportDate) || new Date(0);
+      return db2 - da;
+    });
+
+    return reports;
+  }
+
+  function normalizeReport(r, id) {
+    return {
+      reportId: id,
+      issueType: r.issueType || 'other',
+      issueDescription: r.issueDescription || '',
+      suggestedResolution: r.suggestedResolution || '',
+      reporterName: r.reporterName || '—',
+      reportedBy: r.reportedBy || '',
+      reportDate: r.reportDate || r.createdAt || null,
+      createdAt: r.createdAt || null,
+      status: (r.status || 'pending').toLowerCase(),
+      actionKey: r.actionKey || null,
+      actionLabel: r.actionLabel || null,
+      highImpact: r.highImpact === true
     };
-    
-    // Initialize Firebase
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    
-    // DOM Elements
-    const commissionerNameElement = document.getElementById('commissioner-name');
-    const commissionerPsnElement = document.getElementById('commissioner-psn');
-    const commissionerZoneElement = document.getElementById('commissioner-zone');
-    const profilePicElement = document.getElementById('profile-pic');
-    const seasonInput = document.getElementById('season');
-    const seasonError = document.getElementById('season-error');
-    const competitionTypeSelect = document.getElementById('competition-type');
-    const matchSelect = document.getElementById('match-select');
-    const matchPreview = document.getElementById('match-preview');
-    const completedMatchNote = document.getElementById('completed-match-note');
-    const reportForm = document.getElementById('report-form');
-    const submitBtn = document.getElementById('submit-btn');
-    const successAlert = document.getElementById('success-alert');
-    const errorAlert = document.getElementById('error-alert');
-    const errorMessage = document.getElementById('error-message');
-    
-    // Preview elements
-    const previewHomeTeam = document.getElementById('preview-home-team');
-    const previewAwayTeam = document.getElementById('preview-away-team');
-    const previewDate = document.getElementById('preview-date');
-    const previewTime = document.getElementById('preview-time');
-    const previewVenue = document.getElementById('preview-venue');
-    const previewCompetition = document.getElementById('preview-competition');
-    
-    // Get commissioner data from localStorage
-    const commissionerPsn = localStorage.getItem("commissionerPSN");
-    const commissionerName = localStorage.getItem("commissionerName");
-    const commissionerZone = localStorage.getItem("commissionerZone");
-    
-    // Current selected match data
-    let currentMatchData = null;
-    let currentMatchPath = null;
-    
-    // Validate season format
-    function validateSeasonFormat(season) {
-      const pattern = /^Season\d{4}-\d{2}$/;
-      return pattern.test(season);
-    }
-    
-    // Load commissioner profile
-    function loadProfile() {
-      if (!commissionerPsn) {
-        window.location.href = "MatchCommissionerLogin.html";
-        return;
-      }
-      
-      // Display basic info
-      commissionerNameElement.textContent = commissionerName || "Commissioner";
-      commissionerPsnElement.textContent = `PSN: ${commissionersionerPsn}`;
-      commissionerZoneElement.textContent = `Zone: ${commissionerZone}`;
-      
-      // Load commissioner details from Firestore
-      db.collection("MatchCommissioners").doc(commissionerPsn).get()
-        .then((doc) => {
-          if (doc.exists) {
-            const data = doc.data();
-            
-            // Update profile picture if available
-            if (data.imageUrl) {
-              profilePicElement.innerHTML = `<img src="${data.imageUrl}" alt="Profile Picture">`;
-            }
-          }
-        })
-        .catch((error) => {
-          console.error("Error loading commissioner data:", error);
-        });
-    }
-    
-    // Format date for display
-    function formatMatchDate(date) {
-      if (!date) return 'Date not set';
-      const matchDate = date.toDate ? date.toDate() : new Date(date);
-      return matchDate.toLocaleDateString('en-GB', {
-        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+  }
+
+  // ============================================================
+  // MATCH STATUS
+  // ============================================================
+  function determineStatus(match) {
+    const ms = (match.matchStatus || '').toString().toLowerCase();
+    if (ms.includes('postpon')) return 'postponed';
+    if (ms.includes('cancel'))  return 'cancelled';
+    if (match.matchCompleted === true) return 'completed';
+    if (typeof match.liveMinutes === 'number' && match.liveMinutes > 0) return 'live';
+    if (match.isLive === true && match.isPaused !== true) return 'live';
+    return 'upcoming';
+  }
+
+  // ============================================================
+  // RENDER REPORTS BLOCK
+  // ============================================================
+  function renderReportsBlock(match, reports) {
+    const count = reports.length;
+    const pending = reports.filter(r => r.status === 'pending').length;
+    const badgeClass = count === 0 ? 'rep-badge zero' : 'rep-badge';
+
+    const listHtml = count === 0
+      ? `<div class="reports-empty"><i class="fas fa-inbox"></i> No reports filed on this match yet.</div>`
+      : reports.map(r => {
+          const statusCls = r.status === 'resolved' ? 'resolved'
+                         : r.status === 'dismissed' ? 'dismissed' : '';
+          const impactCls = r.highImpact ? 'high-impact' : '';
+          const typeLabel = escapeHtml((r.actionLabel || r.issueType).replace(/-/g, ' '));
+          const actionIcon = r.actionKey && QUICK_BY_KEY[r.actionKey]
+            ? QUICK_BY_KEY[r.actionKey].icon : 'fa-exclamation-circle';
+          return `
+            <div class="report-item ${statusCls} ${impactCls}">
+              <div class="report-head">
+                <span class="report-type"><i class="fas ${actionIcon}"></i> ${typeLabel}</span>
+                <span class="report-status ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>
+              </div>
+              <div class="report-desc">${escapeHtml(r.issueDescription)}</div>
+              ${r.suggestedResolution ? `<div class="report-resolution">Suggested: ${escapeHtml(r.suggestedResolution)}</div>` : ''}
+              <div class="report-meta">
+                <span><i class="fas fa-user"></i>${escapeHtml(r.reporterName)}</span>
+                <span><i class="fas fa-clock"></i>${fmtDateTime(r.reportDate || r.createdAt)}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+    const canReport = ['upcoming', 'live', 'postponed'].includes(determineStatus(match));
+
+    return `
+      <div class="reports-bar">
+        <span class="reports-summary">
+          <i class="fas fa-file-alt"></i> Reports
+          <span class="${badgeClass}">${count}</span>
+          ${pending ? `<span style="color:#e65100;font-size:0.72rem;">· ${pending} pending</span>` : ''}
+        </span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="reports-toggle" ${count === 0 ? 'disabled' : ''}>
+            <i class="fas fa-chevron-down"></i> ${count === 0 ? 'No Reports' : 'View Reports'}
+          </button>
+          ${canReport ? `
+            <button class="add-report-toggle" data-action="toggle-form">
+              <i class="fas fa-plus-circle"></i> Update Report
+            </button>` : ''}
+        </div>
+      </div>
+      <div class="reports-list">${listHtml}</div>
+      ${canReport ? renderReportForm(match) : ''}
+    `;
+  }
+
+  // ============================================================
+  // RENDER INLINE REPORT FORM
+  // ============================================================
+  function renderReportForm(match) {
+    const quickBtns = QUICK_ACTIONS.map(a =>
+      `<button type="button" class="quick-btn" data-action="${a.key}">
+        <i class="fas ${a.icon}"></i>
+        <span>${a.label}</span>
+      </button>`
+    ).join('');
+
+    return `
+      <div class="report-form" data-match-path="${escapeHtml(match.path)}">
+        <div class="form-row">
+          <label>Quick Action</label>
+          <div class="quick-actions">${quickBtns}</div>
+        </div>
+        <div class="form-row">
+          <label>Description <span style="color:#d32f2f;">*</span></label>
+          <textarea class="report-desc-input" placeholder="Describe what happened in detail…"></textarea>
+        </div>
+        <div class="form-row">
+          <label>Suggested Resolution (optional)</label>
+          <input type="text" class="report-resolution-input" placeholder="e.g. Replay on 20 Dec 2025 at Pantami Stadium">
+        </div>
+        <div class="impact-row">
+          <label>
+            <input type="checkbox" class="report-update-match">
+            Update match status accordingly
+          </label>
+          <select class="report-new-status" style="display:none;">
+            <option value="">— Keep status —</option>
+            <option value="Postponed">Postponed</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="Abandoned">Abandoned</option>
+          </select>
+        </div>
+        <div class="form-error"></div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" data-action="cancel-form">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+          <button type="button" class="btn-submit" data-action="submit-report">
+            <i class="fas fa-paper-plane"></i> Submit Report
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // WIRE FORM INTERACTIONS (per card)
+  // ============================================================
+  function wireFormEvents(card, match) {
+    const form = card.querySelector('.report-form');
+    if (!form) return;
+
+    let selectedAction = null;
+
+    // Quick action selection
+    form.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        form.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedAction = btn.dataset.action;
+
+        // Auto-fill description placeholder based on action
+        const descEl = form.querySelector('.report-desc-input');
+        const def = QUICK_BY_KEY[selectedAction];
+        if (!descEl.value) {
+          const templates = {
+            postpone: 'Match was postponed due to…',
+            cancel: 'Match was cancelled because…',
+            fight: 'A fight broke out between…',
+            abandon: 'Match was abandoned after…',
+            facility: 'Facility problem: …',
+            safety: 'Safety concern: …',
+            other: 'Issue: …'
+          };
+          descEl.placeholder = templates[selectedAction] || 'Describe what happened in detail…';
+        }
+
+        // Auto-suggest status update
+        const statusSel = form.querySelector('.report-new-status');
+        const cb = form.querySelector('.report-update-match');
+        if (def && def.matchStatus && statusSel) {
+          statusSel.value = def.matchStatus;
+          statusSel.style.display = 'inline-block';
+          cb.checked = true;
+        } else if (statusSel) {
+          statusSel.style.display = 'none';
+          statusSel.value = '';
+          cb.checked = false;
+        }
       });
-    }
-    
-    // Format time for display
-    function formatKickoffTime(date) {
-      if (!date) return 'Time not set';
-      const matchDate = date.toDate ? date.toDate() : new Date(date);
-      return matchDate.toLocaleTimeString('en-GB', {
-        hour: '2-digit', minute: '2-digit'
-      });
-    }
-    
-    // Get competition name from type
-    function getCompetitionName(type) {
-      switch(type) {
-        case 'league': return 'League Match';
-        case 'champions-cup': return 'Champions Cup';
-        case 'fa-cup': return 'FA Cup';
-        case 'worriors-cup': return 'Worriors Cup';
-        default: return type;
-      }
-    }
-    
-    // Load matches based on season and competition type
-    async function loadMatches() {
-      const season = seasonInput.value.trim();
-      const competitionType = competitionTypeSelect.value;
-      
-      // Validate season format
-      if (season && !validateSeasonFormat(season)) {
-        seasonError.style.display = 'block';
-        matchSelect.disabled = true;
-        matchSelect.innerHTML = '<option value="">Please enter a valid season format</option>';
-        matchPreview.style.display = 'none';
-        completedMatchNote.style.display = 'none';
-        return;
-      } else {
-        seasonError.style.display = 'none';
-      }
-      
-      if (!season || !competitionType) {
-        matchSelect.disabled = true;
-        matchSelect.innerHTML = '<option value="">Please enter season and select competition first</option>';
-        matchPreview.style.display = 'none';
-        completedMatchNote.style.display = 'none';
-        return;
-      }
-      
-      matchSelect.disabled = true;
-      matchSelect.innerHTML = '<option value="">Loading matches...</option>';
-      matchPreview.style.display = 'none';
-      completedMatchNote.style.display = 'block';
-      
-      try {
-        // Get assignments for the commissioner
-        const assignmentsRef = db.collection('GombeCommissionerAssignments')
-          .doc(commissionerPsn)
-          .collection(season)
-          .doc('assignments');
-        
-        const assignmentsDoc = await assignmentsRef.get();
-        
-        if (!assignmentsDoc.exists) {
-          matchSelect.innerHTML = '<option value="">No matches assigned for this season</option>';
-          return;
-        }
-        
-        const assignments = assignmentsDoc.data().matches;
-        
-        // Filter matches based on competition type
-        let filteredMatches = [];
-        
-        if (competitionType === 'league') {
-          // League matches (LMatch or CMatch)
-          filteredMatches = assignments.filter(assignment => 
-            assignment.matchId.startsWith('LMatch') || assignment.matchId.startsWith('CMatch')
-          );
-        } else {
-          // Cup matches
-          let cupPrefix = '';
-          switch(competitionType) {
-            case 'champions-cup': cupPrefix = 'CHMatch'; break;
-            case 'fa-cup': cupPrefix = 'FMatch'; break;
-            case 'worriors-cup': cupPrefix = 'WMatch'; break;
-          }
-          
-          filteredMatches = assignments.filter(assignment => 
-            assignment.matchId.startsWith(cupPrefix)
-          );
-        }
-        
-        if (filteredMatches.length === 0) {
-          matchSelect.innerHTML = '<option value="">No matches found for this competition</option>';
-          return;
-        }
-        
-        // Load match details to filter out completed matches
-        const validMatches = [];
-        
-        for (const match of filteredMatches) {
-          try {
-            let matchPath = '';
-            
-            // Determine the correct path based on competition type
-            if (competitionType === 'league') {
-              matchPath = `GombeSeason/${match.homeTeam}/${season}/${match.matchId}`;
-            } else {
-              let collectionName = '';
-              switch(competitionType) {
-                case 'champions-cup': collectionName = 'GombeChampionsCupMatches'; break;
-                case 'fa-cup': collectionName = 'GombeFAcupsMatch'; break;
-                case 'worriors-cup': collectionName = 'GombeWorriorsCupMatches'; break;
-              }
-              matchPath = `${collectionName}/${match.homeTeam}/${season}/${match.matchId}`;
-            }
-            
-            const matchDoc = await db.doc(matchPath).get();
-            
-            if (matchDoc.exists) {
-              const matchData = matchDoc.data();
-              
-              // Skip completed matches (matchCompleted == true)
-              if (matchData.matchCompleted !== true) {
-                validMatches.push({
-                  ...match,
-                  path: matchPath,
-                  matchData: matchData
-                });
-              }
-            }
-          } catch (error) {
-            console.error(`Error loading match ${match.matchId}:`, error);
-          }
-        }
-        
-        if (validMatches.length === 0) {
-          matchSelect.innerHTML = '<option value="">No upcoming/live matches found for this competition</option>';
-          return;
-        }
-        
-        // Populate match select dropdown with non-completed matches
-        matchSelect.innerHTML = '<option value="">Select a match</option>';
-        
-        for (const match of validMatches) {
-          const option = document.createElement('option');
-          option.value = match.matchId;
-          option.textContent = `${match.homeTeam} vs ${match.awayTeam} (${match.matchId})`;
-          option.dataset.homeTeam = match.homeTeam;
-          option.dataset.awayTeam = match.awayTeam;
-          option.dataset.path = match.path;
-          matchSelect.appendChild(option);
-        }
-        
-        matchSelect.disabled = false;
-        
-      } catch (error) {
-        console.error("Error loading matches:", error);
-        matchSelect.innerHTML = '<option value="">Error loading matches</option>';
-        showError("Error loading matches. Please try again.");
-      }
-    }
-    
-    // Load match details when a match is selected
-    async function loadMatchDetails(matchId, homeTeam, awayTeam, matchPath) {
-      const season = seasonInput.value.trim();
-      const competitionType = competitionTypeSelect.value;
-      
-      if (!matchId || !season) return;
-      
-      submitBtn.disabled = true;
-      matchPreview.style.display = 'block';
-      previewHomeTeam.textContent = homeTeam;
-      previewAwayTeam.textContent = awayTeam;
-      previewDate.textContent = 'Loading...';
-      previewTime.textContent = 'Loading...';
-      previewVenue.textContent = 'Loading...';
-      previewCompetition.textContent = getCompetitionName(competitionType);
-      
-      try {
-        const matchDoc = await db.doc(matchPath).get();
-        
-        if (matchDoc.exists) {
-          const matchData = matchDoc.data();
-          currentMatchData = matchData;
-          currentMatchPath = matchPath;
-          
-          // Update preview with match details
-          previewDate.textContent = formatMatchDate(matchData.date);
-          previewTime.textContent = formatKickoffTime(matchData.date);
-          previewVenue.textContent = matchData.venue || 'Not specified';
-          
-          submitBtn.disabled = false;
-        } else {
-          showError("Match details not found");
-          matchPreview.style.display = 'none';
-        }
-        
-      } catch (error) {
-        console.error("Error loading match details:", error);
-        showError("Error loading match details");
-        matchPreview.style.display = 'none';
-      }
-    }
-    
-    // Submit report
-    async function submitReport(e) {
-      e.preventDefault();
-      
-      if (!currentMatchPath) {
-        showError("Please select a match first");
-        return;
-      }
-      
-      const issueType = document.getElementById('issue-type').value;
-      const issueDescription = document.getElementById('issue-description').value;
-      const suggestedResolution = document.getElementById('suggested-resolution').value;
-      
-      // Create report object
-      const report = {
-        issueType,
-        issueDescription,
-        suggestedResolution,
-        reportedBy: commissionerPsn,
-        reporterName: commissionerName,
-        reportDate: new Date(),
-        matchId: currentMatchData.matchId || matchSelect.value,
-        homeTeam: currentMatchData.homeTeam || previewHomeTeam.textContent,
-        awayTeam: currentMatchData.awayTeam || previewAwayTeam.textContent,
-        matchDate: currentMatchData.date
+    });
+
+    // Toggle status dropdown visibility
+    const cb = form.querySelector('.report-update-match');
+    const statusSel = form.querySelector('.report-new-status');
+    cb.addEventListener('change', () => {
+      statusSel.style.display = cb.checked ? 'inline-block' : 'none';
+      if (!cb.checked) statusSel.value = '';
+    });
+
+    // Cancel form
+    form.querySelector('[data-action="cancel-form"]').addEventListener('click', () => {
+      form.classList.remove('open');
+      card.querySelector('.add-report-toggle')?.blur();
+    });
+
+    // Submit
+    const submitBtn = form.querySelector('[data-action="submit-report"]');
+    submitBtn.addEventListener('click', async () => {
+      await submitInlineReport(card, match, form, selectedAction);
+    });
+  }
+
+  // ============================================================
+  // SUBMIT INLINE REPORT
+  // ============================================================
+  async function submitInlineReport(card, match, form, actionKey) {
+    const descEl = form.querySelector('.report-desc-input');
+    const resEl = form.querySelector('.report-resolution-input');
+    const cb = form.querySelector('.report-update-match');
+    const statusSel = form.querySelector('.report-new-status');
+    const errEl = form.querySelector('.form-error');
+    const submitBtn = form.querySelector('[data-action="submit-report"]');
+
+    errEl.classList.remove('show');
+    const description = descEl.value.trim();
+    const resolution = resEl.value.trim();
+    const updateMatch = cb.checked && statusSel.value;
+
+    if (!actionKey) { errEl.textContent = 'Select a quick action.'; errEl.classList.add('show'); return; }
+    if (!description) { errEl.textContent = 'Please describe the issue.'; errEl.classList.add('show'); return; }
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+
+    const action = QUICK_BY_KEY[actionKey];
+    const psn = getCommissionerPSN();
+    const email = getCommissionerEmail();
+    const commName = getName();
+
+    const report = {
+      issueType: actionKey,
+      actionKey,
+      actionLabel: action.label,
+      highImpact: action.highImpact === true,
+      issueDescription: description,
+      suggestedResolution: resolution || null,
+      reportedBy: psn,
+      reporterName: commName,
+      reporterEmail: email,
+      reportDate: new Date().toISOString(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      status: 'pending',
+      matchId: match.matchId,
+      homeTeam: match.homeTeamName,
+      awayTeam: match.awayTeamName,
+      matchDate: match.date || null,
+      competitionType: getCompetitionInfo(match.matchId, match.matchStatus).name,
+      season: seasonInput.value.trim(),
+      matchPath: match.path,
+      commissionerPSN: psn
+    };
+
+    try {
+      const matchRef = db.doc(match.path);
+      const reportsCol = matchRef.collection('reports');
+      const newRef = reportsCol.doc();
+
+      await newRef.set({ ...report, reportId: newRef.id });
+
+      const updates = {
+        reports: firebase.firestore.FieldValue.arrayUnion(report),
+        lastReportAt: firebase.firestore.FieldValue.serverTimestamp(),
+        lastReportType: actionKey,
+        lastReportBy: psn
       };
-      
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
-      
-      try {
-        // Add report to the match document
-        await db.doc(currentMatchPath).update({
-          reports: firebase.firestore.FieldValue.arrayUnion(report)
-        });
-        
-        showSuccess("Report submitted successfully!");
-        reportForm.reset();
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
-        
-      } catch (error) {
-        console.error("Error submitting report:", error);
-        showError("Error submitting report. Please try again.");
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
-      }
-    }
-    
-    // Show success message
-    function showSuccess(message) {
-      successAlert.style.display = 'block';
-      errorAlert.style.display = 'none';
-      successAlert.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
-      
-      // Hide after 5 seconds
-      setTimeout(() => {
-        successAlert.style.display = 'none';
-      }, 5000);
-    }
-    
-    // Show error message
-    function showError(message) {
-      errorMessage.textContent = message;
-      errorAlert.style.display = 'block';
-      successAlert.style.display = 'none';
-      
-      // Hide after 5 seconds
-      setTimeout(() => {
-        errorAlert.style.display = 'none';
-      }, 5000);
-    }
-    
-    // Event listeners
-    seasonInput.addEventListener('input', function() {
-      // Clear error when user starts typing
-      seasonError.style.display = 'none';
-      
-      // Only try to load matches if competition is already selected
-      if (competitionTypeSelect.value) {
-        loadMatches();
-      }
-    });
-    
-    competitionTypeSelect.addEventListener('change', function() {
-      // Only try to load matches if season is already entered
-      if (seasonInput.value.trim()) {
-        loadMatches();
-      }
-    });
-    
-    // Add click handlers for season suggestions
-    document.querySelectorAll('.season-suggestion').forEach(suggestion => {
-      suggestion.addEventListener('click', function() {
-        seasonInput.value = this.dataset.season;
-        seasonError.style.display = 'none';
-        
-        // Trigger the input event to load matches if competition is selected
-        if (competitionTypeSelect.value) {
-          loadMatches();
+
+      if (updateMatch) {
+        updates.matchStatus = statusSel.value;
+        if (action.completed === true || statusSel.value === 'Cancelled' || statusSel.value === 'Abandoned') {
+          updates.matchCompleted = true;
+          updates.completedAt = firebase.firestore.FieldValue.serverTimestamp();
         }
-      });
-    });
-    
-    matchSelect.addEventListener('change', function() {
-      const selectedOption = this.options[this.selectedIndex];
-      if (this.value) {
-        loadMatchDetails(
-          this.value, 
-          selectedOption.dataset.homeTeam, 
-          selectedOption.dataset.awayTeam,
-          selectedOption.dataset.path
-        );
-      } else {
-        matchPreview.style.display = 'none';
-        currentMatchData = null;
-        currentMatchPath = null;
+        if (actionKey === 'postpone') {
+          updates.matchCompleted = false;
+        }
       }
+
+      await matchRef.set(updates, { merge: true });
+
+      // Re-fetch fresh match + reports and re-render this card in place
+      const freshSnap = await matchRef.get();
+      const freshData = freshSnap.data() || {};
+      const newMatch = {
+        ...match,
+        ...freshData,
+        matchId: match.matchId,
+        path: match.path,
+        homeTeamName: match.homeTeamName,
+        awayTeamName: match.awayTeamName,
+        isHome: match.isHome
+      };
+      newMatch._reports = await fetchReportsForMatch(newMatch);
+
+      const newCard = renderMatchCard(newMatch);
+      card.replaceWith(newCard);
+
+      // Update the in-memory array
+      const idx = allLoadedMatches.findIndex(m => m.path === match.path);
+      if (idx !== -1) allLoadedMatches[idx] = newMatch;
+
+      updateFilterCounts();
+      showStatus(`Report saved on ${match.matchId}`, 'success');
+      logDiag(`✓ Report submitted on ${match.matchId} (${actionKey})`, 'ok');
+
+    } catch (err) {
+      console.error(err);
+      errEl.textContent = 'Failed: ' + err.message;
+      errEl.classList.add('show');
+      logDiag(`✗ Submit failed on ${match.matchId}: ${err.message}`, 'fail');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+    }
+  }
+
+  // ============================================================
+  // RENDER MATCH CARD
+  // ============================================================
+  function renderMatchCard(match) {
+    const card = document.createElement('div');
+    const status = determineStatus(match);
+    const statusText = {
+      completed: 'Completed', live: 'Live', upcoming: 'Upcoming',
+      postponed: 'Postponed', cancelled: 'Cancelled'
+    }[status] || 'Upcoming';
+
+    let homeScore = null, awayScore = null;
+    if (status === 'completed') {
+      const gs = Number(match.goalScored) || 0;
+      const gc = Number(match.goalConceded) || 0;
+      if (match.isHome) { homeScore = gs; awayScore = gc; }
+      else { homeScore = gc; awayScore = gs; }
+    }
+
+    const homeName = match.homeTeamName || 'Home';
+    const awayName = match.awayTeamName || 'Away';
+    const { name: competition } = getCompetitionInfo(match.matchId, match.matchStatus);
+
+    let roundLabel = match.matchStatus || match.round || 'Cup Match';
+    if (typeof roundLabel === 'string') roundLabel = roundLabel.replace(/([A-Z])/g, ' $1').trim();
+
+    const groupLabel = (match.matchStatus === 'GroupStage' && match.group) ? `Group ${match.group}` : '';
+
+    card.className = `fixture-card ${status}`;
+    card.dataset.status = status;
+
+    card.innerHTML = `
+      <div class="match-status-badge ${status}">${statusText}</div>
+      <div class="match-id-row">
+        <i class="fas fa-hashtag"></i> ${escapeHtml(match.matchId)}
+        <span style="margin-left:auto;font-weight:500;color:#999;">${escapeHtml(competition)}</span>
+      </div>
+      <div class="teams-row">
+        <div class="team-block home">
+          <span class="team-side">Home</span>
+          <span class="team-name">${escapeHtml(homeName)}</span>
+        </div>
+        <div class="score-box ${status === 'completed' ? '' : 'vs'}">
+          ${status === 'completed' ? `${homeScore} - ${awayScore}` : 'VS'}
+        </div>
+        <div class="team-block away">
+          <span class="team-side">Away</span>
+          <span class="team-name">${escapeHtml(awayName)}</span>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-item"><i class="fas fa-calendar-day"></i><span>${fmtDate(match.date)}</span></div>
+        <div class="meta-item"><i class="fas fa-clock"></i><span>${fmtTime(match.date)}</span></div>
+        <div class="meta-item"><i class="fas fa-flag-checkered"></i><span>${escapeHtml(roundLabel)}</span></div>
+        ${groupLabel ? `<div class="meta-item"><i class="fas fa-layer-group"></i><span>${escapeHtml(groupLabel)}</span></div>` : ''}
+        <div class="meta-item"><i class="fas fa-map-marker-alt"></i><span>${escapeHtml(match.venue || 'Venue TBD')}</span></div>
+        <div class="meta-item"><i class="fas fa-trophy"></i><span>${escapeHtml(competition)}</span></div>
+      </div>
+      ${renderReportsBlock(match, match._reports || [])}
+    `;
+
+    // Reports toggle
+    const toggleBtn = card.querySelector('.reports-toggle');
+    const listEl = card.querySelector('.reports-list');
+    if (toggleBtn && !toggleBtn.disabled) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = listEl.classList.toggle('open');
+        toggleBtn.innerHTML = open
+          ? `<i class="fas fa-chevron-up"></i> Hide Reports`
+          : `<i class="fas fa-chevron-down"></i> View Reports`;
+      });
+    }
+
+    // Update Report toggle
+    const addBtn = card.querySelector('.add-report-toggle');
+    const form = card.querySelector('.report-form');
+    if (addBtn && form) {
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = form.classList.toggle('open');
+        if (open) form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+
+    // Wire form events
+    wireFormEvents(card, match);
+
+    return card;
+  }
+
+  // ============================================================
+  // RENDER FIXTURES
+  // ============================================================
+  function applyFilterAndRender() {
+    let matches = allLoadedMatches;
+    if (currentFilter === 'reports') {
+      matches = matches.filter(m => m._reports && m._reports.length > 0);
+    } else if (currentFilter !== 'all') {
+      matches = matches.filter(m => determineStatus(m) === currentFilter);
+    }
+
+    fixtureContainer.innerHTML = '';
+
+    if (matches.length === 0) {
+      fixtureContainer.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-filter"></i>
+          <p>No matches for this filter</p>
+          <div class="hint">Try "All" or another chip.</div>
+        </div>`;
+      return;
+    }
+
+    const grouped = {};
+    matches.forEach(m => {
+      const { name: comp } = getCompetitionInfo(m.matchId, m.matchStatus);
+      if (!grouped[comp]) grouped[comp] = [];
+      grouped[comp].push(m);
     });
-    
-    reportForm.addEventListener('submit', submitReport);
-    
-    // Initialize the page
-    loadProfile();
-  </script>
+
+    const order = ['Champions Cup','FA Cup','Worriors Cup','GSFDF Group Stage','GSFDF Knockout','GSFDF Cup'];
+    const sorted = Object.keys(grouped).sort((a, b) => {
+      const ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+
+    sorted.forEach(comp => {
+      const section = document.createElement('div');
+      section.className = 'competition-section';
+      const header = document.createElement('h3');
+      header.className = 'competition-header';
+      header.innerHTML = `<i class="fas fa-trophy"></i> ${escapeHtml(comp)}
+        <span class="count-badge">${grouped[comp].length}</span>`;
+      section.appendChild(header);
+
+      grouped[comp]
+        .sort((a, b) => {
+          const da = toDateObj(a.date), db2 = toDateObj(b.date);
+          if (!da && !db2) return 0;
+          if (!da) return 1;
+          if (!db2) return -1;
+          return da - db2;
+        })
+        .forEach(m => section.appendChild(renderMatchCard(m)));
+
+      fixtureContainer.appendChild(section);
+    });
+  }
+
+  function updateFilterCounts() {
+    const total = allLoadedMatches.length;
+    const withReports = allLoadedMatches.filter(m => (m._reports || []).length > 0).length;
+    const upcoming = allLoadedMatches.filter(m => determineStatus(m) === 'upcoming').length;
+    const live = allLoadedMatches.filter(m => determineStatus(m) === 'live').length;
+    const completed = allLoadedMatches.filter(m => determineStatus(m) === 'completed').length;
+    const postponed = allLoadedMatches.filter(m => determineStatus(m) === 'postponed').length;
+    const cancelled = allLoadedMatches.filter(m => determineStatus(m) === 'cancelled').length;
+
+    $('cntAll').textContent = total;
+    $('cntReports').textContent = withReports;
+    $('cntUpcoming').textContent = upcoming;
+    $('cntLive').textContent = live;
+    $('cntCompleted').textContent = completed;
+    $('cntPostponed').textContent = postponed;
+    $('cntCancelled').textContent = cancelled;
+    filterRow.style.display = 'flex';
+  }
+
+  filterRow.addEventListener('click', (e) => {
+    const chip = e.target.closest('.filter-chip');
+    if (!chip) return;
+    filterRow.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    applyFilterAndRender();
+  });
+
+  // ============================================================
+  // LOAD
+  // ============================================================
+  async function loadMatches() {
+    clearDiag();
+    toggleDiag(false);
+    allLoadedMatches = [];
+    currentFilter = 'all';
+    filterRow.style.display = 'none';
+    filterRow.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    filterRow.querySelector('[data-filter="all"]').classList.add('active');
+
+    const season = seasonInput.value.trim();
+    logDiag(`=== Load season "${season}" ===`);
+
+    if (!/^Season\d{4}-\d{2}$/.test(season)) {
+      showStatus('Invalid season format. Use SeasonYYYY-YY', 'error');
+      logDiag(`Bad season format: "${season}"`, 'fail');
+      return;
+    }
+
+    const psn = getCommissionerPSN();
+    if (!psn) { showStatus('Not logged in — no commissioner PSN', 'error'); return; }
+
+    loadBtn.disabled = true;
+    loadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+    fixtureContainer.innerHTML = `<div class="loading-state"><i class="fas fa-spinner"></i><p>Loading assignments...</p></div>`;
+
+    try {
+      const assignPath = `GombeCommissionerAssignments/${psn}/${season}/assignments`;
+      logDiag(`Reading: ${assignPath}`);
+      const assignDoc = await db.collection('GombeCommissionerAssignments')
+        .doc(psn).collection(season).doc('assignments').get();
+
+      if (!assignDoc.exists) {
+        logDiag(`✗ Missing assignment doc: ${assignPath}`, 'fail');
+        showStatus(`No assignments found for ${season}`, 'warn');
+        fixtureContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <p>No assignment document found</p>
+            <div class="hint">Looked at: <code>${escapeHtml(assignPath)}</code></div>
+          </div>`;
+        toggleDiag(true);
+        return;
+      }
+
+      const all = Array.isArray(assignDoc.data()?.matches) ? assignDoc.data().matches : [];
+      logDiag(`✓ Assignment doc found — ${all.length} match(es)`, 'ok');
+      if (!all.length) {
+        showStatus('Assignment doc is empty', 'warn');
+        fixtureContainer.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i><p>No matches assigned for ${escapeHtml(season)}</p></div>`;
+        return;
+      }
+
+      const cupAssignments = all.filter(a => !/^(LMatch|CMatch)\d+$/i.test(a.matchId || ''));
+      logDiag(`Cup assignments: ${cupAssignments.length}`, 'ok');
+      if (!cupAssignments.length) {
+        showStatus('All your assignments are league matches', 'warn');
+        fixtureContainer.innerHTML = `<div class="empty-state"><i class="fas fa-futbol"></i><p>No cup matches</p></div>`;
+        return;
+      }
+
+      const loaded = [];
+      for (const a of cupAssignments) {
+        const m = await findMatchDoc(a, season);
+        if (m) {
+          m._reports = await fetchReportsForMatch(m);
+          loaded.push(m);
+        }
+      }
+      logDiag(`Loaded ${loaded.length} / ${cupAssignments.length} match doc(s)`, loaded.length ? 'ok' : 'fail');
+
+      if (!loaded.length) {
+        showStatus('Assignments exist but match docs are missing', 'error');
+        fixtureContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle" style="color:#d32f2f;"></i>
+            <p>Could not load match documents</p>
+            <div class="hint">Open Diagnostics to see every path tried.</div>
+          </div>`;
+        toggleDiag(true);
+        return;
+      }
+
+      allLoadedMatches = loaded;
+      updateFilterCounts();
+      applyFilterAndRender();
+
+      const totalReports = loaded.reduce((s, m) => s + (m._reports?.length || 0), 0);
+      showStatus(`Loaded ${loaded.length} match(es) · ${totalReports} report(s)`, 'success');
+      logDiag(`=== Done ===`, 'ok');
+
+    } catch (err) {
+      console.error(err);
+      logDiag(`✗ Exception: ${err.message}`, 'fail');
+      showStatus('Error: ' + err.message, 'error');
+      fixtureContainer.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-exclamation-triangle" style="color:#d32f2f;"></i>
+          <p>Error loading</p>
+          <div class="hint">${escapeHtml(err.message)}</div>
+        </div>`;
+      toggleDiag(true);
+    } finally {
+      loadBtn.disabled = false;
+      loadBtn.innerHTML = '<i class="fas fa-search"></i> Load Matches';
+    }
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  function init() {
+    const psn = getCommissionerPSN();
+    commNameEl.textContent = getName();
+    commPsnEl.textContent = `PSN: ${psn || 'Not logged in'}`;
+    commZoneEl.textContent = `Zone: ${getZone()}`;
+
+    if (!psn) {
+      showStatus('Not logged in — no commissioner PSN', 'error');
+      fixtureContainer.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-user-lock" style="color:#d32f2f;"></i>
+          <p>Not logged in</p>
+          <div class="hint">No PSN found in localStorage or sessionStorage.</div>
+        </div>`;
+      toggleDiag(true);
+      return;
+    }
+
+    db.collection('MatchCommissioners').doc(psn).get().then(doc => {
+      if (doc.exists) {
+        const d = doc.data();
+        if (d.imageUrl) profilePicEl.innerHTML = `<img src="${escapeHtml(d.imageUrl)}" alt="">`;
+        if (d.name && !localStorage.getItem('commissionerName')) commNameEl.textContent = d.name;
+        if (d.zone && !localStorage.getItem('commissionerZone')) commZoneEl.textContent = `Zone: ${d.zone}`;
+      }
+    }).catch(e => console.warn('Profile load failed:', e));
+
+    loadBtn.addEventListener('click', loadMatches);
+    seasonInput.addEventListener('keypress', e => { if (e.key === 'Enter') loadMatches(); });
+
+    setTimeout(loadMatches, 300);
+  }
+
+  init();
+</script>
 </body>
 </html>
