@@ -36,6 +36,15 @@
   .view-btn.active { background-color: var(--accent-color); border-color: var(--accent-color); }
   .view-btn:hover:not(.active) { background-color: var(--hover-color); }
 
+  .refresh-btn {
+    background: var(--accent-color); color: white; border: none;
+    padding: 8px 16px; border-radius: 4px; cursor: pointer;
+    font-weight: 600; display: flex; align-items: center; gap: 6px;
+    transition: background 0.3s;
+  }
+  .refresh-btn:hover { background: #00e676; }
+  .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
   .main-content { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
   .sidebar { background-color: var(--card-bg); border-radius: 8px; padding: 20px; height: fit-content; position: sticky; top: 100px; }
   .sidebar-section { margin-bottom: 25px; }
@@ -89,12 +98,24 @@
   .overlay.active { display: block; }
 
   .no-matches { text-align: center; padding: 40px; color: #aaa; font-style: italic; }
-  .no-matches .diag { text-align: left; background: #1a1a1a; color: #0f0; padding: 12px; margin-top: 16px; border-radius: 6px; font-family: monospace; font-size: 12px; line-height: 1.6; max-height: 260px; overflow: auto; }
   .error { text-align: center; padding: 20px; background: rgba(229, 57, 53, 0.1); border: 1px solid var(--live-red); border-radius: 4px; margin: 10px; }
   .date-group { margin-bottom: 20px; }
   .date-header { background-color: var(--secondary-color); padding: 10px 15px; font-weight: bold; margin-bottom: 5px; border-left: 4px solid var(--accent-color); }
   .competition-badge { display: inline-block; padding: 2px 8px; background-color: var(--secondary-color); border-radius: 12px; font-size: 10px; margin-right: 5px; color: #aaa; }
   .last-updated { text-align: center; padding: 10px; font-size: 12px; color: #aaa; border-top: 1px solid var(--border-color); }
+
+  /* Live indicator */
+  .live-indicator {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(229, 57, 53, 0.15); border: 1px solid var(--live-red);
+    padding: 4px 10px; border-radius: 20px; font-size: 11px;
+    color: var(--live-red); font-weight: 600;
+    animation: pulse 2s infinite;
+  }
+  .live-indicator .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--live-red);
+  }
 
   @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -164,11 +185,12 @@
     </div>
     <div class="view-options">
       <button class="view-btn" data-filter="today">Today</button>
-      <button class="view-btn" data-filter="live">Live</button>
+      <button class="view-btn" data-filter="live">Live <span id="live-count-badge" style="display:none; background:#e53935; color:white; border-radius:10px; padding:0 6px; font-size:10px; margin-left:4px;">0</span></button>
       <button class="view-btn" data-filter="upcoming">Upcoming</button>
       <button class="view-btn" data-filter="finished">Finished</button>
       <button class="view-btn active" data-filter="all">All</button>
     </div>
+    <button class="refresh-btn" id="refresh-btn"><i class="fas fa-sync-alt"></i> Refresh</button>
   </div>
 <script>
   atOptions = {
@@ -207,13 +229,16 @@
     <div class="matches-section">
       <div class="section-header">
         <span id="matches-title">GSFDF Matches</span>
-        <button class="section-toggle"><i class="fas fa-chevron-down"></i></button>
+        <span id="live-indicator" class="live-indicator" style="display:none;">
+          <span class="dot"></span> LIVE UPDATING
+        </span>
       </div>
       <div class="match-list" id="match-list">
         <div class="loading"><div class="spinner"></div><p>Loading GSFDF fixtures…</p></div>
       </div>
       <div class="last-updated" id="last-updated">
         Last updated: <span id="update-time">Loading…</span>
+        <span id="cache-badge" style="margin-left:8px; color:#888; font-size:11px;"></span>
       </div>
     </div>
   </div>
@@ -272,7 +297,15 @@
   let isLoading = false;
   let lastLoadTime = 0;
   const MIN_RELOAD_INTERVAL = 60 * 1000;
-  const LIVE_REFRESH_INTERVAL = 60 * 1000;
+  const CACHE_DURATION = 5 * 60 * 1000;
+  const TEAM_CACHE_DURATION = 24 * 60 * 60 * 1000;
+
+  /* ============================================================
+   * LIVE LISTENER STATE
+   * ============================================================ */
+  let liveUnsubscribe = null;       // Function to detach onSnapshot
+  let liveListenerActive = false;   // Is the listener currently attached?
+  let liveListenerPaused = false;   // Is it paused because tab is hidden?
 
   /* ============================================================
    * HELPERS
@@ -312,10 +345,19 @@
     document.getElementById('current-date').textContent = formatDateLong(currentDate);
   }
 
-  function updateLastUpdatedTime() {
-    document.getElementById('update-time').textContent = new Date().toLocaleTimeString('en-US', {
+  function updateLastUpdatedTime(isFromCache) {
+    const timeEl = document.getElementById('update-time');
+    const badgeEl = document.getElementById('cache-badge');
+    timeEl.textContent = new Date().toLocaleTimeString('en-US', {
       hour: '2-digit', minute: '2-digit', second: '2-digit'
     });
+    if (isFromCache) {
+      badgeEl.textContent = '(from cache)';
+      badgeEl.style.color = '#888';
+    } else {
+      badgeEl.textContent = '(live from server)';
+      badgeEl.style.color = '#00c853';
+    }
   }
 
   function seasonFromIsoDate(isoDate) {
@@ -327,32 +369,10 @@
     return `Season${y}-${String(y + 1).slice(-2)}`;
   }
 
-  function inferRoundLabel(matchId, matchStatus, fallback) {
-    if (matchStatus && ROUND_LABELS[matchStatus]) return ROUND_LABELS[matchStatus];
-    if (!matchId) return fallback || 'GSFDF';
-    if (/^R32/i.test(matchId)) return 'Round of 32';
-    if (/^R16/i.test(matchId)) return 'Round of 16';
-    if (/^QF/i.test(matchId))  return 'Quarterfinals';
-    if (/^SF/i.test(matchId))  return 'Semifinals';
-    if (/^F/i.test(matchId))   return 'Final';
-    if (/^TP/i.test(matchId))  return 'Third Place';
-    if (/^GSFDF-/i.test(matchId)) return 'Group Stage';
-    return fallback || 'GSFDF';
-  }
-
   /* ============================================================
-   * SORTING — nearest date to today first
-   *
-   * Order:
-   *   1. Live matches (always top)
-   *   2. Future matches — ascending (closest upcoming first)
-   *   3. Today's matches — ascending by time
-   *   4. Past matches — descending (most recent past first)
-   *
-   * Within a date group, matches sort by kickoff time ascending.
+   * SORTING
    * ============================================================ */
   function sortByNearestDate(a, b) {
-    // Live matches always float to the top
     if (a.liveMatch !== b.liveMatch) return a.liveMatch ? -1 : 1;
 
     const today = new Date();
@@ -365,64 +385,90 @@
     const aIsFuture = da >= todayMs;
     const bIsFuture = db2 >= todayMs;
 
-    // Future matches first, then past matches
     if (aIsFuture !== bIsFuture) return aIsFuture ? -1 : 1;
 
     if (aIsFuture) {
-      // Future: ascending (nearest upcoming first)
       if (da !== db2) return da - db2;
-      // Same day → sort by time ascending
       return (a.time || '').localeCompare(b.time || '');
     } else {
-      // Past: descending (most recent past first)
       if (da !== db2) return db2 - da;
       return (a.time || '').localeCompare(b.time || '');
     }
   }
 
   /* ============================================================
-   * LOAD TEAMS
+   * CACHED TEAM LOADING
    * ============================================================ */
-  async function loadAllTeams() {
+  async function loadAllTeams(force = false) {
     try {
+      const CACHE_KEY = 'gombe_teams_cache';
+      const TIME_KEY = 'gombe_teams_cache_time';
+      const now = Date.now();
+
+      if (!force) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        const cachedTime = parseInt(localStorage.getItem(TIME_KEY) || '0', 10);
+        if (cached && (now - cachedTime < TEAM_CACHE_DURATION)) {
+          teamIdCache = JSON.parse(cached);
+          console.log(`✅ ${Object.keys(teamIdCache).length} teams from cache (0 reads)`);
+          return;
+        }
+      }
+
       const snap = await db.collection('GombeTeams').get();
+      teamIdCache = {};
       snap.forEach(doc => {
         const d = doc.data() || {};
         const name = (d.name || d.teamName || doc.id || '').trim();
         if (name) teamIdCache[name] = doc.id;
       });
-      console.log(`Loaded ${Object.keys(teamIdCache).length} teams`);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(teamIdCache));
+      localStorage.setItem(TIME_KEY, String(now));
+      console.log(`🔥 ${Object.keys(teamIdCache).length} teams from Firestore`);
     } catch (err) {
       console.error('loadAllTeams error:', err);
     }
   }
 
   /* ============================================================
-   * LOAD — group fixtures + knockout fallback
+   * CACHED MATCH LOADING
    * ============================================================ */
   async function loadAllMatches(force = false) {
     if (isLoading) return;
-    const now = Date.now();
-    if (!force && now - lastLoadTime < MIN_RELOAD_INTERVAL) return;
     isLoading = true;
-    lastLoadTime = now;
 
     const list = document.getElementById('match-list');
-    list.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading GSFDF fixtures…</p></div>';
-
-    const diag = {
-      groupsFound: 0,
-      groupFixtures: 0,
-      knockoutRounds: 0,
-      knockoutFixtures: 0,
-      errors: []
-    };
+    const refreshBtn = document.getElementById('refresh-btn');
+    refreshBtn.disabled = true;
+    refreshBtn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Loading…';
 
     try {
+      const CACHE_KEY = 'gombe_matches_cache';
+      const TIME_KEY = 'gombe_matches_cache_time';
+      const now = Date.now();
+
+      if (!force) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        const cachedTime = parseInt(localStorage.getItem(TIME_KEY) || '0', 10);
+        if (cached && (now - cachedTime < CACHE_DURATION)) {
+          allMatches = JSON.parse(cached);
+          console.log(`✅ ${allMatches.length} matches from cache (0 reads)`);
+          updateLastUpdatedTime(true);
+          applyFilters();
+          updateLiveBadge();
+          isLoading = false;
+          refreshBtn.disabled = false;
+          refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+          return;
+        }
+      }
+
+      list.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading GSFDF fixtures…</p></div>';
+
       const collected = [];
       const seen = new Set();
 
-      /* ---------- 1. GROUP-STAGE FIXTURES ---------- */
+      /* Group-stage fixtures */
       try {
         const snaps = await Promise.all(
           GROUP_LETTERS.map(letter =>
@@ -437,17 +483,12 @@
         snaps.forEach((snap, i) => {
           const letter = GROUP_LETTERS[i];
           if (!snap.exists) return;
-
           const data = snap.data() || {};
           const arr = Array.isArray(data.fixtures) ? data.fixtures : [];
           if (arr.length === 0) return;
 
-          diag.groupsFound++;
-          diag.groupFixtures += arr.length;
-
           arr.forEach(f => {
             if (!f || !f.homeTeam || !f.awayTeam) return;
-
             const isoDate = dateISO(f.date) || (f.date ? new Date(f.date).toISOString() : '');
             const season = seasonFromIsoDate(isoDate);
             const matchId = f.id || '';
@@ -455,27 +496,22 @@
             if (seen.has(dedupeKey)) return;
             seen.add(dedupeKey);
 
-            const homeTeam = f.homeTeam;
-            const awayTeam = f.awayTeam;
-
             collected.push({
               ...f,
               id: matchId,
               matchId: matchId,
               competitionLabel: `Group ${f.group || letter} · Group Stage`,
-              team: homeTeam,
-              teamPerspective: homeTeam,
-              opponent: awayTeam,
+              team: f.homeTeam,
+              teamPerspective: f.homeTeam,
+              opponent: f.awayTeam,
               group: f.group || letter,
               round: Number(f.round) || 1,
               season,
-              docPath: `${GSFDF_MATCH_COLLECTION}/${homeTeam}/${season}/${matchId}`,
+              docPath: `${GSFDF_MATCH_COLLECTION}/${f.homeTeam}/${season}/${matchId}`,
               date: isoDate,
               time: f.time || '',
               liveMatch: f.liveMatch === true,
-              matchCompleted: f.matchCompleted === true ||
-                              f.completed === true ||
-                              f.played === true,
+              matchCompleted: f.matchCompleted === true || f.completed === true || f.played === true,
               goalScored: Number(f.homeScore) || Number(f.goalScored) || 0,
               goalConceded: Number(f.awayScore) || Number(f.goalConceded) || 0,
               homeScore: Number(f.homeScore) || Number(f.liveHomeScore) || 0,
@@ -489,11 +525,10 @@
           });
         });
       } catch (err) {
-        diag.errors.push(`Group fixtures read: ${err.message}`);
         console.error('Group fixtures read failed:', err);
       }
 
-      /* ---------- 2. KNOCKOUT FIXTURES ---------- */
+      /* Knockout fixtures */
       try {
         for (const round of KNOCKOUT_ROUNDS) {
           try {
@@ -507,12 +542,8 @@
             const arr = Array.isArray(rd.data().fixtures) ? rd.data().fixtures : [];
             if (arr.length === 0) continue;
 
-            diag.knockoutRounds++;
-            diag.knockoutFixtures += arr.length;
-
             for (const f of arr) {
               if (!f || !f.homeTeam || !f.awayTeam) continue;
-
               const isoDate = dateISO(f.date) || (f.date ? new Date(f.date).toISOString() : '');
               const season = seasonFromIsoDate(isoDate);
               const dedupeKey = `${f.id}__${season}__${isoDate}`;
@@ -547,49 +578,144 @@
               });
             }
           } catch (err) {
-            diag.errors.push(`Knockout ${round}: ${err.message}`);
+            console.warn(`Knockout ${round} error:`, err);
           }
         }
       } catch (err) {
-        diag.errors.push(`Knockout read: ${err.message}`);
+        console.error('Knockout read failed:', err);
       }
 
       allMatches = collected;
-      console.log(`Loaded ${allMatches.length} unique GSFDF matches`, diag);
+      console.log(`🔥 ${allMatches.length} matches from Firestore`);
+
+      localStorage.setItem(CACHE_KEY, JSON.stringify(allMatches));
+      localStorage.setItem(TIME_KEY, String(now));
 
       if (allMatches.length === 0) {
-        renderEmpty(diag);
+        renderEmpty();
         return;
       }
 
-      updateLastUpdatedTime();
+      updateLastUpdatedTime(false);
       applyFilters();
+      updateLiveBadge();
     } catch (err) {
       console.error('loadAllMatches fatal error:', err);
       list.innerHTML = `<div class="error">Failed: ${escapeHtml(err.message)}</div>`;
     } finally {
       isLoading = false;
+      lastLoadTime = Date.now();
+      refreshBtn.disabled = false;
+      refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+    }
+  }
+
+  /* ============================================================
+   * LIVE LISTENER — attaches only when Live filter is active
+   * ============================================================ */
+  function attachLiveListener() {
+    if (liveListenerActive || !db) return;
+
+    console.log('🔴 Attaching live listener (real-time reads begin)');
+    liveListenerActive = true;
+    liveListenerPaused = false;
+
+    // Show live indicator
+    document.getElementById('live-indicator').style.display = 'inline-flex';
+
+    // Listen to all group fixtures (16 docs) — these are the ones that change during matches
+    const unsubscribers = [];
+    GROUP_LETTERS.forEach(letter => {
+      const docRef = db.collection('GombeChampionsCup')
+        .doc('fixtures')
+        .collection('GroupFixtures')
+        .doc(`Group_${letter}`);
+
+      const unsub = docRef.onSnapshot(snap => {
+        if (!snap.exists) return;
+        const data = snap.data() || {};
+        const arr = Array.isArray(data.fixtures) ? data.fixtures : [];
+        if (arr.length === 0) return;
+
+        // Update the in-memory live matches
+        arr.forEach(f => {
+          if (!f || !f.homeTeam || !f.awayTeam) return;
+          if (f.liveMatch !== true && f.matchCompleted !== true) return;
+
+          const isoDate = dateISO(f.date) || (f.date ? new Date(f.date).toISOString() : '');
+          const matchId = f.id || '';
+
+          // Find matching match in allMatches
+          const existing = allMatches.find(m =>
+            m.matchId === matchId &&
+            m.date === isoDate &&
+            m.source === 'group-fixtures'
+          );
+
+          if (existing) {
+            existing.liveMatch = f.liveMatch === true;
+            existing.matchCompleted = f.matchCompleted === true || f.completed === true || f.played === true;
+            existing.homeScore = Number(f.homeScore) || Number(f.liveHomeScore) || existing.homeScore;
+            existing.awayScore = Number(f.awayScore) || Number(f.liveAwayScore) || existing.awayScore;
+            existing.goalScored = Number(f.homeScore) || Number(f.goalScored) || existing.goalScored;
+            existing.goalConceded = Number(f.awayScore) || Number(f.goalConceded) || existing.goalConceded;
+            existing.matchStatus = f.matchStatus || f.status || existing.matchStatus;
+          }
+        });
+
+        // Save to cache
+        localStorage.setItem('gombe_matches_cache', JSON.stringify(allMatches));
+        localStorage.setItem('gombe_matches_cache_time', String(Date.now()));
+
+        // Re-render live view
+        applyFilters();
+        updateLiveBadge();
+        updateLastUpdatedTime(false);
+      }, err => {
+        console.warn(`Live listener error for Group_${letter}:`, err);
+      });
+
+      unsubscribers.push(unsub);
+    });
+
+    liveUnsubscribe = () => {
+      unsubscribers.forEach(fn => { try { fn(); } catch(e) {} });
+      unsubscribers.length = 0;
+    };
+  }
+
+  function detachLiveListener() {
+    if (!liveListenerActive) return;
+    console.log('⏹️ Detaching live listener (reads stopped)');
+    if (liveUnsubscribe) {
+      try { liveUnsubscribe(); } catch (e) {}
+      liveUnsubscribe = null;
+    }
+    liveListenerActive = false;
+    liveListenerPaused = false;
+    document.getElementById('live-indicator').style.display = 'none';
+  }
+
+  function updateLiveBadge() {
+    const liveCount = allMatches.filter(m => m.liveMatch === true).length;
+    const badge = document.getElementById('live-count-badge');
+    if (liveCount > 0) {
+      badge.textContent = liveCount;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
     }
   }
 
   /* ============================================================
    * EMPTY STATE
    * ============================================================ */
-  function renderEmpty(diag) {
+  function renderEmpty() {
     const list = document.getElementById('match-list');
-    const diagHtml = `
-      <div class="diag">
-        <div>Groups with fixtures: ${diag.groupsFound} / 16</div>
-        <div>Group-stage fixtures: ${diag.groupFixtures}</div>
-        <div>Knockout rounds with fixtures: ${diag.knockoutRounds}</div>
-        <div>Knockout fixtures: ${diag.knockoutFixtures}</div>
-        ${diag.errors.length ? `<div style="color:#ff5252;margin-top:6px;">Errors:</div>${diag.errors.map(e => `<div style="color:#ff5252;">• ${escapeHtml(e)}</div>`).join('')}` : ''}
-      </div>`;
     list.innerHTML = `
       <div class="no-matches">
         No GSFDF matches found.<br>
-        <span style="font-size:12px;color:#888;">If you expected fixtures, check the diagnostics below.</span>
-        ${diagHtml}
+        <span style="font-size:12px;color:#888;">Click Refresh to check for updates.</span>
       </div>`;
   }
 
@@ -631,7 +757,7 @@
   }
 
   /* ============================================================
-   * DISPLAY — nearest-date-first, grouped by date
+   * DISPLAY
    * ============================================================ */
   function displayMatches(matches) {
     const list = document.getElementById('match-list');
@@ -641,7 +767,6 @@
       return;
     }
 
-    // Sort using the nearest-date logic
     matches.sort(sortByNearestDate);
 
     const byDate = {};
@@ -652,7 +777,6 @@
       byDate[key].push(m);
     });
 
-    // Order the date groups: future ascending, today, then past descending
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayMs = today.getTime();
@@ -679,7 +803,6 @@
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
       });
 
-      // Small "Today" / "Upcoming" / "Past" hint
       const dayMs = new Date(dateKey).setHours(0, 0, 0, 0);
       let hint = '';
       if (dayMs === todayMs) hint = ' · <span style="color:#00c853;">Today</span>';
@@ -688,7 +811,6 @@
       head.innerHTML = label + hint;
       group.appendChild(head);
 
-      // Within a day, keep chronological order by time
       byDate[dateKey].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       byDate[dateKey].forEach(m => group.appendChild(createMatchCard(m)));
       list.appendChild(group);
@@ -853,7 +975,7 @@
     updateDateDisplay();
     setupMobileMenu();
 
-    loadAllTeams().then(() => loadAllMatches(true));
+    loadAllTeams().then(() => loadAllMatches(false));
 
     document.getElementById('prev-date').addEventListener('click', () => {
       currentDate.setDate(currentDate.getDate() - 1);
@@ -871,6 +993,16 @@
         document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         currentFilter = this.getAttribute('data-filter');
+
+        // === LIVE LISTENER MANAGEMENT ===
+        if (currentFilter === 'live') {
+          // Attach the real-time listener when user enters Live view
+          attachLiveListener();
+        } else {
+          // Detach when user leaves Live view
+          detachLiveListener();
+        }
+
         applyFilters();
       });
     });
@@ -895,13 +1027,37 @@
         b.classList.remove('active');
         if (b.getAttribute('data-filter') === 'all') b.classList.add('active');
       });
+      detachLiveListener(); // leaving any filter that might be live
       applyFilters();
     });
 
-    setInterval(() => {
-      const interval = currentFilter === 'live' ? LIVE_REFRESH_INTERVAL : 3 * 60 * 1000;
-      if (Date.now() - lastLoadTime >= interval) loadAllMatches(true);
-    }, 60 * 1000);
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+      loadAllMatches(true);
+    });
+
+    /* === CRITICAL: Tab visibility management === */
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        // Tab hidden — pause live listener to stop burning reads
+        if (liveListenerActive) {
+          console.log('👀 Tab hidden — pausing live listener to save reads');
+          detachLiveListener();
+          liveListenerPaused = true;
+        }
+      } else {
+        // Tab visible again
+        if (liveListenerPaused && currentFilter === 'live') {
+          console.log('👀 Tab visible — resuming live listener');
+          liveListenerPaused = false;
+          attachLiveListener();
+        }
+      }
+    });
+
+    /* Clean up on page unload */
+    window.addEventListener('beforeunload', () => {
+      detachLiveListener();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
