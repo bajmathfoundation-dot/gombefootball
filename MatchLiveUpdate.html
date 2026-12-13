@@ -33,6 +33,7 @@
   .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #28a745; }
   .sync-dot.stale { background: #ffc107; }
   .sync-dot.offline { background: #dc3545; }
+  .sync-dot.paused { background: #6c757d; }
 
   .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
   .tab { padding: 12px 25px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; color: #666; transition: all 0.3s ease; }
@@ -200,7 +201,7 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
 /* ============================================================
- * FORMATIONS (copied from FormationsLineup.html)
+ * FORMATIONS
  * ============================================================ */
 const FORMATIONS = {
   "4-4-2": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LM:{x:40,y:15}, LCM:{x:38,y:38}, RCM:{x:38,y:62}, RM:{x:40,y:85}, LS:{x:55,y:40}, RS:{x:55,y:60} },
@@ -236,7 +237,12 @@ const V = {
   unsubscribe: null,
   pollTimer: null,
   tickTimer: null,
-  initialized: false
+  stalenessTimer: null,
+  initialized: false,
+  isTabVisible: true,       // NEW: track tab visibility
+  isListenerActive: false,  // NEW: track listener state
+  isPollActive: false,      // NEW: track poll state
+  lastLineupHash: ''        // NEW: detect lineup changes
 };
 
 const $ = id => document.getElementById(id);
@@ -254,12 +260,6 @@ function toDateObj(v) {
   const d = new Date(v);
   return isNaN(d.getTime()) ? null : d;
 }
-function slotClass(code) {
-  if (code === 'GK') return 'gk';
-  if (/^(LB|RB|CB|LCB|RCB|LWB|RWB)$/.test(code)) return 'def';
-  if (/^(CDM|CM|CAM|LM|RM|LCM|RCM|LDM|RDM|SS)$/.test(code)) return 'mid';
-  return 'fwd';
-}
 function getFormationSlots(formation, side) {
   const base = FORMATIONS[formation];
   if (!base) return null;
@@ -270,12 +270,16 @@ function getFormationSlots(formation, side) {
   }
   return base;
 }
+function computeLineupHash(lineup) {
+  if (!lineup) return '';
+  const s = (lineup.starters || []).join(',') + '|' + (lineup.squad || []).join(',');
+  return s;
+}
 
 /* ============================================================
  * READ MATCH LOCATION FROM localStorage
  * ============================================================ */
 function readMatchLocation() {
-  // liveMatchData is set by the match commissioner page
   const raw = localStorage.getItem('liveMatchData');
   if (raw) {
     try {
@@ -291,7 +295,6 @@ function readMatchLocation() {
     } catch (e) { console.error('liveMatchData parse error', e); }
   }
 
-  // Fallback: query string ?path=GombeChampionsCupMatches/Team/Season/MatchId
   const params = new URLSearchParams(window.location.search);
   const qsPath = params.get('path');
   if (qsPath) {
@@ -308,7 +311,7 @@ function readMatchLocation() {
 }
 
 /* ============================================================
- * PLAYER RESOLUTION (cached)
+ * PLAYER RESOLUTION (cached — fire-and-forget, no repeat reads)
  * ============================================================ */
 async function resolvePlayer(id) {
   if (!id) return null;
@@ -362,20 +365,20 @@ async function loadOnce() {
     }
     const data = snap.data();
 
-    // Basic info
     V.homeTeam = V.homeTeam || data.homeTeam || 'Home';
     V.awayTeam = V.awayTeam || data.awayTeam || 'Away';
     V.competition = data.competitionType || data.competition || V.matchPath.split('/')[0];
     V.venue = data.venue || '—';
     V.matchDate = toDateObj(data.date);
 
-    // Lineups
     V.homeLineup = data.homeLineup || null;
     V.awayLineup = data.awayLineup || null;
     V.homeFormation = (V.homeLineup && V.homeLineup.formation) || data.homeFormation || '';
     V.awayFormation = (V.awayLineup && V.awayLineup.formation) || data.awayFormation || '';
 
-    // Resolve players (cached)
+    V.lastLineupHash = computeLineupHash(V.homeLineup) + '::' + computeLineupHash(V.awayLineup);
+
+    // Resolve players (cached in memory; won't re-read unless new IDs appear)
     if (V.homeLineup) {
       const starterIds = V.homeLineup.starters || [];
       const squad = V.homeLineup.squad || [];
@@ -389,19 +392,22 @@ async function loadOnce() {
       V.awaySubs = await resolvePlayers(squad.filter(id => !starterIds.includes(id)));
     }
 
-    // Initial live state (from the read we already did)
     applyLiveFields(data);
 
-    // Render everything now
     renderHeader();
     renderPitch();
     renderLineups();
     renderEvents();
 
     V.initialized = true;
+
+    // Start the realtime listener + ticker (but NOT the safety poll yet)
     startRealtimeListener();
     startLocalTicker();
-    startSafetyPoll();
+
+    // Initial sync timestamp
+    V.lastServerSync = Date.now();
+    markSync('live');
 
   } catch (err) {
     console.error('loadOnce error', err);
@@ -413,7 +419,7 @@ async function loadOnce() {
 }
 
 /* ============================================================
- * APPLY LIVE FIELDS — called on every snapshot
+ * APPLY LIVE FIELDS
  * ============================================================ */
 function applyLiveFields(data) {
   const prev = V.live;
@@ -429,7 +435,6 @@ function applyLiveFields(data) {
     updatedAt: toDateObj(data.liveUpdatedAt)
   };
 
-  // Detect meaningful change
   const scoreChanged = prev.homeScore !== V.live.homeScore || prev.awayScore !== V.live.awayScore;
   const eventCountChanged = prev.events.length !== V.live.events.length;
   const eventsChanged = JSON.stringify(prev.events) !== JSON.stringify(V.live.events);
@@ -438,10 +443,19 @@ function applyLiveFields(data) {
 }
 
 /* ============================================================
- * REALTIME LISTENER — onSnapshot (push, not poll)
+ * REALTIME LISTENER (only while tab is visible)
  * ============================================================ */
 function startRealtimeListener() {
-  if (V.unsubscribe) V.unsubscribe();
+  if (V.isListenerActive) return; // already running
+  if (!V.isTabVisible) return;    // don't start if hidden
+
+  if (V.unsubscribe) {
+    try { V.unsubscribe(); } catch (e) {}
+    V.unsubscribe = null;
+  }
+
+  V.isListenerActive = true;
+  console.log('🔴 Live listener attached (real-time reads begin)');
 
   V.unsubscribe = V.matchDocRef.onSnapshot(
     snap => {
@@ -449,16 +463,11 @@ function startRealtimeListener() {
       const data = snap.data();
       const changes = applyLiveFields(data);
 
-      // Update header (score, timer, status)
       renderHeader();
       updateTimerDisplay();
 
-      // Update events + lineups in place (cheap re-render only if changed)
       if (changes.eventsChanged) renderEvents();
-      if (changes.scoreChanged || changes.eventCountChanged) {
-        // Any meaningful change → also refresh lineups in case of sub
-        renderLineups();
-      }
+      if (changes.scoreChanged || changes.eventCountChanged) renderLineups();
 
       V.lastServerSync = Date.now();
       markSync('live');
@@ -466,38 +475,49 @@ function startRealtimeListener() {
     err => {
       console.error('onSnapshot error', err);
       markSync('offline');
+      V.isListenerActive = false;
     }
   );
 }
 
+function stopRealtimeListener() {
+  if (!V.isListenerActive) return;
+  console.log('⏹️ Live listener detached (real-time reads stopped)');
+  if (V.unsubscribe) {
+    try { V.unsubscribe(); } catch (e) {}
+    V.unsubscribe = null;
+  }
+  V.isListenerActive = false;
+}
+
 /* ============================================================
- * LOCAL TICKER — advances timer without any network
+ * LOCAL TICKER — advances timer with zero network cost
  * ============================================================ */
 function startLocalTicker() {
   if (V.tickTimer) clearInterval(V.tickTimer);
   V.tickTimer = setInterval(() => {
-    // Advance 1s locally if match is live and not paused
+    if (!V.isTabVisible) return; // paused tab = no work
     if (V.live.isLive && !V.live.isPaused && !V.live.completed) {
       V.live.seconds++;
       if (V.live.seconds >= 60) { V.live.minutes++; V.live.seconds = 0; }
       updateTimerDisplay();
     }
-
-    // Staleness check every tick (cheap, no network)
-    if (Date.now() - V.lastServerSync > 90000) {
-      markSync('stale');
-    }
+    if (Date.now() - V.lastServerSync > 90000) markSync('stale');
   }, 1000);
 }
 
 /* ============================================================
- * SAFETY POLL — 3 minute fallback if listener drops
+ * SAFETY POLL — only active when listener is broken
  * ============================================================ */
 function startSafetyPoll() {
-  if (V.pollTimer) clearInterval(V.pollTimer);
+  if (V.isPollActive) return;
+  V.isPollActive = true;
+  console.log('🔄 Safety poll started (3 min interval, only fires if listener is stale)');
+
   V.pollTimer = setInterval(async () => {
-    // Skip if we've synced recently
-    if (Date.now() - V.lastServerSync < 120000) return;
+    if (!V.isTabVisible) return;                   // paused tab = no reads
+    if (V.isListenerActive) return;                // listener is healthy, no need to poll
+    if (Date.now() - V.lastServerSync < 120000) return; // recent sync, skip
     try {
       const snap = await V.matchDocRef.get({ source: 'server' });
       if (!snap.exists) return;
@@ -512,8 +532,35 @@ function startSafetyPoll() {
       console.error('safety poll error', err);
       markSync('offline');
     }
-  }, 180000); // 3 minutes
+  }, 180000);
 }
+
+function stopSafetyPoll() {
+  if (!V.isPollActive) return;
+  if (V.pollTimer) { clearInterval(V.pollTimer); V.pollTimer = null; }
+  V.isPollActive = false;
+}
+
+/* ============================================================
+ * TAB VISIBILITY HANDLER
+ * ============================================================ */
+document.addEventListener('visibilitychange', () => {
+  V.isTabVisible = document.visibilityState === 'visible';
+
+  if (V.isTabVisible) {
+    console.log('👀 Tab visible — resuming listener');
+    // Resume the live listener if it was active
+    if (V.initialized) {
+      startRealtimeListener();
+      markSync('live');
+    }
+  } else {
+    console.log('👀 Tab hidden — pausing listener to save reads');
+    stopRealtimeListener();
+    stopSafetyPoll();
+    markSync('paused');
+  }
+});
 
 /* ============================================================
  * SYNC INDICATOR
@@ -527,6 +574,9 @@ function markSync(state) {
   } else if (state === 'stale') {
     dot.className = 'sync-dot stale';
     text.textContent = 'Connecting…';
+  } else if (state === 'paused') {
+    dot.className = 'sync-dot paused';
+    text.textContent = 'Paused';
   } else {
     dot.className = 'sync-dot offline';
     text.textContent = 'Offline';
@@ -574,15 +624,13 @@ function updateTimerDisplay() {
 }
 
 /* ============================================================
- * RENDER PITCH — formations with player photos
+ * RENDER PITCH
  * ============================================================ */
 function renderPitch() {
   const layer = $('pinsLayer');
   layer.innerHTML = '';
-
   renderFormationSide(layer, 'home', V.homeStarters, V.homeFormation);
   renderFormationSide(layer, 'away', V.awayStarters, V.awayFormation);
-
   $('homeFormationBadge').textContent = V.homeFormation || 'No formation';
   $('awayFormationBadge').textContent = V.awayFormation || 'No formation';
 }
@@ -591,7 +639,6 @@ function renderFormationSide(layer, side, starters, formation) {
   if (!starters.length) return;
   const slots = getFormationSlots(formation, side);
   if (!slots) {
-    // No formation set → render in a vertical strip
     starters.forEach((p, i) => {
       const x = side === 'home' ? 10 : 90;
       const y = 12 + (i * 8);
@@ -599,22 +646,16 @@ function renderFormationSide(layer, side, starters, formation) {
     });
     return;
   }
-
-  // Map starters to formation slots in order
-  // GK first, then defenders, mid, fwd per slot key ordering
   const slotKeys = Object.keys(slots);
   const orderedPlayers = orderPlayersByRole(starters);
-
   slotKeys.forEach((code, i) => {
     const player = orderedPlayers[i];
     if (!player) return;
-    const coord = slots[code];
-    layer.appendChild(buildPin(player, coord, side, code));
+    layer.appendChild(buildPin(player, slots[code], side, code));
   });
 }
 
 function orderPlayersByRole(players) {
-  // Sort by position: Goalkeeper → Defender → Midfielder → Forward
   const order = { 'Goalkeeper': 0, 'Defender': 1, 'Midfielder': 2, 'Forward': 3 };
   return [...players].sort((a, b) => (order[a.position] ?? 9) - (order[b.position] ?? 9));
 }
@@ -625,11 +666,9 @@ function buildPin(player, coord, side, code) {
   pin.style.left = coord.x + '%';
   pin.style.top = coord.y + '%';
   pin.title = `${player.name}${code ? ' · ' + code : ''}`;
-
   const photoHtml = player.imageUrl
     ? `<img src="${escapeHtml(player.imageUrl)}" alt="${escapeHtml(player.name)}" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fas fa-user'}))">`
     : `<i class="fas fa-user"></i>`;
-
   pin.innerHTML = `
     <div class="pin-photo">${photoHtml}</div>
     <div class="pin-jersey">${escapeHtml(player.jerseyNumber)}</div>
@@ -708,8 +747,8 @@ document.querySelectorAll('.tab').forEach(tab => {
  * CLEANUP
  * ============================================================ */
 window.addEventListener('beforeunload', () => {
-  if (V.unsubscribe) V.unsubscribe();
-  if (V.pollTimer) clearInterval(V.pollTimer);
+  stopRealtimeListener();
+  stopSafetyPoll();
   if (V.tickTimer) clearInterval(V.tickTimer);
 });
 
