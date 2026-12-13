@@ -185,11 +185,12 @@
       border-radius: 8px;
       box-shadow: 0 5px 15px rgba(0,0,0,0.3);
       z-index: 1000;
-      animation: fadeInOut 3s forwards;
       display: none;
       font-weight: 600;
       max-width: 90vw;
+      animation: fadeInOut 3.5s forwards;
     }
+    .notification.error { background: #dc3545; }
     @keyframes glowLine {
       0% { background-position: -100% 0; }
       100% { background-position: 200% 0; }
@@ -210,6 +211,8 @@
       h2 { font-size: 1.5rem; }
     }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
 
@@ -234,51 +237,308 @@
   <span>Gombe Football</span>
 </div>
 
+<div id="notification" class="notification"></div>
+
 <div class="center-wrap">
   <div class="card">
     <h2><i class="fas fa-clipboard-check"></i> Register Commissioner</h2>
 
-    <div class="form-group">
-      <label for="name"><i class="fas fa-user"></i> Full Name <span style="color:#ff8a8a">*</span></label>
-      <input type="text" id="name" placeholder="Enter full name" required />
-    </div>
-
-    <div class="form-group">
-      <label for="phone"><i class="fas fa-phone"></i> Phone Number <span style="color:#ff8a8a">*</span></label>
-      <input type="tel" id="phone" placeholder="+234..." required />
-    </div>
-
-    <div class="form-group">
-      <label for="lga"><i class="fas fa-map-marker-alt"></i> Local Government Area <span style="color:#ff8a8a">*</span></label>
-      <select id="lga" required>
-        <option value="">-- Select LGA --</option>
-        <option>Akko</option>
-        <option>Gombe</option>
-        <option>Kwami</option>
-        <option>Billiri</option>
-        <option>Shongom</option>
-        <option>Kaltungo</option>
-        <option>Nafada</option>
-        <option>Dukku</option>
-        <option>Funakaye</option>
-        <option>Yamaltu Deba</option>
-        <option>Balanga</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="zone"><i class="fas fa-globe-africa"></i> Zone <span style="color:#ff8a8a">*</span></label>
-      <input type="text" id="zone" placeholder="Zone (auto-filled)" readonly required />
-    </div>
-
-    <div class="form-group">
-      <label><i class="fas fa-camera"></i> Profile Photo <span style="color:#ff8a8a">*</span></label>
-      <div class="file-input">
-        <input type="file" id="imageFile" accept="image/*" required />
-        <label for="imageFile">
-          <i class="fas fa-upload"></i>
-          <span id="fileLabel">Choose a file...</span>
-        </label>
+    <form id="commissionerForm">
+      <div class="form-group">
+        <label for="name"><i class="fas fa-user"></i> Full Name <span style="color:#ff8a8a">*</span></label>
+        <input type="text" id="name" placeholder="Enter full name" required />
       </div>
-      <div id="fileName" class="file-name"></div>
-      <div class="image-p
+
+      <div class="form-group">
+        <label for="phone"><i class="fas fa-phone"></i> Phone Number <span style="color:#ff8a8a">*</span></label>
+        <input type="tel" id="phone" placeholder="+234..." required />
+      </div>
+
+      <div class="form-group">
+        <label for="lga"><i class="fas fa-map-marker-alt"></i> Local Government Area <span style="color:#ff8a8a">*</span></label>
+        <select id="lga" required>
+          <option value="">-- Select LGA --</option>
+          <option>Akko</option>
+          <option>Gombe</option>
+          <option>Kwami</option>
+          <option>Billiri</option>
+          <option>Shongom</option>
+          <option>Kaltungo</option>
+          <option>Nafada</option>
+          <option>Dukku</option>
+          <option>Funakaye</option>
+          <option>Yamaltu Deba</option>
+          <option>Balanga</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="zone"><i class="fas fa-globe-africa"></i> Zone <span style="color:#ff8a8a">*</span></label>
+        <input type="text" id="zone" placeholder="Zone (auto-filled)" readonly required />
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-camera"></i> Profile Photo <span style="color:#ff8a8a">*</span></label>
+        <div class="file-input">
+          <input type="file" id="imageFile" accept="image/*" required />
+          <label for="imageFile">
+            <i class="fas fa-upload"></i>
+            <span id="fileLabel">Choose a file...</span>
+          </label>
+        </div>
+        <div id="fileName" class="file-name"></div>
+        <div class="image-preview" id="imagePreview">
+          <img id="previewImg" src="#" alt="Preview" />
+        </div>
+      </div>
+
+      <!-- SAVE BUTTON -->
+      <button type="submit" id="saveBtn">
+        <i class="fas fa-save"></i>
+        <span id="saveBtnText">Save Commissioner</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  const form = document.getElementById("commissionerForm");
+  const nameInput = document.getElementById("name");
+  const phoneInput = document.getElementById("phone");
+  const lgaSelect = document.getElementById("lga");
+  const zoneInput = document.getElementById("zone");
+  const imageInput = document.getElementById("imageFile");
+  const fileLabel = document.getElementById("fileLabel");
+  const fileNameEl = document.getElementById("fileName");
+  const imagePreview = document.getElementById("imagePreview");
+  const previewImg = document.getElementById("previewImg");
+  const saveBtn = document.getElementById("saveBtn");
+  const saveBtnText = document.getElementById("saveBtnText");
+  const notification = document.getElementById("notification");
+
+  // ---------- LGA → Zone map (Gombe State, 3 senatorial zones) ----------
+  // Gombe Central: Akko, Gombe, Kwami, Yamaltu/Deba, Nafada, Dukku, Funakaye
+  // Gombe North:   Kwami, Nafada, Dukku, Funakaye (some overlap by convention)
+  // Gombe South:   Balanga, Billiri, Kaltungo, Shongom
+  //
+  // NOTE: Adjust this map to match your official zoning if different.
+  const LGA_TO_ZONE = {
+    "Akko": "Gombe Central",
+    "Gombe": "Gombe Central",
+    "Kwami": "Gombe Central",
+    "Yamaltu Deba": "Gombe Central",
+    "Nafada": "Gombe North",
+    "Dukku": "Gombe North",
+    "Funakaye": "Gombe North",
+    "Balanga": "Gombe South",
+    "Billiri": "Gombe South",
+    "Kaltungo": "Gombe South",
+    "Shongom": "Gombe South"
+  };
+
+  lgaSelect.addEventListener("change", () => {
+    const zone = LGA_TO_ZONE[lgaSelect.value] || "";
+    zoneInput.value = zone;
+  });
+
+  // ---------- Notification ----------
+  let notifTimer = null;
+  function notify(message, isError = false) {
+    notification.textContent = message;
+    notification.classList.toggle("error", isError);
+    notification.style.display = "block";
+    // restart animation
+    notification.style.animation = "none";
+    void notification.offsetWidth;
+    notification.style.animation = "fadeInOut 3.5s forwards";
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(() => { notification.style.display = "none"; }, 3500);
+  }
+
+  // ---------- Image preview ----------
+  imageInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) {
+      fileLabel.textContent = "Choose a file...";
+      fileNameEl.textContent = "";
+      imagePreview.classList.remove("show");
+      previewImg.src = "#";
+      return;
+    }
+    const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      notify("❌ Please select a valid image (JPG, PNG, GIF, WEBP)", true);
+      this.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      notify("❌ Image must be less than 2MB", true);
+      this.value = "";
+      return;
+    }
+    fileLabel.textContent = "Change file...";
+    fileNameEl.textContent = file.name;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      imagePreview.classList.add("show");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---------- Image upload via Vercel API ----------
+  function uploadImageToServer(file, commissionerName, lga) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        try {
+          const base64Data = event.target.result.split(",")[1];
+          const response = await fetch("/api/upload-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              imageData: base64Data,
+              fileName: file.name,
+              playerName: commissionerName,   // API field reused for upload naming
+              teamName: lga
+            })
+          });
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || "Upload failed");
+          }
+          const data = await response.json();
+          resolve(data.imageUrl);
+        } catch (err) {
+          reject(err);
+        }
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---------- Submit / Save ----------
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = nameInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const lga = lgaSelect.value;
+    const zone = zoneInput.value.trim();
+    const imageFile = imageInput.files[0];
+
+    if (!name) return notify("⚠️ Please enter the commissioner's name.", true);
+    if (!phone) return notify("⚠️ Please enter the phone number.", true);
+    if (!lga) return notify("⚠️ Please select an LGA.", true);
+    if (!zone) return notify("⚠️ Zone was not auto-filled. Try another LGA.", true);
+    if (!imageFile) return notify("⚠️ Please upload a profile photo.", true);
+
+    saveBtn.disabled = true;
+    saveBtnText.textContent = "Saving...";
+
+    try {
+      // 1) Prevent duplicate phone registration
+      const existing = await db.collection("GombeMatchCommissioners")
+        .where("phone", "==", phone).get();
+      if (!existing.empty) {
+        notify("⚠️ A commissioner with this phone number is already registered.", true);
+        return;
+      }
+
+      // 2) Upload photo
+      saveBtnText.textContent = "Uploading photo...";
+      let imageUrl = "";
+      try {
+        imageUrl = await uploadImageToServer(imageFile, name, lga);
+      } catch (err) {
+        console.error("Image upload failed:", err);
+        const proceed = confirm(`⚠️ Photo upload failed: ${err.message}\n\nSave without photo?`);
+        if (!proceed) return;
+        imageUrl = "https://via.placeholder.com/150?text=Commissioner";
+      }
+
+      // 3) Save doc
+      saveBtnText.textContent = "Saving...";
+      const commissionerData = {
+        name,
+        phone,
+        lga,
+        zone,
+        imageUrl,
+        registrationDate: new Date().toISOString(),
+        source: "officer",
+        status: "pending"   // approval officer can flip to "approved"
+      };
+
+      await db.collection("GombeMatchCommissioners").add(commissionerData);
+
+      notify("✅ Commissioner registered successfully!");
+      form.reset();
+      zoneInput.value = "";
+      fileNameEl.textContent = "";
+      fileLabel.textContent = "Choose a file...";
+      imagePreview.classList.remove("show");
+      previewImg.src = "#";
+
+    } catch (err) {
+      console.error("❌ Error saving commissioner:", err);
+      notify("❌ Something went wrong: " + err.message, true);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtnText.textContent = "Save Commissioner";
+    }
+  });
+
+  // ---------- Particles (decorative) ----------
+  (function spawnParticles() {
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement("div");
+      p.className = "particle";
+      const size = Math.random() * 10 + 4;
+      p.style.width = size + "px";
+      p.style.height = size + "px";
+      p.style.left = Math.random() * 100 + "%";
+      p.style.top = Math.random() * 100 + "%";
+      p.style.opacity = (Math.random() * 0.4 + 0.2).toFixed(2);
+      p.style.animation = `float ${6 + Math.random() * 6}s ease-in-out infinite`;
+      document.body.appendChild(p);
+    }
+  })();
+</script>
+
+<!-- Firebase Auth SDK + guard -->
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+<script>
+  (function () {
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+
+      auth.onAuthStateChanged(user => {
+        if (!user) {
+          window.location.replace("HeadRegistrarLogin.html");
+        }
+      });
+
+      document.getElementById("pageLogoutBtn").addEventListener("click", async () => {
+        await auth.signOut();
+        window.location.replace("HeadRegistrarLogin.html");
+      });
+    } catch (e) {
+      console.error("Auth guard error:", e);
+    }
+  })();
+</script>
+</body>
+</html>
