@@ -47,6 +47,15 @@
       transition: all 0.3s; font-size: 0.9rem;
     }
     .back-btn:hover { background: rgba(255,255,255,0.3); transform: translateX(-3px); }
+    .refresh-btn {
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+      color: white; padding: 8px 15px; border-radius: 20px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: all 0.3s; font-size: 0.9rem;
+    }
+    .refresh-btn:hover { background: rgba(255,255,255,0.3); }
+    .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .header-right { display: flex; gap: 10px; align-items: center; }
     .team-banner {
       text-align: center; margin: 20px auto; font-size: 1.4rem;
       max-width: 800px; padding: 15px; background: white;
@@ -60,6 +69,12 @@
       animation: glowLine 3s infinite linear;
     }
     .team-banner strong { color: var(--primary); font-weight: 600; }
+    .team-banner .cache-badge {
+      display: inline-block; font-size: 0.75rem; padding: 2px 10px;
+      border-radius: 12px; margin-left: 8px; font-weight: 500;
+    }
+    .team-banner .cache-badge.fresh { background: #e3fcef; color: #27ae60; }
+    .team-banner .cache-badge.stale { background: #fef3cd; color: #856404; }
     main { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
     .panel {
       background: var(--card-bg); border-radius: 16px; padding: 25px;
@@ -221,9 +236,14 @@
   <header>
     <div class="logo"><i class="fas fa-futbol"></i><span>Gombe Football</span></div>
     <h1>Professional Lineup Builder</h1>
-    <button class="back-btn" onclick="goToDashboard()">
-      <i class="fas fa-arrow-left"></i> Dashboard
-    </button>
+    <div class="header-right">
+      <button class="refresh-btn" id="forceRefreshBtn" title="Force refresh from server (costs reads)">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+      <button class="back-btn" onclick="goToDashboard()">
+        <i class="fas fa-arrow-left"></i> Dashboard
+      </button>
+    </div>
   </header>
 
   <div class="team-banner" id="teamBanner">Loading team information...</div>
@@ -234,11 +254,7 @@
         <h2 class="panel-title"><i class="fas fa-trophy"></i> Select Competition</h2>
         <div class="form-group">
           <select id="competitionSelect">
-            <!-- <option value="GombeSeason">League</option> -->
-            <!-- <option value="GombeChampionsCupMatchesDemo">Champions Cup</option> -->
             <option value="GombeChampionsCupMatches">GSFDF</option>
-            <!-- <option value="GombeFAcupsMatch">FA Cup</option> -->
-            <!-- <option value="GombeWorriorsCupMatches">Worriors Cup</option> -->
           </select>
           <span class="input-hint" id="competitionHint">Extra competitions from your team will appear here automatically</span>
         </div>
@@ -345,66 +361,18 @@
   <script>
     /* ===== FORMATION ENGINE ===== */
     const FORMATIONS = {
-      "4-4-2": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        LM:{x:40,y:15}, LCM:{x:38,y:38}, RCM:{x:38,y:62}, RM:{x:40,y:85},
-        LS:{x:55,y:40}, RS:{x:55,y:60}
-      },
-      "4-3-3": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        CDM:{x:35,y:50}, CM:{x:45,y:38}, CAM:{x:45,y:62},
-        LW:{x:60,y:18}, CF:{x:62,y:50}, RW:{x:60,y:82}
-      },
-      "4-2-3-1": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        LDM:{x:32,y:38}, RDM:{x:32,y:62},
-        LM:{x:48,y:20}, CAM:{x:48,y:50}, RM:{x:48,y:80}, ST:{x:62,y:50}
-      },
-      "3-5-2": {
-        GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72},
-        LWB:{x:38,y:8}, LCM:{x:36,y:35}, CM:{x:34,y:50}, RCM:{x:36,y:65}, RWB:{x:38,y:92},
-        LS:{x:55,y:40}, RS:{x:55,y:60}
-      },
-      "3-4-3": {
-        GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72},
-        LWB:{x:36,y:10}, CM:{x:34,y:40}, RCM:{x:34,y:60}, RWB:{x:36,y:90},
-        CAM:{x:48,y:50}, LW:{x:62,y:20}, CF:{x:64,y:50}, RW:{x:62,y:80}
-      },
-      "5-3-2": {
-        GK:{x:5,y:50}, LWB:{x:20,y:8}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, RWB:{x:20,y:92},
-        LCM:{x:36,y:35}, CM:{x:34,y:50}, RCM:{x:36,y:65},
-        LS:{x:55,y:40}, RS:{x:55,y:60}
-      },
-      "4-1-4-1": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        CDM:{x:32,y:50}, LM:{x:48,y:18}, LCM:{x:46,y:38}, RCM:{x:46,y:62}, RM:{x:48,y:82},
-        ST:{x:62,y:50}
-      },
-      "4-3-1-2": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        LCM:{x:36,y:30}, CM:{x:34,y:50}, RCM:{x:36,y:70}, CAM:{x:50,y:50},
-        LS:{x:62,y:40}, RS:{x:62,y:60}
-      },
-      "4-5-1": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        LM:{x:40,y:8}, LCM:{x:38,y:30}, CM:{x:36,y:50}, RCM:{x:38,y:70}, RM:{x:40,y:92},
-        ST:{x:60,y:50}
-      },
-      "3-4-1-2": {
-        GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72},
-        LWB:{x:38,y:10}, CM:{x:34,y:40}, RCM:{x:34,y:60}, RWB:{x:38,y:90},
-        CAM:{x:50,y:50}, LS:{x:62,y:40}, RS:{x:62,y:60}
-      },
-      "4-4-1-1": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        LM:{x:40,y:15}, LCM:{x:38,y:38}, RCM:{x:38,y:62}, RM:{x:40,y:85},
-        SS:{x:55,y:50}, ST:{x:64,y:50}
-      },
-      "4-3-2-1": {
-        GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85},
-        LCM:{x:36,y:30}, CM:{x:34,y:50}, RCM:{x:36,y:70},
-        LAM:{x:50,y:38}, RAM:{x:50,y:62}, CF:{x:64,y:50}
-      }
+      "4-4-2": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LM:{x:40,y:15}, LCM:{x:38,y:38}, RCM:{x:38,y:62}, RM:{x:40,y:85}, LS:{x:55,y:40}, RS:{x:55,y:60} },
+      "4-3-3": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, CDM:{x:35,y:50}, CM:{x:45,y:38}, CAM:{x:45,y:62}, LW:{x:60,y:18}, CF:{x:62,y:50}, RW:{x:60,y:82} },
+      "4-2-3-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LDM:{x:32,y:38}, RDM:{x:32,y:62}, LM:{x:48,y:20}, CAM:{x:48,y:50}, RM:{x:48,y:80}, ST:{x:62,y:50} },
+      "3-5-2": { GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, LWB:{x:38,y:8}, LCM:{x:36,y:35}, CM:{x:34,y:50}, RCM:{x:36,y:65}, RWB:{x:38,y:92}, LS:{x:55,y:40}, RS:{x:55,y:60} },
+      "3-4-3": { GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, LWB:{x:36,y:10}, CM:{x:34,y:40}, RCM:{x:34,y:60}, RWB:{x:36,y:90}, CAM:{x:48,y:50}, LW:{x:62,y:20}, CF:{x:64,y:50}, RW:{x:62,y:80} },
+      "5-3-2": { GK:{x:5,y:50}, LWB:{x:20,y:8}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, RWB:{x:20,y:92}, LCM:{x:36,y:35}, CM:{x:34,y:50}, RCM:{x:36,y:65}, LS:{x:55,y:40}, RS:{x:55,y:60} },
+      "4-1-4-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, CDM:{x:32,y:50}, LM:{x:48,y:18}, LCM:{x:46,y:38}, RCM:{x:46,y:62}, RM:{x:48,y:82}, ST:{x:62,y:50} },
+      "4-3-1-2": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LCM:{x:36,y:30}, CM:{x:34,y:50}, RCM:{x:36,y:70}, CAM:{x:50,y:50}, LS:{x:62,y:40}, RS:{x:62,y:60} },
+      "4-5-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LM:{x:40,y:8}, LCM:{x:38,y:30}, CM:{x:36,y:50}, RCM:{x:38,y:70}, RM:{x:40,y:92}, ST:{x:60,y:50} },
+      "3-4-1-2": { GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, LWB:{x:38,y:10}, CM:{x:34,y:40}, RCM:{x:34,y:60}, RWB:{x:38,y:90}, CAM:{x:50,y:50}, LS:{x:62,y:40}, RS:{x:62,y:60} },
+      "4-4-1-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LM:{x:40,y:15}, LCM:{x:38,y:38}, RCM:{x:38,y:62}, RM:{x:40,y:85}, SS:{x:55,y:50}, ST:{x:64,y:50} },
+      "4-3-2-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LCM:{x:36,y:30}, CM:{x:34,y:50}, RCM:{x:36,y:70}, LAM:{x:50,y:38}, RAM:{x:50,y:62}, CF:{x:64,y:50} }
     };
 
     function getFormationSlots(formation, side) {
@@ -439,6 +407,49 @@
     const coachTeam = sessionStorage.getItem("teamName");
     const coachPSN  = sessionStorage.getItem("coachPSN");
 
+    /* ===== CACHE CONFIG ===== */
+    const CACHE_CONFIG = {
+      TEAM_DOC: { key: 'formations_team_doc', timeKey: 'formations_team_doc_time', ttl: 24 * 60 * 60 * 1000 }, // 24h
+      PLAYERS: { key: 'formations_players', timeKey: 'formations_players_time', ttl: 60 * 60 * 1000 },           // 1h
+      FIXTURES: { key: 'formations_fixtures', timeKey: 'formations_fixtures_time', ttl: 10 * 60 * 1000 }        // 10min
+    };
+
+    function readCache(config) {
+      try {
+        const cached = localStorage.getItem(config.key);
+        const cachedTime = parseInt(localStorage.getItem(config.timeKey) || '0', 10);
+        if (cached && (Date.now() - cachedTime < config.ttl)) {
+          return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: true };
+        }
+        if (cached) {
+          return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: false };
+        }
+      } catch (e) { console.warn('Cache read error', e); }
+      return null;
+    }
+
+    function writeCache(config, data) {
+      try {
+        localStorage.setItem(config.key, JSON.stringify(data));
+        localStorage.setItem(config.timeKey, String(Date.now()));
+      } catch (e) { console.warn('Cache write error', e); }
+    }
+
+    function clearCache(config) {
+      localStorage.removeItem(config.key);
+      localStorage.removeItem(config.timeKey);
+    }
+
+    function isCacheFresh(config) {
+      const t = parseInt(localStorage.getItem(config.timeKey) || '0', 10);
+      return t > 0 && (Date.now() - t < config.ttl);
+    }
+
+    function getCacheAge(config) {
+      const t = parseInt(localStorage.getItem(config.timeKey) || '0', 10);
+      return t ? Date.now() - t : -1;
+    }
+
     const teamBanner = document.getElementById("teamBanner");
     if (coachTeam) {
       teamBanner.innerHTML = `Building lineup for: <strong>${coachTeam}</strong>`;
@@ -460,6 +471,7 @@
     const submitLineupBtn = document.getElementById("submitLineupBtn");
     const competitionSelect = document.getElementById("competitionSelect");
     const formationSelect = document.getElementById("formation");
+    const forceRefreshBtn = document.getElementById("forceRefreshBtn");
 
     /* ===== CANONICAL COMPETITION LIST ===== */
     const KNOWN_FIXTURE_COLLECTIONS = [
@@ -480,57 +492,83 @@
     let players = [], squadSet = new Set(), starterSet = new Set();
     let currentSeasonMatches = [];
     let seasonLocked = false;
+    let teamDocCache = null; // in-memory cache for the team doc
 
     function validateSeasonFormat(season) {
       return /^Season\d{4}-\d{2}$/.test(season);
     }
 
-    /* ===== DISCOVER EXTRA COMPETITIONS ===== */
-    async function resolveTeamDoc(name) {
+    /* ===== DISCOVER EXTRA COMPETITIONS (CACHED) ===== */
+    async function resolveTeamDoc(name, force = false) {
       if (!name) return null;
+
+      // Try in-memory cache first
+      if (!force && teamDocCache) {
+        console.log('✅ Team doc from memory cache');
+        return teamDocCache;
+      }
+
+      // Try localStorage cache
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.TEAM_DOC);
+        if (cached && cached.fresh) {
+          console.log('✅ Team doc from localStorage cache');
+          teamDocCache = cached.data;
+          return cached.data;
+        }
+      }
+
       try {
         const direct = await db.collection("GombeTeams").doc(name).get();
-        if (direct.exists) return direct;
-      } catch (e) {}
+        if (direct.exists) {
+          const doc = { id: direct.id, ...direct.data() };
+          teamDocCache = doc;
+          writeCache(CACHE_CONFIG.TEAM_DOC, doc);
+          console.log('🔥 Team doc from Firestore');
+          return doc;
+        }
+      } catch (e) { console.warn('Direct team lookup failed', e); }
+
       try {
         const q = await db.collection("GombeTeams").where("name","==",name).limit(1).get();
-        if (!q.empty) return q.docs[0];
-      } catch (e) {}
+        if (!q.empty) {
+          const doc = { id: q.docs[0].id, ...q.docs[0].data() };
+          teamDocCache = doc;
+          writeCache(CACHE_CONFIG.TEAM_DOC, doc);
+          console.log('🔥 Team doc from Firestore (query)');
+          return doc;
+        }
+      } catch (e) { console.warn('Query team lookup failed', e); }
+
       return null;
     }
 
-    async function discoverExtraCompetitions() {
+    async function discoverExtraCompetitions(force = false) {
       if (!coachTeam) return [];
-      const teamDoc = await resolveTeamDoc(coachTeam);
-      if (!teamDoc) return [];
+      const teamData = await resolveTeamDoc(coachTeam, force);
+      if (!teamData) return [];
 
-      const teamData = teamDoc.data() || {};
       const declared = Array.isArray(teamData.OtherCompetitions)
         ? teamData.OtherCompetitions.filter(Boolean) : [];
 
       const extras = [];
-
-      // Declared but not in known list
       declared.forEach(name => {
         if (!KNOWN_FIXTURE_COLLECTIONS.includes(name)) {
           extras.push({ value: name, label: name });
         }
       });
-
-      // Detected from canonical collections the team has data in
-      // (if a canonical is missing from OtherCompetitions it already
-      //  appears in the static dropdown, so we don't duplicate it here)
       return extras;
     }
 
-    async function populateCompetitionDropdown() {
-      // Preserve the static 5 canonical options, then append any
-      // extra discovered competitions from OtherCompetitions.
-      const extras = await discoverExtraCompetitions();
+    async function populateCompetitionDropdown(force = false) {
+      const extras = await discoverExtraCompetitions(force);
+      // Remove previously-added extras
+      Array.from(competitionSelect.querySelectorAll('option[data-extra="true"]')).forEach(o => o.remove());
       extras.forEach(ex => {
         const opt = document.createElement("option");
         opt.value = ex.value;
         opt.textContent = ex.label;
+        opt.setAttribute('data-extra', 'true');
         competitionSelect.appendChild(opt);
       });
 
@@ -542,8 +580,8 @@
       }
     }
 
-    /* ===== FIXTURE LOADING ===== */
-    async function loadFixtures() {
+    /* ===== FIXTURE LOADING (CACHED per competition+season+team) ===== */
+    async function loadFixtures(force = false) {
       const season = seasonInput.value.trim();
       const competition = competitionSelect.value;
 
@@ -553,15 +591,29 @@
         return;
       }
 
+      const fixturePanel = document.getElementById("fixturePanel");
+      fixturePanel.style.display = 'block';
+
+      // Cache is keyed by coachTeam — we store all fetched fixtures under a single key
+      const allFixturesCache = readCache(CACHE_CONFIG.FIXTURES);
+      const cacheKey = `${competition}::${season}`;
+
+      if (!force && allFixturesCache && allFixturesCache.fresh && allFixturesCache.data[cacheKey]) {
+        const cached = allFixturesCache.data[cacheKey];
+        currentSeasonMatches = cached;
+        renderFixtureDropdown(cached, competition);
+        showStatus(`✅ Loaded ${cached.length} fixtures from cache (age: ${Math.round(allFixturesCache.age/1000/60)}m)`, "success");
+        lockSeason(true);
+        return;
+      }
+
       try {
         fixtureSelect.innerHTML = '<option value="">Loading fixtures...</option>';
         fixtureSelect.disabled = true;
-        document.getElementById("fixturePanel").style.display = 'block';
 
         const ref = db.collection(competition).doc(coachTeam).collection(season);
         const snapshot = await ref.get();
         currentSeasonMatches = [];
-        fixtureSelect.innerHTML = '<option value="">-- Select Match --</option>';
 
         if (snapshot.empty) {
           showStatus(`No fixtures found for ${season} in ${competition}`, "error");
@@ -583,22 +635,13 @@
 
         currentSeasonMatches.sort((a, b) => new Date(a.date) - new Date(b.date));
 
-        currentSeasonMatches.forEach(match => {
-          const matchDate = new Date(match.date);
-          const formattedDate = matchDate.toLocaleDateString('en-GB', {
-            weekday: 'short', day: 'numeric', month: 'short'
-          });
-          let label;
-          if (competition === "GombeSeason") {
-            label = `Matchday ${match.matchday}: ${coachTeam} vs ${match.opponent} (${formattedDate})`;
-          } else {
-            label = `${match.matchStatus || 'Cup Match'}: ${coachTeam} vs ${match.opponent} (${formattedDate})`;
-          }
-          fixtureSelect.innerHTML += `<option value="${match.id}">${label}</option>`;
-        });
+        // Save to cache
+        const cacheData = allFixturesCache ? allFixturesCache.data : {};
+        cacheData[cacheKey] = currentSeasonMatches;
+        writeCache(CACHE_CONFIG.FIXTURES, cacheData);
 
-        fixtureSelect.disabled = false;
-        showStatus(`Loaded ${currentSeasonMatches.length} upcoming matches`, "success");
+        renderFixtureDropdown(currentSeasonMatches, competition);
+        showStatus(`🔥 Loaded ${currentSeasonMatches.length} fixtures from server`, "success");
         lockSeason(true);
 
       } catch (error) {
@@ -606,6 +649,24 @@
         showStatus(`Error loading fixtures: ${error.message}`, "error");
         fixtureSelect.innerHTML = '<option value="">Error loading fixtures</option>';
       }
+    }
+
+    function renderFixtureDropdown(matches, competition) {
+      fixtureSelect.innerHTML = '<option value="">-- Select Match --</option>';
+      matches.forEach(match => {
+        const matchDate = new Date(match.date);
+        const formattedDate = matchDate.toLocaleDateString('en-GB', {
+          weekday: 'short', day: 'numeric', month: 'short'
+        });
+        let label;
+        if (competition === "GombeSeason") {
+          label = `Matchday ${match.matchday}: ${coachTeam} vs ${match.opponent} (${formattedDate})`;
+        } else {
+          label = `${match.matchStatus || 'Cup Match'}: ${coachTeam} vs ${match.opponent} (${formattedDate})`;
+        }
+        fixtureSelect.innerHTML += `<option value="${match.id}">${label}</option>`;
+      });
+      fixtureSelect.disabled = false;
     }
 
     function lockSeason(locked) {
@@ -663,52 +724,90 @@
       }, 5000);
     }
 
-    function loadPlayers() {
-      squadGrid.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>Loading players...</p></div>`;
+    /* ===== PLAYER LOADING (CACHED) ===== */
+    function renderPlayersList(playerList) {
+      squadGrid.innerHTML = "";
+      starterGrid.innerHTML = "<p>Select players from the squad first</p>";
+      if (!playerList.length) {
+        squadGrid.innerHTML = '<div class="player-card"><p>No players found in your squad</p></div>';
+        return;
+      }
+      playerList.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "player-card";
+        card.dataset.playerId = p.id;
+        card.innerHTML = `
+          <div class="player-name">${p.name}</div>
+          <div class="player-jersey">#${p.jerseyNumber}</div>
+          <div class="player-position">${p.position || 'N/A'}</div>
+        `;
+        card.onclick = () => {
+          if (squadSet.has(p.id)) {
+            squadSet.delete(p.id);
+            card.classList.remove("selected");
+            if (starterSet.has(p.id)) {
+              starterSet.delete(p.id);
+              renderStarterGrid();
+            }
+          } else {
+            if (squadSet.size >= 22) { showNotification("Maximum 22 players allowed in squad"); return; }
+            squadSet.add(p.id);
+            card.classList.add("selected");
+          }
+          squadCount.textContent = `${squadSet.size}/22`;
+          renderStarterGrid();
+        };
+        squadGrid.appendChild(card);
+      });
+    }
 
-      db.collection("playerRegistry").where("teamName", "==", coachTeam).get().then(snapshot => {
-        players = [];
-        squadGrid.innerHTML = "";
-        starterGrid.innerHTML = "<p>Select players from the squad first</p>";
-
-        if (snapshot.empty) {
-          squadGrid.innerHTML = '<div class="player-card"><p>No players found in your squad</p></div>';
+    async function loadPlayers(force = false) {
+      // Try cache
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.PLAYERS);
+        if (cached && cached.fresh) {
+          players = cached.data;
+          console.log(`✅ ${players.length} players from cache (age: ${Math.round(cached.age/1000/60)}m)`);
+          renderPlayersList(players);
+          updateCacheBadge(cached);
           return;
         }
+      }
 
+      squadGrid.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>Loading players...</p></div>`;
+
+      try {
+        const snapshot = await db.collection("playerRegistry").where("teamName", "==", coachTeam).get();
+        players = [];
         snapshot.forEach(doc => {
           const p = doc.data();
           p.id = doc.id;
           players.push(p);
-
-          const card = document.createElement("div");
-          card.className = "player-card";
-          card.innerHTML = `
-            <div class="player-name">${p.name}</div>
-            <div class="player-jersey">#${p.jerseyNumber}</div>
-            <div class="player-position">${p.position || 'N/A'}</div>
-          `;
-          card.onclick = () => {
-            if (squadSet.has(p.id)) {
-              squadSet.delete(p.id);
-              card.classList.remove("selected");
-              if (starterSet.has(p.id)) {
-                starterSet.delete(p.id);
-                renderStarterGrid();
-              }
-            } else {
-              if (squadSet.size >= 22) { showNotification("Maximum 22 players allowed in squad"); return; }
-              squadSet.add(p.id);
-              card.classList.add("selected");
-            }
-            squadCount.textContent = `${squadSet.size}/22`;
-            renderStarterGrid();
-          };
-          squadGrid.appendChild(card);
         });
-      }).catch(() => {
+        writeCache(CACHE_CONFIG.PLAYERS, players);
+        console.log(`🔥 ${players.length} players from Firestore`);
+        renderPlayersList(players);
+        updateCacheBadge({ data: players, age: 0, fresh: true });
+      } catch (err) {
+        console.error("Player load error:", err);
         squadGrid.innerHTML = '<div class="player-card"><p>Error loading players</p></div>';
-      });
+      }
+    }
+
+    function updateCacheBadge(cacheInfo) {
+      if (!cacheInfo) return;
+      const badge = document.getElementById('teamBanner');
+      if (!badge) return;
+      const existing = badge.querySelector('.cache-badge');
+      if (existing) existing.remove();
+
+      const span = document.createElement('span');
+      span.className = 'cache-badge ' + (cacheInfo.fresh ? 'fresh' : 'stale');
+      const age = Math.round(cacheInfo.age / 1000);
+      if (age < 60) span.textContent = cacheInfo.fresh ? '🟢 Fresh' : '🟡 Stale';
+      else if (age < 3600) span.textContent = `${cacheInfo.fresh ? '🟢' : '🟡'} ${Math.round(age/60)}m old`;
+      else span.textContent = `${cacheInfo.fresh ? '🟢' : '🟡'} ${Math.round(age/3600)}h old`;
+      badge.appendChild(span);
     }
 
     function renderStarterGrid() {
@@ -843,10 +942,37 @@
       setTimeout(() => { window.location.href = "CoachProfile.html"; }, 300);
     }
 
-    loadSeasonBtn.addEventListener('click', loadFixtures);
+    /* ===== FORCE REFRESH ===== */
+    forceRefreshBtn.addEventListener('click', async () => {
+      if (!confirm("This will force-fetch fresh data from the server. Are you sure?")) return;
+      forceRefreshBtn.disabled = true;
+      forceRefreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+      try {
+        clearCache(CACHE_CONFIG.TEAM_DOC);
+        clearCache(CACHE_CONFIG.PLAYERS);
+        clearCache(CACHE_CONFIG.FIXTURES);
+        teamDocCache = null;
+
+        await populateCompetitionDropdown(true);
+        await loadPlayers(true);
+        if (seasonLocked) {
+          // Re-fetch fixtures if a season was locked
+          await loadFixtures(true);
+        }
+        showStatus("✅ Force-refreshed from server", "success");
+      } catch (e) {
+        showStatus("❌ Refresh failed: " + e.message, "error");
+      } finally {
+        forceRefreshBtn.disabled = false;
+        forceRefreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+      }
+    });
+
+    loadSeasonBtn.addEventListener('click', () => loadFixtures(false));
     lockIcon.addEventListener('click', () => lockSeason(!seasonLocked));
     formationSelect.addEventListener('change', updateFormationPreview);
-    seasonInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') loadFixtures(); });
+    seasonInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') loadFixtures(false); });
     fixtureSelect.addEventListener("change", function() {
       const matchId = this.value;
       if (matchId) showMatchDetails(matchId);
@@ -856,8 +982,8 @@
     auth.onAuthStateChanged(async (user) => {
       if (!user) { window.location.href = "CoachLogin.html"; return; }
       if (coachTeam) {
-        await populateCompetitionDropdown();
-        loadPlayers();
+        await populateCompetitionDropdown(false);
+        await loadPlayers(false);
       } else {
         teamBanner.innerHTML = "⚠️ Team information not found. Please return to dashboard.";
       }
