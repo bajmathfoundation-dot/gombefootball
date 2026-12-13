@@ -1,1608 +1,722 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Match Viewer | Gombe Football</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: #f0f2f5;
-            color: #333;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        header {
-            background: linear-gradient(135deg, #0d3b1e, #2a6e37);
-            color: white;
-            padding: 15px 0;
-            text-align: center;
-            border-radius: 10px 10px 0 0;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .match-info {
-            background-color: white;
-            padding: 20px;
-            border-radius: 0 0 10px 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .teams {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding: 20px 0;
-        }
-
-        .team {
-            text-align: center;
-            flex: 1;
-        }
-
-        .team-logo {
-            width: 100px;
-            height: 100px;
-            background-color: #f0f0f0;
-            border-radius: 50%;
-            margin: 0 auto 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px;
-            font-weight: bold;
-            color: #666;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border: 3px solid #fff;
-        }
-
-        .home-logo {
-            background: linear-gradient(135deg, #0d3b1e, #2a6e37);
-            color: white;
-        }
-
-        .away-logo {
-            background: linear-gradient(135deg, #1a1a2e, #16213e);
-            color: white;
-        }
-
-        .team-name {
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .score {
-            font-size: 48px;
-            font-weight: bold;
-            margin: 0 20px;
-            color: #0d3b1e;
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .match-details {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .match-details p {
-            margin-bottom: 0;
-            margin-right: 20px;
-        }
-
-        .match-status {
-            display: inline-block;
-            padding: 6px 15px;
-            background-color: #e74c3c;
-            color: white;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: bold;
-            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
-        }
-
-        .match-status.live {
-            background-color: #28a745;
-            animation: pulse 1.5s infinite;
-        }
-
-        .match-status.pending {
-            background-color: #ffc107;
-            color: #333;
-        }
-
-        .match-status.ended {
-            background-color: #dc3545;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        .tabs {
-            display: flex;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .tab {
-            padding: 12px 25px;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            font-weight: 600;
-            color: #666;
-            transition: all 0.3s ease;
-        }
-
-        .tab.active {
-            border-bottom: 3px solid #0d3b1e;
-            color: #0d3b1e;
-        }
-
-        .tab:hover {
-            color: #0d3b1e;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Pitch Styles */
-        .pitch-container {
-            position: relative;
-            height: 700px;
-            background: linear-gradient(135deg, #2d5a2d, #1e3e1e);
-            border: 3px solid #fff;
-            margin: 20px;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        /* Pitch Markings */
-        .center-circle {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 120px;
-            height: 120px;
-            border: 2px solid rgba(255, 255, 255, 0.7);
-            border-radius: 50%;
-        }
-
-        .center-spot {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 8px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.7);
-            border-radius: 50%;
-        }
-
-        .halfway-line {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.7);
-        }
-
-        .penalty-area {
-            position: absolute;
-            width: 130px;
-            height: 400px;
-            border: 2px solid rgba(255, 255, 255, 0.7);
-        }
-
-        .penalty-area.left {
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .penalty-area.right {
-            right: 0;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .goal-area {
-            position: absolute;
-            width: 60px;
-            height: 200px;
-            border: 2px solid rgba(255, 255, 255, 0.7);
-        }
-
-        .goal-area.left {
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .goal-area.right {
-            right: 0;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        /* Player Styles */
-        .player {
-            position: absolute;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 14px;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-            z-index: 10;
-        }
-
-        .player.home {
-            background: linear-gradient(135deg, #0d3b1e, #2a6e37);
-            border: 2px solid #fff;
-        }
-
-        .player.away {
-            background: linear-gradient(135deg, #1a1a2e, #16213e);
-            border: 2px solid #fff;
-        }
-
-        .player:hover {
-            transform: scale(1.1);
-            z-index: 100;
-        }
-
-        /* Player positions - will be dynamically set */
-        .player[data-position="GK"] { left: 40px; top: 50%; }
-        .player[data-position="RB"] { left: 100px; top: 20%; }
-        .player[data-position="RCB"] { left: 100px; top: 35%; }
-        .player[data-position="LCB"] { left: 100px; top: 65%; }
-        .player[data-position="LB"] { left: 100px; top: 80%; }
-        .player[data-position="RCM"] { left: 200px; top: 25%; }
-        .player[data-position="CDM"] { left: 200px; top: 50%; }
-        .player[data-position="LCM"] { left: 200px; top: 75%; }
-        .player[data-position="RW"] { left: 320px; top: 20%; }
-        .player[data-position="ST"] { left: 320px; top: 50%; }
-        .player[data-position="LW"] { left: 320px; top: 80%; }
-
-        /* Away team positions */
-        .player.away[data-position="GK"] { right: 40px; top: 50%; }
-        .player.away[data-position="RB"] { right: 100px; top: 20%; }
-        .player.away[data-position="RCB"] { right: 100px; top: 35%; }
-        .player.away[data-position="LCB"] { right: 100px; top: 65%; }
-        .player.away[data-position="LB"] { right: 100px; top: 80%; }
-        .player.away[data-position="RDM"] { right: 180px; top: 35%; }
-        .player.away[data-position="LDM"] { right: 180px; top: 65%; }
-        .player.away[data-position="RAM"] { right: 260px; top: 25%; }
-        .player.away[data-position="CAM"] { right: 260px; top: 50%; }
-        .player.away[data-position="LAM"] { right: 260px; top: 75%; }
-        .player.away[data-position="ST"] { right: 340px; top: 50%; }
-
-        /* Player Info Tooltip */
-        .player-tooltip {
-            position: absolute;
-            background: rgba(0, 0, 0, 0.95);
-            color: white;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            z-index: 1000;
-            pointer-events: none;
-            min-width: 180px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-            border-left: 4px solid;
-            display: none;
-        }
-
-        .player-tooltip.home { border-color: #0d3b1e; }
-        .player-tooltip.away { border-color: #1a1a2e; }
-
-        .player-tooltip .name {
-            font-weight: bold;
-            font-size: 16px;
-            margin-bottom: 4px;
-        }
-
-        .player-tooltip .position {
-            color: #ccc;
-            font-size: 12px;
-            margin-bottom: 6px;
-        }
-
-        .player-tooltip .stats {
-            font-size: 12px;
-            color: #aaa;
-        }
-
-        /* Formation Labels */
-        .formation-label {
-            position: absolute;
-            bottom: 20px;
-            padding: 8px 16px;
-            background: rgba(0, 0, 0, 0.8);
-            color: white;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .formation-label.home {
-            left: 20px;
-            border-left: 4px solid #0d3b1e;
-        }
-
-        .formation-label.away {
-            right: 20px;
-            border-right: 4px solid #1a1a2e;
-        }
-
-        /* Team Lineups */
-        .lineups-panel {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            padding: 25px;
-            background: #f8f9fa;
-        }
-
-        .team-lineup {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .team-lineup h3 {
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid;
-        }
-
-        .team-lineup.home h3 { border-color: #0d3b1e; color: #0d3b1e; }
-        .team-lineup.away h3 { border-color: #1a1a2e; color: #1a1a2e; }
-
-        .player-row {
-            display: flex;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .player-row:hover {
-            background: #f8f9fa;
-        }
-
-        .player-number {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 12px;
-            margin-right: 12px;
-            color: white;
-        }
-
-        .home .player-number { background: #0d3b1e; }
-        .away .player-number { background: #1a1a2e; }
-
-        /* Substitutes Section */
-        .substitutes {
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px solid #eee;
-        }
-
-        .substitutes h4 {
-            margin-bottom: 10px;
-            color: #555;
-            padding-bottom: 5px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .substitute-row {
-            display: flex;
-            align-items: center;
-            padding: 6px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .substitute-row:hover {
-            background: #f8f9fa;
-        }
-
-        .substitute-number {
-            width: 25px;
-            height: 25px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 11px;
-            margin-right: 10px;
-            color: white;
-            background: #888;
-        }
-
-        /* Match Events */
-        .match-events {
-            margin-top: 20px;
-        }
-
-        .event {
-            display: flex;
-            align-items: center;
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-            transition: background-color 0.2s;
-        }
-
-        .event:hover {
-            background-color: #f9f9f9;
-        }
-
-        .event-time {
-            width: 50px;
-            font-weight: bold;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .event-icon {
-            width: 28px;
-            height: 28px;
-            margin: 0 12px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 14px;
-        }
-
-        .goal {
-            background-color: #28a745;
-        }
-
-        .yellow {
-            background-color: #ffc107;
-        }
-
-        .red {
-            background-color: #dc3545;
-        }
-
-        .substitution {
-            background-color: #2196F3;
-        }
-
-        .match-event {
-            background-color: #6c757d;
-        }
-
-        .event-description {
-            flex: 1;
-        }
-
-        .event-player {
-            font-weight: bold;
-        }
-
-        .officials-container {
-            background: #e9f5eb;
-            border-radius: 10px;
-            padding: 15px;
-            margin: 20px 0;
-            border-left: 4px solid #0d3b1e;
-        }
-
-        .officials-title {
-            color: #0d3b1e;
-            font-weight: bold;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .officials-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
-        }
-
-        .official-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px;
-            background: white;
-            border-radius: 6px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-        }
-
-        .official-icon {
-            color: #0d3b1e;
-            width: 30px;
-            text-align: center;
-            font-size: 1.2rem;
-        }
-
-        .competition-badge {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            background: #3a7d44;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .group-badge {
-            background: #1976d2;
-            margin-left: 8px;
-        }
-
-        /* Match States */
-        .match-state-message {
-            text-align: center;
-            padding: 40px 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-
-        .match-state-message h3 {
-            color: #0d3b1e;
-            margin-bottom: 15px;
-        }
-
-        .match-state-message p {
-            color: #666;
-            margin-bottom: 10px;
-        }
-
-        .upcoming-info, .finished-info {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            margin: 20px 0;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        .info-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .info-label {
-            font-weight: bold;
-            color: #555;
-        }
-
-        .info-value {
-            color: #333;
-        }
-
-        @media (max-width: 768px) {
-            .pitch-container {
-                height: 500px;
-            }
-            
-            .player {
-                width: 40px;
-                height: 40px;
-                font-size: 12px;
-            }
-            
-            .lineups-panel {
-                grid-template-columns: 1fr;
-            }
-            
-            .teams {
-                flex-direction: column;
-            }
-            
-            .score {
-                margin: 15px 0;
-                font-size: 36px;
-            }
-        }
-
-        .refresh-info {
-            text-align: center;
-            padding: 10px;
-            background: #e9f5eb;
-            border-radius: 8px;
-            margin: 15px 0;
-            font-size: 0.9rem;
-            color: #0d3b1e;
-        }
-
-        .back-button {
-            display: inline-block;
-            padding: 10px 20px;
-            background: #0d3b1e;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            margin-top: 15px;
-            transition: background 0.3s;
-        }
-
-        .back-button:hover {
-            background: #2a6e37;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Match Viewer | Gombe Football</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f0f2f5; color: #333; line-height: 1.6; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  header { background: linear-gradient(135deg, #0d3b1e, #2a6e37); color: white; padding: 15px 0; text-align: center; border-radius: 10px 10px 0 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+  .match-info { background: white; padding: 20px; border-radius: 0 0 10px 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .teams { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 20px 0; }
+  .team { text-align: center; flex: 1; }
+  .team-logo { width: 100px; height: 100px; background: #f0f0f0; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; color: #666; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border: 3px solid #fff; overflow: hidden; }
+  .team-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .home-logo { background: linear-gradient(135deg, #0d3b1e, #2a6e37); color: white; }
+  .away-logo { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; }
+  .team-name { font-size: 22px; font-weight: bold; margin-bottom: 5px; }
+  .score { font-size: 48px; font-weight: bold; margin: 0 20px; color: #0d3b1e; text-shadow: 1px 1px 3px rgba(0,0,0,0.1); }
+  .match-details { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .match-details p { margin: 0; font-size: 14px; }
+  .match-status { display: inline-block; padding: 6px 15px; background: #e74c3c; color: white; border-radius: 20px; font-size: 14px; font-weight: bold; box-shadow: 0 2px 4px rgba(231,76,60,0.3); }
+  .match-status.live { background: #28a745; animation: pulse 1.5s infinite; }
+  .match-status.pending { background: #ffc107; color: #333; }
+  .match-status.ended { background: #dc3545; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+  .live-timer { font-size: 22px; font-weight: bold; color: #0d3b1e; background: #e9f5eb; padding: 6px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 8px; }
+  .live-timer.offline { color: #856404; background: #fff3cd; }
+  .sync-indicator { font-size: 11px; color: #888; margin-left: 8px; display: inline-flex; align-items: center; gap: 4px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #28a745; }
+  .sync-dot.stale { background: #ffc107; }
+  .sync-dot.offline { background: #dc3545; }
+
+  .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
+  .tab { padding: 12px 25px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; color: #666; transition: all 0.3s ease; }
+  .tab.active { border-bottom: 3px solid #0d3b1e; color: #0d3b1e; }
+  .tab:hover { color: #0d3b1e; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Pitch */
+  .pitch-container { position: relative; aspect-ratio: 16/9; max-width: 1000px; margin: 20px auto; background: repeating-linear-gradient(90deg, #2e7d32 0%, #2e7d32 8.33%, #286e2b 8.33%, #286e2b 16.66%); border: 3px solid #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.35); }
+  .pitch-line { position: absolute; background: rgba(255,255,255,0.85); }
+  .center-circle { position: absolute; left: 50%; top: 50%; width: 18%; aspect-ratio: 1; border: 2px solid rgba(255,255,255,0.85); border-radius: 50%; transform: translate(-50%,-50%); }
+  .center-spot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; background: rgba(255,255,255,0.85); border-radius: 50%; transform: translate(-50%,-50%); }
+  .halfway-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.85); }
+  .penalty-area { position: absolute; top: 22%; height: 56%; width: 15%; border: 2px solid rgba(255,255,255,0.85); }
+  .penalty-area.left { left: 0; border-left: none; }
+  .penalty-area.right { right: 0; border-right: none; }
+
+  .formation-pin { position: absolute; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; z-index: 2; transition: transform 0.15s ease; cursor: pointer; }
+  .formation-pin:hover { transform: translate(-50%,-50%) scale(1.12); z-index: 10; }
+  .pin-photo { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.5); background: #666; display: flex; align-items: center; justify-content: center; }
+  .pin-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pin-photo i { color: #fff; font-size: 14px; }
+  .pin-jersey { position: absolute; bottom: -4px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: #fff; color: #0d3b1e; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 1px solid #0d3b1e; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .pin-label { margin-top: 4px; background: #fff; color: #111; font-size: 0.58rem; font-weight: 800; padding: 1px 6px; border-radius: 3px; white-space: nowrap; text-transform: uppercase; box-shadow: 0 1px 3px rgba(0,0,0,0.4); max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+  .formation-pin.away .pin-label { background: #1a1a2e; color: #fff; }
+  .formation-pin.away .pin-jersey { background: #fff; color: #1a1a2e; border-color: #1a1a2e; }
+
+  .formation-badge { position: absolute; bottom: 12px; padding: 6px 14px; background: rgba(0,0,0,0.8); color: white; border-radius: 20px; font-size: 13px; font-weight: bold; z-index: 5; }
+  .formation-badge.home { left: 12px; border-left: 4px solid #0d3b1e; }
+  .formation-badge.away { right: 12px; border-right: 4px solid #1a1a2e; }
+
+  /* Lineups */
+  .lineups-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px 0; }
+  @media (max-width: 768px) { .lineups-panel { grid-template-columns: 1fr; } }
+  .team-lineup { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .team-lineup h3 { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid; }
+  .team-lineup.home h3 { border-color: #0d3b1e; color: #0d3b1e; }
+  .team-lineup.away h3 { border-color: #1a1a2e; color: #1a1a2e; }
+  .player-row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; gap: 12px; }
+  .player-row:hover { background: #f8f9fa; }
+  .player-photo { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #e0e0e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .player-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .player-photo i { color: #aaa; font-size: 14px; }
+  .player-number { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; color: white; flex-shrink: 0; }
+  .home .player-number { background: #0d3b1e; }
+  .away .player-number { background: #1a1a2e; }
+  .player-name { font-weight: 600; font-size: 14px; flex: 1; }
+  .player-pos { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .substitutes { margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }
+  .substitutes h4 { margin-bottom: 10px; color: #555; padding-bottom: 5px; border-bottom: 1px solid #ddd; font-size: 14px; }
+
+  /* Events */
+  .events-panel { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .events-panel h3 { color: #0d3b1e; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #0d3b1e; }
+  .event-item { padding: 10px 12px; margin-bottom: 8px; border-radius: 6px; background: #f8f9fa; display: flex; align-items: center; gap: 10px; border-left: 4px solid #0d3b1e; font-size: 14px; }
+  .event-time { font-weight: bold; color: #0d3b1e; min-width: 45px; }
+  .event-icon { width: 24px; text-align: center; }
+  .goal-icon { color: #28a745; } .yellow-icon { color: #ffc107; } .red-icon { color: #dc3545; }
+  .sub-icon { color: #004085; } .match-icon { color: #0d3b1e; } .shootout-icon { color: #e65100; }
+  .no-events { text-align: center; padding: 20px; color: #888; font-style: italic; }
+
+  .loading { text-align: center; padding: 40px; color: #0d3b1e; }
+  .loading i { font-size: 2rem; animation: spin 1s infinite linear; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Live Match Viewer</h1>
-            <p>Real-time match updates from Gombe Football</p>
-        </header>
-        
-        <div class="match-info">
-            <div class="teams">
-                <div class="team">
-                    <div class="team-logo home-logo" id="homeLogo">H</div>
-                    <div class="team-name" id="homeTeam">Loading...</div>
-                    <div class="formation-info" id="homeFormation"></div>
-                </div>
-                
-                <div class="score" id="score">0 - 0</div>
-                
-                <div class="team">
-                    <div class="team-logo away-logo" id="awayLogo">A</div>
-                    <div class="team-name" id="awayTeam">Loading...</div>
-                    <div class="formation-info" id="awayFormation"></div>
-                </div>
-            </div>
-            
-            <div class="match-details">
-                <div>
-                    <p><span class="match-status pending" id="matchStatus">LOADING</span></p>
-                    <p><strong>Competition:</strong> <span id="competitionName">Loading...</span></p>
-                    <p><strong>Venue:</strong> <span id="venue">TBD</span></p>
-                </div>
-                <div>
-                    <p><strong>Date:</strong> <span id="matchDate">Loading...</span></p>
-                    <p><strong>Kick-off:</strong> <span id="kickoffTime">Loading...</span></p>
-                    <p><strong>Referee:</strong> <span id="referee">Loading...</span></p>
-                </div>
-            </div>
+<div class="container">
+  <header>
+    <h1 style="display:flex;align-items:center;justify-content:center;gap:12px;">
+      <i class="fas fa-tv"></i> Live Match Viewer
+    </h1>
+    <p style="opacity:0.9;font-size:14px;margin-top:4px;">Gombe Football Association</p>
+  </header>
 
-            <div class="refresh-info" id="refreshInfo">
-                <i class="fas fa-sync-alt"></i> Live updates every 10 seconds
-            </div>
-            
-            <!-- Match State Messages -->
-            <div class="match-state-message" id="upcomingMessage" style="display: none;">
-                <h3><i class="fas fa-clock"></i> Match Not Started</h3>
-                <p>This match is scheduled for the future. Check back closer to kick-off time for live updates.</p>
-                <div class="upcoming-info">
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label">Scheduled Date:</span>
-                            <span class="info-value" id="scheduledDate">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Kick-off Time:</span>
-                            <span class="info-value" id="scheduledTime">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Venue:</span>
-                            <span class="info-value" id="scheduledVenue">-</span>
-                        </div>
-                    </div>
-                </div>
-                <a href="index.html" class="back-button">Back to Matches</a>
-            </div>
-
-            <div class="match-state-message" id="finishedMessage" style="display: none;">
-                <h3><i class="fas fa-flag-checkered"></i> Match Finished</h3>
-                <p>This match has been completed. Below you can view the final result and match details.</p>
-                <div class="finished-info">
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label">Final Score:</span>
-                            <span class="info-value" id="finalScore">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Match Date:</span>
-                            <span class="info-value" id="finishedDate">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Competition:</span>
-                            <span class="info-value" id="finishedCompetition">-</span>
-                        </div>
-                    </div>
-                </div>
-                <a href="index.html" class="back-button">Back to Matches</a>
-            </div>
-            
-            <div class="tabs" id="liveTabs">
-                <div class="tab active" data-tab="lineups">Lineups & Formations</div>
-                <div class="tab" data-tab="events">Match Events</div>
-                <div class="tab" data-tab="officials">Match Officials</div>
-            </div>
-            
-            <div class="tab-content active" id="lineups">
-                <!-- Single Pitch with Both Formations -->
-                <div class="pitch-container" id="pitchContainer">
-                    <!-- Pitch Markings -->
-                    <div class="center-circle"></div>
-                    <div class="center-spot"></div>
-                    <div class="halfway-line"></div>
-                    <div class="penalty-area left"></div>
-                    <div class="penalty-area right"></div>
-                    <div class="goal-area left"></div>
-                    <div class="goal-area right"></div>
-
-                    <!-- Players will be dynamically added here -->
-                    
-                    <!-- Formation Labels -->
-                    <div class="formation-label home" id="homeFormationLabel">Formation</div>
-                    <div class="formation-label away" id="awayFormationLabel">Formation</div>
-                </div>
-
-                <!-- Team Lineups Panel -->
-                <div class="lineups-panel" id="lineupsPanel">
-                    <!-- Lineups will be dynamically added here -->
-                </div>
-            </div>
-            
-            <div class="tab-content" id="events">
-                <div class="match-events" id="matchEvents">
-                    <!-- Events will be dynamically added here -->
-                </div>
-            </div>
-
-            <div class="tab-content" id="officials">
-                <div class="officials-container">
-                    <div class="officials-title">
-                        <i class="fas fa-whistle"></i> Match Officials
-                    </div>
-                    <div class="officials-grid" id="matchOfficials">
-                        <div class="official-item">
-                            <div class="official-icon"><i class="fas fa-whistle"></i></div>
-                            <div><strong>Referee:</strong> <span id="mainReferee">Not assigned</span></div>
-                        </div>
-                        <div class="official-item">
-                            <div class="official-icon"><i class="fas fa-flag"></i></div>
-                            <div><strong>Linesman 1:</strong> <span id="linesman1">Not assigned</span></div>
-                        </div>
-                        <div class="official-item">
-                            <div class="official-icon"><i class="fas fa-flag"></i></div>
-                            <div><strong>Linesman 2:</strong> <span id="linesman2">Not assigned</span></div>
-                        </div>
-                        <div class="official-item">
-                            <div class="official-icon"><i class="fas fa-network-wired"></i></div>
-                            <div><strong>Netman 1:</strong> <span id="netman1">Not assigned</span></div>
-                        </div>
-                        <div class="official-item">
-                            <div class="official-icon"><i class="fas fa-network-wired"></i></div>
-                            <div><strong>Netman 2:</strong> <span id="netman2">Not assigned</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <div class="match-info">
+    <div class="teams">
+      <div class="team">
+        <div class="team-logo home-logo" id="homeLogo"><i class="fas fa-shield-alt"></i></div>
+        <div class="team-name" id="homeTeam">Home</div>
+      </div>
+      <div>
+        <div class="score"><span id="homeScore">0</span> - <span id="awayScore">0</span></div>
+        <div style="text-align:center;margin-top:6px;">
+          <span class="live-timer" id="timerBadge"><i class="fas fa-stopwatch"></i> <span id="timerText">00:00</span></span>
         </div>
+      </div>
+      <div class="team">
+        <div class="team-logo away-logo" id="awayLogo"><i class="fas fa-shield-alt"></i></div>
+        <div class="team-name" id="awayTeam">Away</div>
+      </div>
     </div>
 
-    <div class="player-tooltip"></div>
+    <div class="match-details">
+      <p><strong><i class="fas fa-trophy"></i> Competition:</strong> <span id="competition">—</span></p>
+      <p><strong><i class="fas fa-map-marker-alt"></i> Venue:</strong> <span id="venue">—</span></p>
+      <p><strong><i class="fas fa-calendar"></i> Date:</strong> <span id="matchDate">—</span></p>
+      <span class="match-status pending" id="matchStatus">Loading…</span>
+      <span class="sync-indicator" id="syncIndicator"><span class="sync-dot" id="syncDot"></span> <span id="syncText">Connecting…</span></span>
+    </div>
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <div class="tabs">
+      <div class="tab active" data-tab="pitch"><i class="fas fa-futbol"></i> Pitch</div>
+      <div class="tab" data-tab="lineups"><i class="fas fa-users"></i> Lineups</div>
+      <div class="tab" data-tab="events"><i class="fas fa-list"></i> Events</div>
+    </div>
 
-    <script>
-        // Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
-            authDomain: "gombefootball.firebaseapp.com",
-            projectId: "gombefootball"
-        };
-        
-        // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        
-        // Global state
-        const matchState = {
-            homeTeam: "",
-            awayTeam: "",
-            homeScore: 0,
-            awayScore: 0,
-            minutes: 0,
-            seconds: 0,
-            isLive: false,
-            isCompleted: false,
-            isUpcoming: true,
-            events: [],
-            homeStarters: [],
-            awayStarters: [],
-            homeSubstitutes: [],
-            awaySubstitutes: [],
-            playerPositions: {},
-            matchId: "",
-            seasonId: "",
-            competitionType: "",
-            matchStatus: "",
-            collectionName: "",
-            matchDate: "",
-            venue: "home",
-            refreshInterval: null,
-            mainReferee: "",
-            linesman1: "",
-            linesman2: "",
-            netman1: "",
-            netman2: ""
-        };
+    <div class="tab-content active" id="tab-pitch">
+      <div class="pitch-container" id="pitch">
+        <div class="halfway-line"></div>
+        <div class="center-circle"></div>
+        <div class="center-spot"></div>
+        <div class="penalty-area left"></div>
+        <div class="penalty-area right"></div>
+        <div id="pinsLayer"></div>
+        <div class="formation-badge home" id="homeFormationBadge">—</div>
+        <div class="formation-badge away" id="awayFormationBadge">—</div>
+      </div>
+    </div>
 
-        // DOM Elements
-        const homeTeamElement = document.getElementById('homeTeam');
-        const awayTeamElement = document.getElementById('awayTeam');
-        const scoreElement = document.getElementById('score');
-        const matchStatusElement = document.getElementById('matchStatus');
-        const homeFormationElement = document.getElementById('homeFormation');
-        const awayFormationElement = document.getElementById('awayFormation');
-        const homeFormationLabel = document.getElementById('homeFormationLabel');
-        const awayFormationLabel = document.getElementById('awayFormationLabel');
-        const pitchContainer = document.getElementById('pitchContainer');
-        const lineupsPanel = document.getElementById('lineupsPanel');
-        const matchEventsElement = document.getElementById('matchEvents');
-        const competitionNameElement = document.getElementById('competitionName');
-        const matchDateElement = document.getElementById('matchDate');
-        const kickoffTimeElement = document.getElementById('kickoffTime');
-        const venueElement = document.getElementById('venue');
-        const refreshInfoElement = document.getElementById('refreshInfo');
-        const liveTabsElement = document.getElementById('liveTabs');
-        const upcomingMessageElement = document.getElementById('upcomingMessage');
-        const finishedMessageElement = document.getElementById('finishedMessage');
-        const scheduledDateElement = document.getElementById('scheduledDate');
-        const scheduledTimeElement = document.getElementById('scheduledTime');
-        const scheduledVenueElement = document.getElementById('scheduledVenue');
-        const finalScoreElement = document.getElementById('finalScore');
-        const finishedDateElement = document.getElementById('finishedDate');
-        const finishedCompetitionElement = document.getElementById('finishedCompetition');
-        const mainRefereeElement = document.getElementById('mainReferee');
-        const linesman1Element = document.getElementById('linesman1');
-        const linesman2Element = document.getElementById('linesman2');
-        const netman1Element = document.getElementById('netman1');
-        const netman2Element = document.getElementById('netman2');
+    <div class="tab-content" id="tab-lineups">
+      <div class="lineups-panel">
+        <div class="team-lineup home" id="homeLineupBox">
+          <h3><i class="fas fa-shield-alt"></i> <span id="homeLineupTitle">Home</span></h3>
+          <div id="homeStartersList"><div class="loading"><i class="fas fa-spinner"></i></div></div>
+          <div class="substitutes">
+            <h4>Substitutes</h4>
+            <div id="homeSubsList"></div>
+          </div>
+        </div>
+        <div class="team-lineup away" id="awayLineupBox">
+          <h3><i class="fas fa-shield-alt"></i> <span id="awayLineupTitle">Away</span></h3>
+          <div id="awayStartersList"><div class="loading"><i class="fas fa-spinner"></i></div></div>
+          <div class="substitutes">
+            <h4>Substitutes</h4>
+            <div id="awaySubsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-        // Function to get URL parameters
-        function getUrlParams() {
-            const params = new URLSearchParams(window.location.search);
-            return {
-                matchId: params.get('matchId'),
-                seasonId: params.get('seasonId'),
-                competitionType: params.get('competitionType') || 'Champions Cup Demo',
-                homeTeam: params.get('homeTeam'),
-                awayTeam: params.get('awayTeam'),
-                isLive: params.get('isLive') === 'true',
-                isCompleted: params.get('isCompleted') === 'true',
-                collectionName: params.get('collectionName')
-            };
-        }
+    <div class="tab-content" id="tab-events">
+      <div class="events-panel">
+        <h3><i class="fas fa-list"></i> Match Events</h3>
+        <div id="eventsList"><div class="no-events">No events recorded yet</div></div>
+      </div>
+    </div>
+  </div>
+</div>
 
-        // Function to initialize the app
-        async function initApp() {
-            const urlParams = getUrlParams();
-            
-            // Check if we have required parameters
-            if (!urlParams.matchId || !urlParams.seasonId || !urlParams.homeTeam || !urlParams.awayTeam) {
-                // Try to get data from localStorage as fallback
-                const storedData = localStorage.getItem('matchLiveUpdateData');
-                if (storedData) {
-                    const matchData = JSON.parse(storedData);
-                    urlParams.matchId = matchData.matchId;
-                    urlParams.seasonId = matchData.seasonId;
-                    urlParams.competitionType = matchData.competitionType;
-                    urlParams.homeTeam = matchData.homeTeam;
-                    urlParams.awayTeam = matchData.awayTeam;
-                    urlParams.isLive = matchData.isLive;
-                    urlParams.isCompleted = matchData.isCompleted;
-                    urlParams.collectionName = matchData.collectionName;
-                } else {
-                    showError('Missing required parameters. Please access this page from the match list.');
-                    return;
-                }
-            }
-            
-            // Set match state from URL parameters
-            matchState.matchId = urlParams.matchId;
-            matchState.seasonId = urlParams.seasonId;
-            matchState.competitionType = urlParams.competitionType;
-            matchState.homeTeam = urlParams.homeTeam;
-            matchState.awayTeam = urlParams.awayTeam;
-            matchState.isLive = urlParams.isLive;
-            matchState.isCompleted = urlParams.isCompleted;
-            matchState.collectionName = urlParams.collectionName || getCompetitionCollection(urlParams.competitionType);
-            
-            // Update UI with basic info
-            homeTeamElement.textContent = matchState.homeTeam;
-            awayTeamElement.textContent = matchState.awayTeam;
-            competitionNameElement.textContent = matchState.competitionType;
-            
-            // Set team logos with first letters
-            document.getElementById('homeLogo').textContent = matchState.homeTeam.charAt(0);
-            document.getElementById('awayLogo').textContent = matchState.awayTeam.charAt(0);
-            
-            // Load match data
-            await loadMatchData();
-            
-            // Determine match state and update UI accordingly
-            updateMatchStateUI();
-            
-            // Set up auto-refresh for live matches
-            if (matchState.isLive) {
-                startLiveUpdates();
-            }
-        }
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+<script>
+/* ============================================================
+ * FIREBASE
+ * ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+  authDomain: "gombefootball.firebaseapp.com",
+  projectId: "gombefootball"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
-        // Function to update UI based on match state
-        function updateMatchStateUI() {
-            if (matchState.isLive) {
-                // Live match - show all tabs and enable auto-refresh
-                liveTabsElement.style.display = 'flex';
-                refreshInfoElement.style.display = 'block';
-                upcomingMessageElement.style.display = 'none';
-                finishedMessageElement.style.display = 'none';
-            } else if (matchState.isCompleted) {
-                // Finished match - show tabs but disable auto-refresh, show finished message
-                liveTabsElement.style.display = 'flex';
-                refreshInfoElement.style.display = 'none';
-                upcomingMessageElement.style.display = 'none';
-                finishedMessageElement.style.display = 'block';
-                
-                // Update finished match info
-                finalScoreElement.textContent = `${matchState.homeScore} - ${matchState.awayScore}`;
-                finishedDateElement.textContent = matchState.matchDate ? new Date(matchState.matchDate).toLocaleDateString() : 'Unknown';
-                finishedCompetitionElement.textContent = matchState.competitionType;
-            } else {
-                // Upcoming match - hide tabs, show upcoming message
-                liveTabsElement.style.display = 'none';
-                refreshInfoElement.style.display = 'none';
-                upcomingMessageElement.style.display = 'block';
-                finishedMessageElement.style.display = 'none';
-                
-                // Update upcoming match info
-                if (matchState.matchDate) {
-                    const matchDate = new Date(matchState.matchDate);
-                    scheduledDateElement.textContent = matchDate.toLocaleDateString();
-                    scheduledTimeElement.textContent = matchDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                } else {
-                    scheduledDateElement.textContent = 'To be announced';
-                    scheduledTimeElement.textContent = 'To be announced';
-                }
-                scheduledVenueElement.textContent = matchState.venue === 'home' ? `${matchState.homeTeam} Home Ground` : `${matchState.awayTeam} Home Ground`;
-            }
-        }
+/* ============================================================
+ * FORMATIONS (copied from FormationsLineup.html)
+ * ============================================================ */
+const FORMATIONS = {
+  "4-4-2": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LM:{x:40,y:15}, LCM:{x:38,y:38}, RCM:{x:38,y:62}, RM:{x:40,y:85}, LS:{x:55,y:40}, RS:{x:55,y:60} },
+  "4-3-3": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, CDM:{x:35,y:50}, CM:{x:45,y:38}, CAM:{x:45,y:62}, LW:{x:60,y:18}, CF:{x:62,y:50}, RW:{x:60,y:82} },
+  "4-2-3-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LDM:{x:32,y:38}, RDM:{x:32,y:62}, LM:{x:48,y:20}, CAM:{x:48,y:50}, RM:{x:48,y:80}, ST:{x:62,y:50} },
+  "3-5-2": { GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, LWB:{x:38,y:8}, LCM:{x:36,y:35}, CM:{x:34,y:50}, RCM:{x:36,y:65}, RWB:{x:38,y:92}, LS:{x:55,y:40}, RS:{x:55,y:60} },
+  "3-4-3": { GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, LWB:{x:36,y:10}, CM:{x:34,y:40}, RCM:{x:34,y:60}, RWB:{x:36,y:90}, CAM:{x:48,y:50}, LW:{x:62,y:20}, CF:{x:64,y:50}, RW:{x:62,y:80} },
+  "5-3-2": { GK:{x:5,y:50}, LWB:{x:20,y:8}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, RWB:{x:20,y:92}, LCM:{x:36,y:35}, CM:{x:34,y:50}, RCM:{x:36,y:65}, LS:{x:55,y:40}, RS:{x:55,y:60} },
+  "4-1-4-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, CDM:{x:32,y:50}, LM:{x:48,y:18}, LCM:{x:46,y:38}, RCM:{x:46,y:62}, RM:{x:48,y:82}, ST:{x:62,y:50} },
+  "4-3-1-2": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LCM:{x:36,y:30}, CM:{x:34,y:50}, RCM:{x:36,y:70}, CAM:{x:50,y:50}, LS:{x:62,y:40}, RS:{x:62,y:60} },
+  "4-5-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LM:{x:40,y:8}, LCM:{x:38,y:30}, CM:{x:36,y:50}, RCM:{x:38,y:70}, RM:{x:40,y:92}, ST:{x:60,y:50} },
+  "3-4-1-2": { GK:{x:5,y:50}, LCB:{x:18,y:28}, CB:{x:16,y:50}, RCB:{x:18,y:72}, LWB:{x:38,y:10}, CM:{x:34,y:40}, RCM:{x:34,y:60}, RWB:{x:38,y:90}, CAM:{x:50,y:50}, LS:{x:62,y:40}, RS:{x:62,y:60} },
+  "4-4-1-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LM:{x:40,y:15}, LCM:{x:38,y:38}, RCM:{x:38,y:62}, RM:{x:40,y:85}, SS:{x:55,y:50}, ST:{x:64,y:50} },
+  "4-3-2-1": { GK:{x:5,y:50}, LB:{x:20,y:15}, LCB:{x:18,y:38}, RCB:{x:18,y:62}, RB:{x:20,y:85}, LCM:{x:36,y:30}, CM:{x:34,y:50}, RCM:{x:36,y:70}, LAM:{x:50,y:38}, RAM:{x:50,y:62}, CF:{x:64,y:50} }
+};
 
-        // Function to start listening for live updates
-        function startLiveUpdates() {
-            // Clear any existing interval
-            if (matchState.refreshInterval) {
-                clearInterval(matchState.refreshInterval);
-            }
-            
-            // Set up interval to refresh data every 10 seconds
-            matchState.refreshInterval = setInterval(() => {
-                loadMatchData();
-            }, 10000);
-        }
+/* ============================================================
+ * STATE
+ * ============================================================ */
+const V = {
+  matchPath: '',
+  matchDocRef: null,
+  homeTeam: '', awayTeam: '', season: '', matchId: '',
+  competition: '', venue: '', matchDate: null,
+  homeFormation: '', awayFormation: '',
+  homeLineup: null, awayLineup: null,
+  homePlayers: [], awayPlayers: [],
+  homeStarters: [], awayStarters: [],
+  homeSubs: [], awaySubs: [],
+  playerCache: {},   // id -> {name, jerseyNumber, position, imageUrl}
+  live: { minutes: 0, seconds: 0, homeScore: 0, awayScore: 0, events: [], completed: false, isLive: false, isPaused: false },
+  lastServerSync: 0,
+  unsubscribe: null,
+  pollTimer: null,
+  tickTimer: null,
+  initialized: false
+};
 
-        // Function to load match data from Firebase
-        async function loadMatchData() {
-            try {
-                const collectionName = matchState.collectionName;
-                
-                if (!collectionName) {
-                    console.error('No collection name specified');
-                    return;
-                }
+const $ = id => document.getElementById(id);
 
-                console.log(`Loading match data from collection: ${collectionName}`);
-                console.log(`Home Team: ${matchState.homeTeam}, Season: ${matchState.seasonId}, Match: ${matchState.matchId}`);
+/* ============================================================
+ * HELPERS
+ * ============================================================ */
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toDateObj(v) {
+  if (!v) return null;
+  if (typeof v.toDate === 'function') return v.toDate();
+  if (v.seconds !== undefined) return new Date(v.seconds * 1000);
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+function slotClass(code) {
+  if (code === 'GK') return 'gk';
+  if (/^(LB|RB|CB|LCB|RCB|LWB|RWB)$/.test(code)) return 'def';
+  if (/^(CDM|CM|CAM|LM|RM|LCM|RCM|LDM|RDM|SS)$/.test(code)) return 'mid';
+  return 'fwd';
+}
+function getFormationSlots(formation, side) {
+  const base = FORMATIONS[formation];
+  if (!base) return null;
+  if (side === 'away') {
+    const mirrored = {};
+    Object.keys(base).forEach(k => { mirrored[k] = { x: 100 - base[k].x, y: base[k].y }; });
+    return mirrored;
+  }
+  return base;
+}
 
-                const homeDocRef = db.collection(collectionName)
-                    .doc(matchState.homeTeam)
-                    .collection(matchState.seasonId)
-                    .doc(matchState.matchId);
+/* ============================================================
+ * READ MATCH LOCATION FROM localStorage
+ * ============================================================ */
+function readMatchLocation() {
+  // liveMatchData is set by the match commissioner page
+  const raw = localStorage.getItem('liveMatchData');
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (d.matchPath) {
+        V.matchPath = d.matchPath;
+        V.homeTeam = d.homeTeam || '';
+        V.awayTeam = d.awayTeam || '';
+        V.season = d.seasonId || '';
+        V.matchId = d.matchId || '';
+        return true;
+      }
+    } catch (e) { console.error('liveMatchData parse error', e); }
+  }
 
-                const doc = await homeDocRef.get();
-                
-                if (doc.exists) {
-                    const data = doc.data();
-                    console.log('Match data found:', data);
-                    
-                    // Update match state with real data
-                    matchState.homeScore = data.homeScore || 0;
-                    matchState.awayScore = data.awayScore || 0;
-                    matchState.minutes = data.duration?.minutes || 0;
-                    matchState.seconds = data.duration?.seconds || 0;
-                    matchState.isLive = data.liveMatch || false;
-                    matchState.isCompleted = data.matchCompleted || false;
-                    matchState.events = data.events || [];
-                    matchState.matchDate = data.date || matchState.matchDate;
-                    matchState.venue = data.venue || 'home';
-                    
-                    // Load lineup data if available
-                    if (data.homeLineup && data.awayLineup) {
-                        console.log('Lineup data found in match document');
-                        await loadLineupData(data);
-                    } else {
-                        console.log('No lineup data in match document, trying to load from team data');
-                        await loadLineupFromTeamData();
-                    }
-                    
-                    // Update match status
-                    updateMatchStatus();
-                    
-                    // Update scores
-                    updateScores();
-                    
-                    // Update events
-                    renderEvents();
-                    
-                    // Update date and time displays
-                    if (matchState.matchDate) {
-                        const matchDate = new Date(matchState.matchDate);
-                        matchDateElement.textContent = matchDate.toLocaleDateString();
-                        kickoffTimeElement.textContent = matchDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                    }
-                    
-                    venueElement.textContent = matchState.venue === 'home' ? `${matchState.homeTeam} Home Ground` : `${matchState.awayTeam} Home Ground`;
-                    
-                    // Load officials data
-                    await loadOfficialsData(data);
-                    
-                    // Re-evaluate match state after data load
-                    matchState.isUpcoming = !matchState.isLive && !matchState.isCompleted;
-                    updateMatchStateUI();
-                    
-                    console.log('Match data updated successfully');
-                } else {
-                    console.log('No match data found');
-                    // If no data found, treat as upcoming match
-                    matchState.isUpcoming = true;
-                    matchState.isLive = false;
-                    matchState.isCompleted = false;
-                    updateMatchStateUI();
-                }
-            } catch (error) {
-                console.error('Error loading match data:', error);
-            }
-        }
+  // Fallback: query string ?path=GombeChampionsCupMatches/Team/Season/MatchId
+  const params = new URLSearchParams(window.location.search);
+  const qsPath = params.get('path');
+  if (qsPath) {
+    V.matchPath = qsPath;
+    const parts = qsPath.split('/');
+    if (parts.length >= 4) {
+      V.homeTeam = parts[1];
+      V.season = parts[2];
+      V.matchId = parts[3];
+    }
+    return true;
+  }
+  return false;
+}
 
-        // Function to load lineup data from match document
-        async function loadLineupData(matchData) {
-            try {
-                // Get player details for home team
-                matchState.homeStarters = await getPlayerDetails(matchData.homeLineup.starters || []);
-                matchState.homeSubstitutes = await getPlayerDetails(
-                    (matchData.homeLineup.squad || []).filter(id => !(matchData.homeLineup.starters || []).includes(id))
-                );
-                
-                // Get player details for away team
-                matchState.awayStarters = await getPlayerDetails(matchData.awayLineup.starters || []);
-                matchState.awaySubstitutes = await getPlayerDetails(
-                    (matchData.awayLineup.squad || []).filter(id => !(matchData.awayLineup.starters || []).includes(id))
-                );
-                
-                // Identify player positions
-                await identifyPlayerPositions();
-                
-                // Render pitch and lineups
-                renderPitch();
-                renderLineups();
-                
-                console.log('Lineup data loaded successfully');
-            } catch (error) {
-                console.error('Error loading lineup data:', error);
-                createPlaceholderLineups();
-            }
-        }
+/* ============================================================
+ * PLAYER RESOLUTION (cached)
+ * ============================================================ */
+async function resolvePlayer(id) {
+  if (!id) return null;
+  if (V.playerCache[id]) return V.playerCache[id];
+  try {
+    const snap = await db.collection('playerRegistry').doc(id).get();
+    if (!snap.exists) return null;
+    const d = snap.data();
+    const img = d.imageUrl || d.photo || d.photoUrl || d.picture || '';
+    const player = {
+      id,
+      name: d.name || 'Unknown',
+      jerseyNumber: d.jerseyNumber || '-',
+      position: d.position || '',
+      imageUrl: img
+    };
+    V.playerCache[id] = player;
+    return player;
+  } catch (err) {
+    console.error('resolvePlayer error', id, err);
+    return null;
+  }
+}
+async function resolvePlayers(ids) {
+  if (!ids || !ids.length) return [];
+  const results = await Promise.all(ids.map(resolvePlayer));
+  return results.filter(Boolean);
+}
 
-        // Function to load lineup data from team documents
-        async function loadLineupFromTeamData() {
-            try {
-                // Try to load from GombeTeams collection
-                const homeTeamDoc = await db.collection('GombeTeams')
-                    .where('name', '==', matchState.homeTeam)
-                    .get();
-                
-                const awayTeamDoc = await db.collection('GombeTeams')
-                    .where('name', '==', matchState.awayTeam)
-                    .get();
-                
-                if (!homeTeamDoc.empty && !awayTeamDoc.empty) {
-                    const homeTeamData = homeTeamDoc.docs[0].data();
-                    const awayTeamData = awayTeamDoc.docs[0].data();
-                    
-                    // Get player IDs from team data
-                    const homePlayerIds = homeTeamData.players || [];
-                    const awayPlayerIds = awayTeamData.players || [];
-                    
-                    // Get player details
-                    matchState.homeStarters = await getPlayerDetails(homePlayerIds.slice(0, 11));
-                    matchState.homeSubstitutes = await getPlayerDetails(homePlayerIds.slice(11));
-                    
-                    matchState.awayStarters = await getPlayerDetails(awayPlayerIds.slice(0, 11));
-                    matchState.awaySubstitutes = await getPlayerDetails(awayPlayerIds.slice(11));
-                    
-                    // Identify player positions
-                    await identifyPlayerPositions();
-                    
-                    // Render pitch and lineups
-                    renderPitch();
-                    renderLineups();
-                    
-                    console.log('Lineup data loaded from team documents');
-                } else {
-                    console.log('No team data found, using placeholders');
-                    createPlaceholderLineups();
-                }
-            } catch (error) {
-                console.error('Error loading lineup from team data:', error);
-                createPlaceholderLineups();
-            }
-        }
+/* ============================================================
+ * INITIAL LOAD — ONE-TIME HEAVY READS
+ * ============================================================ */
+async function loadOnce() {
+  if (!readMatchLocation()) {
+    $('matchStatus').textContent = 'No match selected';
+    $('matchStatus').className = 'match-status ended';
+    $('syncText').textContent = 'No match path';
+    $('syncDot').className = 'sync-dot offline';
+    return;
+  }
 
-        // Function to load officials data
-        async function loadOfficialsData(matchData) {
-            try {
-                // Try to get officials from match data first
-                if (matchData.referee) {
-                    matchState.mainReferee = matchData.referee;
-                }
-                if (matchData.linesman1) {
-                    matchState.linesman1 = matchData.linesman1;
-                }
-                if (matchData.linesman2) {
-                    matchState.linesman2 = matchData.linesman2;
-                }
-                if (matchData.netman) {
-                    matchState.netman1 = matchData.netman;
-                }
-                
-                // Update officials UI
-                mainRefereeElement.textContent = matchState.mainReferee || 'Not assigned';
-                linesman1Element.textContent = matchState.linesman1 || 'Not assigned';
-                linesman2Element.textContent = matchState.linesman2 || 'Not assigned';
-                netman1Element.textContent = matchState.netman1 || 'Not assigned';
-                netman2Element.textContent = matchState.netman2 || 'Not assigned';
-                
-            } catch (error) {
-                console.error('Error loading officials data:', error);
-            }
-        }
+  V.matchDocRef = db.doc(V.matchPath);
+  $('syncText').textContent = 'Loading…';
 
-        // Function to get competition collection name
-        function getCompetitionCollection(competitionType) {
-            switch(competitionType) {
-                case "Champions Cup":
-                case "Champions Cup Demo":
-                    return "GombeChampionsCupMatchesDemo";
-                case "FA Cup":
-                    return "GombeFAcupsMatch";
-                case "Worriors Cup":
-                    return "GombeWorriorsCupMatches";
-                case "Unity Shield":
-                    return "UnityShieldMatches";
-                case "League":
-                    return "GombeSeason";
-                default:
-                    return "GombeChampionsCupMatchesDemo";
-            }
-        }
+  try {
+    const snap = await V.matchDocRef.get();
+    if (!snap.exists) {
+      $('matchStatus').textContent = 'Match not found';
+      $('matchStatus').className = 'match-status ended';
+      return;
+    }
+    const data = snap.data();
 
-        // Function to get player details
-        async function getPlayerDetails(playerIds) {
-            if (!playerIds || !playerIds.length) return [];
-            
-            try {
-                const playerPromises = playerIds.map(id => 
-                    db.collection('playerRegistry').doc(id).get()
-                );
-                
-                const playerSnapshots = await Promise.all(playerPromises);
-                return playerSnapshots
-                    .filter(doc => doc.exists)
-                    .map(doc => ({
-                        id: doc.id,
-                        name: doc.data().name,
-                        jerseyNumber: doc.data().jerseyNumber
-                    }));
-            } catch (error) {
-                console.error('Error fetching players:', error);
-                return [];
-            }
-        }
+    // Basic info
+    V.homeTeam = V.homeTeam || data.homeTeam || 'Home';
+    V.awayTeam = V.awayTeam || data.awayTeam || 'Away';
+    V.competition = data.competitionType || data.competition || V.matchPath.split('/')[0];
+    V.venue = data.venue || '—';
+    V.matchDate = toDateObj(data.date);
 
-        // Function to identify player positions
-        async function identifyPlayerPositions() {
-            try {
-                const allPlayerIds = [
-                    ...matchState.homeStarters.map(p => p.id),
-                    ...matchState.homeSubstitutes.map(p => p.id),
-                    ...matchState.awayStarters.map(p => p.id),
-                    ...matchState.awaySubstitutes.map(p => p.id)
-                ];
-                
-                const playerPromises = allPlayerIds.map(id => 
-                    db.collection('playerRegistry').doc(id).get()
-                );
-                
-                const playerSnapshots = await Promise.all(playerPromises);
-                
-                matchState.playerPositions = {};
-                playerSnapshots.forEach(snapshot => {
-                    if (snapshot.exists) {
-                        const data = snapshot.data();
-                        matchState.playerPositions[snapshot.id] = data.position || 'Unknown';
-                    }
-                });
-                
-                console.log("Player positions identified");
-            } catch (error) {
-                console.error('Error identifying player positions:', error);
-            }
-        }
+    // Lineups
+    V.homeLineup = data.homeLineup || null;
+    V.awayLineup = data.awayLineup || null;
+    V.homeFormation = (V.homeLineup && V.homeLineup.formation) || data.homeFormation || '';
+    V.awayFormation = (V.awayLineup && V.awayLineup.formation) || data.awayFormation || '';
 
-        // Function to create placeholder lineups when no data is available
-        function createPlaceholderLineups() {
-            // Create placeholder players for home team
-            matchState.homeStarters = Array.from({length: 11}, (_, i) => ({
-                id: `home-${i+1}`,
-                name: `Player ${i+1}`,
-                jerseyNumber: i+1
-            }));
-            
-            // Create placeholder players for away team
-            matchState.awayStarters = Array.from({length: 11}, (_, i) => ({
-                id: `away-${i+1}`,
-                name: `Player ${i+1}`,
-                jerseyNumber: i+1
-            }));
-            
-            // Set placeholder positions
-            matchState.playerPositions = {};
-            matchState.homeStarters.forEach((player, index) => {
-                const positions = ['GK', 'RB', 'RCB', 'LCB', 'LB', 'RCM', 'CDM', 'LCM', 'RW', 'ST', 'LW'];
-                matchState.playerPositions[player.id] = positions[index] || 'Unknown';
-            });
-            
-            matchState.awayStarters.forEach((player, index) => {
-                const positions = ['GK', 'RB', 'RCB', 'LCB', 'LB', 'RDM', 'LDM', 'RAM', 'CAM', 'LAM', 'ST'];
-                matchState.playerPositions[player.id] = positions[index] || 'Unknown';
-            });
-            
-            // Render pitch and lineups
-            renderPitch();
-            renderLineups();
-        }
+    // Resolve players (cached)
+    if (V.homeLineup) {
+      const starterIds = V.homeLineup.starters || [];
+      const squad = V.homeLineup.squad || [];
+      V.homeStarters = await resolvePlayers(starterIds);
+      V.homeSubs = await resolvePlayers(squad.filter(id => !starterIds.includes(id)));
+    }
+    if (V.awayLineup) {
+      const starterIds = V.awayLineup.starters || [];
+      const squad = V.awayLineup.squad || [];
+      V.awayStarters = await resolvePlayers(starterIds);
+      V.awaySubs = await resolvePlayers(squad.filter(id => !starterIds.includes(id)));
+    }
 
-        // Function to update match status
-        function updateMatchStatus() {
-            const statusElement = document.getElementById('matchStatus');
-            
-            if (matchState.isLive) {
-                statusElement.textContent = `LIVE ${matchState.minutes}'`;
-                statusElement.className = 'match-status live';
-            } else if (matchState.isCompleted) {
-                statusElement.textContent = 'FULL TIME';
-                statusElement.className = 'match-status ended';
-            } else {
-                statusElement.textContent = 'NOT STARTED';
-                statusElement.className = 'match-status pending';
-            }
-        }
+    // Initial live state (from the read we already did)
+    applyLiveFields(data);
 
-        // Function to update scores
-        function updateScores() {
-            scoreElement.textContent = `${matchState.homeScore} - ${matchState.awayScore}`;
-        }
+    // Render everything now
+    renderHeader();
+    renderPitch();
+    renderLineups();
+    renderEvents();
 
-        // Function to render events
-        function renderEvents() {
-            matchEventsElement.innerHTML = '';
-            
-            if (matchState.events.length === 0) {
-                matchEventsElement.innerHTML = '<div class="no-events">No events recorded yet</div>';
-                return;
-            }
-            
-            // Sort events by time (newest first)
-            const sortedEvents = [...matchState.events].sort((a, b) => {
-                const timeA = parseInt(a.time.split(':')[0]) * 60 + parseInt(a.time.split(':')[1]);
-                const timeB = parseInt(b.time.split(':')[0]) * 60 + parseInt(b.time.split(':')[1]);
-                return timeB - timeA;
-            });
-            
-            sortedEvents.forEach(event => {
-                const eventElement = document.createElement('div');
-                eventElement.className = 'event';
-                
-                let eventIcon = '';
-                let eventClass = '';
-                let description = event.details || '';
-                
-                switch(event.type) {
-                    case 'goal': 
-                        eventIcon = '⚽'; 
-                        eventClass = 'goal';
-                        break;
-                    case 'yellow': 
-                        eventIcon = '🟨'; 
-                        eventClass = 'yellow';
-                        break;
-                    case 'red': 
-                        eventIcon = '🟥'; 
-                        eventClass = 'red';
-                        break;
-                    case 'sub': 
-                        eventIcon = '🔄'; 
-                        eventClass = 'substitution';
-                        break;
-                    case 'match': 
-                        eventIcon = '⚽'; 
-                        eventClass = 'match-event';
-                        break;
-                }
-                
-                eventElement.innerHTML = `
-                    <div class="event-time">${event.time}'</div>
-                    <div class="event-icon ${eventClass}">${eventIcon}</div>
-                    <div class="event-description">${description}</div>
-                `;
-                
-                matchEventsElement.appendChild(eventElement);
-            });
-        }
+    V.initialized = true;
+    startRealtimeListener();
+    startLocalTicker();
+    startSafetyPoll();
 
-        // Function to render pitch with players
-        function renderPitch() {
-            // Clear existing players
-            const existingPlayers = pitchContainer.querySelectorAll('.player');
-            existingPlayers.forEach(player => player.remove());
-            
-            // Add home team players
-            matchState.homeStarters.forEach((player, index) => {
-                const position = matchState.playerPositions[player.id] || 'Unknown';
-                const playerElement = document.createElement('div');
-                playerElement.className = `player home`;
-                playerElement.setAttribute('data-position', position);
-                playerElement.setAttribute('data-player-id', player.id);
-                playerElement.textContent = player.jerseyNumber || (index + 1);
-                
-                // Add hover effect
-                playerElement.addEventListener('mouseenter', (e) => showPlayerTooltip(e, player, 'home'));
-                playerElement.addEventListener('mouseleave', hidePlayerTooltip);
-                
-                pitchContainer.appendChild(playerElement);
-            });
-            
-            // Add away team players
-            matchState.awayStarters.forEach((player, index) => {
-                const position = matchState.playerPositions[player.id] || 'Unknown';
-                const playerElement = document.createElement('div');
-                playerElement.className = `player away`;
-                playerElement.setAttribute('data-position', position);
-                playerElement.setAttribute('data-player-id', player.id);
-                playerElement.textContent = player.jerseyNumber || (index + 1);
-                
-                // Add hover effect
-                playerElement.addEventListener('mouseenter', (e) => showPlayerTooltip(e, player, 'away'));
-                playerElement.addEventListener('mouseleave', hidePlayerTooltip);
-                
-                pitchContainer.appendChild(playerElement);
-            });
-            
-            // Update formation labels
-            const homeFormation = calculateFormation(matchState.homeStarters);
-            const awayFormation = calculateFormation(matchState.awayStarters);
-            
-            homeFormationLabel.textContent = `${homeFormation}`;
-            awayFormationLabel.textContent = `${awayFormation}`;
-            
-            homeFormationElement.textContent = `Formation: ${homeFormation}`;
-            awayFormationElement.textContent = `Formation: ${awayFormation}`;
-        }
+  } catch (err) {
+    console.error('loadOnce error', err);
+    $('matchStatus').textContent = 'Load error';
+    $('matchStatus').className = 'match-status ended';
+    $('syncText').textContent = 'Error';
+    $('syncDot').className = 'sync-dot offline';
+  }
+}
 
-        // Function to calculate formation
-        function calculateFormation(players) {
-            // This is a simplified calculation
-            // In a real app, you would use actual player positions
-            const playerCount = players.length;
-            
-            if (playerCount === 11) return "4-4-2";
-            if (playerCount === 10) return "4-4-1";
-            if (playerCount === 9) return "4-3-2";
-            if (playerCount === 8) return "3-3-2";
-            
-            return `${playerCount} players`;
-        }
+/* ============================================================
+ * APPLY LIVE FIELDS — called on every snapshot
+ * ============================================================ */
+function applyLiveFields(data) {
+  const prev = V.live;
+  V.live = {
+    minutes: typeof data.liveMinutes === 'number' ? data.liveMinutes : V.live.minutes,
+    seconds: typeof data.liveSeconds === 'number' ? data.liveSeconds : V.live.seconds,
+    homeScore: typeof data.liveHomeScore === 'number' ? data.liveHomeScore : (data.homeScore ?? 0),
+    awayScore: typeof data.liveAwayScore === 'number' ? data.liveAwayScore : (data.awayScore ?? 0),
+    events: Array.isArray(data.liveEvents) ? data.liveEvents : (Array.isArray(data.events) ? data.events : []),
+    completed: data.matchCompleted === true,
+    isLive: data.isLive === true,
+    isPaused: data.isPaused === true,
+    updatedAt: toDateObj(data.liveUpdatedAt)
+  };
 
-        // Function to render lineups
-        function renderLineups() {
-            lineupsPanel.innerHTML = `
-                <div class="team-lineup home">
-                    <h3>${matchState.homeTeam}</h3>
-                    <div class="starting-lineup">
-                        ${renderPlayerList(matchState.homeStarters, 'home')}
-                    </div>
-                    <div class="substitutes">
-                        <h4>Substitutes</h4>
-                        ${matchState.homeSubstitutes.length > 0 ? 
-                          renderSubstituteList(matchState.homeSubstitutes, 'home') : 
-                          '<div class="no-substitutes">No substitutes available</div>'}
-                    </div>
-                </div>
-                <div class="team-lineup away">
-                    <h3>${matchState.awayTeam}</h3>
-                    <div class="starting-lineup">
-                        ${renderPlayerList(matchState.awayStarters, 'away')}
-                    </div>
-                    <div class="substitutes">
-                        <h4>Substitutes</h4>
-                        ${matchState.awaySubstitutes.length > 0 ? 
-                          renderSubstituteList(matchState.awaySubstitutes, 'away') : 
-                          '<div class="no-substitutes">No substitutes available</div>'}
-                    </div>
-                </div>
-            `;
-        }
+  // Detect meaningful change
+  const scoreChanged = prev.homeScore !== V.live.homeScore || prev.awayScore !== V.live.awayScore;
+  const eventCountChanged = prev.events.length !== V.live.events.length;
+  const eventsChanged = JSON.stringify(prev.events) !== JSON.stringify(V.live.events);
 
-        // Function to render player list
-        function renderPlayerList(players, team) {
-            if (players.length === 0) {
-                return '<div class="no-players">No players available</div>';
-            }
-            
-            return players.map(player => {
-                const position = matchState.playerPositions[player.id] || 'Unknown';
-                return `
-                    <div class="player-row">
-                        <div class="player-number">${player.jerseyNumber || '?'}</div>
-                        <div class="player-info">
-                            <div class="player-name">${player.name}</div>
-                            <div class="player-position">${position}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
+  return { scoreChanged, eventCountChanged, eventsChanged };
+}
 
-        // Function to render substitute list
-        function renderSubstituteList(players, team) {
-            if (players.length === 0) {
-                return '<div class="no-substitutes">No substitutes available</div>';
-            }
-            
-            return players.map(player => {
-                const position = matchState.playerPositions[player.id] || 'Unknown';
-                return `
-                    <div class="substitute-row">
-                        <div class="substitute-number">${player.jerseyNumber || '?'}</div>
-                        <div class="player-info">
-                            <div class="player-name">${player.name}</div>
-                            <div class="player-position">${position}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
+/* ============================================================
+ * REALTIME LISTENER — onSnapshot (push, not poll)
+ * ============================================================ */
+function startRealtimeListener() {
+  if (V.unsubscribe) V.unsubscribe();
 
-        // Function to show player tooltip
-        function showPlayerTooltip(e, player, team) {
-            const tooltip = document.querySelector('.player-tooltip');
-            const position = matchState.playerPositions[player.id] || 'Unknown';
-            
-            tooltip.className = `player-tooltip ${team}`;
-            tooltip.innerHTML = `
-                <div class="name">${player.name}</div>
-                <div class="position">${position}</div>
-                <div class="stats">Jersey: ${player.jerseyNumber || 'N/A'}</div>
-            `;
-            
-            tooltip.style.display = 'block';
-            
-            // Position tooltip near the player
-            const rect = e.target.getBoundingClientRect();
-            tooltip.style.left = `${rect.left + window.scrollX}px`;
-            tooltip.style.top = `${rect.top + window.scrollY - tooltip.offsetHeight - 10}px`;
-        }
+  V.unsubscribe = V.matchDocRef.onSnapshot(
+    snap => {
+      if (!snap.exists) return;
+      const data = snap.data();
+      const changes = applyLiveFields(data);
 
-        // Function to hide player tooltip
-        function hidePlayerTooltip() {
-            const tooltip = document.querySelector('.player-tooltip');
-            tooltip.style.display = 'none';
-        }
+      // Update header (score, timer, status)
+      renderHeader();
+      updateTimerDisplay();
 
-        // Function to show error message
-        function showError(message) {
-            const container = document.querySelector('.container');
-            container.innerHTML = `
-                <div class="error-container" style="text-align: center; padding: 40px;">
-                    <h2 style="color: #dc3545;">Error</h2>
-                    <p style="margin: 20px 0;">${message}</p>
-                    <a href="index.html" class="back-button">Return to Home</a>
-                </div>
-            `;
-        }
+      // Update events + lineups in place (cheap re-render only if changed)
+      if (changes.eventsChanged) renderEvents();
+      if (changes.scoreChanged || changes.eventCountChanged) {
+        // Any meaningful change → also refresh lineups in case of sub
+        renderLineups();
+      }
 
-        // Tab switching functionality
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                // Remove active class from all tabs and content
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                
-                // Add active class to clicked tab and corresponding content
-                tab.classList.add('active');
-                const tabId = tab.getAttribute('data-tab');
-                document.getElementById(tabId).classList.add('active');
-            });
-        });
+      V.lastServerSync = Date.now();
+      markSync('live');
+    },
+    err => {
+      console.error('onSnapshot error', err);
+      markSync('offline');
+    }
+  );
+}
 
-        // Initialize the app when the page loads
-        document.addEventListener('DOMContentLoaded', initApp);
-    </script>
+/* ============================================================
+ * LOCAL TICKER — advances timer without any network
+ * ============================================================ */
+function startLocalTicker() {
+  if (V.tickTimer) clearInterval(V.tickTimer);
+  V.tickTimer = setInterval(() => {
+    // Advance 1s locally if match is live and not paused
+    if (V.live.isLive && !V.live.isPaused && !V.live.completed) {
+      V.live.seconds++;
+      if (V.live.seconds >= 60) { V.live.minutes++; V.live.seconds = 0; }
+      updateTimerDisplay();
+    }
+
+    // Staleness check every tick (cheap, no network)
+    if (Date.now() - V.lastServerSync > 90000) {
+      markSync('stale');
+    }
+  }, 1000);
+}
+
+/* ============================================================
+ * SAFETY POLL — 3 minute fallback if listener drops
+ * ============================================================ */
+function startSafetyPoll() {
+  if (V.pollTimer) clearInterval(V.pollTimer);
+  V.pollTimer = setInterval(async () => {
+    // Skip if we've synced recently
+    if (Date.now() - V.lastServerSync < 120000) return;
+    try {
+      const snap = await V.matchDocRef.get({ source: 'server' });
+      if (!snap.exists) return;
+      const data = snap.data();
+      applyLiveFields(data);
+      renderHeader();
+      updateTimerDisplay();
+      renderEvents();
+      V.lastServerSync = Date.now();
+      markSync('live');
+    } catch (err) {
+      console.error('safety poll error', err);
+      markSync('offline');
+    }
+  }, 180000); // 3 minutes
+}
+
+/* ============================================================
+ * SYNC INDICATOR
+ * ============================================================ */
+function markSync(state) {
+  const dot = $('syncDot');
+  const text = $('syncText');
+  if (state === 'live') {
+    dot.className = 'sync-dot';
+    text.textContent = 'Live';
+  } else if (state === 'stale') {
+    dot.className = 'sync-dot stale';
+    text.textContent = 'Connecting…';
+  } else {
+    dot.className = 'sync-dot offline';
+    text.textContent = 'Offline';
+  }
+}
+
+/* ============================================================
+ * RENDER HEADER
+ * ============================================================ */
+function renderHeader() {
+  $('homeTeam').textContent = V.homeTeam || 'Home';
+  $('awayTeam').textContent = V.awayTeam || 'Away';
+  $('homeScore').textContent = V.live.homeScore;
+  $('awayScore').textContent = V.live.awayScore;
+  $('competition').textContent = V.competition || '—';
+  $('venue').textContent = V.venue || '—';
+  $('matchDate').textContent = V.matchDate
+    ? V.matchDate.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) +
+      ' · ' + V.matchDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    : '—';
+
+  const status = $('matchStatus');
+  if (V.live.completed) {
+    status.textContent = 'MATCH ENDED';
+    status.className = 'match-status ended';
+  } else if (V.live.isLive && !V.live.isPaused) {
+    status.textContent = 'LIVE';
+    status.className = 'match-status live';
+  } else if (V.live.isPaused) {
+    status.textContent = 'PAUSED';
+    status.className = 'match-status pending';
+  } else if (V.live.minutes > 0 || V.live.seconds > 0) {
+    status.textContent = 'MATCH ENDED';
+    status.className = 'match-status ended';
+  } else {
+    status.textContent = 'NOT STARTED';
+    status.className = 'match-status pending';
+  }
+}
+
+function updateTimerDisplay() {
+  const mm = String(V.live.minutes).padStart(2, '0');
+  const ss = String(V.live.seconds).padStart(2, '0');
+  $('timerText').textContent = `${mm}:${ss}`;
+}
+
+/* ============================================================
+ * RENDER PITCH — formations with player photos
+ * ============================================================ */
+function renderPitch() {
+  const layer = $('pinsLayer');
+  layer.innerHTML = '';
+
+  renderFormationSide(layer, 'home', V.homeStarters, V.homeFormation);
+  renderFormationSide(layer, 'away', V.awayStarters, V.awayFormation);
+
+  $('homeFormationBadge').textContent = V.homeFormation || 'No formation';
+  $('awayFormationBadge').textContent = V.awayFormation || 'No formation';
+}
+
+function renderFormationSide(layer, side, starters, formation) {
+  if (!starters.length) return;
+  const slots = getFormationSlots(formation, side);
+  if (!slots) {
+    // No formation set → render in a vertical strip
+    starters.forEach((p, i) => {
+      const x = side === 'home' ? 10 : 90;
+      const y = 12 + (i * 8);
+      layer.appendChild(buildPin(p, { x, y }, side, ''));
+    });
+    return;
+  }
+
+  // Map starters to formation slots in order
+  // GK first, then defenders, mid, fwd per slot key ordering
+  const slotKeys = Object.keys(slots);
+  const orderedPlayers = orderPlayersByRole(starters);
+
+  slotKeys.forEach((code, i) => {
+    const player = orderedPlayers[i];
+    if (!player) return;
+    const coord = slots[code];
+    layer.appendChild(buildPin(player, coord, side, code));
+  });
+}
+
+function orderPlayersByRole(players) {
+  // Sort by position: Goalkeeper → Defender → Midfielder → Forward
+  const order = { 'Goalkeeper': 0, 'Defender': 1, 'Midfielder': 2, 'Forward': 3 };
+  return [...players].sort((a, b) => (order[a.position] ?? 9) - (order[b.position] ?? 9));
+}
+
+function buildPin(player, coord, side, code) {
+  const pin = document.createElement('div');
+  pin.className = 'formation-pin' + (side === 'away' ? ' away' : '');
+  pin.style.left = coord.x + '%';
+  pin.style.top = coord.y + '%';
+  pin.title = `${player.name}${code ? ' · ' + code : ''}`;
+
+  const photoHtml = player.imageUrl
+    ? `<img src="${escapeHtml(player.imageUrl)}" alt="${escapeHtml(player.name)}" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fas fa-user'}))">`
+    : `<i class="fas fa-user"></i>`;
+
+  pin.innerHTML = `
+    <div class="pin-photo">${photoHtml}</div>
+    <div class="pin-jersey">${escapeHtml(player.jerseyNumber)}</div>
+    <div class="pin-label">${escapeHtml(player.name.split(' ').pop() || player.name)}</div>
+  `;
+  return pin;
+}
+
+/* ============================================================
+ * RENDER LINEUPS
+ * ============================================================ */
+function renderLineups() {
+  $('homeLineupTitle').textContent = V.homeTeam;
+  $('awayLineupTitle').textContent = V.awayTeam;
+  $('homeStartersList').innerHTML = buildPlayerList(V.homeStarters, 'home');
+  $('awayStartersList').innerHTML = buildPlayerList(V.awayStarters, 'away');
+  $('homeSubsList').innerHTML = buildPlayerList(V.homeSubs, 'home');
+  $('awaySubsList').innerHTML = buildPlayerList(V.awaySubs, 'away');
+}
+
+function buildPlayerList(players, side) {
+  if (!players.length) return '<p style="color:#888;font-style:italic;">No players</p>';
+  return players.map(p => `
+    <div class="player-row">
+      <div class="player-photo">${p.imageUrl
+        ? `<img src="${escapeHtml(p.imageUrl)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fas fa-user'}))">`
+        : `<i class="fas fa-user"></i>`}</div>
+      <div class="player-number ${side}">${escapeHtml(p.jerseyNumber)}</div>
+      <div class="player-name">${escapeHtml(p.name)}</div>
+      <div class="player-pos">${escapeHtml(p.position || '')}</div>
+    </div>`).join('');
+}
+
+/* ============================================================
+ * RENDER EVENTS
+ * ============================================================ */
+function renderEvents() {
+  const box = $('eventsList');
+  if (!V.live.events.length) {
+    box.innerHTML = '<div class="no-events">No events recorded yet</div>';
+    return;
+  }
+  box.innerHTML = [...V.live.events].reverse().map(e => {
+    let icon = 'fa-info-circle', cls = 'match-icon';
+    switch (e.type) {
+      case 'goal': icon = 'fa-futbol'; cls = 'goal-icon'; break;
+      case 'yellow': icon = 'fa-square'; cls = 'yellow-icon'; break;
+      case 'red': icon = 'fa-square'; cls = 'red-icon'; break;
+      case 'sub': icon = 'fa-exchange-alt'; cls = 'sub-icon'; break;
+      case 'shootout': icon = 'fa-crosshairs'; cls = 'shootout-icon'; break;
+      case 'disallowed': icon = 'fa-ban'; cls = 'red-icon'; break;
+      case 'penalty': icon = 'fa-crosshairs'; cls = 'shootout-icon'; break;
+      case 'match': icon = 'fa-whistle'; cls = 'match-icon'; break;
+    }
+    return `<div class="event-item">
+      <span class="event-time">${escapeHtml(e.time || '')}'</span>
+      <span class="event-icon ${cls}"><i class="fas ${icon}"></i></span>
+      <span>${escapeHtml(e.details || '')}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+ * TABS
+ * ============================================================ */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    $('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============================================================
+ * CLEANUP
+ * ============================================================ */
+window.addEventListener('beforeunload', () => {
+  if (V.unsubscribe) V.unsubscribe();
+  if (V.pollTimer) clearInterval(V.pollTimer);
+  if (V.tickTimer) clearInterval(V.tickTimer);
+});
+
+/* ============================================================
+ * BOOT
+ * ============================================================ */
+loadOnce();
+</script>
 </body>
 </html>
