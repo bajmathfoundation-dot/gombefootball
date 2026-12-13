@@ -12,6 +12,9 @@
     .container::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 8px; background: linear-gradient(90deg, #0d3b1e, #2a6e37); }
     .back-btn { background: #0d3b1e; color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
     .back-btn:hover { background: #0a2e17; transform: translateY(-2px); }
+    .refresh-btn { background: #2a6e37; color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px; margin-left: 10px; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .refresh-btn:hover { background: #1e5a2d; transform: translateY(-2px); }
+    .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px; background: #f8f9fa; border-radius: 10px; padding: 20px; position: relative; overflow: hidden; }
     .match-header::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #0d3b1e, #2a6e37); }
     .teams { display: flex; align-items: center; gap: 30px; font-size: 1.3rem; }
@@ -68,13 +71,23 @@
     .group-info { background: linear-gradient(135deg, #e3f2fd, #bbdefb); }
     .debug-info { background: #fff3cd; border: 1px solid #ffe082; color: #6d4c41; padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; margin: 10px 0; display: none; }
     .debug-info.show { display: block; }
+    .cache-badge { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 12px; margin-left: 8px; font-weight: 500; vertical-align: middle; }
+    .cache-badge.fresh { background: #e3fcef; color: #27ae60; }
+    .cache-badge.stale { background: #fef3cd; color: #856404; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 15px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <button class="back-btn" onclick="window.history.back()">
-      <i class="fas fa-arrow-left"></i> Back to Matches
-    </button>
+    <div class="header-actions">
+      <button class="back-btn" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i> Back to Matches
+      </button>
+      <button class="refresh-btn" id="forceRefreshBtn">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+      <span id="cacheBadge" class="cache-badge" style="display:none;"></span>
+    </div>
 
     <div class="debug-info" id="debugInfo"></div>
 
@@ -173,6 +186,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
   <script>
+    /* ============================================================
+     * FIREBASE
+     * ============================================================ */
     const firebaseConfig = {
       apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
       authDomain: "gombefootball.firebaseapp.com",
@@ -181,11 +197,89 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    // ------------------------------------------------------------
-    // Competition → collection mapping
-    // Matches the SAME collection used by FormationsLineup.html's
-    // competition dropdown. GSFDF writes to GombeChampionsCupMatches.
-    // ------------------------------------------------------------
+    /* ============================================================
+     * CACHE CONFIG
+     * ============================================================ */
+    const CACHE_CONFIG = {
+      MATCH_DOC: { key: 'commish_match_doc', timeKey: 'commish_match_doc_time', ttl: 5 * 60 * 1000 },       // 5min
+      LINEUP_DOC: { key: 'commish_lineup_doc', timeKey: 'commish_lineup_doc_time', ttl: 10 * 60 * 1000 },  // 10min
+      PLAYER: { key: 'commish_player', timeKey: 'commish_player_time', ttl: 24 * 60 * 60 * 1000 }           // 24h per player
+    };
+
+    function readCache(config, idSuffix) {
+      try {
+        const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+        const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+        const cached = localStorage.getItem(key);
+        const cachedTime = parseInt(localStorage.getItem(timeKey) || '0', 10);
+        if (cached && (Date.now() - cachedTime < config.ttl)) {
+          return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: true };
+        }
+        if (cached) return { data: JSON.parse(cached), age: Date.now() - cachedTime, fresh: false };
+      } catch (e) { console.warn('Cache read error', e); }
+      return null;
+    }
+
+    function writeCache(config, data, idSuffix) {
+      try {
+        const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+        const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+        localStorage.setItem(key, JSON.stringify(data));
+        localStorage.setItem(timeKey, String(Date.now()));
+      } catch (e) { console.warn('Cache write error', e); }
+    }
+
+    function clearCache(config, idSuffix) {
+      const key = idSuffix ? `${config.key}_${idSuffix}` : config.key;
+      const timeKey = idSuffix ? `${config.timeKey}_${idSuffix}` : config.timeKey;
+      localStorage.removeItem(key);
+      localStorage.removeItem(timeKey);
+    }
+
+    function clearAllCaches() {
+      // Clear all commish_* keys (this page's caches)
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('commish_')) localStorage.removeItem(k);
+      });
+      playerCache.clear();
+    }
+
+    /* ============================================================
+     * HELPERS
+     * ============================================================ */
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showLineupError(message) {
+      const el = document.getElementById('lineupError');
+      el.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${escapeHtml(message)}`;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 8000);
+    }
+    function showDebug(html) {
+      const el = document.getElementById('debugInfo');
+      el.innerHTML = html;
+      el.classList.add('show');
+    }
+    function updateCacheBadge(cacheInfo) {
+      if (!cacheInfo) return;
+      const badge = document.getElementById('cacheBadge');
+      badge.style.display = 'inline-block';
+      const age = Math.round(cacheInfo.age / 1000);
+      if (cacheInfo.fresh) {
+        badge.className = 'cache-badge fresh';
+        badge.textContent = age < 10 ? '🟢 Live' : `🟢 ${age < 60 ? age + 's' : Math.round(age/60) + 'm'}`;
+      } else {
+        badge.className = 'cache-badge stale';
+        badge.textContent = `🟡 ${age < 3600 ? Math.round(age/60) + 'm' : Math.round(age/3600) + 'h'} old`;
+      }
+    }
+
+    /* ============================================================
+     * COMPETITION MAPPING (unchanged)
+     * ============================================================ */
     function getCompetitionType(matchId, matchStatus) {
       if (/CHMatch/i.test(matchId)) return "Champions Cup";
       if (/FMatch/i.test(matchId)) return "FA Cup";
@@ -196,7 +290,6 @@
       if (typeof matchStatus === "string" && /round/i.test(matchStatus)) return "GSFDF Knockout";
       return "GSFDF";
     }
-
     function getFixtureCollection(competitionType) {
       switch (competitionType) {
         case "Champions Cup": return "GombeChampionsCupMatchesDemo";
@@ -207,40 +300,79 @@
         case "GSFDF Group Stage":
         case "GSFDF Knockout":
         case "GSFDF":
-        default:
-          return "GombeChampionsCupMatches";
+        default: return "GombeChampionsCupMatches";
       }
     }
+    function normalizeTeamName(name) { return String(name || '').trim(); }
 
-    // ------------------------------------------------------------
-    // Team name normalization — Firestore is case-sensitive.
-    // FormationsLineup.html writes to {competition}/{coachTeam}/...
-    // where coachTeam = sessionStorage.teamName (exact string).
-    // The match doc stores `opponent` (exact string from fixture).
-    // We try exact, then case-insensitive fallback.
-    // ------------------------------------------------------------
-    function normalizeTeamName(name) {
-      return String(name || '').trim();
+    /* ============================================================
+     * CACHED: MATCH DOC
+     * ============================================================ */
+    let currentMatchData = null;
+
+    async function fetchMatchDoc(matchPath, force = false) {
+      if (!force && currentMatchData && currentMatchData._path === matchPath) {
+        console.log('✅ Match doc from memory cache');
+        return currentMatchData;
+      }
+
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.MATCH_DOC);
+        if (cached && cached.fresh && cached.data._path === matchPath) {
+          console.log(`✅ Match doc from cache (${Math.round(cached.age/1000)}s old)`);
+          currentMatchData = cached.data;
+          updateCacheBadge(cached);
+          return cached.data;
+        }
+      }
+
+      const docRef = db.doc(matchPath);
+      const doc = await docRef.get();
+      if (!doc.exists) throw new Error('Match document not found at: ' + matchPath);
+      const data = { ...doc.data(), _path: matchPath };
+      currentMatchData = data;
+      writeCache(CACHE_CONFIG.MATCH_DOC, data);
+      console.log('🔥 Match doc from Firestore');
+      return data;
     }
 
-    async function resolveLineupDoc(competitionCollection, teamName, seasonId, matchId) {
+    /* ============================================================
+     * CACHED: LINEUP DOC
+     * ============================================================ */
+    async function resolveLineupDoc(competitionCollection, teamName, seasonId, matchId, force = false) {
       const team = normalizeTeamName(teamName);
+      const cacheSuffix = `${competitionCollection}__${team}__${seasonId}__${matchId}`;
 
-      // 1) Exact match on team name
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.LINEUP_DOC, cacheSuffix);
+        if (cached) {
+          return { data: cached.data, path: cached.data._path, team, fromCache: true, fresh: cached.fresh };
+        }
+      }
+
+      // 1) Exact match
       const exactPath = `${competitionCollection}/${team}/${seasonId}/${matchId}`;
       try {
         const doc = await db.doc(exactPath).get();
-        if (doc.exists) return { doc, path: exactPath, team };
+        if (doc.exists) {
+          const data = { ...doc.data(), _path: exactPath };
+          writeCache(CACHE_CONFIG.LINEUP_DOC, data, cacheSuffix);
+          return { data, path: exactPath, team, fromCache: false, fresh: true };
+        }
       } catch (e) { /* ignore */ }
 
-      // 2) Case-insensitive fallback — list parent docs and match
+      // 2) Case-insensitive fallback
       try {
         const teamDocs = await db.collection(competitionCollection).get();
         for (const td of teamDocs.docs) {
           if (td.id.toLowerCase() === team.toLowerCase()) {
             const tryPath = `${competitionCollection}/${td.id}/${seasonId}/${matchId}`;
             const doc = await db.doc(tryPath).get();
-            if (doc.exists) return { doc, path: tryPath, team: td.id };
+            if (doc.exists) {
+              const data = { ...doc.data(), _path: tryPath };
+              writeCache(CACHE_CONFIG.LINEUP_DOC, data, cacheSuffix);
+              return { data, path: tryPath, team: td.id, fromCache: false, fresh: true };
+            }
           }
         }
       } catch (e) { /* ignore */ }
@@ -248,17 +380,34 @@
       return null;
     }
 
-    // ------------------------------------------------------------
-    // Player details with cache
-    // ------------------------------------------------------------
+    /* ============================================================
+     * CACHED: PLAYER DETAILS
+     * ============================================================ */
     const playerCache = new Map();
-    async function getPlayerDetails(playerId) {
-      if (playerCache.has(playerId)) return playerCache.get(playerId);
+
+    async function getPlayerDetails(playerId, force = false) {
+      if (!playerId) return { name: "Unknown Player", jerseyNumber: "?", position: "N/A" };
+
+      // Memory cache
+      if (!force && playerCache.has(playerId)) {
+        return playerCache.get(playerId);
+      }
+
+      // localStorage cache (24h)
+      if (!force) {
+        const cached = readCache(CACHE_CONFIG.PLAYER, playerId);
+        if (cached && cached.fresh) {
+          playerCache.set(playerId, cached.data);
+          return cached.data;
+        }
+      }
+
       try {
         const playerDoc = await db.collection("playerRegistry").doc(playerId).get();
         if (!playerDoc.exists) {
           const fallback = { name: "Unknown Player", jerseyNumber: "?", position: "N/A" };
           playerCache.set(playerId, fallback);
+          writeCache(CACHE_CONFIG.PLAYER, fallback, playerId);
           return fallback;
         }
         const data = playerDoc.data();
@@ -268,29 +417,26 @@
           position: data.position || "N/A"
         };
         playerCache.set(playerId, result);
+        writeCache(CACHE_CONFIG.PLAYER, result, playerId);
         return result;
       } catch (error) {
+        console.error(`Error fetching player ${playerId}:`, error);
         const fallback = { name: "Unknown Player", jerseyNumber: "?", position: "N/A" };
         playerCache.set(playerId, fallback);
         return fallback;
       }
     }
 
-    // ------------------------------------------------------------
-    // Load team lineup — reads the EXACT flat keys that
-    // FormationsLineup.html writes:
-    //   { side }Lineup = { squad, starters, formation, ... }
-    //   { side }Formation = "4-4-3"
-    // where side = "home" or "away" based on match.venue
-    // ------------------------------------------------------------
-    async function loadTeamLineup(teamName, side, competitionCollection, seasonId, matchId, matchDocData) {
-      const prefix = side; // "home" or "away"
+    /* ============================================================
+     * LOAD TEAM LINEUP (cached)
+     * ============================================================ */
+    async function loadTeamLineup(teamName, side, competitionCollection, seasonId, matchId, force = false) {
+      const prefix = side;
 
       try {
-        const resolved = await resolveLineupDoc(competitionCollection, teamName, seasonId, matchId);
+        const resolved = await resolveLineupDoc(competitionCollection, teamName, seasonId, matchId, force);
 
         if (!resolved) {
-          // Team hasn't submitted a lineup for this match
           document.getElementById(`${prefix}Formation`).textContent = 'Formation: Not submitted';
           document.getElementById(`${prefix}Starters`).innerHTML =
             '<div class="player">No lineup submitted yet by this team</div>';
@@ -300,11 +446,7 @@
           return { squad: [], starters: [], formation: 'N/A', submitted: false };
         }
 
-        const doc = resolved.doc;
-        const data = doc.data() || {};
-
-        // Try the exact keys the save page writes, then fallbacks
-        // Save writes: homeLineup / awayLineup (lowercase side prefix)
+        const data = resolved.data;
         const sideLineup = data[`${prefix}Lineup`];
         const sideFormation = data[`${prefix}Formation`];
 
@@ -324,8 +466,7 @@
 
         document.getElementById(`${prefix}Formation`).textContent = `Formation: ${formation}`;
 
-        // Fetch all players in parallel
-        const players = await Promise.all(squad.map(id => getPlayerDetails(id)));
+        const players = await Promise.all(squad.map(id => getPlayerDetails(id, force)));
         const playerMap = new Map();
         squad.forEach((id, i) => playerMap.set(id, players[i]));
 
@@ -352,7 +493,7 @@
           startersCount.textContent = `${starters.length} players`;
         }
 
-        // Substitutes = squad - starters
+        // Substitutes
         const substitutesContainer = document.getElementById(`${prefix}Substitutes`);
         const substitutesCount = document.getElementById(`${prefix}SubstitutesCount`);
         substitutesContainer.innerHTML = '';
@@ -388,29 +529,10 @@
       }
     }
 
-    function escapeHtml(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function showLineupError(message) {
-      const el = document.getElementById('lineupError');
-      el.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${escapeHtml(message)}`;
-      el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 8000);
-    }
-
-    function showDebug(html) {
-      const el = document.getElementById('debugInfo');
-      el.innerHTML = html;
-      el.classList.add('show');
-    }
-
-    // ------------------------------------------------------------
-    // Main loader
-    // ------------------------------------------------------------
-    async function loadMatchDetails() {
+    /* ============================================================
+     * MAIN LOADER
+     * ============================================================ */
+    async function loadMatchDetails(force = false) {
       const matchId = localStorage.getItem("currentMatchId");
       const matchPath = localStorage.getItem("currentMatchPath");
 
@@ -420,30 +542,25 @@
       }
 
       try {
-        // 1) Read the match document exactly where the commissioner assigned it
-        const docRef = db.doc(matchPath);
-        const doc = await docRef.get();
-        if (!doc.exists) throw new Error('Match document not found at: ' + matchPath);
+        if (force) {
+          clearAllCaches();
+          currentMatchData = null;
+        }
 
-        const match = doc.data();
-        console.log("Match data:", match);
+        // 1) Match doc (cached 5min)
+        const match = await fetchMatchDoc(matchPath, force);
 
-        // 2) Competition + collection
         const competitionType = getCompetitionType(matchId, match.matchStatus);
         const competitionCollection = getFixtureCollection(competitionType);
         document.getElementById('competitionBadge').textContent = competitionType;
 
-        // 3) Path parts: {collection}/{team}/{season}/{matchId}
         const pathParts = matchPath.split('/');
         if (pathParts.length < 4) throw new Error('Invalid match path format');
-        const collectionName = pathParts[0];
-        const teamId = pathParts[1];
         const seasonId = pathParts[2];
         const matchIdFromPath = pathParts[3];
-
+        const teamId = pathParts[1];
         const opponentName = match.opponent || 'Opponent';
 
-        // 4) Home/away from venue
         const isHomeGame = match.venue === 'home';
         const homeTeamName = isHomeGame ? teamId : opponentName;
         const awayTeamName = isHomeGame ? opponentName : teamId;
@@ -453,13 +570,13 @@
         document.getElementById('homeLineupTitle').textContent = homeTeamName;
         document.getElementById('awayLineupTitle').textContent = awayTeamName;
 
-        // 5) Status badge
+        // Status
         const statusBadge = document.getElementById('statusBadge');
         statusBadge.className = 'status-badge';
         if (match.matchCompleted === true || match.status === 'completed') {
           statusBadge.classList.add('status-completed');
           statusBadge.textContent = 'Completed';
-        } else if (match.status === 'live' || (match.path && match.path.includes('liveMatchControl'))) {
+        } else if (match.status === 'live') {
           statusBadge.classList.add('status-live');
           statusBadge.textContent = 'Live';
         } else {
@@ -467,7 +584,7 @@
           statusBadge.textContent = 'Upcoming';
         }
 
-        // 6) Date
+        // Date
         let matchDate;
         if (match.date?.seconds) matchDate = new Date(match.date.seconds * 1000);
         else if (match.date) matchDate = new Date(match.date);
@@ -476,7 +593,7 @@
         document.getElementById('matchDate').textContent =
           `${match.matchStatus || 'Match'} - ${matchDate.toLocaleDateString('en-US', opts)}`;
 
-        // 7) Officials
+        // Officials
         document.getElementById('officials').innerHTML = `
           <div class="info-item"><div class="info-icon"><i class="fas fa-whistle"></i></div><div><strong>Referee:</strong> ${escapeHtml(match.referee || match.Referee || 'Not assigned')}</div></div>
           <div class="info-item"><div class="info-icon"><i class="fas fa-flag"></i></div><div><strong>Linesman 1:</strong> ${escapeHtml(match.linesman1 || match.Linesman1 || 'Not assigned')}</div></div>
@@ -484,7 +601,7 @@
           <div class="info-item"><div class="info-icon"><i class="fas fa-network-wired"></i></div><div><strong>Netman:</strong> ${escapeHtml(match.netman || match.Netman || 'Not assigned')}</div></div>
         `;
 
-        // 8) Group info
+        // Group info
         const groupInfoElement = document.getElementById('groupInfo');
         if (match.matchStatus === 'GroupStage' && match.group) {
           groupInfoElement.style.display = 'block';
@@ -495,7 +612,7 @@
           groupInfoElement.style.display = 'none';
         }
 
-        // 9) Debug banner — shows exact collection and path used
+        // Debug
         showDebug(`
           <strong>Debug:</strong>
           collection=<code>${escapeHtml(competitionCollection)}</code> ·
@@ -505,14 +622,12 @@
           match=<code>${escapeHtml(matchIdFromPath)}</code>
         `);
 
-        // 10) Load both lineups — same matchId doc under each team
-        //     The doc contains homeLineup AND awayLineup keys.
+        // Load both lineups (cached)
         const [homeLineupData, awayLineupData] = await Promise.all([
-          loadTeamLineup(homeTeamName, 'home', competitionCollection, seasonId, matchIdFromPath, match),
-          loadTeamLineup(awayTeamName, 'away', competitionCollection, seasonId, matchIdFromPath, match)
+          loadTeamLineup(homeTeamName, 'home', competitionCollection, seasonId, matchIdFromPath, force),
+          loadTeamLineup(awayTeamName, 'away', competitionCollection, seasonId, matchIdFromPath, force)
         ]);
 
-        // 11) Store for live match
         window.matchLineupData = {
           homeLineup: homeLineupData,
           awayLineup: awayLineupData,
@@ -531,9 +646,9 @@
       }
     }
 
-    // ------------------------------------------------------------
-    // Submit to live match
-    // ------------------------------------------------------------
+    /* ============================================================
+     * SUBMIT TO LIVE MATCH (no re-read — uses cached match data)
+     * ============================================================ */
     document.getElementById('submitToLiveBtn').addEventListener('click', async function() {
       const matchId = localStorage.getItem("currentMatchId");
       const matchPath = localStorage.getItem("currentMatchPath");
@@ -542,9 +657,11 @@
       if (!window.matchLineupData) return showLineupError('Lineup data not loaded yet. Please wait.');
 
       try {
-        const doc = await db.doc(matchPath).get();
-        if (!doc.exists) throw new Error('Match document not found');
-        const match = doc.data();
+        // Use in-memory cached match data instead of re-reading
+        let match = currentMatchData;
+        if (!match || match._path !== matchPath) {
+          match = await fetchMatchDoc(matchPath, false);
+        }
 
         const liveMatchData = {
           matchId,
@@ -575,7 +692,26 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', loadMatchDetails);
+    /* ============================================================
+     * FORCE REFRESH
+     * ============================================================ */
+    document.getElementById('forceRefreshBtn').addEventListener('click', async function() {
+      if (!confirm("Force refresh from server? This will clear caches and re-fetch everything.")) return;
+      const btn = this;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+      try {
+        await loadMatchDetails(true);
+        showLineupError('✅ Refreshed from server');
+      } catch (e) {
+        showLineupError('❌ Refresh failed: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => loadMatchDetails(false));
   </script>
 </body>
 </html>
