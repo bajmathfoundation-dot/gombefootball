@@ -531,7 +531,6 @@ async function loadMatchAndLineups() {
 
 async function loadCoaches() {
   try {
-    // Single query per team (no way to batch "teamName in [...]" cleanly — but we only do it once)
     const [homeQ, awayQ] = await Promise.all([
       db.collection('GombeCoaches').where('teamName', '==', S.homeTeam).limit(1).get(),
       db.collection('GombeCoaches').where('teamName', '==', S.awayTeam).limit(1).get()
@@ -589,6 +588,11 @@ function startMatch() {
   addEvent('match', 'Match started');
   updateMatchStatus();
   startAutoSave();
+  // ✅ Immediate save so dashboard sees "live" within seconds
+  saveLiveState().then(() => {
+    showAutoSaveIndicator();
+    updateLastSaveTime();
+  }).catch(err => console.error('Initial live save failed', err));
 }
 function pauseMatch() {
   if (!S.isLive || S.isPaused) return;
@@ -597,6 +601,8 @@ function pauseMatch() {
   pauseBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
   addEvent('match', 'Match paused');
   updateMatchStatus();
+  // ✅ Immediate save
+  saveLiveState().catch(err => console.error('Pause save failed', err));
 }
 function resumeMatch() {
   if (!S.isLive || !S.isPaused) return;
@@ -605,6 +611,8 @@ function resumeMatch() {
   pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
   addEvent('match', 'Match resumed');
   updateMatchStatus();
+  // ✅ Immediate save
+  saveLiveState().catch(err => console.error('Resume save failed', err));
 }
 function stopMatch() {
   if (!S.isLive) return;
@@ -617,6 +625,8 @@ function stopMatch() {
   addEvent('match', 'Match ended');
   updateMatchStatus();
   stopAutoSave();
+  // ✅ Immediate save so dashboard shows "ended" instantly
+  saveLiveState().catch(err => console.error('Stop save failed', err));
   if (S.homeScore === S.awayScore) {
     penaltyShootoutBtn.style.display = 'inline-flex';
   }
@@ -1089,7 +1099,6 @@ async function saveFinalMatchResults() {
   const homeRef = buildTeamDocRef(S.homeTeam);
   const awayRef = buildTeamDocRef(S.awayTeam);
 
-  // Common fields — these are the AUTHORITATIVE final values
   const common = {
     matchCompleted: true,
     isLive: false,
@@ -1112,7 +1121,6 @@ async function saveFinalMatchResults() {
     confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
-  // Home perspective
   const homeData = {
     ...common,
     goalScored: S.homeScore,
@@ -1128,7 +1136,6 @@ async function saveFinalMatchResults() {
     chanceCreators: stats.homeChanceCreators
   };
 
-  // Away perspective
   const awayData = {
     ...common,
     goalScored: S.awayScore,
@@ -1144,14 +1151,11 @@ async function saveFinalMatchResults() {
     chanceCreators: stats.awayChanceCreators
   };
 
-  // Write with merge: true — this preserves fields not in our object,
-  // but our fields WIN over anything already there.
   await Promise.all([
     homeRef.set(homeData, { merge: true }),
     awayRef.set(awayData, { merge: true })
   ]);
 
-  // Mark commissioner assignment completed
   try {
     const assignRef = db.collection('GombeCommissionerAssignments').doc(S.matchId);
     await assignRef.set({ matchCompleted: true, completedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
@@ -1159,10 +1163,9 @@ async function saveFinalMatchResults() {
 }
 
 /* ============================================================
- * GROUP TABLE UPDATE (NEW — critical fix)
+ * GROUP TABLE UPDATE
  * ============================================================ */
 async function updateGroupTables() {
-  // Only applies to group stage matches
   if (S.matchStatus !== 'GroupStage') {
     console.log('Not a group stage match, skipping group update');
     return;
@@ -1186,7 +1189,6 @@ async function updateGroupTables() {
   const groupData = groupSnap.data() || {};
   const teams = Array.isArray(groupData.teams) ? [...groupData.teams] : [];
 
-  // Find home and away team rows
   const homeIdx = teams.findIndex(t => (t.name || '').trim() === S.homeTeam.trim());
   const awayIdx = teams.findIndex(t => (t.name || '').trim() === S.awayTeam.trim());
 
@@ -1195,7 +1197,6 @@ async function updateGroupTables() {
     return;
   }
 
-  // Determine winner for points
   let shootoutWinner = null;
   if (S.penaltyShootoutActive) {
     if (S.homePenaltyScore > S.awayPenaltyScore) shootoutWinner = 'home';
@@ -1206,7 +1207,6 @@ async function updateGroupTables() {
   const awayWon = S.awayScore > S.homeScore || shootoutWinner === 'away';
   const isDraw = S.homeScore === S.awayScore && !shootoutWinner;
 
-  // Build updated rows
   const home = { ...teams[homeIdx] };
   const away = { ...teams[awayIdx] };
 
@@ -1228,13 +1228,12 @@ async function updateGroupTables() {
   away.losses = (Number(away.losses) || 0) + (homeWon ? 1 : 0);
   away.goalDifference = (Number(away.goalsFor) || 0) - (Number(away.goalsAgainst) || 0);
 
-  // Card counts
-  home.yellowCards = (Number(home.yellowCards) || 0) + calculateMatchStats().homeYellowCards.length;
-  home.redCards = (Number(home.redCards) || 0) + calculateMatchStats().homeRedCards.length;
-  away.yellowCards = (Number(away.yellowCards) || 0) + calculateMatchStats().awayYellowCards.length;
-  away.redCards = (Number(away.redCards) || 0) + calculateMatchStats().awayRedCards.length;
+  const stats = calculateMatchStats();
+  home.yellowCards = (Number(home.yellowCards) || 0) + stats.homeYellowCards.length;
+  home.redCards = (Number(home.redCards) || 0) + stats.homeRedCards.length;
+  away.yellowCards = (Number(away.yellowCards) || 0) + stats.awayYellowCards.length;
+  away.redCards = (Number(away.redCards) || 0) + stats.awayRedCards.length;
 
-  // Form (last 3 results)
   const homeResult = homeWon ? 'W' : awayWon ? 'L' : 'D';
   const awayResult = awayWon ? 'W' : homeWon ? 'L' : 'D';
   home.form = [...(home.form || []), homeResult].slice(-5);
@@ -1243,9 +1242,6 @@ async function updateGroupTables() {
   teams[homeIdx] = home;
   teams[awayIdx] = away;
 
-  // Also write the per-team match doc inside the group doc if the group page uses that
-  // (The GSFDFGroupStageTables.html reads from GombeChampionsCupMatches/{team}/{season}/{matchId}
-  //  AND from the group doc — so we update both.)
   await groupDocRef.update({ teams });
   console.log('✅ Group table updated for Group', S.group);
 }
