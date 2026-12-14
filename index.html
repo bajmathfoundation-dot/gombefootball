@@ -35,14 +35,8 @@
   .view-btn { background: none; border: 1px solid var(--border-color); color: var(--text-color); padding: 8px 15px; border-radius: 4px; cursor: pointer; transition: background-color 0.3s; }
   .view-btn.active { background-color: var(--accent-color); border-color: var(--accent-color); }
   .view-btn:hover:not(.active) { background-color: var(--hover-color); }
-
-  .refresh-btn {
-    background: var(--accent-color); color: white; border: none;
-    padding: 8px 16px; border-radius: 4px; cursor: pointer;
-    font-weight: 600; display: flex; align-items: center; gap: 6px;
-    transition: background 0.3s;
-  }
-  .refresh-btn:hover { background: #00e676; }
+  .refresh-btn { background: var(--accent-color); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: background 0.3s; }
+  .refresh-btn:hover:not(:disabled) { background: #00e676; }
   .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .main-content { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
@@ -98,13 +92,13 @@
   .overlay.active { display: block; }
 
   .no-matches { text-align: center; padding: 40px; color: #aaa; font-style: italic; }
+  .no-matches .diag { text-align: left; background: #1a1a1a; color: #0f0; padding: 12px; margin-top: 16px; border-radius: 6px; font-family: monospace; font-size: 12px; line-height: 1.6; max-height: 260px; overflow: auto; }
   .error { text-align: center; padding: 20px; background: rgba(229, 57, 53, 0.1); border: 1px solid var(--live-red); border-radius: 4px; margin: 10px; }
   .date-group { margin-bottom: 20px; }
   .date-header { background-color: var(--secondary-color); padding: 10px 15px; font-weight: bold; margin-bottom: 5px; border-left: 4px solid var(--accent-color); }
   .competition-badge { display: inline-block; padding: 2px 8px; background-color: var(--secondary-color); border-radius: 12px; font-size: 10px; margin-right: 5px; color: #aaa; }
   .last-updated { text-align: center; padding: 10px; font-size: 12px; color: #aaa; border-top: 1px solid var(--border-color); }
 
-  /* Live indicator */
   .live-indicator {
     display: inline-flex; align-items: center; gap: 6px;
     background: rgba(229, 57, 53, 0.15); border: 1px solid var(--live-red);
@@ -112,10 +106,7 @@
     color: var(--live-red); font-weight: 600;
     animation: pulse 2s infinite;
   }
-  .live-indicator .dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--live-red);
-  }
+  .live-indicator .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live-red); }
 
   @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -300,12 +291,9 @@
   const CACHE_DURATION = 5 * 60 * 1000;
   const TEAM_CACHE_DURATION = 24 * 60 * 60 * 1000;
 
-  /* ============================================================
-   * LIVE LISTENER STATE
-   * ============================================================ */
-  let liveUnsubscribe = null;       // Function to detach onSnapshot
-  let liveListenerActive = false;   // Is the listener currently attached?
-  let liveListenerPaused = false;   // Is it paused because tab is hidden?
+  let liveUnsubscribe = null;
+  let liveListenerActive = false;
+  let liveListenerPaused = false;
 
   /* ============================================================
    * HELPERS
@@ -367,6 +355,19 @@
     }
     const y = new Date(isoDate).getFullYear();
     return `Season${y}-${String(y + 1).slice(-2)}`;
+  }
+
+  function inferRoundLabel(matchId, matchStatus, fallback) {
+    if (matchStatus && ROUND_LABELS[matchStatus]) return ROUND_LABELS[matchStatus];
+    if (!matchId) return fallback || 'GSFDF';
+    if (/^R32/i.test(matchId)) return 'Round of 32';
+    if (/^R16/i.test(matchId)) return 'Round of 16';
+    if (/^QF/i.test(matchId))  return 'Quarterfinals';
+    if (/^SF/i.test(matchId))  return 'Semifinals';
+    if (/^F/i.test(matchId))   return 'Final';
+    if (/^TP/i.test(matchId))  return 'Third Place';
+    if (/^GSFDF-/i.test(matchId)) return 'Group Stage';
+    return fallback || 'GSFDF';
   }
 
   /* ============================================================
@@ -511,6 +512,7 @@
               date: isoDate,
               time: f.time || '',
               liveMatch: f.liveMatch === true,
+              isLive: f.liveMatch === true,
               matchCompleted: f.matchCompleted === true || f.completed === true || f.played === true,
               goalScored: Number(f.homeScore) || Number(f.goalScored) || 0,
               goalConceded: Number(f.awayScore) || Number(f.goalConceded) || 0,
@@ -565,6 +567,7 @@
                 date: isoDate,
                 time: f.time || '',
                 liveMatch: !!f.liveMatch,
+                isLive: !!f.liveMatch,
                 matchCompleted: !!f.matchCompleted,
                 goalScored: Number(f.goalScored) || 0,
                 goalConceded: Number(f.goalConceded) || 0,
@@ -592,7 +595,7 @@
       localStorage.setItem(TIME_KEY, String(now));
 
       if (allMatches.length === 0) {
-        renderEmpty();
+        renderEmpty({ groupsFound: 0, groupFixtures: 0, knockoutRounds: 0, knockoutFixtures: 0, errors: [] });
         return;
       }
 
@@ -611,19 +614,15 @@
   }
 
   /* ============================================================
-   * LIVE LISTENER — attaches only when Live filter is active
+   * LIVE LISTENER — only when Live filter is active
    * ============================================================ */
   function attachLiveListener() {
     if (liveListenerActive || !db) return;
-
     console.log('🔴 Attaching live listener (real-time reads begin)');
     liveListenerActive = true;
     liveListenerPaused = false;
-
-    // Show live indicator
     document.getElementById('live-indicator').style.display = 'inline-flex';
 
-    // Listen to all group fixtures (16 docs) — these are the ones that change during matches
     const unsubscribers = [];
     GROUP_LETTERS.forEach(letter => {
       const docRef = db.collection('GombeChampionsCup')
@@ -637,7 +636,6 @@
         const arr = Array.isArray(data.fixtures) ? data.fixtures : [];
         if (arr.length === 0) return;
 
-        // Update the in-memory live matches
         arr.forEach(f => {
           if (!f || !f.homeTeam || !f.awayTeam) return;
           if (f.liveMatch !== true && f.matchCompleted !== true) return;
@@ -645,15 +643,13 @@
           const isoDate = dateISO(f.date) || (f.date ? new Date(f.date).toISOString() : '');
           const matchId = f.id || '';
 
-          // Find matching match in allMatches
           const existing = allMatches.find(m =>
-            m.matchId === matchId &&
-            m.date === isoDate &&
-            m.source === 'group-fixtures'
+            m.matchId === matchId && m.date === isoDate && m.source === 'group-fixtures'
           );
 
           if (existing) {
             existing.liveMatch = f.liveMatch === true;
+            existing.isLive = f.liveMatch === true;
             existing.matchCompleted = f.matchCompleted === true || f.completed === true || f.played === true;
             existing.homeScore = Number(f.homeScore) || Number(f.liveHomeScore) || existing.homeScore;
             existing.awayScore = Number(f.awayScore) || Number(f.liveAwayScore) || existing.awayScore;
@@ -663,11 +659,9 @@
           }
         });
 
-        // Save to cache
         localStorage.setItem('gombe_matches_cache', JSON.stringify(allMatches));
         localStorage.setItem('gombe_matches_cache_time', String(Date.now()));
 
-        // Re-render live view
         applyFilters();
         updateLiveBadge();
         updateLastUpdatedTime(false);
@@ -710,12 +704,21 @@
   /* ============================================================
    * EMPTY STATE
    * ============================================================ */
-  function renderEmpty() {
+  function renderEmpty(diag) {
     const list = document.getElementById('match-list');
+    const diagHtml = `
+      <div class="diag">
+        <div>Groups with fixtures: ${diag.groupsFound} / 16</div>
+        <div>Group-stage fixtures: ${diag.groupFixtures}</div>
+        <div>Knockout rounds with fixtures: ${diag.knockoutRounds}</div>
+        <div>Knockout fixtures: ${diag.knockoutFixtures}</div>
+        ${diag.errors.length ? `<div style="color:#ff5252;margin-top:6px;">Errors:</div>${diag.errors.map(e => `<div style="color:#ff5252;">• ${escapeHtml(e)}</div>`).join('')}` : ''}
+      </div>`;
     list.innerHTML = `
       <div class="no-matches">
         No GSFDF matches found.<br>
-        <span style="font-size:12px;color:#888;">Click Refresh to check for updates.</span>
+        <span style="font-size:12px;color:#888;">If you expected fixtures, check the diagnostics below.</span>
+        ${diagHtml}
       </div>`;
   }
 
@@ -994,12 +997,9 @@
         this.classList.add('active');
         currentFilter = this.getAttribute('data-filter');
 
-        // === LIVE LISTENER MANAGEMENT ===
         if (currentFilter === 'live') {
-          // Attach the real-time listener when user enters Live view
           attachLiveListener();
         } else {
-          // Detach when user leaves Live view
           detachLiveListener();
         }
 
@@ -1027,7 +1027,7 @@
         b.classList.remove('active');
         if (b.getAttribute('data-filter') === 'all') b.classList.add('active');
       });
-      detachLiveListener(); // leaving any filter that might be live
+      detachLiveListener();
       applyFilters();
     });
 
@@ -1035,17 +1035,14 @@
       loadAllMatches(true);
     });
 
-    /* === CRITICAL: Tab visibility management === */
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        // Tab hidden — pause live listener to stop burning reads
         if (liveListenerActive) {
-          console.log('👀 Tab hidden — pausing live listener to save reads');
+          console.log('👀 Tab hidden — pausing live listener');
           detachLiveListener();
           liveListenerPaused = true;
         }
       } else {
-        // Tab visible again
         if (liveListenerPaused && currentFilter === 'live') {
           console.log('👀 Tab visible — resuming live listener');
           liveListenerPaused = false;
@@ -1054,7 +1051,6 @@
       }
     });
 
-    /* Clean up on page unload */
     window.addEventListener('beforeunload', () => {
       detachLiveListener();
     });
