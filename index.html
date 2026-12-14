@@ -60,6 +60,7 @@
   .match-list { padding: 0; }
   .match-card { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border-color); transition: background-color 0.3s; cursor: pointer; }
   .match-card:hover { background-color: var(--hover-color); }
+  .match-card.is-live { background: rgba(229, 57, 53, 0.08); border-left: 4px solid var(--live-red); }
   .match-time { width: 60px; text-align: center; font-size: 14px; color: #aaa; }
   .match-teams { flex: 1; display: flex; justify-content: space-between; align-items: center; }
   .team { display: flex; align-items: center; width: 40%; }
@@ -291,7 +292,8 @@
   const CACHE_DURATION = 5 * 60 * 1000;
   const TEAM_CACHE_DURATION = 24 * 60 * 60 * 1000;
 
-  let liveUnsubscribe = null;
+  // Live listeners: map of matchId -> unsubscribe function
+  const liveListeners = new Map();
   let liveListenerActive = false;
   let liveListenerPaused = false;
 
@@ -457,6 +459,8 @@
           updateLastUpdatedTime(true);
           applyFilters();
           updateLiveBadge();
+          // ✅ Re-attach live listeners for any live matches
+          attachLiveListenersForLiveMatches();
           isLoading = false;
           refreshBtn.disabled = false;
           refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
@@ -469,7 +473,7 @@
       const collected = [];
       const seen = new Set();
 
-      /* Group-stage fixtures */
+      /* Group-stage fixtures (this is the FIXTURE list — static data) */
       try {
         const snaps = await Promise.all(
           GROUP_LETTERS.map(letter =>
@@ -509,6 +513,7 @@
               round: Number(f.round) || 1,
               season,
               docPath: `${GSFDF_MATCH_COLLECTION}/${f.homeTeam}/${season}/${matchId}`,
+              docPathAway: `${GSFDF_MATCH_COLLECTION}/${f.awayTeam}/${season}/${matchId}`,
               date: isoDate,
               time: f.time || '',
               liveMatch: f.liveMatch === true,
@@ -564,6 +569,7 @@
                 round: null,
                 season,
                 docPath: `${GSFDF_MATCH_COLLECTION}/${f.homeTeam}/${season}/${f.id}`,
+                docPathAway: `${GSFDF_MATCH_COLLECTION}/${f.awayTeam}/${season}/${f.id}`,
                 date: isoDate,
                 time: f.time || '',
                 liveMatch: !!f.liveMatch,
@@ -602,6 +608,12 @@
       updateLastUpdatedTime(false);
       applyFilters();
       updateLiveBadge();
+
+      // ✅ After loading all fixtures, check each one's match doc for live state
+      await enrichWithLiveState();
+
+      // ✅ Attach live listeners for any live matches
+      attachLiveListenersForLiveMatches();
     } catch (err) {
       console.error('loadAllMatches fatal error:', err);
       list.innerHTML = `<div class="error">Failed: ${escapeHtml(err.message)}</div>`;
@@ -614,79 +626,181 @@
   }
 
   /* ============================================================
-   * LIVE LISTENER — only when Live filter is active
+   * ENRICH FIXTURES WITH LIVE STATE FROM MATCH DOCS
+   *
+   * For every fixture, check the match doc at
+   * GombeChampionsCupMatches/{homeTeam}/{season}/{matchId}
+   * (falling back to away team's path).
+   *
+   * This is what makes the LiveScore page show "LIVE" instead of "Upcoming".
    * ============================================================ */
-  function attachLiveListener() {
-    if (liveListenerActive || !db) return;
-    console.log('🔴 Attaching live listener (real-time reads begin)');
-    liveListenerActive = true;
-    liveListenerPaused = false;
-    document.getElementById('live-indicator').style.display = 'inline-flex';
+  async function enrichWithLiveState() {
+    // Only check matches that are within a reasonable window (today ± 3 days)
+    // to avoid reading every historical match doc
+    const now = Date.now();
+    const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
 
-    const unsubscribers = [];
-    GROUP_LETTERS.forEach(letter => {
-      const docRef = db.collection('GombeChampionsCup')
-        .doc('fixtures')
-        .collection('GroupFixtures')
-        .doc(`Group_${letter}`);
-
-      const unsub = docRef.onSnapshot(snap => {
-        if (!snap.exists) return;
-        const data = snap.data() || {};
-        const arr = Array.isArray(data.fixtures) ? data.fixtures : [];
-        if (arr.length === 0) return;
-
-        arr.forEach(f => {
-          if (!f || !f.homeTeam || !f.awayTeam) return;
-          if (f.liveMatch !== true && f.matchCompleted !== true) return;
-
-          const isoDate = dateISO(f.date) || (f.date ? new Date(f.date).toISOString() : '');
-          const matchId = f.id || '';
-
-          const existing = allMatches.find(m =>
-            m.matchId === matchId && m.date === isoDate && m.source === 'group-fixtures'
-          );
-
-          if (existing) {
-            existing.liveMatch = f.liveMatch === true;
-            existing.isLive = f.liveMatch === true;
-            existing.matchCompleted = f.matchCompleted === true || f.completed === true || f.played === true;
-            existing.homeScore = Number(f.homeScore) || Number(f.liveHomeScore) || existing.homeScore;
-            existing.awayScore = Number(f.awayScore) || Number(f.liveAwayScore) || existing.awayScore;
-            existing.goalScored = Number(f.homeScore) || Number(f.goalScored) || existing.goalScored;
-            existing.goalConceded = Number(f.awayScore) || Number(f.goalConceded) || existing.goalConceded;
-            existing.matchStatus = f.matchStatus || f.status || existing.matchStatus;
-          }
-        });
-
-        localStorage.setItem('gombe_matches_cache', JSON.stringify(allMatches));
-        localStorage.setItem('gombe_matches_cache_time', String(Date.now()));
-
-        applyFilters();
-        updateLiveBadge();
-        updateLastUpdatedTime(false);
-      }, err => {
-        console.warn(`Live listener error for Group_${letter}:`, err);
-      });
-
-      unsubscribers.push(unsub);
+    const toCheck = allMatches.filter(m => {
+      if (!m.date) return false;
+      const d = new Date(m.date).getTime();
+      if (isNaN(d)) return false;
+      // Check matches within 3 days of today
+      return Math.abs(d - now) < THREE_DAYS || m.liveMatch || m.matchCompleted;
     });
 
-    liveUnsubscribe = () => {
-      unsubscribers.forEach(fn => { try { fn(); } catch(e) {} });
-      unsubscribers.length = 0;
-    };
+    console.log(`🔍 Checking live state for ${toCheck.length} matches`);
+
+    // Batch read all match docs
+    const results = await Promise.all(toCheck.map(async (m) => {
+      try {
+        let snap = await db.doc(m.docPath).get();
+        let data = snap.exists ? snap.data() : null;
+        let usedPath = m.docPath;
+
+        // Fallback to away team path
+        if (!data && m.docPathAway) {
+          snap = await db.doc(m.docPathAway).get();
+          if (snap.exists) {
+            data = snap.data();
+            usedPath = m.docPathAway;
+          }
+        }
+
+        if (!data) return null;
+
+        // Determine live status from the match doc (written by LiveMatchControlCups.html)
+        const isLive = data.isLive === true ||
+                       (typeof data.liveMinutes === 'number' && data.liveMinutes > 0 && data.isPaused !== true);
+        const isCompleted = data.matchCompleted === true;
+
+        return {
+          matchId: m.matchId,
+          isLive,
+          isCompleted,
+          data,
+          usedPath
+        };
+      } catch (e) {
+        return null;
+      }
+    }));
+
+    // Apply to allMatches
+    results.forEach(r => {
+      if (!r) return;
+      const m = allMatches.find(x => x.matchId === r.matchId);
+      if (!m) return;
+
+      m.liveMatch = r.isLive;
+      m.isLive = r.isLive;
+      m.matchCompleted = r.isCompleted;
+
+      const data = r.data;
+      // Scores — prefer live values
+      m.homeScore = Number(data.liveHomeScore) ?? Number(data.homeScore) ?? m.homeScore;
+      m.awayScore = Number(data.liveAwayScore) ?? Number(data.awayScore) ?? m.awayScore;
+      m.goalScored = Number(data.goalScored) ?? m.goalScored;
+      m.goalConceded = Number(data.goalConceded) ?? m.goalConceded;
+
+      // Live timer
+      if (typeof data.liveMinutes === 'number') m.liveMinutes = data.liveMinutes;
+      if (typeof data.liveSeconds === 'number') m.liveSeconds = data.liveSeconds;
+    });
+
+    // Update cache
+    localStorage.setItem('gombe_matches_cache', JSON.stringify(allMatches));
+    localStorage.setItem('gombe_matches_cache_time', String(Date.now()));
+
+    // Re-render with the enriched data
+    applyFilters();
+    updateLiveBadge();
+    updateLastUpdatedTime(false);
   }
 
-  function detachLiveListener() {
-    if (!liveListenerActive) return;
-    console.log('⏹️ Detaching live listener (reads stopped)');
-    if (liveUnsubscribe) {
-      try { liveUnsubscribe(); } catch (e) {}
-      liveUnsubscribe = null;
+  /* ============================================================
+   * LIVE LISTENERS — attach onSnapshot to each live match doc
+   *
+   * When a match becomes live, we attach a listener to its match doc.
+   * When it ends, we detach. This gives real-time updates in the LiveScore
+   * page without watching every fixture.
+   * ============================================================ */
+  function attachLiveListenersForLiveMatches() {
+    if (liveListenerPaused) return;
+
+    const liveMatches = allMatches.filter(m => m.liveMatch === true);
+
+    // Attach new listeners for any live matches we're not already watching
+    liveMatches.forEach(m => {
+      if (liveListeners.has(m.matchId)) return;
+
+      const docRef = db.doc(m.docPath);
+      console.log(`🔴 Attaching live listener for ${m.matchId}`);
+
+      const unsub = docRef.onSnapshot(snap => {
+        if (!snap.exists) {
+          // Maybe it's on the away team's path
+          if (m.docPathAway) {
+            db.doc(m.docPathAway).onSnapshot(snap2 => {
+              if (snap2.exists) handleLiveUpdate(m.matchId, snap2.data());
+            });
+          }
+          return;
+        }
+        handleLiveUpdate(m.matchId, snap.data());
+      }, err => {
+        console.warn(`Live listener error for ${m.matchId}:`, err);
+      });
+
+      liveListeners.set(m.matchId, unsub);
+    });
+
+    // Detach listeners for matches that are no longer live
+    for (const [matchId, unsub] of liveListeners.entries()) {
+      const m = allMatches.find(x => x.matchId === matchId);
+      if (!m || m.liveMatch !== true) {
+        try { unsub(); } catch (e) {}
+        liveListeners.delete(matchId);
+        console.log(`⏹️ Detached live listener for ${matchId}`);
+      }
     }
-    liveListenerActive = false;
-    liveListenerPaused = false;
+
+    if (liveListeners.size > 0) {
+      document.getElementById('live-indicator').style.display = 'inline-flex';
+    } else {
+      document.getElementById('live-indicator').style.display = 'none';
+    }
+  }
+
+  function handleLiveUpdate(matchId, data) {
+    const m = allMatches.find(x => x.matchId === matchId);
+    if (!m) return;
+
+    m.liveMatch = data.isLive === true ||
+                  (typeof data.liveMinutes === 'number' && data.liveMinutes > 0 && data.isPaused !== true);
+    m.isLive = m.liveMatch;
+    m.matchCompleted = data.matchCompleted === true;
+
+    m.homeScore = Number(data.liveHomeScore) ?? Number(data.homeScore) ?? m.homeScore;
+    m.awayScore = Number(data.liveAwayScore) ?? Number(data.awayScore) ?? m.awayScore;
+
+    if (typeof data.liveMinutes === 'number') m.liveMinutes = data.liveMinutes;
+    if (typeof data.liveSeconds === 'number') m.liveSeconds = data.liveSeconds;
+
+    localStorage.setItem('gombe_matches_cache', JSON.stringify(allMatches));
+    localStorage.setItem('gombe_matches_cache_time', String(Date.now()));
+
+    console.log(`🔴 Live update: ${matchId} → ${m.homeScore}-${m.awayScore} (live: ${m.liveMatch})`);
+
+    applyFilters();
+    updateLiveBadge();
+    updateLastUpdatedTime(false);
+  }
+
+  function detachAllLiveListeners() {
+    for (const [matchId, unsub] of liveListeners.entries()) {
+      try { unsub(); } catch (e) {}
+    }
+    liveListeners.clear();
     document.getElementById('live-indicator').style.display = 'none';
   }
 
@@ -825,7 +939,7 @@
    * ============================================================ */
   function createMatchCard(match) {
     const card = document.createElement('div');
-    card.className = 'match-card';
+    card.className = 'match-card' + (match.liveMatch ? ' is-live' : '');
     card.setAttribute('data-match-id', match.matchId);
     card.setAttribute('data-path', match.docPath);
 
@@ -842,6 +956,13 @@
       if (!isNaN(d.getTime())) {
         timeText = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
       }
+    }
+
+    // For live matches, show the live timer
+    if (match.liveMatch && typeof match.liveMinutes === 'number') {
+      const mm = String(match.liveMinutes).padStart(2, '0');
+      const ss = String(match.liveSeconds || 0).padStart(2, '0');
+      timeText = `${mm}:${ss}`;
     }
 
     const isHome = match.venue === 'home';
@@ -996,14 +1117,12 @@
         document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         currentFilter = this.getAttribute('data-filter');
-
-        if (currentFilter === 'live') {
-          attachLiveListener();
-        } else {
-          detachLiveListener();
-        }
-
         applyFilters();
+
+        // When switching to Live, attach listeners for any live matches
+        if (currentFilter === 'live') {
+          attachLiveListenersForLiveMatches();
+        }
       });
     });
 
@@ -1027,7 +1146,6 @@
         b.classList.remove('active');
         if (b.getAttribute('data-filter') === 'all') b.classList.add('active');
       });
-      detachLiveListener();
       applyFilters();
     });
 
@@ -1037,23 +1155,37 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        if (liveListenerActive) {
-          console.log('👀 Tab hidden — pausing live listener');
-          detachLiveListener();
+        if (liveListeners.size > 0) {
+          console.log('👀 Tab hidden — pausing live listeners');
+          detachAllLiveListeners();
           liveListenerPaused = true;
         }
       } else {
-        if (liveListenerPaused && currentFilter === 'live') {
-          console.log('👀 Tab visible — resuming live listener');
+        if (liveListenerPaused) {
+          console.log('👀 Tab visible — resuming live listeners');
           liveListenerPaused = false;
-          attachLiveListener();
+          attachLiveListenersForLiveMatches();
         }
       }
     });
 
     window.addEventListener('beforeunload', () => {
-      detachLiveListener();
+      detachAllLiveListeners();
     });
+
+    // Periodic check: every 60 seconds, if there are any live matches on the server
+    // that we're not watching, attach listeners for them
+    setInterval(async () => {
+      if (liveListenerPaused) return;
+      if (document.visibilityState !== 'visible') return;
+
+      // Only auto-refresh if we've been idle for a while
+      const cachedTime = parseInt(localStorage.getItem('gombe_matches_cache_time') || '0', 10);
+      if (Date.now() - cachedTime > CACHE_DURATION) {
+        console.log('🔄 Cache stale — refreshing');
+        loadAllMatches(false);
+      }
+    }, 60 * 1000);
   }
 
   document.addEventListener('DOMContentLoaded', init);
