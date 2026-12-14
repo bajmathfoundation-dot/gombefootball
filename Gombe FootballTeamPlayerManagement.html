@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gombe Football – Team & Player Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: #0d0d0d;
+      color: #fff;
+    }
+    .header {
+      background: linear-gradient(135deg, #014421, #02743a);
+      padding: 22px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #ffd700;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      flex-wrap: wrap;
+    }
+    .header h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; }
+    .header h1 span { color: #ffd700; }
+    .header .badge {
+      background: #ffd700;
+      color: #014421;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+    .container {
+      max-width: 1300px;
+      margin: 30px auto;
+      padding: 0 20px 60px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 2px solid #2a2a2a;
+      background: #1a1a1a;
+      color: #eee;
+      font-size: 0.95rem;
+      transition: border 0.2s;
+    }
+    .search-box input:focus { border-color: #ffd700; outline: none; }
+    .search-box button {
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .search-box button:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(1,68,33,0.5); }
+
+    /* Cache indicator */
+    .cache-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #888;
+      margin-bottom: 18px;
+      padding: 10px 16px;
+      background: #141414;
+      border-radius: 12px;
+      border-left: 3px solid #02743a;
+    }
+    .cache-bar i { color: #02743a; }
+    .cache-bar .cache-status { color: #9bffb0; font-weight: 700; }
+    .cache-bar .cache-status.stale { color: #ffd700; }
+    .cache-bar .cache-age { color: #ccc; }
+    .cache-bar button {
+      background: #2a2a2a;
+      color: #ccc;
+      border: 1px solid #3a3a3a;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .cache-bar button:hover { border-color: #ffd700; color: #ffd700; background: #262626; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 22px;
+    }
+    .team-card {
+      background: #161616;
+      border-radius: 20px;
+      border: 1px solid #2a2a2a;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.25s;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .team-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 44px rgba(1,68,33,0.35);
+      border-color: #014421;
+    }
+    .team-card-header {
+      background: linear-gradient(135deg, #0f2e1f, #013a1d);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .team-card-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffd700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .team-card-header .team-id {
+      font-size: 0.7rem;
+      color: #9e9e9e;
+      font-weight: 400;
+      background: #1e1e1e;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .team-card-header .player-badge {
+      background: #014421;
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .team-card-body { padding: 18px 22px; }
+    .team-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 0.82rem;
+      color: #aaa;
+      margin-bottom: 16px;
+    }
+    .team-meta i { color: #02743a; width: 16px; margin-right: 4px; }
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .player-list::-webkit-scrollbar { width: 5px; }
+    .player-list::-webkit-scrollbar-thumb { background: #02743a; border-radius: 10px; }
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1e1e1e;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border-left: 3px solid #ffd700;
+      transition: background 0.2s;
+    }
+    .player-row:hover { background: #262626; }
+    .player-row.ghost-row {
+      border-left-color: #7a5500;
+      background: #1a1508;
+    }
+    .player-row .player-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #2a2a2a;
+      border: 2px solid #014421;
+      flex-shrink: 0;
+    }
+    .player-row.ghost-row .player-avatar {
+      border-color: #7a5500;
+      filter: grayscale(0.4);
+    }
+    .player-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .player-info .player-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-row.ghost-row .player-info .player-name {
+      color: #ffd700;
+      font-style: italic;
+    }
+    .player-info .player-detail {
+      font-size: 0.72rem;
+      color: #9e9e9e;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .player-info .player-detail span { white-space: nowrap; }
+    .player-info .player-detail i { font-size: 0.65rem; margin-right: 3px; color: #02743a; }
+    .player-row.ghost-row .player-info .player-detail i { color: #7a5500; }
+    .ghost-tag {
+      font-size: 0.58rem;
+      background: #3a2a01;
+      color: #ffd700;
+      padding: 2px 7px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Action buttons on player rows */
+    .player-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .edit-btn {
+      background: transparent;
+      border: 1.5px solid #02743a;
+      color: #9bffb0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      font-size: 0.8rem;
+    }
+    .edit-btn:hover {
+      background: #02743a;
+      color: #fff;
+      border-color: #03a050;
+      transform: scale(1.08);
+    }
+    .delete-btn {
+      background: transparent;
+      border: 1.5px solid #7a1f1f;
+      color: #ff6b6b;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+    }
+    .delete-btn:hover {
+      background: #7a1f1f;
+      color: #fff;
+      border-color: #ff6b6b;
+      transform: scale(1.08);
+    }
+    .delete-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: #777;
+      font-size: 0.9rem;
+    }
+    .empty-state i { font-size: 2rem; display: block; margin-bottom: 10px; color: #333; }
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+      font-size: 1.1rem;
+    }
+    .loading .spinner {
+      display: inline-block;
+      width: 34px; height: 34px;
+      border: 3px solid #2a2a2a;
+      border-top: 3px solid #ffd700;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #014421;
+      color: #fff;
+      padding: 15px 32px;
+      border-radius: 14px;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+      display: none;
+      animation: slideUp 0.4s ease;
+      border-left: 5px solid #ffd700;
+      max-width: 90vw;
+    }
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(80px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    .toast.show { display: block; }
+    .toast.error { background: #7a1f1f; border-left-color: #ff6b6b; }
+
+    /* Confirm delete modal */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+    }
+    .confirm-overlay.active { display: flex; }
+    .confirm-box {
+      background: #1e1e1e;
+      border-radius: 22px;
+      padding: 34px 30px;
+      max-width: 420px;
+      width: 92%;
+      text-align: center;
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .confirm-box .warn-icon { font-size: 3rem; color: #ffd700; margin-bottom: 10px; }
+    .confirm-box h3 { color: #fff; margin-bottom: 10px; font-size: 1.3rem; }
+    .confirm-box p { color: #aaa; font-size: 0.92rem; margin-bottom: 24px; line-height: 1.5; }
+    .confirm-box p strong { color: #ffd700; }
+    .confirm-actions { display: flex; gap: 12px; }
+    .confirm-actions button {
+      flex: 1;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-cancel {
+      background: #2a2a2a;
+      color: #ccc;
+    }
+    .btn-cancel:hover { background: #383838; }
+    .btn-confirm-delete {
+      background: linear-gradient(135deg, #9b1c1c, #d32f2f);
+      color: #fff;
+    }
+    .btn-confirm-delete:hover { background: linear-gradient(135deg, #b71c1c, #e53935); transform: translateY(-1px); }
+    .btn-confirm-delete:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Edit player modal */
+    .edit-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+      padding: 20px;
+    }
+    .edit-overlay.active { display: flex; }
+    .edit-box {
+      background: #1e1e1e;
+      border-radius: 22px;
+      padding: 30px 28px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.85);
+      animation: popIn 0.25s ease;
+    }
+    .edit-box .edit-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .edit-box .edit-header .edit-icon {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      background: #014421;
+      color: #ffd700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .edit-box .edit-header h3 {
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .edit-box .edit-header .edit-sub {
+      font-size: 0.75rem;
+      color: #999;
+      margin-top: 2px;
+    }
+    .edit-box .edit-subtitle {
+      color: #888;
+      font-size: 0.82rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .edit-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 560px) {
+      .edit-form { grid-template-columns: 1fr; }
+    }
+    .edit-field { display: flex; flex-direction: column; gap: 6px; }
+    .edit-field.full { grid-column: 1 / -1; }
+    .edit-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #ccc;
+    }
+    .edit-field label i { color: #ffd700; margin-right: 6px; }
+    .edit-field input, .edit-field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid #2a2a2a;
+      background: #121212;
+      color: #eee;
+      font-size: 0.9rem;
+      transition: border 0.2s;
+    }
+    .edit-field input:focus, .edit-field select:focus {
+      outline: none;
+      border-color: #ffd700;
+    }
+    .edit-field input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .edit-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .edit-actions button {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-edit-cancel { background: #2a2a2a; color: #ccc; }
+    .btn-edit-cancel:hover { background: #383838; }
+    .btn-edit-save {
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: #fff;
+    }
+    .btn-edit-save:hover:not(:disabled) {
+      background: linear-gradient(135deg, #02743a, #03a050);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(1,68,33,0.5);
+    }
+    .btn-edit-save:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    @media (max-width: 600px) {
+      .header h1 { font-size: 1.3rem; }
+      .team-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="header">
+    <h1>⚽ Gombe <span>Football</span> – Team & Player Manager</h1>
+    <div class="badge"><i class="fas fa-shield-alt"></i> Admin Panel</div>
+  </div>
+
+  <div class="container">
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by team name or player name…" />
+        <button id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+    </div>
+
+    <!-- Cache status bar -->
+    <div class="cache-bar" id="cacheBar">
+      <i class="fas fa-database"></i>
+      <span>Data source: <span class="cache-status" id="cacheStatus">Loading…</span></span>
+      <span class="cache-age" id="cacheAge"></span>
+      <button id="forceReloadBtn" title="Force reload from Firestore (uses reads)">
+        <i class="fas fa-cloud-download-alt"></i> Force Reload
+      </button>
+    </div>
+
+    <div id="contentArea">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Loading teams and players…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmOverlay" class="confirm-overlay">
+    <div class="confirm-box">
+      <div class="warn-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <h3>Delete Player?</h3>
+      <p id="confirmMessage">Are you sure you want to remove <strong>Player Name</strong> from <strong>Team</strong>? This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" id="cancelDeleteBtn">Cancel</button>
+        <button class="btn-confirm-delete" id="confirmDeleteBtn"><i class="fas fa-trash-alt"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Player Modal -->
+  <div class="edit-overlay" id="editOverlay">
+    <div class="edit-box">
+      <div class="edit-header">
+        <div class="edit-icon"><i class="fas fa-user-edit"></i></div>
+        <div>
+          <h3>Edit Player</h3>
+          <div class="edit-sub" id="editSubTitle">—</div>
+        </div>
+      </div>
+      <p class="edit-subtitle">Update the player's basic details below. Changes are saved directly to Firestore.</p>
+
+      <div class="edit-form">
+        <div class="edit-field full">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <input type="text" id="editName" placeholder="Player name" />
+        </div>
+        <div class="edit-field">
+          <label><i class="fas fa-tshirt"></i> Jersey Number</label>
+          <input type="number" id="editJersey" min="1" max="99" placeholder="1–99" />
+        </div>
+        <div class="edit-field">
+          <label><i class="fas fa-futbol"></i> Position</label>
+          <select id="editPosition">
+            <option value="">— Select position —</option>
+            <option value="Goalkeeper">Goalkeeper</option>
+            <option value="Defender">Defender</option>
+            <option value="Midfielder">Midfielder</option>
+            <option value="Forward">Forward</option>
+            <option value="Striker">Striker</option>
+            <option value="Winger">Winger</option>
+            <option value="Ghost (Demo)">Ghost (Demo)</option>
+          </select>
+        </div>
+        <div class="edit-field">
+          <label><i class="fas fa-calendar"></i> Date of Birth</label>
+          <input type="date" id="editDOB" />
+        </div>
+        <div class="edit-field">
+          <label><i class="fas fa-map-marker-alt"></i> LGA</label>
+          <input type="text" id="editLGA" placeholder="e.g. Gombe" />
+        </div>
+        <div class="edit-field full">
+          <label><i class="fas fa-image"></i> Image URL (optional)</label>
+          <input type="text" id="editImageUrl" placeholder="https://…" />
+        </div>
+      </div>
+
+      <div class="edit-actions">
+        <button class="btn-edit-cancel" id="cancelEditBtn">Cancel</button>
+        <button class="btn-edit-save" id="saveEditBtn"><i class="fas fa-save"></i> Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // FIREBASE CONFIG
+    // ============================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+      authDomain: "gombefootball.firebaseapp.com",
+      projectId: "gombefootball",
+      storageBucket: "gombefootball.appspot.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ============================================
+    // CACHE CONFIG
+    // ============================================
+    // CACHE_KEY: sessionStorage key for the cached snapshot
+    // CACHE_TTL_MS: how long the cache is considered "fresh"
+    //   - Within TTL: render instantly from cache (0 reads)
+    //   - After TTL: still show cached data, but mark "stale" and offer Force Reload
+    //   - Force Reload: always re-fetch from Firestore (uses reads)
+    const CACHE_KEY = 'gombe_team_player_cache_v1';
+    const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+
+    // ============================================
+    // DOM REFERENCES
+    // ============================================
+    const contentArea = document.getElementById('contentArea');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const toastEl = document.getElementById('toast');
+    const cacheStatusEl = document.getElementById('cacheStatus');
+    const cacheAgeEl = document.getElementById('cacheAge');
+    const forceReloadBtn = document.getElementById('forceReloadBtn');
+    const confirmOverlay = document.getElementById('confirmOverlay');
+    const confirmMessage = document.getElementById('confirmMessage');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    const editOverlay = document.getElementById('editOverlay');
+    const editSubTitle = document.getElementById('editSubTitle');
+    const editName = document.getElementById('editName');
+    const editJersey = document.getElementById('editJersey');
+    const editPosition = document.getElementById('editPosition');
+    const editDOB = document.getElementById('editDOB');
+    const editLGA = document.getElementById('editLGA');
+    const editImageUrl = document.getElementById('editImageUrl');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const saveEditBtn = document.getElementById('saveEditBtn');
+
+    // ============================================
+    // STATE
+    // ============================================
+    let allTeams = [];
+    let allPlayers = [];
+    let pendingDelete = null;
+    let pendingEdit = null;       // { playerDocId, ... }
+    let isDeleting = false;
+    let isSaving = false;
+    let cacheTimestamp = 0;       // ms epoch of when cache was written
+    let cacheIsFromStore = false; // true if rendered from cache without network
+    let ageInterval = null;
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function showToast(message, isError = false) {
+      toastEl.textContent = message;
+      toastEl.className = 'toast' + (isError ? ' error' : '') + ' show';
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 3500);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function isGhostPlayer(p) {
+      return p.isGhost === true || (p.name && String(p.name).startsWith('GHOST-'));
+    }
+
+    function defaultAvatar() {
+      return 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="19" fill="#2a2a2a"/><circle cx="19" cy="15" r="6" fill="#555"/><path d="M7 33c0-6 5-10 12-10s12 4 12 10" fill="#555"/></svg>'
+      );
+    }
+
+    function ghostAvatar() {
+      return 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38">' +
+        '<rect width="38" height="38" rx="19" fill="#2a2010"/>' +
+        '<path d="M19 8c-6 0-10 4-10 10v12l3-3 3 3 4-3 4 3 3-3 3 3V18c0-6-4-10-10-10z" fill="#7a5500" opacity="0.6"/>' +
+        '<circle cx="15" cy="17" r="2" fill="#ffd700"/><circle cx="23" cy="17" r="2" fill="#ffd700"/>' +
+        '<path d="M15 24c0 2 2 4 4 4s4-2 4-4" stroke="#ffd700" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+        '</svg>'
+      );
+    }
+
+    function playerAvatar(p) {
+      if (isGhostPlayer(p)) return ghostAvatar();
+      return p.imageUrl || defaultAvatar();
+    }
+
+    // ============================================
+    // CACHE LAYER
+    // ============================================
+    function saveCacheToStore() {
+      try {
+        const payload = {
+          timestamp: Date.now(),
+          teams: allTeams,
+          players: allPlayers
+        };
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+        cacheTimestamp = payload.timestamp;
+        cacheIsFromStore = false;
+      } catch (e) {
+        // sessionStorage may be unavailable or full — silently ignore
+        console.warn('Cache save failed:', e.message);
+      }
+    }
+
+    function loadCacheFromStore() {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.teams) || !Array.isArray(parsed.players)) return null;
+        return parsed;
+      } catch (e) {
+        console.warn('Cache read failed:', e.message);
+        return null;
+      }
+    }
+
+    function clearCacheStore() {
+      try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+    }
+
+    function updateCacheBar() {
+      if (!cacheTimestamp) {
+        cacheStatusEl.textContent = 'Loading…';
+        cacheStatusEl.className = 'cache-status';
+        cacheAgeEl.textContent = '';
+        return;
+      }
+      const ageMs = Date.now() - cacheTimestamp;
+      const ageMin = Math.floor(ageMs / 60000);
+      const ageSec = Math.floor((ageMs % 60000) / 1000);
+      const fresh = ageMs < CACHE_TTL_MS;
+
+      cacheStatusEl.textContent = cacheIsFromStore ? 'sessionStorage cache' : 'Firestore (live)';
+      cacheStatusEl.className = 'cache-status' + (fresh ? '' : ' stale');
+
+      let ageText;
+      if (ageMin > 0) ageText = `cached ${ageMin}m ${ageSec}s ago`;
+      else ageText = `cached ${ageSec}s ago`;
+      cacheAgeEl.textContent = fresh ? `• ${ageText}` : `• ${ageText} (stale — reload recommended)`;
+    }
+
+    function startAgeTicker() {
+      if (ageInterval) clearInterval(ageInterval);
+      ageInterval = setInterval(updateCacheBar, 15000);
+    }
+
+    // ============================================
+    // FETCH (with cache-first strategy)
+    // ============================================
+    async function loadData(forceNetwork = false) {
+      // 1. If not forcing network, try cache first
+      if (!forceNetwork) {
+        const cached = loadCacheFromStore();
+        if (cached) {
+          const ageMs = Date.now() - cached.timestamp;
+          if (ageMs < CACHE_TTL_MS) {
+            // Fresh cache — use it, ZERO Firestore reads
+            allTeams = cached.teams;
+            allPlayers = cached.players;
+            cacheTimestamp = cached.timestamp;
+            cacheIsFromStore = true;
+            updateCacheBar();
+            render();
+            console.log(`📦 Rendered from cache (age ${Math.round(ageMs/1000)}s) — 0 reads used`);
+            return;
+          }
+          // Stale cache — show it immediately, but don't auto-refetch
+          // (user can click Force Reload to spend reads)
+          allTeams = cached.teams;
+          allPlayers = cached.players;
+          cacheTimestamp = cached.timestamp;
+          cacheIsFromStore = true;
+          updateCacheBar();
+          render();
+          console.log(`📦 Rendered from STALE cache (age ${Math.round(ageMs/1000)}s) — 0 reads used`);
+          return;
+        }
+      }
+
+      // 2. No cache (or forceNetwork=true) — go to Firestore
+      contentArea.innerHTML = `<div class="loading"><div class="spinner"></div><p>Loading teams and players…</p></div>`;
+      try {
+        const teamsSnap = await db.collection('GombeTeams').get();
+        allTeams = [];
+        teamsSnap.forEach(doc => {
+          const d = doc.data();
+          allTeams.push({
+            id: doc.id,
+            name: d.name || d.teamName || doc.id,
+            lga: d.lga || '',
+            ward: d.ward || '',
+            location: d.location || d.Location || '',
+            collectionId: doc.id,
+            ...d
+          });
+        });
+        allTeams.sort((a, b) => a.name.localeCompare(b.name));
+
+        const playersSnap = await db.collection('playerRegistry').get();
+        allPlayers = [];
+        playersSnap.forEach(doc => {
+          const d = doc.data();
+          allPlayers.push({ docId: doc.id, ...d });
+        });
+
+        // Write cache
+        saveCacheToStore();
+        cacheIsFromStore = false;
+        updateCacheBar();
+        render();
+
+        console.log('🌐 Loaded from Firestore (live) — reads used');
+      } catch (err) {
+        console.error('Load error:', err);
+        contentArea.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle"></i> Failed to load data.<br><small>${escapeHtml(err.message)}</small></div>`;
+        showToast('❌ Error loading data: ' + err.message, true);
+      }
+    }
+
+    // Refresh data from network AND update cache (after mutations)
+    async function refreshFromNetwork() {
+      clearCacheStore();
+      await loadData(true);
+    }
+
+    // ============================================
+    // RENDER TEAM CARDS + PLAYER LISTS
+    // ============================================
+    function render() {
+      const query = (searchInput.value || '').trim().toLowerCase();
+
+      const filteredPlayers = query
+        ? allPlayers.filter(p =>
+            (p.teamName || '').toLowerCase().includes(query) ||
+            (p.name || '').toLowerCase().includes(query)
+          )
+        : allPlayers;
+
+      let teamsToShow = allTeams;
+      if (query) {
+        const teamNamesFromPlayers = new Set(filteredPlayers.map(p => p.teamName));
+        teamsToShow = allTeams.filter(t =>
+          t.name.toLowerCase().includes(query) ||
+          teamNamesFromPlayers.has(t.name) ||
+          (t.collectionId || '').toLowerCase().includes(query)
+        );
+      }
+
+      if (teamsToShow.length === 0) {
+        contentArea.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i> No teams match your search.</div>`;
+        return;
+      }
+
+      const playersByTeam = {};
+      filteredPlayers.forEach(p => {
+        const tn = p.teamName || 'Unknown Team';
+        if (!playersByTeam[tn]) playersByTeam[tn] = [];
+        playersByTeam[tn].push(p);
+      });
+      Object.keys(playersByTeam).forEach(tn => {
+        playersByTeam[tn].sort((a, b) => {
+          const ag = isGhostPlayer(a), bg = isGhostPlayer(b);
+          if (ag !== bg) return ag ? 1 : -1;
+          return (Number(a.jerseyNumber) || 999) - (Number(b.jerseyNumber) || 999);
+        });
+      });
+
+      let html = '<div class="team-grid">';
+      teamsToShow.forEach(team => {
+        const teamName = team.name;
+        const players = playersByTeam[teamName] || [];
+        const playerCount = players.length;
+
+        html += `
+          <div class="team-card">
+            <div class="team-card-header">
+              <div>
+                <h2><i class="fas fa-futbol"></i> ${escapeHtml(teamName)}</h2>
+                <div class="team-id">${escapeHtml(team.collectionId || '')}</div>
+              </div>
+              <span class="player-badge"><i class="fas fa-users"></i> ${playerCount} / 33</span>
+            </div>
+            <div class="team-card-body">
+              <div class="team-meta">
+                ${team.lga ? `<span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(team.lga)}</span>` : ''}
+                ${team.ward ? `<span><i class="fas fa-location-dot"></i> ${escapeHtml(team.ward)}</span>` : ''}
+                ${team.location ? `<span><i class="fas fa-building"></i> ${escapeHtml(team.location)}</span>` : ''}
+              </div>
+              <div class="player-list" id="playerList_${escapeHtml(team.collectionId)}">
+        `;
+
+        if (players.length === 0) {
+          html += `<div class="empty-state" style="padding:14px 0;"><i class="fas fa-user-slash"></i> No players registered yet.</div>`;
+        } else {
+          players.forEach(p => {
+            const ghost = isGhostPlayer(p);
+            const img = playerAvatar(p);
+            const jersey = p.jerseyNumber != null ? `#${p.jerseyNumber}` : '—';
+            const position = p.position || '—';
+            const dob = p.DOB || '—';
+
+            html += `
+              <div class="player-row ${ghost ? 'ghost-row' : ''}" data-player-docid="${escapeHtml(p.docId)}">
+                <img class="player-avatar" src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" onerror="this.src='${ghost ? ghostAvatar() : defaultAvatar()}'" />
+                <div class="player-info">
+                  <div class="player-name">${escapeHtml(p.name || 'Unnamed')}${ghost ? ' <span class="ghost-tag">Ghost</span>' : ''}</div>
+                  <div class="player-detail">
+                    <span><i class="fas fa-tshirt"></i> ${escapeHtml(jersey)}</span>
+                    <span><i class="fas fa-futbol"></i> ${escapeHtml(position)}</span>
+                    <span><i class="fas fa-calendar"></i> ${escapeHtml(dob)}</span>
+                  </div>
+                </div>
+                <div class="player-actions">
+                  ${!ghost ? `
+                    <button class="edit-btn" title="Edit player" data-player-docid="${escapeHtml(p.docId)}">
+                      <i class="fas fa-pen"></i>
+                    </button>
+                  ` : ''}
+                  <button class="delete-btn" title="Delete player" data-player-docid="${escapeHtml(p.docId)}" data-player-name="${escapeHtml(p.name)}" data-team-name="${escapeHtml(teamName)}" data-jersey="${escapeHtml(jersey)}">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        html += `
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      contentArea.innerHTML = html;
+
+      // Attach edit handlers
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const docId = this.getAttribute('data-player-docid');
+          openEditModal(docId);
+        });
+      });
+
+      // Attach delete handlers
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const docId = this.getAttribute('data-player-docid');
+          const playerName = this.getAttribute('data-player-name');
+          const teamName = this.getAttribute('data-team-name');
+          const jersey = this.getAttribute('data-jersey');
+          openDeleteConfirm(docId, playerName, teamName, jersey);
+        });
+      });
+    }
+
+    // ============================================
+    // EDIT FLOW
+    // ============================================
+    function openEditModal(playerDocId) {
+      const player = allPlayers.find(p => p.docId === playerDocId);
+      if (!player) {
+        showToast('❌ Player not found in cache. Try Force Reload.', true);
+        return;
+      }
+      if (isGhostPlayer(player)) {
+        showToast('ℹ️ Ghost players cannot be edited.', true);
+        return;
+      }
+
+      pendingEdit = { playerDocId };
+
+      editSubTitle.textContent = `${player.name || 'Unnamed'} — ${player.teamName || 'Unknown Team'}`;
+      editName.value = player.name || '';
+      editJersey.value = player.jerseyNumber != null ? player.jerseyNumber : '';
+      editPosition.value = player.position || '';
+      // DOB may be stored as various formats; try to normalize to yyyy-mm-dd
+      let dobVal = '';
+      if (player.DOB) {
+        const s = String(player.DOB).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) dobVal = s;
+        else {
+          const d = new Date(s);
+          if (!isNaN(d.getTime())) dobVal = d.toISOString().slice(0, 10);
+        }
+      }
+      editDOB.value = dobVal;
+      editLGA.value = player.LGAs || player.lga || '';
+      editImageUrl.value = player.imageUrl || '';
+
+      editOverlay.classList.add('active');
+      saveEditBtn.disabled = false;
+      saveEditBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+    }
+
+    function closeEditModal() {
+      editOverlay.classList.remove('active');
+      pendingEdit = null;
+      isSaving = false;
+    }
+
+    cancelEditBtn.addEventListener('click', closeEditModal);
+    editOverlay.addEventListener('click', function(e) {
+      if (e.target === editOverlay) closeEditModal();
+    });
+
+    saveEditBtn.addEventListener('click', async function() {
+      if (isSaving || !pendingEdit) return;
+
+      const playerDocId = pendingEdit.playerDocId;
+      const player = allPlayers.find(p => p.docId === playerDocId);
+      if (!player) {
+        showToast('❌ Player not found.', true);
+        closeEditModal();
+        return;
+      }
+
+      // Validate
+      const newName = (editName.value || '').trim();
+      if (!newName) {
+        showToast('❌ Player name cannot be empty.', true);
+        return;
+      }
+      const jerseyRaw = editJersey.value;
+      let newJersey = Number(jerseyRaw);
+      if (jerseyRaw === '' || isNaN(newJersey) || newJersey < 1 || newJersey > 99) {
+        showToast('❌ Jersey number must be 1–99.', true);
+        return;
+      }
+
+      // Build patch — only send changed fields to minimize write cost
+      const patch = {};
+      if (newName !== (player.name || '')) patch.name = newName;
+      if (newJersey !== Number(player.jerseyNumber)) patch.jerseyNumber = newJersey;
+      const newPos = editPosition.value || '';
+      if (newPos !== (player.position || '')) patch.position = newPos;
+      const newDob = editDOB.value || '';
+      if (newDob !== (player.DOB || '')) patch.DOB = newDob;
+      const newLga = (editLGA.value || '').trim();
+      if (newLga !== (player.LGAs || player.lga || '')) patch.LGAs = newLga;
+      const newImg = (editImageUrl.value || '').trim();
+      if (newImg !== (player.imageUrl || '')) patch.imageUrl = newImg;
+
+      if (Object.keys(patch).length === 0) {
+        showToast('ℹ️ No changes to save.');
+        closeEditModal();
+        return;
+      }
+
+      isSaving = true;
+      saveEditBtn.disabled = true;
+      saveEditBtn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Saving…';
+
+      try {
+        await db.collection('playerRegistry').doc(playerDocId).update(patch);
+
+        // Update local state (no need to re-read Firestore)
+        Object.assign(player, patch);
+
+        // Update cache
+        saveCacheToStore();
+        updateCacheBar();
+        render();
+
+        showToast(`✅ Saved changes for "${newName}".`);
+        closeEditModal();
+      } catch (err) {
+        console.error('Save error:', err);
+        showToast('❌ Failed to save: ' + err.message, true);
+        saveEditBtn.disabled = false;
+        saveEditBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+        isSaving = false;
+      }
+    });
+
+    // ============================================
+    // DELETE FLOW
+    // ============================================
+    function openDeleteConfirm(playerDocId, playerName, teamName, jersey) {
+      pendingDelete = { playerDocId, playerName, teamName, jersey };
+      confirmMessage.innerHTML = `Are you sure you want to remove <strong>${escapeHtml(playerName)}</strong> (${escapeHtml(jersey)}) from <strong>${escapeHtml(teamName)}</strong>?<br><small style="color:#888;margin-top:8px;display:block;">This action cannot be undone.</small>`;
+      confirmOverlay.classList.add('active');
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Delete';
+    }
+
+    function closeConfirm() {
+      confirmOverlay.classList.remove('active');
+      pendingDelete = null;
+      isDeleting = false;
+    }
+
+    cancelDeleteBtn.addEventListener('click', closeConfirm);
+    confirmOverlay.addEventListener('click', function(e) {
+      if (e.target === confirmOverlay) closeConfirm();
+    });
+
+    confirmDeleteBtn.addEventListener('click', async function() {
+      if (!pendingDelete || isDeleting) return;
+      isDeleting = true;
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Deleting…';
+
+      const { playerDocId, playerName, teamName } = pendingDelete;
+
+      try {
+        await db.collection('playerRegistry').doc(playerDocId).delete();
+
+        // Update local state (no re-read needed)
+        allPlayers = allPlayers.filter(p => p.docId !== playerDocId);
+
+        // Update cache
+        saveCacheToStore();
+        updateCacheBar();
+        render();
+        closeConfirm();
+
+        showToast(`✅ Player "${playerName}" removed from ${teamName}`);
+      } catch (err) {
+        console.error('Delete error:', err);
+        showToast(`❌ Failed to delete player: ${err.message}`, true);
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Delete';
+        isDeleting = false;
+      }
+    });
+
+    // ============================================
+    // SEARCH + REFRESH
+    // ============================================
+    let searchTimer;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => render(), 220);
+    });
+
+    // Soft refresh: re-render from current cache (0 reads)
+    refreshBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      render();
+      updateCacheBar();
+      showToast('✅ Re-rendered from cache (0 reads used).');
+    });
+
+    // Force reload: hits Firestore (uses reads)
+    forceReloadBtn.addEventListener('click', async () => {
+      if (!confirm('Force reload from Firestore?\n\nThis will use Firestore reads to fetch fresh data. Use only when needed.')) return;
+      searchInput.value = '';
+      await refreshFromNetwork();
+      showToast('✅ Force reloaded from Firestore.');
+    });
+
+    // ============================================
+    // BOOT
+    // ============================================
+    loadData(false);
+    startAgeTicker();
+    console.log('✅ Admin Team & Player Manager loaded (cache-first mode)');
+  </script>
+</body>
+</html>

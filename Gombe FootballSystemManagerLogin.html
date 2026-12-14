@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gombe Football – System Manager Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: #0d0d0d;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background glow */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -50%;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(1,68,33,0.4), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(255,215,0,0.14), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(2,116,58,0.25), transparent 40%);
+      z-index: 0;
+      animation: floatBg 18s ease-in-out infinite alternate;
+    }
+    @keyframes floatBg {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(2%, 2%) scale(1.06); }
+    }
+
+    /* Floating footballs */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-decor span {
+      position: absolute;
+      font-size: 1.4rem;
+      color: rgba(255,215,0,0.08);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+    .bg-decor span:nth-child(1) { left: 5%;  animation-duration: 22s; animation-delay: 0s; }
+    .bg-decor span:nth-child(2) { left: 20%; animation-duration: 28s; animation-delay: 4s; font-size: 2.2rem; }
+    .bg-decor span:nth-child(3) { left: 45%; animation-duration: 24s; animation-delay: 2s; }
+    .bg-decor span:nth-child(4) { left: 65%; animation-duration: 30s; animation-delay: 6s; font-size: 1.8rem; }
+    .bg-decor span:nth-child(5) { left: 85%; animation-duration: 26s; animation-delay: 3s; }
+    .bg-decor span:nth-child(6) { left: 92%; animation-duration: 20s; animation-delay: 8s; font-size: 1.1rem; }
+
+    .login-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 470px;
+    }
+
+    .login-card {
+      background: #161616;
+      border: 1px solid #2a2a2a;
+      border-radius: 24px;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,215,0,0.04) inset;
+      padding: 38px 34px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #014421, #02743a, #ffd700, #02743a, #014421);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 0% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* Brand */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    .brand-icon {
+      width: 60px; height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #014421, #02743a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      color: #ffd700;
+      box-shadow: 0 8px 24px rgba(1,68,33,0.55);
+      flex-shrink: 0;
+      position: relative;
+      animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 8px 24px rgba(1,68,33,0.55); }
+      50%      { box-shadow: 0 8px 34px rgba(255,215,0,0.35); }
+    }
+    .brand-icon .football {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      font-size: 0.9rem;
+      color: #fff;
+      background: #ffd700;
+      border-radius: 50%;
+      padding: 3px;
+    }
+    .brand-text h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+    }
+    .brand-text h1 span { color: #ffd700; }
+    .brand-text p {
+      font-size: 0.72rem;
+      color: #888;
+      margin-top: 3px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .login-subtitle {
+      font-size: 0.82rem;
+      color: #777;
+      margin-bottom: 22px;
+      line-height: 1.5;
+      padding-left: 74px;
+    }
+
+    /* Attempts warning */
+    .attempts-warning {
+      background: #2a1f08;
+      border-left: 4px solid #f39c12;
+      color: #ffd700;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .attempts-warning.visible { display: flex; }
+    .attempts-warning.locked {
+      background: #2a1414;
+      border-left-color: #ff6b6b;
+      color: #ff9b9b;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #ccc;
+      margin-bottom: 8px;
+    }
+    .form-group label i { color: #ffd700; margin-right: 6px; }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      border-radius: 12px;
+      border: 2px solid #2a2a2a;
+      background: #1e1e1e;
+      color: #eee;
+      font-size: 0.95rem;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    .input-wrap input:focus {
+      outline: none;
+      border-color: #ffd700;
+      box-shadow: 0 0 0 3px rgba(255,215,0,0.12);
+    }
+    .input-wrap .input-icon {
+      position: absolute;
+      left: 15px;
+      color: #666;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+    .input-wrap input:focus ~ .input-icon,
+    .input-wrap input:not(:placeholder-shown) ~ .input-icon {
+      color: #ffd700;
+    }
+    .input-wrap .toggle-pw {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      padding: 8px;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .input-wrap .toggle-pw:hover { color: #ffd700; }
+
+    /* Caps Lock warning */
+    .caps-warning {
+      font-size: 0.72rem;
+      color: #f39c12;
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .caps-warning.visible { display: flex; }
+
+    /* Remember me row */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+    }
+    .remember-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #aaa;
+      user-select: none;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #ffd700;
+      cursor: pointer;
+    }
+    .remember-row .forgot {
+      color: #888;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .remember-row .forgot:hover { color: #ffd700; }
+
+    /* Error box */
+    .error-box {
+      background: #2a1414;
+      border-left: 4px solid #ff6b6b;
+      color: #ff9b9b;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .error-box.visible { display: flex; }
+
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 26px rgba(1,68,33,0.5);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+    .btn-login:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(1,68,33,0.65);
+      background: linear-gradient(135deg, #02743a, #03a050);
+    }
+    .btn-login:hover:not(:disabled)::before {
+      left: 100%;
+    }
+    .btn-login:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-login .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Footer note */
+    .login-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.72rem;
+      color: #555;
+      line-height: 1.6;
+    }
+    .login-footer i { color: #02743a; margin-right: 4px; }
+
+    /* Success state */
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+    .success-box.visible { display: block; }
+    .success-box .success-icon {
+      font-size: 3rem;
+      color: #27ae60;
+      margin-bottom: 8px;
+      animation: pop 0.4s ease;
+    }
+    @keyframes pop {
+      0%   { transform: scale(0.4); opacity: 0; }
+      60%  { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .success-box p {
+      color: #9bffb0;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 480px) {
+      .login-card { padding: 30px 22px 24px; }
+      .brand-icon { width: 50px; height: 50px; font-size: 1.3rem; }
+      .brand-text h1 { font-size: 1.15rem; }
+      .login-subtitle { padding-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating footballs background -->
+  <div class="bg-decor">
+    <span><i class="fas fa-futbol"></i></span>
+    <span><i class="fas fa-futbol"></i></span>
+    <span><i class="fas fa-futbol"></i></span>
+    <span><i class="fas fa-futbol"></i></span>
+    <span><i class="fas fa-futbol"></i></span>
+    <span><i class="fas fa-futbol"></i></span>
+  </div>
+
+  <div class="login-shell">
+    <div class="login-card">
+
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fas fa-shield-halved"></i>
+          <span class="football"><i class="fas fa-futbol"></i></span>
+        </div>
+        <div class="brand-text">
+          <h1>Gombe <span>Football</span></h1>
+          <p>System Manager</p>
+        </div>
+      </div>
+      <p class="login-subtitle">Sign in to access the admin control center.</p>
+
+      <!-- Attempts warning -->
+      <div class="attempts-warning" id="attemptsWarning">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span id="attemptsText"></span>
+      </div>
+
+      <!-- Error box -->
+      <div class="error-box" id="errorBox">
+        <i class="fas fa-circle-exclamation"></i>
+        <span id="errorText">Invalid credentials.</span>
+      </div>
+
+      <!-- Login form -->
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="username"><i class="fas fa-user"></i> Username</label>
+          <div class="input-wrap">
+            <input type="text" id="username" placeholder="Enter username" required autocomplete="username" />
+            <span class="input-icon"><i class="fas fa-user"></i></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password"><i class="fas fa-lock"></i> Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password" />
+            <span class="input-icon"><i class="fas fa-lock"></i></span>
+            <button type="button" class="toggle-pw" id="togglePw" tabindex="-1" title="Show/hide password">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <div class="caps-warning" id="capsWarning">
+            <i class="fas fa-triangle-exclamation"></i> Caps Lock is ON
+          </div>
+        </div>
+
+        <div class="remember-row">
+          <label>
+            <input type="checkbox" id="rememberMe" />
+            <span>Remember me on this device</span>
+          </label>
+          <span class="forgot" id="forgotLink">Forgot password?</span>
+        </div>
+
+        <button type="submit" class="btn-login" id="loginBtn">
+          <i class="fas fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <!-- Success state -->
+      <div class="success-box" id="successBox">
+        <div class="success-icon"><i class="fas fa-circle-check"></i></div>
+        <p>Login successful! Redirecting…</p>
+      </div>
+
+      <!-- Footer -->
+      <div class="login-footer">
+        <i class="fas fa-shield-alt"></i> Gombe Football Admin Suite<br>
+        Unauthorized access is prohibited.
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // CONFIG
+    // ============================================
+    const VALID_USERNAME = 'Gombefootball';
+    const VALID_PASSWORD = 'jalosaidu';
+
+    const DASHBOARD_URL = 'GombeFootballSystemManager.html';
+
+    const SESSION_KEY = 'gombe_admin_logged_in';
+    const REMEMBER_KEY = 'gombe_admin_remember';
+    const ATTEMPTS_KEY = 'gombe_admin_attempts';
+    const LOCKOUT_KEY = 'gombe_admin_lockout_until';
+
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_MS = 60 * 1000;
+
+    // ============================================
+    // DOM
+    // ============================================
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const togglePwBtn = document.getElementById('togglePw');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorBox = document.getElementById('errorBox');
+    const errorText = document.getElementById('errorText');
+    const successBox = document.getElementById('successBox');
+    const attemptsWarning = document.getElementById('attemptsWarning');
+    const attemptsText = document.getElementById('attemptsText');
+    const capsWarning = document.getElementById('capsWarning');
+    const rememberMe = document.getElementById('rememberMe');
+    const forgotLink = document.getElementById('forgotLink');
+
+    // ============================================
+    // HELPERS
+    // ============================================
+    function isLoggedIn() {
+      return sessionStorage.getItem(SESSION_KEY) === 'true' ||
+             localStorage.getItem(SESSION_KEY) === 'true';
+    }
+
+    function setLoggedIn(remember) {
+      if (remember) {
+        localStorage.setItem(SESSION_KEY, 'true');
+        localStorage.setItem('gombe_admin_user', VALID_USERNAME);
+        localStorage.setItem('gombe_admin_login_time', String(Date.now()));
+      } else {
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        sessionStorage.setItem('gombe_admin_user', VALID_USERNAME);
+        sessionStorage.setItem('gombe_admin_login_time', String(Date.now()));
+      }
+    }
+
+    function getAttempts() {
+      return parseInt(sessionStorage.getItem(ATTEMPTS_KEY) || '0', 10);
+    }
+
+    function incrementAttempts() {
+      const n = getAttempts() + 1;
+      sessionStorage.setItem(ATTEMPTS_KEY, String(n));
+      return n;
+    }
+
+    function resetAttempts() {
+      sessionStorage.removeItem(ATTEMPTS_KEY);
+    }
+
+    function getLockoutUntil() {
+      return parseInt(sessionStorage.getItem(LOCKOUT_KEY) || '0', 10);
+    }
+
+    function isLockedOut() {
+      return getLockoutUntil() > Date.now();
+    }
+
+    function getLockoutRemainingSec() {
+      return Math.max(0, Math.ceil((getLockoutUntil() - Date.now()) / 1000));
+    }
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBox.classList.add('visible');
+      const card = document.querySelector('.login-card');
+      card.style.animation = 'none';
+      void card.offsetWidth;
+      card.style.animation = 'shake 0.4s ease';
+    }
+
+    function hideError() {
+      errorBox.classList.remove('visible');
+    }
+
+    function showAttemptsWarning(msg, locked = false) {
+      attemptsText.textContent = msg;
+      attemptsWarning.classList.add('visible');
+      attemptsWarning.classList.toggle('locked', locked);
+    }
+
+    function hideAttemptsWarning() {
+      attemptsWarning.classList.remove('visible');
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(8px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // ============================================
+    // IF ALREADY LOGGED IN, REDIRECT
+    // ============================================
+    if (isLoggedIn()) {
+      window.location.href = DASHBOARD_URL;
+    }
+
+    // ============================================
+    // PRE-FILL USERNAME IF REMEMBERED
+    // ============================================
+    if (localStorage.getItem(REMEMBER_KEY) === 'true') {
+      rememberMe.checked = true;
+      usernameInput.value = VALID_USERNAME;
+      setTimeout(() => passwordInput.focus(), 100);
+    } else {
+      usernameInput.focus();
+    }
+
+    // ============================================
+    // SHOW/HIDE PASSWORD
+    // ============================================
+    togglePwBtn.addEventListener('click', () => {
+      const type = passwordInput.type === 'password' ? 'text' : 'password';
+      passwordInput.type = type;
+      togglePwBtn.innerHTML = type === 'password'
+        ? '<i class="fas fa-eye"></i>'
+        : '<i class="fas fa-eye-slash"></i>';
+    });
+
+    // ============================================
+    // CAPS LOCK DETECTION
+    // ============================================
+    passwordInput.addEventListener('keyup', (e) => {
+      const capsOn = e.getModifierState && e.getModifierState('CapsLock');
+      capsWarning.classList.toggle('visible', !!capsOn);
+    });
+    passwordInput.addEventListener('blur', () => {
+      capsWarning.classList.remove('visible');
+    });
+
+    // ============================================
+    // FORGOT PASSWORD
+    // ============================================
+    forgotLink.addEventListener('click', () => {
+      showError('Contact the system administrator to reset your password.');
+      setTimeout(hideError, 4000);
+    });
+
+    // ============================================
+    // LOCKOUT TIMER
+    // ============================================
+    let lockoutInterval = null;
+    function startLockoutTimer() {
+      if (lockoutInterval) clearInterval(lockoutInterval);
+      lockoutInterval = setInterval(() => {
+        if (isLockedOut()) {
+          showAttemptsWarning(`Account locked. Try again in ${getLockoutRemainingSec()}s.`, true);
+          loginBtn.disabled = true;
+        } else {
+          clearInterval(lockoutInterval);
+          lockoutInterval = null;
+          sessionStorage.removeItem(LOCKOUT_KEY);
+          resetAttempts();
+          hideAttemptsWarning();
+          loginBtn.disabled = false;
+        }
+      }, 1000);
+    }
+
+    if (isLockedOut()) {
+      loginBtn.disabled = true;
+      showAttemptsWarning(`Account locked. Try again in ${getLockoutRemainingSec()}s.`, true);
+      startLockoutTimer();
+    }
+
+    // ============================================
+    // LOGIN HANDLER
+    // ============================================
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (isLockedOut()) {
+        showError(`Too many attempts. Please wait ${getLockoutRemainingSec()}s.`);
+        return;
+      }
+
+      hideError();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showError('Please enter both username and password.');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<span class="spinner"></span> Verifying…';
+
+      setTimeout(() => {
+        if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+          resetAttempts();
+          sessionStorage.removeItem(LOCKOUT_KEY);
+          hideAttemptsWarning();
+
+          const remember = rememberMe.checked;
+          localStorage.setItem(REMEMBER_KEY, remember ? 'true' : 'false');
+          setLoggedIn(remember);
+
+          loginForm.style.display = 'none';
+          successBox.classList.add('visible');
+
+          setTimeout(() => {
+            window.location.href = DASHBOARD_URL;
+          }, 900);
+        } else {
+          const attempts = incrementAttempts();
+          const remaining = MAX_ATTEMPTS - attempts;
+
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Sign In';
+          passwordInput.value = '';
+          passwordInput.focus();
+
+          if (remaining <= 0) {
+            sessionStorage.setItem(LOCKOUT_KEY, String(Date.now() + LOCKOUT_MS));
+            loginBtn.disabled = true;
+            showAttemptsWarning(`Too many failed attempts. Locked for ${LOCKOUT_MS / 1000}s.`, true);
+            startLockoutTimer();
+          } else {
+            if (username !== VALID_USERNAME) {
+              showError('Invalid username. Please try again.');
+            } else {
+              showError('Incorrect password. Please try again.');
+            }
+            if (remaining <= 3) {
+              showAttemptsWarning(`${remaining} attempt${remaining !== 1 ? 's' : ''} remaining before lockout.`);
+            }
+          }
+        }
+      }, 450);
+    });
+
+    console.log('🔐 System Manager Login (enhanced) loaded');
+  </script>
+</body>
+</html>

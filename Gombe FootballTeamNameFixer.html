@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gombe Football – Team Name Fixer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: #0d0d0d;
+      color: #fff;
+    }
+    .header {
+      background: linear-gradient(135deg, #014421, #02743a);
+      padding: 22px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #ffd700;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: 1px; }
+    .header h1 span { color: #ffd700; }
+    .header .badge {
+      background: #ffd700;
+      color: #014421;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* Cache bar */
+    .cache-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #888;
+      margin-bottom: 18px;
+      padding: 10px 16px;
+      background: #141414;
+      border-radius: 12px;
+      border-left: 3px solid #02743a;
+      flex-wrap: wrap;
+    }
+    .cache-bar i { color: #02743a; }
+    .cache-bar .cache-status { color: #9bffb0; font-weight: 700; }
+    .cache-bar .cache-status.stale { color: #ffd700; }
+    .cache-bar .cache-age { color: #ccc; }
+    .cache-bar button {
+      background: #2a2a2a;
+      color: #ccc;
+      border: 1px solid #3a3a3a;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .cache-bar button:hover { border-color: #ffd700; color: #ffd700; background: #262626; }
+
+    .panel {
+      background: #161616;
+      border-radius: 20px;
+      border: 1px solid #2a2a2a;
+      padding: 26px 28px;
+      margin-bottom: 26px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+    .panel h2 {
+      font-size: 1.1rem;
+      color: #ffd700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel p.hint {
+      font-size: 0.82rem;
+      color: #999;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .btn {
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .btn-primary {
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(1,68,33,0.4);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(1,68,33,0.6);
+      background: linear-gradient(135deg, #02743a, #03a050);
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #5a3d00, #7a5500);
+      color: #ffd700;
+      box-shadow: 0 6px 20px rgba(122,85,0,0.3);
+    }
+    .btn-warn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(122,85,0,0.5);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #7a1f1f, #b71c1c);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-sm { padding: 9px 16px; font-size: 0.78rem; border-radius: 10px; }
+    .btn-save {
+      background: linear-gradient(135deg, #02743a, #03a050);
+      color: #fff;
+    }
+    .btn-save:hover:not(:disabled) { transform: translateY(-2px); }
+
+    .team-list { display: flex; flex-direction: column; gap: 14px; }
+    .team-row {
+      background: #1e1e1e;
+      border: 1px solid #2a2a2a;
+      border-left: 4px solid #7a1f1f;
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .team-row.ok { border-left-color: #02743a; }
+    .team-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .team-row-head .info { flex: 1; min-width: 200px; }
+    .team-row-head .old-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ff6b6b;
+      word-break: break-word;
+    }
+    .team-row-head .old-name.ok-name { color: #9bffb0; }
+    .team-row-head .meta {
+      font-size: 0.72rem;
+      color: #999;
+      margin-top: 4px;
+    }
+    .team-row-head .meta code {
+      background: #2a2a2a;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #ffd700;
+      font-size: 0.7rem;
+    }
+    .team-row .player-count-badge {
+      background: #2a2a2a;
+      color: #ccc;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .team-row .player-count-badge.has-players { background: #014421; color: #9bffb0; }
+
+    .edit-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .edit-row input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid #2a2a2a;
+      background: #121212;
+      color: #eee;
+      font-size: 0.9rem;
+    }
+    .edit-row input:focus { outline: none; border-color: #ffd700; }
+    .edit-row input.bad { border-color: #b71c1c; }
+    .edit-row .preview {
+      font-size: 0.72rem;
+      color: #777;
+      flex-basis: 100%;
+      margin-top: -2px;
+    }
+    .edit-row .preview.ok { color: #9bffb0; }
+    .edit-row .preview.bad { color: #ff6b6b; }
+
+    .suggest-row {
+      font-size: 0.72rem;
+      color: #ffd700;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .suggest-row button {
+      background: #2a2010;
+      color: #ffd700;
+      border: 1px solid #7a5500;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .suggest-row button:hover { background: #3a2a01; }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: #777;
+      font-size: 0.9rem;
+    }
+    .empty-state i { font-size: 3rem; display: block; margin-bottom: 16px; color: #333; }
+    .empty-state.ok i { color: #02743a; }
+
+    .loading { text-align: center; padding: 60px 20px; color: #999; }
+    .loading .spinner {
+      display: inline-block;
+      width: 34px; height: 34px;
+      border: 3px solid #2a2a2a;
+      border-top: 3px solid #ffd700;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-wrap { width: 100%; margin-top: 18px; display: none; }
+    .progress-track { height: 10px; background: #2a2a2a; border-radius: 10px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #02743a, #ffd700);
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 10px;
+    }
+    .progress-label {
+      font-size: 0.78rem;
+      color: #aaa;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #014421;
+      color: #fff;
+      padding: 15px 32px;
+      border-radius: 14px;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+      display: none;
+      animation: slideUp 0.4s ease;
+      border-left: 5px solid #ffd700;
+      max-width: 90vw;
+    }
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(80px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    .toast.show { display: block; }
+    .toast.error { background: #7a1f1f; border-left-color: #ff6b6b; }
+    .toast.success { background: #014421; }
+
+    .warn-box {
+      background: #2a2010;
+      border: 1px solid #7a5500;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.82rem;
+      color: #ffd700;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .warn-box i { margin-right: 8px; }
+
+    @media (max-width: 640px) {
+      .header h1 { font-size: 1.3rem; }
+      .panel { padding: 20px; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="header">
+    <h1>⚽ Gombe <span>Football</span> – Team Name Fixer</h1>
+    <div class="badge"><i class="fas fa-wrench"></i> Rename / Sanitize</div>
+  </div>
+
+  <div class="container">
+
+    <!-- Cache bar -->
+    <div class="cache-bar" id="cacheBar">
+      <i class="fas fa-database"></i>
+      <span>Data source: <span class="cache-status" id="cacheStatus">Not loaded</span></span>
+      <span class="cache-age" id="cacheAge"></span>
+      <button id="forceReloadBtn" title="Force reload from Firestore (uses reads)">
+        <i class="fas fa-cloud-download-alt"></i> Force Reload
+      </button>
+    </div>
+
+    <div class="panel">
+      <h2><i class="fas fa-triangle-exclamation"></i> Why this page exists</h2>
+      <div class="warn-box">
+        <i class="fas fa-circle-info"></i>
+        Team names like <strong>J/fari Academy</strong> contain a <code>/</code>. Firestore treats <code>/</code> as a path separator,
+        so any document ID or nested reference built from that name will fail to save.<br><br>
+        This page lets you rename affected teams safely. It updates the team document <strong>and</strong> every player's
+        <code>teamName</code> / <code>teamCollectionId</code> so nothing is orphaned.
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="scanBtn">
+          <i class="fas fa-magnifying-glass"></i> Scan for Bad Names
+        </button>
+        <button class="btn btn-warn" id="autoFixBtn" disabled>
+          <i class="fas fa-wand-magic-sparkles"></i> Auto-Sanitize All (Preview)
+        </button>
+        <button class="btn btn-save" id="applyAllBtn" disabled>
+          <i class="fas fa-check-double"></i> Apply All Changes
+        </button>
+      </div>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label">
+          <span id="progressLabel">Ready</span>
+          <span id="progressPercent">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><i class="fas fa-list"></i> Teams Needing Attention</h2>
+      <div id="teamList">
+        <div class="empty-state">
+          <i class="fas fa-magnifying-glass"></i>
+          Click <strong>Scan for Bad Names</strong> to find teams with unsafe characters.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ============================================
+    // FIREBASE
+    // ============================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+      authDomain: "gombefootball.firebaseapp.com",
+      projectId: "gombefootball",
+      storageBucket: "gombefootball.appspot.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ============================================
+    // CACHE CONFIG
+    // ============================================
+    const CACHE_KEY = 'gombe_team_name_fixer_cache_v1';
+    const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+
+    // ============================================
+    // DOM
+    // ============================================
+    const scanBtn = document.getElementById('scanBtn');
+    const autoFixBtn = document.getElementById('autoFixBtn');
+    const applyAllBtn = document.getElementById('applyAllBtn');
+    const teamListEl = document.getElementById('teamList');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressPercent = document.getElementById('progressPercent');
+    const toastEl = document.getElementById('toast');
+    const cacheStatusEl = document.getElementById('cacheStatus');
+    const cacheAgeEl = document.getElementById('cacheAge');
+    const forceReloadBtn = document.getElementById('forceReloadBtn');
+
+    // ============================================
+    // STATE
+    // ============================================
+    let problemTeams = [];
+    let allPlayersFlat = [];
+    let scanning = false;
+    let applying = false;
+    let cacheTimestamp = 0;
+    let cacheIsFromStore = false;
+    let ageInterval = null;
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function showToast(msg, type = 'success') {
+      toastEl.textContent = msg;
+      toastEl.className = 'toast show' + (type === 'error' ? ' error' : '');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 5500);
+    }
+
+    function escapeHtml(text) {
+      if (text == null) return '';
+      const div = document.createElement('div');
+      div.textContent = String(text);
+      return div.innerHTML;
+    }
+
+    function setProgress(pct, label) {
+      progressWrap.style.display = 'block';
+      progressFill.style.width = pct + '%';
+      progressPercent.textContent = Math.round(pct) + '%';
+      if (label) progressLabel.textContent = label;
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    const UNSAFE_CHARS = /[\/\\?#\[\]*~%&<>"{}|^`]/g;
+
+    function hasUnsafeChars(str) {
+      if (!str) return false;
+      return UNSAFE_CHARS.test(str) || str.includes('/');
+    }
+
+    function sanitizeName(name) {
+      if (!name) return 'Unnamed Team';
+      let s = String(name)
+        .replace(UNSAFE_CHARS, '-')
+        .replace(/\s+/g, ' ')
+        .replace(/-+/g, '-')
+        .replace(/\s*-\s*/g, '-')
+        .trim()
+        .replace(/^[- ]+|[- ]+$/g, '');
+      if (!s) s = 'Unnamed Team';
+      return s;
+    }
+
+    function sanitizeDocId(str) {
+      const s = sanitizeName(str).replace(/\s+/g, '-');
+      return s || 'Unnamed-Team';
+    }
+
+    // ============================================
+    // CACHE LAYER
+    // ============================================
+    function saveCacheToStore(teams, players) {
+      try {
+        const payload = {
+          timestamp: Date.now(),
+          teams: teams,
+          players: players
+        };
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+        cacheTimestamp = payload.timestamp;
+        cacheIsFromStore = false;
+      } catch (e) {
+        console.warn('Cache save failed:', e.message);
+      }
+    }
+
+    function loadCacheFromStore() {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.teams) || !Array.isArray(parsed.players)) return null;
+        return parsed;
+      } catch (e) {
+        console.warn('Cache read failed:', e.message);
+        return null;
+      }
+    }
+
+    function clearCacheStore() {
+      try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+    }
+
+    function updateCacheBar() {
+      if (!cacheTimestamp) {
+        cacheStatusEl.textContent = 'Not loaded';
+        cacheStatusEl.className = 'cache-status';
+        cacheAgeEl.textContent = '';
+        return;
+      }
+      const ageMs = Date.now() - cacheTimestamp;
+      const ageMin = Math.floor(ageMs / 60000);
+      const ageSec = Math.floor((ageMs % 60000) / 1000);
+      const fresh = ageMs < CACHE_TTL_MS;
+
+      cacheStatusEl.textContent = cacheIsFromStore ? 'sessionStorage cache' : 'Firestore (live)';
+      cacheStatusEl.className = 'cache-status' + (fresh ? '' : ' stale');
+
+      let ageText;
+      if (ageMin > 0) ageText = `cached ${ageMin}m ${ageSec}s ago`;
+      else ageText = `cached ${ageSec}s ago`;
+      cacheAgeEl.textContent = fresh ? `• ${ageText}` : `• ${ageText} (stale — reload recommended)`;
+    }
+
+    function startAgeTicker() {
+      if (ageInterval) clearInterval(ageInterval);
+      ageInterval = setInterval(updateCacheBar, 15000);
+    }
+
+    // ============================================
+    // SCAN (cache-first)
+    // ============================================
+    async function scanTeams(forceNetwork = false) {
+      if (scanning || applying) return;
+      scanning = true;
+      scanBtn.disabled = true;
+      scanBtn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Scanning…';
+      teamListEl.innerHTML = `<div class="loading"><div class="spinner"></div><p>Reading teams and players…</p></div>`;
+      setProgress(0, 'Loading data…');
+
+      try {
+        let teams, players;
+
+        // 1. Try cache first
+        if (!forceNetwork) {
+          const cached = loadCacheFromStore();
+          if (cached) {
+            teams = cached.teams;
+            players = cached.players;
+            cacheTimestamp = cached.timestamp;
+            cacheIsFromStore = true;
+            updateCacheBar();
+            console.log('📦 Scan used cache — 0 reads used');
+          }
+        }
+
+        // 2. Network fetch if no cache / force
+        if (!teams || !players) {
+          const teamsSnap = await db.collection('GombeTeams').get();
+          teams = [];
+          teamsSnap.forEach(doc => {
+            const d = doc.data();
+            teams.push({
+              collectionId: doc.id,
+              name: d.name || d.teamName || doc.id,
+              ...d
+            });
+          });
+
+          setProgress(20, 'Loading players…');
+
+          const playersSnap = await db.collection('playerRegistry').get();
+          players = [];
+          playersSnap.forEach(doc => {
+            players.push({ docId: doc.id, ...doc.data() });
+          });
+
+          saveCacheToStore(teams, players);
+          cacheIsFromStore = false;
+          updateCacheBar();
+          console.log('🌐 Scan loaded from Firestore — reads used');
+        }
+
+        allPlayersFlat = players;
+        setProgress(60, 'Analyzing names…');
+
+        // 3. Build problem list
+        problemTeams = [];
+
+        const playersByTeam = {};
+        allPlayersFlat.forEach(p => {
+          const tn = p.teamName || 'Unknown Team';
+          if (!playersByTeam[tn]) playersByTeam[tn] = [];
+          playersByTeam[tn].push(p);
+        });
+
+        const teamNameSet = new Set(teams.map(t => t.name));
+
+        teams.forEach(t => {
+          const bad = hasUnsafeChars(t.name) || hasUnsafeChars(t.collectionId);
+          if (!bad) return;
+
+          const proposed = sanitizeName(t.name);
+          const proposedId = sanitizeDocId(t.name);
+
+          problemTeams.push({
+            collectionId: t.collectionId,
+            currentName: t.name,
+            currentCollectionId: t.collectionId,
+            proposedName: proposed,
+            proposedCollectionId: proposedId,
+            players: playersByTeam[t.name] || [],
+            orphanTeamNameKeys: []
+          });
+        });
+
+        const orphanNames = Object.keys(playersByTeam).filter(tn => !teamNameSet.has(tn) && tn !== 'Unknown Team');
+        orphanNames.forEach(tn => {
+          if (!hasUnsafeChars(tn)) return;
+          const match = problemTeams.find(pt =>
+            sanitizeName(pt.currentName) === sanitizeName(tn)
+          );
+          if (match) {
+            if (!match.orphanTeamNameKeys.includes(tn)) match.orphanTeamNameKeys.push(tn);
+          } else {
+            problemTeams.push({
+              collectionId: null,
+              currentName: tn,
+              currentCollectionId: null,
+              proposedName: sanitizeName(tn),
+              proposedCollectionId: sanitizeDocId(tn),
+              players: playersByTeam[tn] || [],
+              orphanTeamNameKeys: [tn]
+            });
+          }
+        });
+
+        setProgress(100, `Found ${problemTeams.length} team(s) needing attention`);
+        renderProblemTeams();
+
+        if (problemTeams.length === 0) {
+          teamListEl.innerHTML = `<div class="empty-state ok"><i class="fas fa-circle-check"></i> No unsafe team names found. All team names are Firestore-safe.</div>`;
+          autoFixBtn.disabled = true;
+          applyAllBtn.disabled = true;
+        } else {
+          autoFixBtn.disabled = false;
+          applyAllBtn.disabled = false;
+          showToast(`Found ${problemTeams.length} team(s) with unsafe names.`);
+        }
+
+      } catch (err) {
+        console.error('Scan error:', err);
+        teamListEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle" style="color:#b71c1c;"></i> Scan failed: ${escapeHtml(err.message)}</div>`;
+        showToast('❌ Scan failed: ' + err.message, 'error');
+      } finally {
+        scanning = false;
+        scanBtn.disabled = false;
+        scanBtn.innerHTML = '<i class="fas fa-magnifying-glass"></i> Scan for Bad Names';
+        setTimeout(() => { progressWrap.style.display = 'none'; }, 1200);
+      }
+    }
+
+    async function forceReload() {
+      clearCacheStore();
+      await scanTeams(true);
+    }
+
+    // ============================================
+    // RENDER
+    // ============================================
+    function renderProblemTeams() {
+      if (problemTeams.length === 0) {
+        teamListEl.innerHTML = `<div class="empty-state ok"><i class="fas fa-circle-check"></i> Nothing to fix.</div>`;
+        return;
+      }
+
+      let html = '<div class="team-list">';
+      problemTeams.forEach((pt, idx) => {
+        const playerCount = pt.players.length;
+        const hasIdProblem = pt.currentCollectionId && hasUnsafeChars(pt.currentCollectionId);
+
+        html += `
+          <div class="team-row" data-idx="${idx}">
+            <div class="team-row-head">
+              <div class="info">
+                <div class="old-name">${escapeHtml(pt.currentName)}</div>
+                <div class="meta">
+                  ${pt.collectionId ? `Team doc: <code>${escapeHtml(pt.collectionId)}</code>` : '<em>Orphan (players only — no team doc)</em>'}
+                  ${hasIdProblem ? ' · <span style="color:#ff6b6b;">ID contains unsafe chars</span>' : ''}
+                  ${pt.orphanTeamNameKeys.length ? ` · <span style="color:#ffd700;">+${pt.orphanTeamNameKeys.length} orphan key(s) will be merged</span>` : ''}
+                </div>
+              </div>
+              <span class="player-count-badge ${playerCount > 0 ? 'has-players' : ''}">
+                <i class="fas fa-user"></i> ${playerCount} player${playerCount !== 1 ? 's' : ''}
+              </span>
+            </div>
+
+            <div class="edit-row">
+              <input type="text" class="name-input" data-idx="${idx}"
+                     value="${escapeHtml(pt.proposedName)}"
+                     placeholder="New safe team name" />
+              <button class="btn btn-save btn-sm save-one" data-idx="${idx}">
+                <i class="fas fa-floppy-disk"></i> Save
+              </button>
+              <button class="btn btn-danger btn-sm reset-one" data-idx="${idx}">
+                <i class="fas fa-rotate-left"></i> Reset
+              </button>
+              <div class="preview" data-idx="${idx}"></div>
+            </div>
+            <div class="suggest-row">
+              Suggested: <strong>${escapeHtml(sanitizeName(pt.currentName))}</strong>
+              <button class="use-suggest" data-idx="${idx}" data-value="${escapeHtml(sanitizeName(pt.currentName))}">Use this</button>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      teamListEl.innerHTML = html;
+
+      teamListEl.querySelectorAll('.name-input').forEach(inp => {
+        inp.addEventListener('input', () => updatePreview(inp));
+        updatePreview(inp);
+      });
+      teamListEl.querySelectorAll('.save-one').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const inp = teamListEl.querySelector(`.name-input[data-idx="${idx}"]`);
+          const newName = inp.value.trim();
+          applySingle(idx, newName);
+        });
+      });
+      teamListEl.querySelectorAll('.reset-one').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const inp = teamListEl.querySelector(`.name-input[data-idx="${idx}"]`);
+          inp.value = problemTeams[idx].proposedName;
+          updatePreview(inp);
+        });
+      });
+      teamListEl.querySelectorAll('.use-suggest').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const inp = teamListEl.querySelector(`.name-input[data-idx="${idx}"]`);
+          inp.value = btn.dataset.value;
+          updatePreview(inp);
+        });
+      });
+    }
+
+    function updatePreview(inp) {
+      const idx = parseInt(inp.dataset.idx, 10);
+      const val = inp.value.trim();
+      const previewEl = teamListEl.querySelector(`.preview[data-idx="${idx}"]`);
+      if (!val) {
+        inp.classList.add('bad');
+        previewEl.className = 'preview bad';
+        previewEl.textContent = 'Name cannot be empty.';
+        return;
+      }
+      if (hasUnsafeChars(val)) {
+        inp.classList.add('bad');
+        previewEl.className = 'preview bad';
+        previewEl.textContent = 'Still contains unsafe characters: / \\ ? # [ ] * ~ % & < > " { } | ^ `';
+        return;
+      }
+      inp.classList.remove('bad');
+      previewEl.className = 'preview ok';
+      previewEl.textContent = `Will be saved as team name "${val}" (ID: ${sanitizeDocId(val)})`;
+    }
+
+    // ============================================
+    // APPLY ONE
+    // ============================================
+    async function applySingle(idx, newName) {
+      if (applying) return;
+      if (!newName) { showToast('❌ Name cannot be empty.', 'error'); return; }
+      if (hasUnsafeChars(newName)) { showToast('❌ Name still has unsafe characters.', 'error'); return; }
+
+      const pt = problemTeams[idx];
+      if (!pt) return;
+
+      if (!confirm(`Rename "${pt.currentName}" → "${newName}"?\n\nThis will also update ${pt.players.length} player record(s) and ${pt.orphanTeamNameKeys.length} orphan key(s).`)) return;
+
+      applying = true;
+      setProgress(0, 'Applying rename…');
+
+      try {
+        const result = await applyRename(pt, newName);
+        showToast(`✅ Renamed "${pt.currentName}" → "${newName}". Updated ${result.playersUpdated} player(s), ${result.teamsUpdated} team doc(s), ${result.orphansMerged} orphan key(s).`);
+        problemTeams.splice(idx, 1);
+        renderProblemTeams();
+        if (problemTeams.length === 0) {
+          autoFixBtn.disabled = true;
+          applyAllBtn.disabled = true;
+        }
+        // Invalidate cache (a rename happened) — next scan will refetch
+        clearCacheStore();
+        cacheTimestamp = 0;
+        cacheIsFromStore = false;
+        updateCacheBar();
+      } catch (err) {
+        console.error('Apply error:', err);
+        showToast('❌ Rename failed: ' + err.message, 'error');
+      } finally {
+        applying = false;
+        setProgress(100, 'Done');
+        setTimeout(() => { progressWrap.style.display = 'none'; }, 1000);
+      }
+    }
+
+    // ============================================
+    // APPLY ALL
+    // ============================================
+    async function applyAll() {
+      if (applying || problemTeams.length === 0) return;
+
+      for (let i = 0; i < problemTeams.length; i++) {
+        const inp = teamListEl.querySelector(`.name-input[data-idx="${i}"]`);
+        if (!inp) continue;
+        const v = inp.value.trim();
+        if (!v || hasUnsafeChars(v)) {
+          showToast(`❌ Fix team #${i+1} first — name is empty or still unsafe.`, 'error');
+          return;
+        }
+        problemTeams[i].proposedName = v;
+      }
+
+      if (!confirm(`Apply renames to ALL ${problemTeams.length} team(s)?\n\nThis updates team docs and every linked player record.`)) return;
+
+      applying = true;
+      autoFixBtn.disabled = true;
+      applyAllBtn.disabled = true;
+
+      let teamsDone = 0;
+      let totalPlayers = 0;
+      let totalOrphans = 0;
+      const failures = [];
+
+      try {
+        for (let i = 0; i < problemTeams.length; i++) {
+          const pt = problemTeams[i];
+          setProgress((i / problemTeams.length) * 100, `Renaming "${pt.currentName}" (${i+1}/${problemTeams.length})…`);
+          try {
+            const r = await applyRename(pt, pt.proposedName, true);
+            teamsDone++;
+            totalPlayers += r.playersUpdated;
+            totalOrphans += r.orphansMerged;
+          } catch (e) {
+            console.warn('Failed team', pt.currentName, e.message);
+            failures.push(`${pt.currentName}: ${e.message}`);
+          }
+          await sleep(150);
+        }
+
+        setProgress(100, `Done: ${teamsDone}/${problemTeams.length} team(s) renamed`);
+
+        // Invalidate cache after renames
+        clearCacheStore();
+        cacheTimestamp = 0;
+        cacheIsFromStore = false;
+        updateCacheBar();
+
+        if (failures.length === 0) {
+          showToast(`✅ Renamed ${teamsDone} team(s). Updated ${totalPlayers} player record(s), merged ${totalOrphans} orphan key(s).`);
+          problemTeams = [];
+          renderProblemTeams();
+          autoFixBtn.disabled = true;
+          applyAllBtn.disabled = true;
+        } else {
+          showToast(`⚠️ Renamed ${teamsDone}/${problemTeams.length} team(s). ${failures.length} failed. See console.`, 'error');
+          await scanTeams(true);
+        }
+
+      } catch (err) {
+        console.error('Apply all error:', err);
+        showToast('❌ Apply All failed: ' + err.message, 'error');
+      } finally {
+        applying = false;
+        setTimeout(() => { progressWrap.style.display = 'none'; }, 1200);
+      }
+    }
+
+    // ============================================
+    // CORE RENAME LOGIC
+    // ============================================
+    async function applyRename(pt, newName, silent = false) {
+      const newDocId = sanitizeDocId(newName);
+      let playersUpdated = 0;
+      let teamsUpdated = 0;
+      let orphansMerged = 0;
+
+      // ---------- 1) Update the team document ----------
+      if (pt.collectionId) {
+        const oldRef = db.collection('GombeTeams').doc(pt.collectionId);
+        const newRef = db.collection('GombeTeams').doc(newDocId);
+
+        if (pt.collectionId !== newDocId) {
+          const oldSnap = await oldRef.get();
+          if (!oldSnap.exists) {
+            await newRef.set({
+              name: newName,
+              teamName: newName,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+          } else {
+            const data = oldSnap.data();
+            const cleaned = {};
+            Object.keys(data).forEach(k => {
+              if (k.startsWith('__') && k.endsWith('__')) return;
+              cleaned[k] = data[k];
+            });
+            cleaned.name = newName;
+            cleaned.teamName = newName;
+            cleaned.previousName = pt.currentName;
+            cleaned.updatedAt = new Date().toISOString();
+
+            await newRef.set(cleaned);
+            await oldRef.delete();
+          }
+        } else {
+          await oldRef.set({
+            name: newName,
+            teamName: newName,
+            previousName: pt.currentName,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+        teamsUpdated++;
+      }
+
+      // ---------- 2) Update players ----------
+      const namesToUpdate = new Set([pt.currentName, ...pt.orphanTeamNameKeys]);
+
+      // Prefer in-memory data if available (cache-friendly), fall back to a fresh read
+      let playersToUpdate = [];
+      if (allPlayersFlat.length > 0) {
+        allPlayersFlat.forEach(p => {
+          const tn = p.teamName || '';
+          if (namesToUpdate.has(tn)) {
+            playersToUpdate.push({ docId: p.docId, data: p });
+          }
+        });
+      } else {
+        // Fallback: read from Firestore (first time without cache)
+        const pSnap = await db.collection('playerRegistry').get();
+        pSnap.forEach(doc => {
+          const d = doc.data();
+          const tn = d.teamName || '';
+          if (namesToUpdate.has(tn)) {
+            playersToUpdate.push({ docId: doc.id, data: d });
+          }
+        });
+      }
+
+      const CHUNK = 400;
+      for (let i = 0; i < playersToUpdate.length; i += CHUNK) {
+        const batch = db.batch();
+        const chunk = playersToUpdate.slice(i, i + CHUNK);
+        chunk.forEach(p => {
+          const ref = db.collection('playerRegistry').doc(p.docId);
+          batch.update(ref, {
+            teamName: newName,
+            teamCollectionId: newDocId,
+            teamNameUpdatedAt: new Date().toISOString()
+          });
+          playersUpdated++;
+        });
+        await batch.commit();
+        if (!silent) setProgress(((i + chunk.length) / playersToUpdate.length) * 100, `Updating players (${playersUpdated}/${playersToUpdate.length})…`);
+      }
+
+      // Update local state so subsequent operations don't need to re-read
+      playersToUpdate.forEach(p => {
+        const flat = allPlayersFlat.find(ap => ap.docId === p.docId);
+        if (flat) {
+          flat.teamName = newName;
+          flat.teamCollectionId = newDocId;
+        }
+      });
+
+      if (pt.orphanTeamNameKeys.length > 0) {
+        orphansMerged = pt.orphanTeamNameKeys.length;
+      }
+
+      return { playersUpdated, teamsUpdated, orphansMerged };
+    }
+
+    // ============================================
+    // AUTO-SANITIZE
+    // ============================================
+    function autoSanitizeAll() {
+      if (problemTeams.length === 0) return;
+      problemTeams.forEach((pt, idx) => {
+        pt.proposedName = sanitizeName(pt.currentName);
+        const inp = teamListEl.querySelector(`.name-input[data-idx="${idx}"]`);
+        if (inp) {
+          inp.value = pt.proposedName;
+          updatePreview(inp);
+        }
+      });
+      showToast('✨ Suggestions filled in. Review them, then click Apply All Changes.');
+    }
+
+    // ============================================
+    // EVENTS
+    // ============================================
+    scanBtn.addEventListener('click', () => scanTeams(false));
+    autoFixBtn.addEventListener('click', autoSanitizeAll);
+    applyAllBtn.addEventListener('click', applyAll);
+
+    forceReloadBtn.addEventListener('click', async () => {
+      if (!confirm('Force reload from Firestore?\n\nThis will use Firestore reads to fetch fresh data. Use only when needed.')) return;
+      await forceReload();
+      showToast('✅ Force reloaded from Firestore.');
+    });
+
+    // ============================================
+    // BOOT
+    // ============================================
+    startAgeTicker();
+    updateCacheBar();
+    console.log('✅ Team Name Fixer loaded (cache-first mode)');
+  </script>
+</body>
+</html>

@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gombe Football – Team Deletion Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: #0d0d0d;
+      color: #fff;
+    }
+    .header {
+      background: linear-gradient(135deg, #014421, #02743a);
+      padding: 22px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #ffd700;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: 1px; }
+    .header h1 span { color: #ffd700; }
+    .header .badge {
+      background: #ffd700;
+      color: #014421;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 30px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* Cache bar */
+    .cache-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #888;
+      margin-bottom: 18px;
+      padding: 10px 16px;
+      background: #141414;
+      border-radius: 12px;
+      border-left: 3px solid #02743a;
+      flex-wrap: wrap;
+    }
+    .cache-bar i { color: #02743a; }
+    .cache-bar .cache-status { color: #9bffb0; font-weight: 700; }
+    .cache-bar .cache-status.stale { color: #ffd700; }
+    .cache-bar .cache-age { color: #ccc; }
+    .cache-bar button {
+      background: #2a2a2a;
+      color: #ccc;
+      border: 1px solid #3a3a3a;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .cache-bar button:hover { border-color: #ffd700; color: #ffd700; background: #262626; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 2px solid #2a2a2a;
+      background: #1a1a1a;
+      color: #eee;
+      font-size: 0.95rem;
+      transition: border 0.2s;
+    }
+    .search-box input:focus { border-color: #ffd700; outline: none; }
+    .search-box button {
+      background: linear-gradient(135deg, #014421, #02743a);
+      color: #fff;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
+    .search-box button:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(1,68,33,0.5); }
+    .search-box button.danger {
+      background: linear-gradient(135deg, #7a1f1f, #b71c1c);
+    }
+    .search-box button.danger:hover { box-shadow: 0 6px 18px rgba(122,31,31,0.5); }
+    .bulk-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .bulk-actions button {
+      background: #1e1e1e;
+      color: #ccc;
+      border: 1.5px solid #2a2a2a;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .bulk-actions button:hover:not(:disabled) {
+      border-color: #ffd700;
+      color: #ffd700;
+      background: #262626;
+    }
+    .bulk-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+    .stat-card {
+      background: #161616;
+      border-radius: 16px;
+      border: 1px solid #2a2a2a;
+      padding: 18px 20px;
+      border-left: 4px solid #02743a;
+    }
+    .stat-card .stat-label {
+      font-size: 0.72rem;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .stat-card .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #ffd700;
+    }
+    .stat-card .stat-sub {
+      font-size: 0.72rem;
+      color: #777;
+      margin-top: 3px;
+    }
+
+    /* Teams grid */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .team-card {
+      background: #161616;
+      border-radius: 20px;
+      border: 1px solid #2a2a2a;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.25s, border-color 0.2s;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .team-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 44px rgba(1,68,33,0.3);
+      border-color: #014421;
+    }
+    .team-card.selected-for-delete {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 2px #ff6b6b, 0 14px 44px rgba(122,31,31,0.4);
+      background: #1a0f0f;
+    }
+    .team-card-header {
+      background: linear-gradient(135deg, #0f2e1f, #013a1d);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2a2a2a;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .team-card.selected-for-delete .team-card-header {
+      background: linear-gradient(135deg, #2e0f0f, #3a0101);
+    }
+    .team-card-header h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #ffd700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-card-header .team-id {
+      font-size: 0.66rem;
+      color: #9e9e9e;
+      font-weight: 400;
+      background: #1e1e1e;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-top: 3px;
+      display: inline-block;
+    }
+    .team-card-header .player-badge {
+      background: #014421;
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .team-card-header .player-badge.empty {
+      background: #7a1f1f;
+    }
+    .team-card-body { padding: 16px 22px 18px; }
+    .team-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      font-size: 0.78rem;
+      color: #aaa;
+      margin-bottom: 14px;
+    }
+    .team-meta i { color: #02743a; width: 14px; margin-right: 4px; }
+
+    .team-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #222;
+      font-size: 0.82rem;
+    }
+    .team-detail-row:last-child { border-bottom: none; }
+    .team-detail-row .dt-label { color: #888; }
+    .team-detail-row .dt-value { color: #eee; font-weight: 600; }
+
+    .team-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .team-actions button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-select-delete {
+      background: #2a2a2a;
+      color: #ccc;
+      border: 1.5px solid #3a3a3a !important;
+    }
+    .btn-select-delete:hover {
+      background: #3a3a3a;
+      color: #ff6b6b;
+      border-color: #ff6b6b !important;
+    }
+    .btn-select-delete.selected {
+      background: #7a1f1f;
+      color: #fff;
+      border-color: #ff6b6b !important;
+    }
+    .btn-delete-single {
+      background: linear-gradient(135deg, #7a1f1f, #b71c1c);
+      color: #fff;
+    }
+    .btn-delete-single:hover {
+      background: linear-gradient(135deg, #b71c1c, #e53935);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(122,31,31,0.5);
+    }
+
+    .checkbox-wrap {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 3;
+    }
+    .checkbox-wrap input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #ff6b6b;
+      cursor: pointer;
+    }
+
+    /* Confirm modal */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+    }
+    .confirm-overlay.active { display: flex; }
+    .confirm-box {
+      background: #1e1e1e;
+      border-radius: 22px;
+      padding: 34px 30px;
+      max-width: 480px;
+      width: 92%;
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+      animation: popIn 0.25s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .confirm-box .icon-wrap {
+      text-align: center;
+      font-size: 3rem;
+      color: #ff6b6b;
+      margin-bottom: 10px;
+    }
+    .confirm-box h3 {
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 1.25rem;
+      text-align: center;
+    }
+    .confirm-box p {
+      color: #aaa;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      line-height: 1.55;
+      text-align: center;
+    }
+    .confirm-box .delete-list {
+      background: #141414;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0 20px;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #2a2a2a;
+    }
+    .delete-list .dl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #222;
+      font-size: 0.85rem;
+    }
+    .delete-list .dl-row:last-child { border-bottom: none; }
+    .delete-list .dl-name { color: #eee; font-weight: 600; }
+    .delete-list .dl-players { color: #ff9b9b; font-size: 0.78rem; font-weight: 600; }
+
+    .delete-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #141414;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      border: 1px solid #2a2a2a;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .delete-option:hover { border-color: #7a1f1f; }
+    .delete-option input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #ff6b6b;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .delete-option .opt-text { flex: 1; }
+    .delete-option .opt-text .opt-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #eee;
+    }
+    .delete-option .opt-text .opt-sub {
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .confirm-actions { display: flex; gap: 12px; }
+    .confirm-actions button {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-cancel { background: #2a2a2a; color: #ccc; }
+    .btn-cancel:hover { background: #383838; }
+    .btn-confirm {
+      background: linear-gradient(135deg, #7a1f1f, #b71c1c);
+      color: #fff;
+    }
+    .btn-confirm:hover:not(:disabled) {
+      background: linear-gradient(135deg, #b71c1c, #e53935);
+      transform: translateY(-1px);
+    }
+    .btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #014421;
+      color: #fff;
+      padding: 15px 32px;
+      border-radius: 14px;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+      display: none;
+      animation: slideUp 0.4s ease;
+      border-left: 5px solid #ffd700;
+      max-width: 90vw;
+    }
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(80px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    .toast.show { display: block; }
+    .toast.error { background: #7a1f1f; border-left-color: #ff6b6b; }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    .loading .spinner {
+      display: inline-block;
+      width: 34px; height: 34px;
+      border: 3px solid #2a2a2a;
+      border-top: 3px solid #ffd700;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #777;
+    }
+    .empty-state i { font-size: 3rem; display: block; margin-bottom: 14px; color: #333; }
+
+    @media (max-width: 640px) {
+      .header h1 { font-size: 1.3rem; }
+      .teams-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="header">
+    <h1>⚽ Gombe <span>Football</span> – Team Deletion Manager</h1>
+    <div class="badge"><i class="fas fa-trash-can"></i> Danger Zone</div>
+  </div>
+
+  <div class="container">
+    <!-- Cache bar -->
+    <div class="cache-bar" id="cacheBar">
+      <i class="fas fa-database"></i>
+      <span>Data source: <span class="cache-status" id="cacheStatus">Loading…</span></span>
+      <span class="cache-age" id="cacheAge"></span>
+      <button id="forceReloadBtn" title="Force reload from Firestore (uses reads)">
+        <i class="fas fa-cloud-download-alt"></i> Force Reload
+      </button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by team name, LGA, or ID…" />
+        <button id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+      <div class="bulk-actions">
+        <button id="selectAllBtn"><i class="fas fa-check-double"></i> Select All</button>
+        <button id="clearSelectionBtn"><i class="fas fa-times"></i> Clear</button>
+        <button id="bulkDeleteBtn" class="danger" style="background:linear-gradient(135deg,#7a1f1f,#b71c1c);color:#fff;border:none;" disabled>
+          <i class="fas fa-trash-alt"></i> Delete Selected (<span id="selectedCount">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Teams</div>
+        <div class="stat-value" id="statTeams">—</div>
+        <div class="stat-sub">Registered in system</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Players</div>
+        <div class="stat-value" id="statPlayers">—</div>
+        <div class="stat-sub">Across all teams</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Selected for Delete</div>
+        <div class="stat-value" id="statSelected" style="color:#ff6b6b;">0</div>
+        <div class="stat-sub" id="statSelectedSub">No teams selected</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Players in Selected</div>
+        <div class="stat-value" id="statSelectedPlayers" style="color:#ff6b6b;">0</div>
+        <div class="stat-sub">Will be affected</div>
+      </div>
+    </div>
+
+    <!-- Teams Container -->
+    <div id="teamsContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Loading teams…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Confirm Modal -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <div class="icon-wrap"><i class="fas fa-exclamation-triangle"></i></div>
+      <h3 id="confirmTitle">Delete Team(s)?</h3>
+      <p id="confirmIntro">This action will permanently remove the selected team(s) from the system.</p>
+
+      <div class="delete-list" id="deleteList"></div>
+
+      <label class="delete-option">
+        <input type="checkbox" id="alsoDeletePlayers" checked />
+        <div class="opt-text">
+          <div class="opt-title">Also delete all associated players</div>
+          <div class="opt-sub">Remove every player registered under the selected team(s)</div>
+        </div>
+      </label>
+
+      <div class="confirm-actions">
+        <button class="btn-cancel" id="cancelDeleteBtn">Cancel</button>
+        <button class="btn-confirm" id="confirmDeleteBtn"><i class="fas fa-trash-alt"></i> Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // FIREBASE CONFIG
+    // ============================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+      authDomain: "gombefootball.firebaseapp.com",
+      projectId: "gombefootball",
+      storageBucket: "gombefootball.appspot.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ============================================
+    // CACHE CONFIG
+    // ============================================
+    const CACHE_KEY = 'gombe_team_deletion_cache_v1';
+    const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+
+    // ============================================
+    // DOM
+    // ============================================
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    const teamsContainer = document.getElementById('teamsContainer');
+    const toastEl = document.getElementById('toast');
+    const cacheStatusEl = document.getElementById('cacheStatus');
+    const cacheAgeEl = document.getElementById('cacheAge');
+    const forceReloadBtn = document.getElementById('forceReloadBtn');
+    const confirmOverlay = document.getElementById('confirmOverlay');
+    const confirmTitle = document.getElementById('confirmTitle');
+    const confirmIntro = document.getElementById('confirmIntro');
+    const deleteList = document.getElementById('deleteList');
+    const alsoDeletePlayers = document.getElementById('alsoDeletePlayers');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    const statTeams = document.getElementById('statTeams');
+    const statPlayers = document.getElementById('statPlayers');
+    const statSelected = document.getElementById('statSelected');
+    const statSelectedSub = document.getElementById('statSelectedSub');
+    const statSelectedPlayers = document.getElementById('statSelectedPlayers');
+
+    // ============================================
+    // STATE
+    // ============================================
+    let allTeams = [];
+    let playersByTeamName = {};
+    let allPlayersFlat = [];
+    let selectedTeamIds = new Set();
+    let isDeleting = false;
+    let pendingDeleteIds = [];
+    let cacheTimestamp = 0;
+    let cacheIsFromStore = false;
+    let ageInterval = null;
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function showToast(message, type = 'success') {
+      toastEl.textContent = message;
+      toastEl.className = 'toast show' + (type === 'error' ? ' error' : '');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 4000);
+    }
+
+    function escapeHtml(text) {
+      if (text == null) return '';
+      const div = document.createElement('div');
+      div.textContent = String(text);
+      return div.innerHTML;
+    }
+
+    function getPlayerCount(teamName) {
+      return (playersByTeamName[teamName] || []).length;
+    }
+
+    function getTeamById(collectionId) {
+      return allTeams.find(t => t.collectionId === collectionId);
+    }
+
+    // ============================================
+    // CACHE LAYER
+    // ============================================
+    function saveCacheToStore() {
+      try {
+        const payload = {
+          timestamp: Date.now(),
+          teams: allTeams,
+          players: allPlayersFlat
+        };
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+        cacheTimestamp = payload.timestamp;
+        cacheIsFromStore = false;
+      } catch (e) {
+        console.warn('Cache save failed:', e.message);
+      }
+    }
+
+    function loadCacheFromStore() {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.teams) || !Array.isArray(parsed.players)) return null;
+        return parsed;
+      } catch (e) {
+        console.warn('Cache read failed:', e.message);
+        return null;
+      }
+    }
+
+    function clearCacheStore() {
+      try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+    }
+
+    function rebuildPlayersMap(playersArray) {
+      playersByTeamName = {};
+      playersArray.forEach(p => {
+        const tn = p.teamName || 'Unknown Team';
+        if (!playersByTeamName[tn]) playersByTeamName[tn] = [];
+        playersByTeamName[tn].push(p);
+      });
+    }
+
+    function updateCacheBar() {
+      if (!cacheTimestamp) {
+        cacheStatusEl.textContent = 'Loading…';
+        cacheStatusEl.className = 'cache-status';
+        cacheAgeEl.textContent = '';
+        return;
+      }
+      const ageMs = Date.now() - cacheTimestamp;
+      const ageMin = Math.floor(ageMs / 60000);
+      const ageSec = Math.floor((ageMs % 60000) / 1000);
+      const fresh = ageMs < CACHE_TTL_MS;
+
+      cacheStatusEl.textContent = cacheIsFromStore ? 'sessionStorage cache' : 'Firestore (live)';
+      cacheStatusEl.className = 'cache-status' + (fresh ? '' : ' stale');
+
+      let ageText;
+      if (ageMin > 0) ageText = `cached ${ageMin}m ${ageSec}s ago`;
+      else ageText = `cached ${ageSec}s ago`;
+      cacheAgeEl.textContent = fresh ? `• ${ageText}` : `• ${ageText} (stale — reload recommended)`;
+    }
+
+    function startAgeTicker() {
+      if (ageInterval) clearInterval(ageInterval);
+      ageInterval = setInterval(updateCacheBar, 15000);
+    }
+
+    // ============================================
+    // LOAD DATA (cache-first)
+    // ============================================
+    async function loadData(forceNetwork = false) {
+      // 1. Cache-first
+      if (!forceNetwork) {
+        const cached = loadCacheFromStore();
+        if (cached) {
+          allTeams = cached.teams;
+          allPlayersFlat = cached.players;
+          rebuildPlayersMap(allPlayersFlat);
+          cacheTimestamp = cached.timestamp;
+          cacheIsFromStore = true;
+
+          // Prune selections that no longer exist
+          const validIds = new Set(allTeams.map(t => t.collectionId));
+          selectedTeamIds.forEach(id => {
+            if (!validIds.has(id)) selectedTeamIds.delete(id);
+          });
+
+          updateCacheBar();
+          updateStats();
+          renderTeams();
+          const ageMs = Date.now() - cached.timestamp;
+          console.log(`📦 Rendered from cache (age ${Math.round(ageMs/1000)}s) — 0 reads used`);
+          return;
+        }
+      }
+
+      // 2. Network fetch
+      teamsContainer.innerHTML = `<div class="loading"><div class="spinner"></div><p>Loading teams…</p></div>`;
+      try {
+        const teamsSnap = await db.collection('GombeTeams').get();
+        allTeams = [];
+        teamsSnap.forEach(doc => {
+          const d = doc.data();
+          allTeams.push({
+            collectionId: doc.id,
+            name: d.name || d.teamName || doc.id,
+            lga: d.lga || '',
+            ward: d.ward || '',
+            location: d.location || d.Location || '',
+            ...d
+          });
+        });
+        allTeams.sort((a, b) => a.name.localeCompare(b.name));
+
+        const playersSnap = await db.collection('playerRegistry').get();
+        allPlayersFlat = [];
+        playersSnap.forEach(doc => {
+          const d = doc.data();
+          allPlayersFlat.push({ docId: doc.id, ...d });
+        });
+        rebuildPlayersMap(allPlayersFlat);
+
+        // Prune selections
+        const validIds = new Set(allTeams.map(t => t.collectionId));
+        selectedTeamIds.forEach(id => {
+          if (!validIds.has(id)) selectedTeamIds.delete(id);
+        });
+
+        saveCacheToStore();
+        cacheIsFromStore = false;
+        updateCacheBar();
+        updateStats();
+        renderTeams();
+
+        console.log('🌐 Loaded from Firestore (live) — reads used');
+      } catch (err) {
+        console.error('Load error:', err);
+        teamsContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load teams.</p><p style="font-size:0.8rem;color:#888;margin-top:6px;">${escapeHtml(err.message)}</p></div>`;
+        showToast('❌ Load failed: ' + err.message, 'error');
+      }
+    }
+
+    async function forceReload() {
+      clearCacheStore();
+      await loadData(true);
+    }
+
+    // ============================================
+    // STATS
+    // ============================================
+    function updateStats() {
+      statTeams.textContent = allTeams.length;
+      statPlayers.textContent = allPlayersFlat.length;
+
+      const selCount = selectedTeamIds.size;
+      selectedCountSpan.textContent = selCount;
+      statSelected.textContent = selCount;
+      statSelectedSub.textContent = selCount === 0 ? 'No teams selected' : `${selCount} team${selCount !== 1 ? 's' : ''} selected`;
+
+      let playersAffected = 0;
+      selectedTeamIds.forEach(id => {
+        const team = getTeamById(id);
+        if (team) playersAffected += getPlayerCount(team.name);
+      });
+      statSelectedPlayers.textContent = playersAffected;
+
+      bulkDeleteBtn.disabled = selCount === 0;
+    }
+
+    // ============================================
+    // RENDER TEAMS
+    // ============================================
+    function renderTeams() {
+      const query = (searchInput.value || '').trim().toLowerCase();
+
+      const filtered = query
+        ? allTeams.filter(t =>
+            (t.name || '').toLowerCase().includes(query) ||
+            (t.lga || '').toLowerCase().includes(query) ||
+            (t.ward || '').toLowerCase().includes(query) ||
+            (t.collectionId || '').toLowerCase().includes(query)
+          )
+        : allTeams;
+
+      if (filtered.length === 0) {
+        teamsContainer.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-search"></i><p>${query ? 'No teams match your search.' : 'No teams registered yet.'}</p></div>`;
+        return;
+      }
+
+      let html = '<div class="teams-grid">';
+      filtered.forEach(team => {
+        const players = playersByTeamName[team.name] || [];
+        const playerCount = players.length;
+        const isSelected = selectedTeamIds.has(team.collectionId);
+
+        html += `
+          <div class="team-card ${isSelected ? 'selected-for-delete' : ''}" data-team-id="${escapeHtml(team.collectionId)}">
+            <div class="checkbox-wrap">
+              <input type="checkbox" class="team-select-checkbox" data-team-id="${escapeHtml(team.collectionId)}" ${isSelected ? 'checked' : ''} />
+            </div>
+            <div class="team-card-header">
+              <div>
+                <h2><i class="fas fa-futbol"></i> ${escapeHtml(team.name)}</h2>
+                <span class="team-id">${escapeHtml(team.collectionId || '')}</span>
+              </div>
+              <span class="player-badge ${playerCount === 0 ? 'empty' : ''}">
+                <i class="fas fa-users"></i> ${playerCount} player${playerCount !== 1 ? 's' : ''}
+              </span>
+            </div>
+            <div class="team-card-body">
+              <div class="team-meta">
+                ${team.lga ? `<span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(team.lga)}</span>` : ''}
+                ${team.ward ? `<span><i class="fas fa-location-dot"></i> ${escapeHtml(team.ward)}</span>` : ''}
+                ${team.location ? `<span><i class="fas fa-building"></i> ${escapeHtml(team.location)}</span>` : ''}
+              </div>
+
+              <div class="team-detail-row">
+                <span class="dt-label">Status</span>
+                <span class="dt-value" style="color:${team.status === 'Approved' ? '#9bffb0' : '#ffd700'};">
+                  ${escapeHtml(team.status || 'Registered')}
+                </span>
+              </div>
+              <div class="team-detail-row">
+                <span class="dt-label">Players</span>
+                <span class="dt-value">${playerCount} / 33</span>
+              </div>
+
+              <div class="team-actions">
+                <button class="btn-select-delete ${isSelected ? 'selected' : ''}" data-action="toggle" data-team-id="${escapeHtml(team.collectionId)}">
+                  <i class="fas ${isSelected ? 'fa-check-square' : 'fa-square'}"></i>
+                  ${isSelected ? 'Selected' : 'Select'}
+                </button>
+                <button class="btn-delete-single" data-action="delete-single" data-team-id="${escapeHtml(team.collectionId)}">
+                  <i class="fas fa-trash-alt"></i> Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      teamsContainer.innerHTML = html;
+
+      // Attach events
+      teamsContainer.querySelectorAll('.team-select-checkbox').forEach(cb => {
+        cb.addEventListener('change', function() {
+          const id = this.getAttribute('data-team-id');
+          if (this.checked) selectedTeamIds.add(id);
+          else selectedTeamIds.delete(id);
+          updateStats();
+          renderTeams();
+        });
+      });
+
+      teamsContainer.querySelectorAll('[data-action="toggle"]').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = this.getAttribute('data-team-id');
+          if (selectedTeamIds.has(id)) selectedTeamIds.delete(id);
+          else selectedTeamIds.add(id);
+          updateStats();
+          renderTeams();
+        });
+      });
+
+      teamsContainer.querySelectorAll('[data-action="delete-single"]').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = this.getAttribute('data-team-id');
+          openDeleteConfirm([id]);
+        });
+      });
+    }
+
+    // ============================================
+    // SEARCH / FILTER
+    // ============================================
+    let searchTimer;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        updateStats();
+        renderTeams();
+      }, 220);
+    });
+
+    // ============================================
+    // BULK ACTIONS
+    // ============================================
+    selectAllBtn.addEventListener('click', () => {
+      const query = (searchInput.value || '').trim().toLowerCase();
+      const visible = query
+        ? allTeams.filter(t =>
+            (t.name || '').toLowerCase().includes(query) ||
+            (t.lga || '').toLowerCase().includes(query) ||
+            (t.ward || '').toLowerCase().includes(query) ||
+            (t.collectionId || '').toLowerCase().includes(query)
+          )
+        : allTeams;
+      visible.forEach(t => selectedTeamIds.add(t.collectionId));
+      updateStats();
+      renderTeams();
+    });
+
+    clearSelectionBtn.addEventListener('click', () => {
+      selectedTeamIds.clear();
+      updateStats();
+      renderTeams();
+    });
+
+    bulkDeleteBtn.addEventListener('click', () => {
+      if (selectedTeamIds.size === 0) return;
+      openDeleteConfirm(Array.from(selectedTeamIds));
+    });
+
+    // ============================================
+    // DELETE FLOW
+    // ============================================
+    function openDeleteConfirm(teamIds) {
+      if (teamIds.length === 0) return;
+
+      pendingDeleteIds = teamIds.slice();
+      const teams = teamIds.map(id => getTeamById(id)).filter(Boolean);
+      if (teams.length === 0) return;
+
+      confirmTitle.textContent = teams.length === 1 ? 'Delete Team?' : `Delete ${teams.length} Teams?`;
+      confirmIntro.textContent = teams.length === 1
+        ? `This will permanently remove "${teams[0].name}" from the system.`
+        : `This will permanently remove ${teams.length} teams from the system.`;
+
+      let listHtml = '';
+      teams.forEach(t => {
+        const pc = getPlayerCount(t.name);
+        listHtml += `
+          <div class="dl-row">
+            <span class="dl-name">${escapeHtml(t.name)}</span>
+            <span class="dl-players">${pc} player${pc !== 1 ? 's' : ''}</span>
+          </div>
+        `;
+      });
+      deleteList.innerHTML = listHtml;
+
+      alsoDeletePlayers.checked = true;
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Delete Permanently';
+
+      confirmOverlay.classList.add('active');
+    }
+
+    function closeConfirm() {
+      confirmOverlay.classList.remove('active');
+      pendingDeleteIds = [];
+      isDeleting = false;
+    }
+
+    cancelDeleteBtn.addEventListener('click', closeConfirm);
+    confirmOverlay.addEventListener('click', function(e) {
+      if (e.target === confirmOverlay) closeConfirm();
+    });
+
+    confirmDeleteBtn.addEventListener('click', async function() {
+      if (isDeleting || pendingDeleteIds.length === 0) return;
+      isDeleting = true;
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Deleting…';
+
+      const shouldDeletePlayers = alsoDeletePlayers.checked;
+      const idsToDelete = pendingDeleteIds.slice();
+      const teamsToDelete = idsToDelete.map(id => getTeamById(id)).filter(Boolean);
+
+      let deletedTeams = 0;
+      let deletedPlayers = 0;
+
+      try {
+        // 1. Optionally delete players first
+        if (shouldDeletePlayers) {
+          const playerDocIdsToDelete = [];
+          teamsToDelete.forEach(t => {
+            const players = playersByTeamName[t.name] || [];
+            players.forEach(p => playerDocIdsToDelete.push(p.docId));
+          });
+
+          const CHUNK = 400;
+          for (let i = 0; i < playerDocIdsToDelete.length; i += CHUNK) {
+            const batch = db.batch();
+            const chunk = playerDocIdsToDelete.slice(i, i + CHUNK);
+            chunk.forEach(docId => {
+              batch.delete(db.collection('playerRegistry').doc(docId));
+            });
+            await batch.commit();
+            deletedPlayers += chunk.length;
+          }
+        }
+
+        // 2. Delete teams in chunks of 400
+        const CHUNK = 400;
+        for (let i = 0; i < idsToDelete.length; i += CHUNK) {
+          const batch = db.batch();
+          const chunk = idsToDelete.slice(i, i + CHUNK);
+          chunk.forEach(id => {
+            batch.delete(db.collection('GombeTeams').doc(id));
+          });
+          await batch.commit();
+          deletedTeams += chunk.length;
+        }
+
+        // 3. Update local state (NO re-read)
+        if (shouldDeletePlayers) {
+          teamsToDelete.forEach(t => {
+            const players = playersByTeamName[t.name] || [];
+            players.forEach(p => {
+              allPlayersFlat = allPlayersFlat.filter(ap => ap.docId !== p.docId);
+            });
+            delete playersByTeamName[t.name];
+          });
+        }
+        idsToDelete.forEach(id => {
+          allTeams = allTeams.filter(t => t.collectionId !== id);
+          selectedTeamIds.delete(id);
+        });
+
+        // 4. Update cache to reflect the deletion
+        saveCacheToStore();
+        cacheIsFromStore = false;
+        updateCacheBar();
+
+        // 5. UI refresh (from local state — 0 reads)
+        updateStats();
+        renderTeams();
+        closeConfirm();
+
+        const msg = shouldDeletePlayers
+          ? `✅ Deleted ${deletedTeams} team(s) and ${deletedPlayers} player(s).`
+          : `✅ Deleted ${deletedTeams} team(s) (players left untouched).`;
+        showToast(msg);
+
+      } catch (err) {
+        console.error('Delete error:', err);
+        showToast('❌ Delete failed: ' + err.message, 'error');
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Delete Permanently';
+        isDeleting = false;
+      }
+    });
+
+    // ============================================
+    // REFRESH / FORCE RELOAD
+    // ============================================
+    refreshBtn.addEventListener('click', () => {
+      // Soft refresh: re-render from cache, 0 reads
+      searchInput.value = '';
+      selectedTeamIds.clear();
+      updateStats();
+      renderTeams();
+      updateCacheBar();
+      showToast('✅ Re-rendered from cache (0 reads used).');
+    });
+
+    forceReloadBtn.addEventListener('click', async () => {
+      if (!confirm('Force reload from Firestore?\n\nThis will use Firestore reads to fetch fresh data. Use only when needed.')) return;
+      searchInput.value = '';
+      selectedTeamIds.clear();
+      await forceReload();
+      showToast('✅ Force reloaded from Firestore.');
+    });
+
+    // ============================================
+    // BOOT
+    // ============================================
+    loadData(false);
+    startAgeTicker();
+    console.log('✅ Team Deletion Manager loaded (cache-first mode)');
+  </script>
+</body>
+</html>

@@ -51,6 +51,41 @@
             font-size: 0.9rem;
         }
 
+        /* Cache bar */
+        .cache-bar {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.82rem; color: #555;
+            margin-bottom: 20px; padding: 12px 18px;
+            background: white; border-radius: 10px;
+            border-left: 4px solid #1a3a5c;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            flex-wrap: wrap;
+        }
+        .cache-bar .cache-status { color: #27ae60; font-weight: 700; }
+        .cache-bar .cache-status.stale { color: #f39c12; }
+        .cache-bar .cache-age { color: #666; }
+        .cache-bar button {
+            background: #f0f4f8; color: #555;
+            border: 1px solid #ccc;
+            padding: 8px 16px; border-radius: 8px;
+            font-size: 0.78rem; font-weight: 700;
+            cursor: pointer;
+            display: flex; align-items: center; gap: 6px;
+            transition: all 0.2s;
+        }
+        .cache-bar button:hover { border-color: #1a3a5c; color: #1a3a5c; background: #e8eef4; }
+        .cache-bar button.primary { background: #1a3a5c; color: white; border-color: #1a3a5c; }
+        .cache-bar button.primary:hover { background: #2c5a7c; color: white; }
+        .cache-bar button.drop-all {
+            background: #9b59b6; color: white; border-color: #9b59b6;
+        }
+        .cache-bar button.drop-all:hover { background: #8e44ad; border-color: #8e44ad; color: white; }
+        .cache-bar button.drop-all:disabled {
+            opacity: 0.4; cursor: not-allowed;
+            background: #ccc; border-color: #ccc; color: #666;
+        }
+        .cache-bar .spacer { flex: 1; }
+
         .stats {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -81,6 +116,7 @@
         .stat-card.pending .number { color: #f39c12; }
         .stat-card.approved .number { color: #27ae60; }
         .stat-card.rejected .number { color: #e74c3c; }
+        .stat-card.dupes .number { color: #9b59b6; }
 
         .team-card {
             background: white;
@@ -95,6 +131,11 @@
             box-shadow: 0 4px 20px rgba(0,0,0,0.15);
         }
 
+        .team-card.duplicate {
+            border: 2px solid #9b59b6;
+            background: #faf5ff;
+        }
+
         .team-card-header {
             background: #f8f9fa;
             padding: 15px 20px;
@@ -103,6 +144,10 @@
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
+        }
+
+        .team-card.duplicate .team-card-header {
+            background: #f3e8ff;
         }
 
         .team-card-header .team-name {
@@ -131,6 +176,11 @@
         .team-status.rejected {
             background: #fee2e2;
             color: #991b1b;
+        }
+
+        .team-status.duplicate-status {
+            background: #ede9fe;
+            color: #5b21b6;
         }
 
         .team-card-body {
@@ -166,6 +216,30 @@
             font-size: 1rem;
             color: #2c3e50;
             margin-top: 3px;
+        }
+
+        .duplicate-banner {
+            background: #f3e8ff;
+            border: 1px solid #c4b5fd;
+            border-left: 4px solid #9b59b6;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            color: #5b21b6;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .duplicate-banner i { font-size: 1.2rem; }
+        .duplicate-banner strong { color: #4c1d95; }
+        .duplicate-banner code {
+            background: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #1a3a5c;
+            font-weight: 700;
         }
 
         .approval-form {
@@ -261,6 +335,15 @@
             background: #c0392b;
         }
 
+        .btn-drop {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .btn-drop:hover {
+            background: #8e44ad;
+        }
+
         .btn-whatsapp {
             background: #25D366;
             color: white;
@@ -277,6 +360,15 @@
 
         .btn-view:hover {
             background: #2980b9;
+        }
+
+        .btn-swap {
+            background: #e67e22;
+            color: white;
+        }
+
+        .btn-swap:hover {
+            background: #d35400;
         }
 
         .btn:disabled {
@@ -339,10 +431,193 @@
         .toast.success { background: #27ae60; }
         .toast.error { background: #e74c3c; }
         .toast.info { background: #3498db; }
+        .toast.warning { background: #f39c12; }
 
         @keyframes slideIn {
             from { transform: translateX(100%); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Swap Modal */
+        .swap-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        .swap-overlay.active { display: flex; }
+
+        .swap-box {
+            background: white;
+            border-radius: 12px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            animation: popIn 0.25s ease;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .swap-header {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            padding: 18px 24px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .swap-header h2 {
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .swap-header .close-x {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0 8px;
+            line-height: 1;
+        }
+
+        .swap-body {
+            padding: 22px 24px;
+        }
+
+        .swap-step {
+            margin-bottom: 20px;
+        }
+        .swap-step h3 {
+            font-size: 0.95rem;
+            color: #1a3a5c;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .swap-step h3 .step-num {
+            background: #e67e22;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .swap-step select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: white;
+            color: #2c3e50;
+        }
+        .swap-step select:focus {
+            outline: none;
+            border-color: #e67e22;
+        }
+
+        .swap-info {
+            background: #fff8ec;
+            border-left: 4px solid #e67e22;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #7a4a10;
+            margin-bottom: 16px;
+            line-height: 1.55;
+        }
+
+        .swap-field-list {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 0.84rem;
+        }
+        .swap-field-list .field-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .swap-field-list .field-row:last-child { border-bottom: none; }
+        .swap-field-list .field-name { color: #555; }
+        .swap-field-list .field-value { color: #2c3e50; font-weight: 600; }
+        .swap-field-list .field-warn {
+            color: #c0392b;
+            font-size: 0.78rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .swap-field-list .field-ok {
+            color: #27ae60;
+            font-size: 0.78rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .swap-error {
+            background: #fee2e2;
+            border-left: 4px solid #e74c3c;
+            color: #991b1b;
+            padding: 11px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .swap-error.visible { display: flex; }
+
+        .swap-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .swap-actions button {
+            padding: 11px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .swap-cancel {
+            background: #e9ecef;
+            color: #555;
+        }
+        .swap-cancel:hover { background: #d5d9dd; }
+        .swap-confirm {
+            background: #e67e22;
+            color: white;
+        }
+        .swap-confirm:hover:not(:disabled) { background: #d35400; }
+        .swap-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         @media (max-width: 768px) {
@@ -370,6 +645,8 @@
                 flex-direction: column;
                 align-items: stretch;
             }
+
+            .cache-bar .spacer { display: none; }
         }
     </style>
 
@@ -390,7 +667,7 @@
             where,
             getDocs,
             deleteDoc,
-            onSnapshot
+            writeBatch
         } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-analytics.js";
 
@@ -405,7 +682,6 @@
             measurementId: "G-8SCVPBSKPG"
         };
 
-        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const analytics = getAnalytics(app);
@@ -424,7 +700,7 @@
             where,
             getDocs,
             deleteDoc,
-            onSnapshot
+            writeBatch
         };
 
         document.addEventListener('DOMContentLoaded', main);
@@ -442,19 +718,35 @@
             </div>
         </header>
 
+        <!-- Cache bar -->
+        <div class="cache-bar">
+            <span>Data source: <span class="cache-status" id="cacheStatus">Loading…</span></span>
+            <span class="cache-age" id="cacheAge"></span>
+            <span class="spacer"></span>
+            <button id="dropAllBtn" class="drop-all" title="Drop all duplicates from awaiting list" disabled>
+                <i class="fas fa-broom"></i> Drop All Duplicates (<span id="dropAllCount">0</span>)
+            </button>
+            <button id="forceReloadBtn" class="primary" title="Reload from Firestore">
+                <i class="fas fa-sync-alt"></i> Reload
+            </button>
+            <button id="forceRefreshBtn" title="Force reload from Firestore (uses reads)">
+                <i class="fas fa-cloud-download-alt"></i> Force Reload
+            </button>
+        </div>
+
         <!-- Stats -->
         <div class="stats">
             <div class="stat-card pending">
                 <div class="number" id="pendingCount">0</div>
                 <div class="label">Pending Approval</div>
             </div>
+            <div class="stat-card dupes">
+                <div class="number" id="duplicateCount">0</div>
+                <div class="label">Already Approved</div>
+            </div>
             <div class="stat-card approved">
                 <div class="number" id="approvedCount">0</div>
                 <div class="label">Approved Today</div>
-            </div>
-            <div class="stat-card rejected">
-                <div class="number" id="rejectedCount">0</div>
-                <div class="label">Rejected</div>
             </div>
         </div>
 
@@ -470,18 +762,196 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast"></div>
 
+    <!-- Swap Modal -->
+    <div class="swap-overlay" id="swapOverlay">
+        <div class="swap-box">
+            <div class="swap-header">
+                <h2><i class="fas fa-right-left"></i> Swap Info with Another Team</h2>
+                <button class="close-x" id="swapCloseBtn">&times;</button>
+            </div>
+            <div class="swap-body">
+
+                <div class="swap-info">
+                    <i class="fas fa-info-circle"></i>
+                    This will copy the awaiting team's info into an existing team in <strong>GombeTeams</strong>.
+                    <strong>Team Name is NOT swapped</strong> — only the other fields are copied.
+                    <strong>The destination team's fields must be empty</strong> — existing data is never overwritten.
+                </div>
+
+                <div class="swap-step">
+                    <h3><span class="step-num">1</span> Awaiting team (source)</h3>
+                    <select id="swapSourceSelect" disabled>
+                        <option value="">— Select awaiting team —</option>
+                    </select>
+                </div>
+
+                <div class="swap-step">
+                    <h3><span class="step-num">2</span> Destination team from GombeTeams</h3>
+                    <select id="swapDestSelect">
+                        <option value="">— Select destination team —</option>
+                    </select>
+                </div>
+
+                <div class="swap-step">
+                    <h3><span class="step-num">3</span> Preview of fields to swap</h3>
+                    <div class="swap-field-list" id="swapFieldList">
+                        <div class="field-row">
+                            <span class="field-name">Select both teams above to preview</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="swap-error" id="swapError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="swapErrorText"></span>
+                </div>
+
+                <div class="swap-actions">
+                    <button class="swap-cancel" id="swapCancelBtn">Cancel</button>
+                    <button class="swap-confirm" id="swapConfirmBtn" disabled>
+                        <i class="fas fa-right-left"></i> Confirm Swap
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <script>
         function main() {
             console.log("Admin approval page loaded");
 
+            // ============================================
+            // CACHE CONFIG
+            // ============================================
+            const CACHE_KEY = 'gombe_admin_approval_cache_v2';
+            const CACHE_TTL_MS = 10 * 60 * 1000;
+
             // DOM Elements
             const teamsList = document.getElementById('teamsList');
             const pendingCount = document.getElementById('pendingCount');
+            const duplicateCount = document.getElementById('duplicateCount');
             const approvedCount = document.getElementById('approvedCount');
-            const rejectedCount = document.getElementById('rejectedCount');
             const toast = document.getElementById('toast');
+            const cacheStatusEl = document.getElementById('cacheStatus');
+            const cacheAgeEl = document.getElementById('cacheAge');
+            const forceReloadBtn = document.getElementById('forceReloadBtn');
+            const forceRefreshBtn = document.getElementById('forceRefreshBtn');
+            const dropAllBtn = document.getElementById('dropAllBtn');
+            const dropAllCountEl = document.getElementById('dropAllCount');
 
-            // Show toast notification
+            // Swap modal elements
+            const swapOverlay = document.getElementById('swapOverlay');
+            const swapCloseBtn = document.getElementById('swapCloseBtn');
+            const swapSourceSelect = document.getElementById('swapSourceSelect');
+            const swapDestSelect = document.getElementById('swapDestSelect');
+            const swapFieldList = document.getElementById('swapFieldList');
+            const swapError = document.getElementById('swapError');
+            const swapErrorText = document.getElementById('swapErrorText');
+            const swapCancelBtn = document.getElementById('swapCancelBtn');
+            const swapConfirmBtn = document.getElementById('swapConfirmBtn');
+
+            // State
+            let cachedTeams = [];
+            let cacheTimestamp = 0;
+            let cacheIsFromStore = false;
+            let ageInterval = null;
+            let droppingAll = false;
+
+            // Swap state
+            let swapSourceTeam = null;
+            let swapDestTeam = null;
+            let allGombeTeams = [];
+
+            // ============================================
+            // SWAP FIELDS — TEAM NAME EXCLUDED
+            // ============================================
+            // NOTE: `name` is intentionally NOT in this list. Team Name is never
+            // swapped to preserve the destination team's identity.
+            const SWAP_FIELDS = [
+                { key: 'nickname',     label: 'Nickname' },
+                { key: 'year',         label: 'Year Founded' },
+                { key: 'colors',       label: 'Team Colors' },
+                { key: 'homeKit',      label: 'Home Kit Color' },
+                { key: 'awayKit',      label: 'Away Kit Color' },
+                { key: 'lga',          label: 'LGA' },
+                { key: 'ward',         label: 'Ward' },
+                { key: 'location',     label: 'Location' },
+                { key: 'zone',         label: 'Zone' },
+                { key: 'managerPhone', label: 'Manager Phone' }
+            ];
+
+            // Awaiting-team field mapping for the swap source
+            const AWAITING_TO_GOMBE_MAP = {
+                nickname:     'teamNickname',
+                year:         'yearFounded',
+                colors:       'teamColors',
+                homeKit:      'homeKitColor',
+                awayKit:      'awayKitColor',
+                lga:          'lga',
+                ward:         'ward',
+                location:     'location',
+                zone:         'zone',
+                managerPhone: 'managerPhone'
+            };
+
+            // ============================================
+            // CACHE LAYER
+            // ============================================
+            function saveCacheToStore(teams) {
+                try {
+                    const payload = { timestamp: Date.now(), teams: teams };
+                    sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+                    cacheTimestamp = payload.timestamp;
+                    cacheIsFromStore = false;
+                } catch (e) {
+                    console.warn('Cache save failed:', e.message);
+                }
+            }
+
+            function loadCacheFromStore() {
+                try {
+                    const raw = sessionStorage.getItem(CACHE_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || !Array.isArray(parsed.teams)) return null;
+                    return parsed;
+                } catch (e) {
+                    console.warn('Cache read failed:', e.message);
+                    return null;
+                }
+            }
+
+            function clearCacheStore() {
+                try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+            }
+
+            function updateCacheBar() {
+                if (!cacheTimestamp) {
+                    cacheStatusEl.textContent = 'Loading…';
+                    cacheStatusEl.className = 'cache-status';
+                    cacheAgeEl.textContent = '';
+                    return;
+                }
+                const ageMs = Date.now() - cacheTimestamp;
+                const ageMin = Math.floor(ageMs / 60000);
+                const ageSec = Math.floor((ageMs % 60000) / 1000);
+                const fresh = ageMs < CACHE_TTL_MS;
+
+                cacheStatusEl.textContent = cacheIsFromStore ? 'sessionStorage cache' : 'Firestore (live)';
+                cacheStatusEl.className = 'cache-status' + (fresh ? '' : ' stale');
+
+                let ageText;
+                if (ageMin > 0) ageText = `cached ${ageMin}m ${ageSec}s ago`;
+                else ageText = `cached ${ageSec}s ago`;
+                cacheAgeEl.textContent = fresh ? `• ${ageText}` : `• ${ageText} (stale — reload recommended)`;
+            }
+
+            function startAgeTicker() {
+                if (ageInterval) clearInterval(ageInterval);
+                ageInterval = setInterval(updateCacheBar, 15000);
+            }
+
             function showToast(message, type = 'info') {
                 toast.textContent = message;
                 toast.className = `toast show ${type}`;
@@ -490,123 +960,255 @@
                 }, 5000);
             }
 
-            // Load teams awaiting approval
-            function loadTeams() {
-                const q = window.firebase.query(
-                    window.firebase.collection(window.firebase.db, "GombeTeamsAwaitingapproval")
-                );
+            function serializeTeamForCache(team) {
+                const out = { ...team };
+                if (out.submittedAt && typeof out.submittedAt.toMillis === 'function') {
+                    out._submittedAtMs = out.submittedAt.toMillis();
+                    delete out.submittedAt;
+                }
+                return out;
+            }
 
-                window.firebase.onSnapshot(q, (snapshot) => {
-                    const teams = [];
-                    let pending = 0, approved = 0, rejected = 0;
+            function getSubmittedAtMs(team) {
+                if (team._submittedAtMs != null) return team._submittedAtMs;
+                if (team.submittedAt && typeof team.submittedAt.toMillis === 'function') {
+                    return team.submittedAt.toMillis();
+                }
+                return Date.now();
+            }
 
-                    snapshot.forEach((doc) => {
-                        const data = doc.data();
-                        const team = {
-                            id: doc.id,
-                            ...data
-                        };
-                        teams.push(team);
+            function escapeHtml(s) {
+                return String(s || '').replace(/[&<>"']/g, c => ({
+                    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+                }[c]));
+            }
 
-                        // Count statuses
-                        const status = data.status || 'Pending Approval';
-                        if (status === 'Pending Approval' || status === 'Pending') pending++;
-                        else if (status === 'Approved') approved++;
-                        else if (status === 'Rejected') rejected++;
+            // ============================================
+            // DUPLICATE CHECK (BATCH)
+            // ============================================
+            async function buildAlreadyApprovedMap(awaitingTeams) {
+                const map = {};
+                if (awaitingTeams.length === 0) return map;
+
+                try {
+                    const teamsSnap = await window.firebase.getDocs(
+                        window.firebase.collection(window.firebase.db, "GombeTeams")
+                    );
+
+                    const byName = {};
+                    const byTeamName = {};
+
+                    teamsSnap.forEach(docSnap => {
+                        const d = docSnap.data();
+                        const n = (d.name || '').trim().toLowerCase();
+                        const tn = (d.teamName || '').trim().toLowerCase();
+                        if (n) byName[n] = { docId: docSnap.id, data: d };
+                        if (tn) byTeamName[tn] = { docId: docSnap.id, data: d };
                     });
 
-                    // Update stats
-                    pendingCount.textContent = pending;
-                    approvedCount.textContent = approved;
-                    rejectedCount.textContent = rejected;
+                    awaitingTeams.forEach(t => {
+                        const key = (t.teamName || '').trim().toLowerCase();
+                        if (!key) return;
+                        if (byName[key]) {
+                            map[t.id] = byName[key];
+                        } else if (byTeamName[key]) {
+                            map[t.id] = byTeamName[key];
+                        }
+                    });
 
-                    // Render teams
-                    renderTeams(teams);
+                    return map;
+                } catch (error) {
+                    console.error("Already-approved map build failed:", error);
+                    return map;
+                }
+            }
 
-                    if (teams.length === 0) {
-                        teamsList.innerHTML = `
-                            <div class="no-teams">
-                                <i class="fas fa-check-circle"></i>
-                                <h3>No teams waiting for approval</h3>
-                                <p style="color: #7f8c8d;">All teams have been processed</p>
-                            </div>
-                        `;
+            // ============================================
+            // LOAD TEAMS
+            // ============================================
+            async function loadTeams(forceNetwork = false) {
+                if (!forceNetwork) {
+                    const cached = loadCacheFromStore();
+                    if (cached) {
+                        cachedTeams = cached.teams;
+                        cacheTimestamp = cached.timestamp;
+                        cacheIsFromStore = true;
+                        updateCacheBar();
+                        processAndRenderTeams(cachedTeams);
+                        const ageMs = Date.now() - cached.timestamp;
+                        console.log(`📦 Loaded ${cachedTeams.length} teams from cache (age ${Math.round(ageMs/1000)}s) — 0 reads used`);
+                        return;
                     }
-                }, (error) => {
+                }
+
+                teamsList.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>Loading teams…</p></div>`;
+                try {
+                    const q = window.firebase.query(
+                        window.firebase.collection(window.firebase.db, "GombeTeamsAwaitingapproval")
+                    );
+                    const snapshot = await window.firebase.getDocs(q);
+                    const teams = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        teams.push(serializeTeamForCache({ id: docSnap.id, ...data }));
+                    });
+
+                    teamsList.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>Checking for already-approved teams…</p></div>`;
+                    const alreadyMap = await buildAlreadyApprovedMap(teams);
+
+                    teams.forEach(t => {
+                        const existing = alreadyMap[t.id];
+                        if (existing) {
+                            t._alreadyApproved = true;
+                            t._existingDocId = existing.docId;
+                            t._existingData = existing.data;
+                        } else {
+                            t._alreadyApproved = false;
+                        }
+                    });
+
+                    cachedTeams = teams;
+                    saveCacheToStore(teams);
+                    cacheIsFromStore = false;
+                    updateCacheBar();
+                    processAndRenderTeams(teams);
+                    console.log(`🌐 Loaded ${teams.length} teams from Firestore — reads used`);
+                } catch (error) {
                     console.error("Error loading teams:", error);
                     teamsList.innerHTML = `
                         <div class="no-teams">
                             <i class="fas fa-exclamation-triangle" style="color: #e74c3c;"></i>
                             <h3>Error loading teams</h3>
-                            <p style="color: #7f8c8d;">${error.message}</p>
+                            <p style="color: #7f8c8d;">${escapeHtml(error.message)}</p>
                         </div>
                     `;
-                });
+                }
             }
 
-            // Render teams
+            function processAndRenderTeams(teams) {
+                let pending = 0, approved = 0, rejected = 0, duplicates = 0;
+
+                teams.forEach((data) => {
+                    const status = data.status || 'Pending Approval';
+                    if (status === 'Pending Approval' || status === 'Pending') pending++;
+                    else if (status === 'Approved') approved++;
+                    else if (status === 'Rejected') rejected++;
+
+                    if (data._alreadyApproved) duplicates++;
+                });
+
+                pendingCount.textContent = pending;
+                approvedCount.textContent = approved;
+                duplicateCount.textContent = duplicates;
+
+                dropAllCountEl.textContent = duplicates;
+                dropAllBtn.disabled = duplicates === 0 || droppingAll;
+
+                if (teams.length === 0) {
+                    teamsList.innerHTML = `
+                        <div class="no-teams">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>No teams waiting for approval</h3>
+                            <p style="color: #7f8c8d;">All teams have been processed</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                renderTeams(teams);
+            }
+
             function renderTeams(teams) {
                 let html = '';
                 
                 teams.forEach((team, index) => {
                     const status = team.status || 'Pending Approval';
-                    const statusClass = status === 'Approved' ? 'approved' : 
-                                      status === 'Rejected' ? 'rejected' : 'pending';
+                    const isDuplicate = team._alreadyApproved === true;
+                    const statusClass = isDuplicate ? 'duplicate-status' :
+                                        status === 'Approved' ? 'approved' : 
+                                        status === 'Rejected' ? 'rejected' : 'pending';
+                    const statusText = isDuplicate ? 'Duplicate (Already Approved)' : status;
                     
+                    const submittedAt = new Date(getSubmittedAtMs(team)).toLocaleDateString();
+
+                    let duplicateBanner = '';
+                    if (isDuplicate) {
+                        duplicateBanner = `
+                            <div class="duplicate-banner">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>
+                                    <strong>Already approved!</strong> This team exists in <code>GombeTeams</code> as
+                                    <code>${escapeHtml(team._existingDocId || '')}</code>.
+                                    Use the <strong>Drop</strong> button below to remove it from the awaiting list.
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const approveOrDropBtn = isDuplicate
+                        ? `<button class="btn btn-drop" onclick="dropAwaitingTeam('${team.id}')">
+                              <i class="fas fa-trash"></i> Drop (Already Approved)
+                           </button>`
+                        : `<button class="btn btn-approve" onclick="approveTeam('${team.id}')">
+                              <i class="fas fa-check"></i> Approve &amp; Send PDF
+                           </button>`;
+
                     html += `
-                        <div class="team-card">
+                        <div class="team-card ${isDuplicate ? 'duplicate' : ''}">
                             <div class="team-card-header" onclick="toggleTeam(${index})">
                                 <div>
-                                    <span class="team-name">${team.teamName || 'Unnamed Team'}</span>
+                                    <span class="team-name">${escapeHtml(team.teamName || 'Unnamed Team')}</span>
                                 </div>
                                 <div>
-                                    <span class="team-status ${statusClass}">${status}</span>
+                                    <span class="team-status ${statusClass}">${escapeHtml(statusText)}</span>
                                     <span style="margin-left: 10px; font-size: 0.8rem; color: #7f8c8d;">
-                                        <i class="fas fa-clock"></i> ${new Date(team.submittedAt?.toMillis() || Date.now()).toLocaleDateString()}
+                                        <i class="fas fa-clock"></i> ${submittedAt}
                                     </span>
                                 </div>
                             </div>
                             <div class="team-card-body" id="teamBody${index}">
+                                ${duplicateBanner}
                                 <div class="team-details-grid">
                                     <div class="detail-item">
                                         <div class="label">Team Name</div>
-                                        <div class="value">${team.teamName || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.teamName || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">Nickname</div>
-                                        <div class="value">${team.teamNickname || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.teamNickname || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">Year Founded</div>
-                                        <div class="value">${team.yearFounded || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.yearFounded || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">LGA</div>
-                                        <div class="value">${team.lga || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.lga || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">Ward</div>
-                                        <div class="value">${team.ward || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.ward || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">Zone</div>
-                                        <div class="value">${team.zone || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.zone || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">Manager Phone</div>
-                                        <div class="value">${team.managerPhone || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.managerPhone || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">Declarant</div>
-                                        <div class="value">${team.declarantName || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.declarantName || 'N/A')}</div>
                                     </div>
                                     <div class="detail-item">
                                         <div class="label">Declaration Date</div>
-                                        <div class="value">${team.declarationDate || 'N/A'}</div>
+                                        <div class="value">${escapeHtml(team.declarationDate || 'N/A')}</div>
                                     </div>
                                 </div>
 
                                 <div class="approval-form">
+                                    ${!isDuplicate ? `
                                     <div class="form-grid">
                                         <div class="form-group">
                                             <label>Team ID (Auto-generated)</label>
@@ -624,10 +1226,12 @@
                                                    value="${new Date().toLocaleDateString()}" readonly>
                                         </div>
                                     </div>
+                                    ` : ''}
 
                                     <div class="approval-actions">
-                                        <button class="btn btn-approve" onclick="approveTeam('${team.id}')">
-                                            <i class="fas fa-check"></i> Approve & Send PDF
+                                        ${approveOrDropBtn}
+                                        <button class="btn btn-swap" onclick="openSwapModal('${team.id}')">
+                                            <i class="fas fa-right-left"></i> Swap Info
                                         </button>
                                         <button class="btn btn-reject" onclick="rejectTeam('${team.id}')">
                                             <i class="fas fa-times"></i> Reject
@@ -648,49 +1252,26 @@
                 teamsList.innerHTML = html;
             }
 
-            // Toggle team details
             window.toggleTeam = function(index) {
                 const body = document.getElementById(`teamBody${index}`);
-                if (body) {
-                    body.classList.toggle('active');
-                }
+                if (body) body.classList.toggle('active');
             };
 
-            // Sanitize team name for ID
             function sanitizeTeamName(name) {
                 if (!name) return 'team';
-                return name
-                    .trim()
-                    .toLowerCase()
-                    .replace(/\s+/g, '-')
-                    .replace(/[^a-z0-9-]/g, '')
-                    .substring(0, 20);
+                return name.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').substring(0, 20);
             }
 
-            // Get next sequential team number
             async function getNextTeamNumber() {
-                const counterRef = window.firebase.doc(
-                    window.firebase.db, 
-                    "counters", 
-                    "teams"
-                );
-                
+                const counterRef = window.firebase.doc(window.firebase.db, "counters", "teams");
                 try {
-                    await window.firebase.runTransaction(
-                        window.firebase.db, 
-                        async (transaction) => {
-                            const counterDoc = await transaction.get(counterRef);
-                            let newCount = 1;
-                            
-                            if (counterDoc.exists()) {
-                                newCount = counterDoc.data().count + 1;
-                            }
-                            
-                            transaction.set(counterRef, { count: newCount });
-                            return newCount;
-                        }
-                    );
-                    
+                    await window.firebase.runTransaction(window.firebase.db, async (transaction) => {
+                        const counterDoc = await transaction.get(counterRef);
+                        let newCount = 1;
+                        if (counterDoc.exists()) newCount = counterDoc.data().count + 1;
+                        transaction.set(counterRef, { count: newCount });
+                        return newCount;
+                    });
                     const counterSnap = await window.firebase.getDoc(counterRef);
                     return counterSnap.data().count;
                 } catch (error) {
@@ -700,10 +1281,118 @@
             }
 
             // ============================================
-            // APPROVE TEAM WITH COMPLETE PDF & STAMP
+            // DROP ONE AWAITING TEAM
+            // ============================================
+            window.dropAwaitingTeam = async function(docId) {
+                const team = cachedTeams.find(t => t.id === docId);
+                if (!team) {
+                    showToast('Team not found in list', 'error');
+                    return;
+                }
+
+                const existingId = team._existingDocId || 'unknown';
+                const ok = confirm(
+                    `⚠️ Drop duplicate team?\n\n` +
+                    `Team: ${team.teamName}\n` +
+                    `Already approved as: ${existingId}\n\n` +
+                    `This will DELETE the awaiting entry. The existing approved team will NOT be touched.`
+                );
+                if (!ok) return;
+
+                try {
+                    await window.firebase.deleteDoc(
+                        window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
+                    );
+
+                    cachedTeams = cachedTeams.filter(t => t.id !== docId);
+                    saveCacheToStore(cachedTeams);
+                    cacheIsFromStore = false;
+                    updateCacheBar();
+                    processAndRenderTeams(cachedTeams);
+
+                    showToast(`🗑️ Dropped duplicate "${team.teamName}" (already approved as ${existingId}).`, 'warning');
+                } catch (error) {
+                    console.error("Drop error:", error);
+                    showToast(`❌ Failed to drop: ${error.message}`, 'error');
+                }
+            };
+
+            // ============================================
+            // DROP ALL DUPLICATES
+            // ============================================
+            window.dropAllDuplicates = async function() {
+                if (droppingAll) return;
+
+                const duplicates = cachedTeams.filter(t => t._alreadyApproved === true);
+                if (duplicates.length === 0) {
+                    showToast('ℹ️ No duplicates to drop.', 'info');
+                    return;
+                }
+
+                const namesList = duplicates.slice(0, 10).map(t => `• ${t.teamName}`).join('\n');
+                const moreCount = duplicates.length - 10;
+
+                const ok = confirm(
+                    `⚠️ Drop ALL ${duplicates.length} duplicate team(s)?\n\n` +
+                    `${namesList}${moreCount > 0 ? `\n...and ${moreCount} more` : ''}\n\n` +
+                    `This will DELETE these entries from the awaiting list.\n` +
+                    `The existing approved teams in GombeTeams will NOT be touched.\n\n` +
+                    `Continue?`
+                );
+                if (!ok) return;
+
+                droppingAll = true;
+                dropAllBtn.disabled = true;
+                dropAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Dropping…';
+
+                try {
+                    const CHUNK = 400;
+                    let deleted = 0;
+
+                    for (let i = 0; i < duplicates.length; i += CHUNK) {
+                        const batch = window.firebase.writeBatch(window.firebase.db);
+                        const chunk = duplicates.slice(i, i + CHUNK);
+                        chunk.forEach(t => {
+                            batch.delete(
+                                window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", t.id)
+                            );
+                            deleted++;
+                        });
+                        await batch.commit();
+
+                        dropAllBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Dropping ${deleted}/${duplicates.length}…`;
+                    }
+
+                    const droppedIds = new Set(duplicates.map(t => t.id));
+                    cachedTeams = cachedTeams.filter(t => !droppedIds.has(t.id));
+                    saveCacheToStore(cachedTeams);
+                    cacheIsFromStore = false;
+                    updateCacheBar();
+                    processAndRenderTeams(cachedTeams);
+
+                    showToast(`🗑️ Dropped all ${deleted} duplicate team(s). Existing approvals untouched.`, 'success');
+                } catch (error) {
+                    console.error("Drop all error:", error);
+                    showToast(`❌ Failed to drop all: ${error.message}`, 'error');
+                } finally {
+                    droppingAll = false;
+                    processAndRenderTeams(cachedTeams);
+                    dropAllBtn.innerHTML = `<i class="fas fa-broom"></i> Drop All Duplicates (<span id="dropAllCount">${cachedTeams.filter(t => t._alreadyApproved === true).length}</span>)`;
+                    dropAllCountEl2 = document.getElementById('dropAllCount');
+                }
+            };
+
+            // ============================================
+            // APPROVE TEAM
             // ============================================
             window.approveTeam = async function(docId) {
                 try {
+                    const team = cachedTeams.find(t => t.id === docId);
+                    if (team && team._alreadyApproved) {
+                        showToast('This team is already approved. Use the Drop button instead.', 'warning');
+                        return;
+                    }
+
                     const approvedBy = document.getElementById(`approvedBy_${docId}`).value.trim();
                     const teamIdInput = document.getElementById(`teamId_${docId}`);
                     const teamId = teamIdInput.value.trim();
@@ -714,7 +1403,6 @@
                         return;
                     }
 
-                    // Get the pending team data
                     const pendingDoc = await window.firebase.getDoc(
                         window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
                     );
@@ -726,26 +1414,47 @@
 
                     const teamData = pendingDoc.data();
 
-                    // Get next sequential number
+                    const safeName = (teamData.teamName || '').trim().toLowerCase();
+                    if (safeName) {
+                        const q = window.firebase.query(
+                            window.firebase.collection(window.firebase.db, "GombeTeams"),
+                            window.firebase.where("name", "==", teamData.teamName)
+                        );
+                        const dupSnap = await window.firebase.getDocs(q);
+                        if (!dupSnap.empty) {
+                            const existing = dupSnap.docs[0];
+                            const ok = confirm(
+                                `⚠️ This team was approved by another admin (ID: ${existing.id}).\n\n` +
+                                `Drop the awaiting entry now?`
+                            );
+                            if (ok) {
+                                await window.firebase.deleteDoc(
+                                    window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
+                                );
+                                cachedTeams = cachedTeams.filter(t => t.id !== docId);
+                                saveCacheToStore(cachedTeams);
+                                cacheIsFromStore = false;
+                                updateCacheBar();
+                                processAndRenderTeams(cachedTeams);
+                                showToast(`🗑️ Dropped duplicate "${teamData.teamName}".`, 'warning');
+                            }
+                            return;
+                        }
+                    }
+
                     const seqNumber = await getNextTeamNumber();
                     const sanitizedName = sanitizeTeamName(teamData.teamName);
                     const generatedTeamId = `GT-${sanitizedName}-${seqNumber.toString().padStart(3, '0')}`;
 
-                    // Get current date/time for stamp
                     const now = new Date();
                     const formattedDate = now.toLocaleDateString('en-NG', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric'
+                        day: '2-digit', month: 'long', year: 'numeric'
                     });
                     const formattedTime = now.toLocaleTimeString('en-NG', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: true
+                        hour: '2-digit', minute: '2-digit', hour12: true
                     });
                     const isoDate = now.toISOString();
 
-                    // Create team data for GombeTeams
                     const finalTeamData = {
                         name: teamData.teamName,
                         nickname: teamData.teamNickname || null,
@@ -773,24 +1482,14 @@
                         createdAt: window.firebase.serverTimestamp()
                     };
 
-                    // Save to GombeTeams with custom ID
                     await window.firebase.setDoc(
-                        window.firebase.doc(
-                            window.firebase.db, 
-                            "GombeTeams", 
-                            generatedTeamId
-                        ),
+                        window.firebase.doc(window.firebase.db, "GombeTeams", generatedTeamId),
                         finalTeamData
                     );
 
-                    // Update leaguezones
                     const zoneDocName = teamData.zone ? teamData.zone.replace(/\s+/g, '-').toLowerCase() : 'unknown';
                     await window.firebase.setDoc(
-                        window.firebase.doc(
-                            window.firebase.db, 
-                            "leaguezones", 
-                            zoneDocName
-                        ),
+                        window.firebase.doc(window.firebase.db, "leaguezones", zoneDocName),
                         {
                             teams: window.firebase.arrayUnion(teamData.teamName),
                             lastUpdated: window.firebase.serverTimestamp()
@@ -798,26 +1497,38 @@
                         { merge: true }
                     );
 
-                    // Delete from awaiting approval
                     await window.firebase.deleteDoc(
                         window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
                     );
 
+                    cachedTeams = cachedTeams.filter(t => t.id !== docId);
+                    saveCacheToStore(cachedTeams);
+                    cacheIsFromStore = false;
+                    updateCacheBar();
+                    processAndRenderTeams(cachedTeams);
+
                     showToast(`✅ Team "${teamData.teamName}" approved with ID: ${generatedTeamId}`, 'success');
 
-                    // ============================================
-                    // SEND COMPLETE PDF WITH OFFICIAL STAMP VIA WHATSAPP
-                    // ============================================
                     const phone = teamData.managerPhone || '';
                     if (phone) {
-                        // Format phone number
                         const formattedPhone = phone.replace(/\D/g, '');
                         const finalPhone = formattedPhone.startsWith('0') ? '234' + formattedPhone.substring(1) : formattedPhone;
+                        const pdfContent = buildApprovalPdfContent(teamData, generatedTeamId, formattedDate, formattedTime, approvedBy, isoDate);
+                        const waMessage = buildApprovalWaMessage(teamData, generatedTeamId, formattedDate, formattedTime, approvedBy);
+                        const encodedMessage = encodeURIComponent(waMessage + '\n\n' + pdfContent);
+                        const waUrl = `https://wa.me/${finalPhone}?text=${encodedMessage}`;
+                        window.open(waUrl, '_blank');
+                        showToast(`📱 Sending approval certificate via WhatsApp to ${phone}`, 'success');
+                    }
 
-                        // ============================================
-                        // GENERATE COMPLETE PDF WITH OFFICIAL STAMP
-                        // ============================================
-                        const pdfContent = `
+                } catch (error) {
+                    console.error("Approval error:", error);
+                    showToast(`❌ Error: ${error.message}`, 'error');
+                }
+            };
+
+            function buildApprovalPdfContent(teamData, generatedTeamId, formattedDate, formattedTime, approvedBy, isoDate) {
+                return `
 ╔═══════════════════════════════════════════════════════════════════╗
 ║                                                                   ║
 ║                 GOMBE FOOTBALL ECOSYSTEM                          ║
@@ -905,11 +1616,10 @@ Timestamp         : ${isoDate}
 © ${new Date().getFullYear()} Gombe Football Ecosystem
 Private Youth & Sports Development - Gombe, Nigeria
 ═══════════════════════════════════════════════════════════════════`;
+            }
 
-                        // ============================================
-                        // FORMAT WHATSAPP MESSAGE WITH PDF
-                        // ============================================
-                        const waMessage = `🏛️ *GOMBE FOOTBALL ECOSYSTEM*
+            function buildApprovalWaMessage(teamData, generatedTeamId, formattedDate, formattedTime, approvedBy) {
+                return `🏛️ *GOMBE FOOTBALL ECOSYSTEM*
         ⚽ *OFFICIAL TEAM APPROVAL*
 
         ──────────────────────────
@@ -962,21 +1672,7 @@ Private Youth & Sports Development - Gombe, Nigeria
 
         *© Gombe Football Ecosystem*
         *Private Youth & Sports Development*`;
-
-                        // Encode and send via WhatsApp
-                        const encodedMessage = encodeURIComponent(waMessage + '\n\n' + pdfContent);
-                        const waUrl = `https://wa.me/${finalPhone}?text=${encodedMessage}`;
-                        
-                        // Open WhatsApp in new window
-                        window.open(waUrl, '_blank');
-                        showToast(`📱 Sending approval certificate via WhatsApp to ${phone}`, 'success');
-                    }
-
-                } catch (error) {
-                    console.error("Approval error:", error);
-                    showToast(`❌ Error: ${error.message}`, 'error');
-                }
-            };
+            }
 
             // ============================================
             // REJECT TEAM
@@ -985,9 +1681,9 @@ Private Youth & Sports Development - Gombe, Nigeria
                 if (!confirm('Are you sure you want to reject this team registration?')) return;
 
                 try {
-                    const approvedBy = document.getElementById(`approvedBy_${docId}`).value.trim() || 'System';
+                    const approvedByEl = document.getElementById(`approvedBy_${docId}`);
+                    const approvedBy = approvedByEl ? approvedByEl.value.trim() || 'System' : 'System';
 
-                    // Get the pending team data
                     const pendingDoc = await window.firebase.getDoc(
                         window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
                     );
@@ -999,33 +1695,32 @@ Private Youth & Sports Development - Gombe, Nigeria
 
                     const teamData = pendingDoc.data();
 
-                    // Delete from awaiting approval
                     await window.firebase.deleteDoc(
                         window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
                     );
 
+                    cachedTeams = cachedTeams.filter(t => t.id !== docId);
+                    saveCacheToStore(cachedTeams);
+                    cacheIsFromStore = false;
+                    updateCacheBar();
+                    processAndRenderTeams(cachedTeams);
+
                     showToast(`❌ Team "${teamData.teamName}" rejected`, 'error');
 
-                    // Send WhatsApp notification
                     const phone = teamData.managerPhone || '';
                     if (phone) {
                         const formattedPhone = phone.replace(/\D/g, '');
                         const finalPhone = formattedPhone.startsWith('0') ? '234' + formattedPhone.substring(1) : formattedPhone;
-                        
                         const now = new Date();
                         const formattedDate = now.toLocaleDateString('en-NG', {
-                            day: '2-digit',
-                            month: 'long',
-                            year: 'numeric'
+                            day: '2-digit', month: 'long', year: 'numeric'
                         });
-
                         const message = `❌ *Team Registration Update*\n\n` +
                                        `Team: ${teamData.teamName}\n` +
                                        `Status: Rejected\n` +
                                        `Reviewed By: ${approvedBy}\n` +
                                        `Date: ${formattedDate}\n\n` +
                                        `Please contact the sports commission for more information.`;
-                        
                         const waUrl = `https://wa.me/${finalPhone}?text=${encodeURIComponent(message)}`;
                         window.open(waUrl, '_blank');
                     }
@@ -1037,22 +1732,23 @@ Private Youth & Sports Development - Gombe, Nigeria
             };
 
             // ============================================
-            // SEND WHATSAPP - SEND PENDING FORM
+            // SEND WHATSAPP - PENDING FORM
             // ============================================
             window.sendWhatsApp = async function(docId) {
                 try {
-                    const doc = await window.firebase.getDoc(
-                        window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
-                    );
-
-                    if (!doc.exists()) {
-                        showToast('Team not found', 'error');
-                        return;
+                    let team = cachedTeams.find(t => t.id === docId);
+                    if (!team) {
+                        const doc = await window.firebase.getDoc(
+                            window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
+                        );
+                        if (!doc.exists()) {
+                            showToast('Team not found', 'error');
+                            return;
+                        }
+                        team = { id: doc.id, ...doc.data() };
                     }
 
-                    const team = doc.data();
                     const phone = team.managerPhone || '';
-
                     if (!phone) {
                         showToast('No phone number found for this team', 'error');
                         return;
@@ -1060,16 +1756,26 @@ Private Youth & Sports Development - Gombe, Nigeria
 
                     const formattedPhone = phone.replace(/\D/g, '');
                     const finalPhone = formattedPhone.startsWith('0') ? '234' + formattedPhone.substring(1) : formattedPhone;
-
-                    // Generate full PDF content with pending status
                     const now = new Date();
                     const formattedDate = now.toLocaleDateString('en-NG', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric'
+                        day: '2-digit', month: 'long', year: 'numeric'
                     });
 
-                    const pdfContent = `
+                    const pdfContent = buildPendingPdfContent(team, docId, formattedDate);
+                    const message = buildPendingWaMessage(team, formattedDate);
+                    const encodedMessage = encodeURIComponent(message + '\n\n' + pdfContent);
+                    const waUrl = `https://wa.me/${finalPhone}?text=${encodedMessage}`;
+                    window.open(waUrl, '_blank');
+                    showToast(`📱 Opening WhatsApp for ${phone}`, 'info');
+
+                } catch (error) {
+                    console.error("WhatsApp error:", error);
+                    showToast(`❌ Error: ${error.message}`, 'error');
+                }
+            };
+
+            function buildPendingPdfContent(team, docId, formattedDate) {
+                return `
 ╔═══════════════════════════════════════════════════════════════════╗
 ║                                                                   ║
 ║                 GOMBE FOOTBALL ECOSYSTEM                          ║
@@ -1121,57 +1827,48 @@ Gombe Football Ecosystem Commission.
 Please wait for official approval notification.
 
 ═══════════════════════════════════════════════════════════════════`;
+            }
 
-                    const message = `📋 *Team Registration Form (Pending)*\n\n` +
-                                   `Team: ${team.teamName || 'N/A'}\n` +
-                                   `LGA: ${team.lga || 'N/A'}\n` +
-                                   `Ward: ${team.ward || 'N/A'}\n` +
-                                   `Zone: ${team.zone || 'N/A'}\n` +
-                                   `Manager Phone: ${team.managerPhone || 'N/A'}\n` +
-                                   `Declarant: ${team.declarantName || 'N/A'}\n` +
-                                   `Submitted: ${formattedDate}\n\n` +
-                                   `⏳ Status: PENDING APPROVAL\n\n` +
-                                   `Please review this registration.`;
-
-                    const encodedMessage = encodeURIComponent(message + '\n\n' + pdfContent);
-                    const waUrl = `https://wa.me/${finalPhone}?text=${encodedMessage}`;
-                    window.open(waUrl, '_blank');
-                    showToast(`📱 Opening WhatsApp for ${phone}`, 'info');
-
-                } catch (error) {
-                    console.error("WhatsApp error:", error);
-                    showToast(`❌ Error: ${error.message}`, 'error');
-                }
-            };
+            function buildPendingWaMessage(team, formattedDate) {
+                return `📋 *Team Registration Form (Pending)*\n\n` +
+                       `Team: ${team.teamName || 'N/A'}\n` +
+                       `LGA: ${team.lga || 'N/A'}\n` +
+                       `Ward: ${team.ward || 'N/A'}\n` +
+                       `Zone: ${team.zone || 'N/A'}\n` +
+                       `Manager Phone: ${team.managerPhone || 'N/A'}\n` +
+                       `Declarant: ${team.declarantName || 'N/A'}\n` +
+                       `Submitted: ${formattedDate}\n\n` +
+                       `⏳ Status: PENDING APPROVAL\n\n` +
+                       `Please review this registration.`;
+            }
 
             // ============================================
             // VIEW PDF
             // ============================================
             window.viewPDF = async function(docId) {
                 try {
-                    const doc = await window.firebase.getDoc(
-                        window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
-                    );
-
-                    if (!doc.exists()) {
-                        showToast('Team not found', 'error');
-                        return;
+                    let team = cachedTeams.find(t => t.id === docId);
+                    if (!team) {
+                        const doc = await window.firebase.getDoc(
+                            window.firebase.doc(window.firebase.db, "GombeTeamsAwaitingapproval", docId)
+                        );
+                        if (!doc.exists()) {
+                            showToast('Team not found', 'error');
+                            return;
+                        }
+                        team = { id: doc.id, ...doc.data() };
                     }
 
-                    const team = doc.data();
                     const now = new Date();
                     const formattedDate = now.toLocaleDateString('en-NG', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric'
+                        day: '2-digit', month: 'long', year: 'numeric'
                     });
                     
-                    // Open in new window for printing
                     const printWindow = window.open('', '_blank', 'width=800,height=600');
                     printWindow.document.write(`
                         <html>
                         <head>
-                            <title>Team Registration - ${team.teamName}</title>
+                            <title>Team Registration - ${escapeHtml(team.teamName)}</title>
                             <style>
                                 body { font-family: 'Courier New', monospace; padding: 40px; line-height: 1.8; }
                                 .header { text-align: center; border-bottom: 3px double #333; padding-bottom: 20px; margin-bottom: 30px; }
@@ -1185,7 +1882,6 @@ Please wait for official approval notification.
                                     background: #f8f9fa;
                                 }
                                 .stamp h2 { color: #1a3a5c; }
-                                .stamp .status { font-size: 1.2rem; font-weight: bold; color: #f39c12; }
                                 .section { margin: 25px 0; }
                                 .section-title { font-weight: bold; font-size: 1.1rem; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px; }
                                 .field { margin: 5px 0; }
@@ -1206,7 +1902,7 @@ Please wait for official approval notification.
                             <div class="header">
                                 <h1>🏛️ GOMBE FOOTBALL ECOSYSTEM</h1>
                                 <h2>Team Registration Form</h2>
-                                <p>Reference: ${docId}</p>
+                                <p>Reference: ${escapeHtml(docId)}</p>
                                 <p>Date: ${formattedDate}</p>
                             </div>
                             
@@ -1218,36 +1914,36 @@ Please wait for official approval notification.
                             
                             <div class="section">
                                 <div class="section-title">📌 SECTION A: TEAM INFORMATION</div>
-                                <div class="field"><span class="label">Team Name:</span> ${team.teamName || 'N/A'}</div>
-                                <div class="field"><span class="label">Nickname:</span> ${team.teamNickname || 'N/A'}</div>
-                                <div class="field"><span class="label">Year Founded:</span> ${team.yearFounded || 'N/A'}</div>
-                                <div class="field"><span class="label">Colors:</span> ${team.teamColors || 'N/A'}</div>
-                                <div class="field"><span class="label">Home Kit:</span> ${team.homeKitColor || 'N/A'}</div>
-                                <div class="field"><span class="label">Away Kit:</span> ${team.awayKitColor || 'N/A'}</div>
+                                <div class="field"><span class="label">Team Name:</span> ${escapeHtml(team.teamName || 'N/A')}</div>
+                                <div class="field"><span class="label">Nickname:</span> ${escapeHtml(team.teamNickname || 'N/A')}</div>
+                                <div class="field"><span class="label">Year Founded:</span> ${escapeHtml(team.yearFounded || 'N/A')}</div>
+                                <div class="field"><span class="label">Colors:</span> ${escapeHtml(team.teamColors || 'N/A')}</div>
+                                <div class="field"><span class="label">Home Kit:</span> ${escapeHtml(team.homeKitColor || 'N/A')}</div>
+                                <div class="field"><span class="label">Away Kit:</span> ${escapeHtml(team.awayKitColor || 'N/A')}</div>
                             </div>
                             
                             <div class="section">
                                 <div class="section-title">📍 SECTION B: LOCATION DETAILS</div>
-                                <div class="field"><span class="label">LGA:</span> ${team.lga || 'N/A'}</div>
-                                <div class="field"><span class="label">Ward:</span> ${team.ward || 'N/A'}</div>
-                                <div class="field"><span class="label">Location:</span> ${team.location || 'N/A'}</div>
-                                <div class="field"><span class="label">Zone:</span> ${team.zone || 'N/A'}</div>
+                                <div class="field"><span class="label">LGA:</span> ${escapeHtml(team.lga || 'N/A')}</div>
+                                <div class="field"><span class="label">Ward:</span> ${escapeHtml(team.ward || 'N/A')}</div>
+                                <div class="field"><span class="label">Location:</span> ${escapeHtml(team.location || 'N/A')}</div>
+                                <div class="field"><span class="label">Zone:</span> ${escapeHtml(team.zone || 'N/A')}</div>
                             </div>
                             
                             <div class="section">
                                 <div class="section-title">📞 SECTION C: CONTACT INFORMATION</div>
-                                <div class="field"><span class="label">Manager Phone:</span> ${team.managerPhone || 'N/A'}</div>
+                                <div class="field"><span class="label">Manager Phone:</span> ${escapeHtml(team.managerPhone || 'N/A')}</div>
                             </div>
                             
                             <div class="section">
                                 <div class="section-title">✍️ SECTION D: DECLARATION</div>
-                                <div class="field"><span class="label">Declarant:</span> ${team.declarantName || 'N/A'}</div>
-                                <div class="field"><span class="label">Date:</span> ${team.declarationDate || 'N/A'}</div>
+                                <div class="field"><span class="label">Declarant:</span> ${escapeHtml(team.declarantName || 'N/A')}</div>
+                                <div class="field"><span class="label">Date:</span> ${escapeHtml(team.declarationDate || 'N/A')}</div>
                             </div>
                             
                             <div class="footer">
-                                <p>Submitted: ${new Date(team.submittedAt?.toMillis() || Date.now()).toLocaleString()}</p>
-                                <p>Status: ${team.status || 'Pending Approval'}</p>
+                                <p>Submitted: ${new Date(getSubmittedAtMs(team)).toLocaleString()}</p>
+                                <p>Status: ${escapeHtml(team.status || 'Pending Approval')}</p>
                                 <p>© ${new Date().getFullYear()} Gombe Football Ecosystem</p>
                             </div>
                             
@@ -1267,8 +1963,309 @@ Please wait for official approval notification.
                 }
             };
 
-            // Load teams on page load
-            loadTeams();
+            // ============================================
+            // SWAP INFO FLOW
+            // ============================================
+            window.openSwapModal = async function(docId) {
+                const source = cachedTeams.find(t => t.id === docId);
+                if (!source) {
+                    showToast('Awaiting team not found', 'error');
+                    return;
+                }
+
+                swapSourceTeam = source;
+                swapDestTeam = null;
+                hideSwapError();
+
+                swapSourceSelect.innerHTML = `<option value="${source.id}">${escapeHtml(source.teamName || 'Unnamed')} (awaiting)</option>`;
+                swapSourceSelect.disabled = true;
+
+                swapDestSelect.innerHTML = `<option value="">— Loading teams… —</option>`;
+                swapDestSelect.disabled = true;
+                swapFieldList.innerHTML = `<div class="field-row"><span class="field-name">Loading destination teams…</span></div>`;
+                swapConfirmBtn.disabled = true;
+
+                swapOverlay.classList.add('active');
+
+                try {
+                    const snap = await window.firebase.getDocs(
+                        window.firebase.collection(window.firebase.db, "GombeTeams")
+                    );
+
+                    allGombeTeams = [];
+                    snap.forEach(d => allGombeTeams.push({ id: d.id, ...d.data() }));
+                    allGombeTeams.sort((a, b) => {
+                        const an = (a.name || a.teamName || '').toLowerCase();
+                        const bn = (b.name || b.teamName || '').toLowerCase();
+                        return an.localeCompare(bn);
+                    });
+
+                    let opts = '<option value="">— Select destination team —</option>';
+                    allGombeTeams.forEach(t => {
+                        const label = (t.name || t.teamName || t.id) + ' (' + t.id + ')';
+                        opts += `<option value="${escapeHtml(t.id)}">${escapeHtml(label)}</option>`;
+                    });
+                    swapDestSelect.innerHTML = opts;
+                    swapDestSelect.disabled = false;
+                    swapFieldList.innerHTML = `<div class="field-row"><span class="field-name">Select a destination team to preview fields</span></div>`;
+                } catch (err) {
+                    console.error('Swap load error:', err);
+                    swapFieldList.innerHTML = `<div class="field-row"><span class="field-name" style="color:#c0392b;">Failed to load teams: ${escapeHtml(err.message)}</span></div>`;
+                    showToast('❌ Failed to load destination teams: ' + err.message, 'error');
+                }
+            };
+
+            function hideSwapError() {
+                swapError.classList.remove('visible');
+            }
+
+            function showSwapError(msg) {
+                swapErrorText.textContent = msg;
+                swapError.classList.add('visible');
+            }
+
+            function getDestinationFieldValue(destTeam, gombeKey) {
+                if (!destTeam) return undefined;
+                if (destTeam[gombeKey] !== undefined && destTeam[gombeKey] !== null && destTeam[gombeKey] !== '') {
+                    return destTeam[gombeKey];
+                }
+                const altMap = {
+                    nickname: 'teamNickname',
+                    year: 'yearFounded',
+                    colors: 'teamColors',
+                    homeKit: 'homeKitColor',
+                    awayKit: 'awayKitColor'
+                };
+                const alt = altMap[gombeKey];
+                if (alt && destTeam[alt] !== undefined && destTeam[alt] !== null && destTeam[alt] !== '') {
+                    return destTeam[alt];
+                }
+                return undefined;
+            }
+
+            function updateSwapPreview() {
+                hideSwapError();
+                swapConfirmBtn.disabled = true;
+
+                const destId = swapDestSelect.value;
+                if (!destId) {
+                    swapFieldList.innerHTML = `<div class="field-row"><span class="field-name">Select a destination team to preview fields</span></div>`;
+                    return;
+                }
+
+                swapDestTeam = allGombeTeams.find(t => t.id === destId) || null;
+                if (!swapDestTeam) {
+                    swapFieldList.innerHTML = `<div class="field-row"><span class="field-name">Destination team not found</span></div>`;
+                    return;
+                }
+
+                if (!swapSourceTeam) {
+                    swapFieldList.innerHTML = `<div class="field-row"><span class="field-name">Source team not found</span></div>`;
+                    return;
+                }
+
+                let html = '';
+                let blockedCount = 0;
+                const willCopy = [];
+                const willBlock = [];
+
+                SWAP_FIELDS.forEach(f => {
+                    const srcValue = swapSourceTeam[AWAITING_TO_GOMBE_MAP[f.key]] || '';
+                    const destValue = getDestinationFieldValue(swapDestTeam, f.key);
+                    const hasData = destValue !== undefined && destValue !== null && String(destValue).trim() !== '';
+
+                    if (!srcValue) return;
+
+                    if (hasData) {
+                        blockedCount++;
+                        willBlock.push({ label: f.label, src: srcValue, dest: destValue });
+                        html += `
+                            <div class="field-row">
+                                <span class="field-name">${escapeHtml(f.label)}</span>
+                                <span class="field-value" style="color:#c0392b;">${escapeHtml(String(destValue))}</span>
+                            </div>
+                        `;
+                    } else {
+                        willCopy.push({ label: f.label, src: srcValue });
+                        html += `
+                            <div class="field-row">
+                                <span class="field-name">${escapeHtml(f.label)}</span>
+                                <span class="field-value" style="color:#27ae60;">"${escapeHtml(String(srcValue))}" ← will be copied</span>
+                            </div>
+                        `;
+                    }
+                });
+
+                if (willCopy.length === 0 && willBlock.length === 0) {
+                    swapFieldList.innerHTML = `<div class="field-row"><span class="field-name">No fields to swap between these teams.</span></div>`;
+                    return;
+                }
+
+                html += `
+                    <div class="field-row" style="border-top: 2px solid #ddd; margin-top: 6px; padding-top: 8px;">
+                        <span class="field-name" style="font-weight:700;">Summary</span>
+                        <span class="field-value">${willCopy.length} will be copied · ${willBlock.length} blocked</span>
+                    </div>
+                `;
+
+                if (willBlock.length > 0) {
+                    html += `
+                        <div class="field-warn">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            ${willBlock.length} field(s) already have data in the destination and will NOT be overwritten:
+                            ${willBlock.map(b => b.label).join(', ')}
+                        </div>
+                    `;
+                }
+                if (willCopy.length > 0) {
+                    html += `
+                        <div class="field-ok">
+                            <i class="fas fa-check-circle"></i>
+                            ${willCopy.length} field(s) will be copied to the destination
+                        </div>
+                    `;
+                }
+
+                // Note about Team Name not being swapped
+                html += `
+                    <div class="field-row" style="border-top: 2px dashed #ddd; margin-top: 8px; padding-top: 8px;">
+                        <span class="field-name" style="font-weight:700;">Team Name</span>
+                        <span class="field-value" style="color:#888;">🔒 Not swapped (destination keeps its name)</span>
+                    </div>
+                `;
+
+                swapFieldList.innerHTML = html;
+
+                swapConfirmBtn.disabled = willCopy.length === 0;
+                swapConfirmBtn.innerHTML = willCopy.length > 0
+                    ? `<i class="fas fa-right-left"></i> Confirm Swap (${willCopy.length} field${willCopy.length !== 1 ? 's' : ''})`
+                    : '<i class="fas fa-right-left"></i> Confirm Swap';
+
+                if (willCopy.length === 0) {
+                    showSwapError('No empty fields in the destination team to copy into.');
+                }
+            }
+
+            swapDestSelect.addEventListener('change', updateSwapPreview);
+
+            swapCloseBtn.addEventListener('click', closeSwapModal);
+            swapCancelBtn.addEventListener('click', closeSwapModal);
+            swapOverlay.addEventListener('click', (e) => {
+                if (e.target === swapOverlay) closeSwapModal();
+            });
+
+            function closeSwapModal() {
+                swapOverlay.classList.remove('active');
+                swapSourceTeam = null;
+                swapDestTeam = null;
+                hideSwapError();
+            }
+
+            swapConfirmBtn.addEventListener('click', async () => {
+                if (!swapSourceTeam || !swapDestTeam) return;
+
+                const updates = {};
+                const copiedLabels = [];
+                const blockedLabels = [];
+
+                SWAP_FIELDS.forEach(f => {
+                    const srcValue = swapSourceTeam[AWAITING_TO_GOMBE_MAP[f.key]] || '';
+                    const destValue = getDestinationFieldValue(swapDestTeam, f.key);
+                    const hasData = destValue !== undefined && destValue !== null && String(destValue).trim() !== '';
+
+                    if (!srcValue) return;
+
+                    if (hasData) {
+                        blockedLabels.push(f.label);
+                        return;
+                    }
+
+                    // Map to GombeTeams field names — note: name is never included
+                    let fieldToWrite;
+                    if (f.key === 'nickname') fieldToWrite = 'nickname';
+                    else if (f.key === 'year') fieldToWrite = 'year';
+                    else if (f.key === 'colors') fieldToWrite = 'colors';
+                    else if (f.key === 'homeKit') fieldToWrite = 'homeKit';
+                    else if (f.key === 'awayKit') fieldToWrite = 'awayKit';
+                    else if (f.key === 'lga') fieldToWrite = 'lga';
+                    else if (f.key === 'ward') fieldToWrite = 'ward';
+                    else if (f.key === 'location') fieldToWrite = 'location';
+                    else if (f.key === 'zone') fieldToWrite = 'zone';
+                    else if (f.key === 'managerPhone') fieldToWrite = 'managerPhone';
+
+                    updates[fieldToWrite] = srcValue;
+                    copiedLabels.push(f.label);
+                });
+
+                if (Object.keys(updates).length === 0) {
+                    showSwapError('No fields can be copied. Destination already has data in all relevant fields.');
+                    return;
+                }
+
+                const destName = swapDestTeam.name || swapDestTeam.teamName || swapDestTeam.id;
+                const confirmMsg =
+                    `🔄 Swap Info — Confirm\n\n` +
+                    `FROM: ${swapSourceTeam.teamName}\n` +
+                    `TO:   ${destName} (${swapDestTeam.id})\n\n` +
+                    `Team Name will NOT be changed on the destination team.\n\n` +
+                    `Fields to copy (${copiedLabels.length}):\n${copiedLabels.map(l => '• ' + l).join('\n')}\n` +
+                    (blockedLabels.length > 0 ? `\nBlocked (already has data):\n${blockedLabels.map(l => '• ' + l).join('\n')}\n` : '') +
+                    `\nThis will update the destination team. Continue?`;
+
+                if (!confirm(confirmMsg)) return;
+
+                swapConfirmBtn.disabled = true;
+                swapConfirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Swapping…';
+
+                try {
+                    await window.firebase.setDoc(
+                        window.firebase.doc(window.firebase.db, "GombeTeams", swapDestTeam.id),
+                        updates,
+                        { merge: true }
+                    );
+
+                    showToast(
+                        `✅ Copied ${copiedLabels.length} field(s) from "${swapSourceTeam.teamName}" to "${destName}"` +
+                        (blockedLabels.length > 0 ? ` (${blockedLabels.length} blocked)` : ''),
+                        'success'
+                    );
+
+                    closeSwapModal();
+
+                    try { sessionStorage.removeItem('gombe_admin_approval_gombe_teams_cache'); } catch(_) {}
+
+                } catch (err) {
+                    console.error('Swap error:', err);
+                    showSwapError('❌ Failed to swap: ' + err.message);
+                    swapConfirmBtn.disabled = false;
+                    swapConfirmBtn.innerHTML = '<i class="fas fa-right-left"></i> Confirm Swap';
+                }
+            });
+
+            // ============================================
+            // BUTTON HANDLERS
+            // ============================================
+            dropAllBtn.addEventListener('click', window.dropAllDuplicates);
+
+            forceReloadBtn.addEventListener('click', async () => {
+                clearCacheStore();
+                await loadTeams(true);
+                showToast('✅ Reloaded from Firestore.');
+            });
+
+            forceRefreshBtn.addEventListener('click', async () => {
+                if (!confirm('Force reload from Firestore?\n\nThis will use Firestore reads to fetch fresh data. Use only when needed.')) return;
+                clearCacheStore();
+                await loadTeams(true);
+                showToast('✅ Force reloaded from Firestore.');
+            });
+
+            // ============================================
+            // BOOT
+            // ============================================
+            loadTeams(false);
+            startAgeTicker();
+            updateCacheBar();
         }
     </script>
 </body>

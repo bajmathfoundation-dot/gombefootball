@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gombe Football – Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: #0d0d0d;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #014421, #02743a);
+      padding: 22px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #ffd700;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; }
+    .header h1 span { color: #ffd700; }
+    .header .badge {
+      background: #ffd700;
+      color: #014421;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1300px;
+      margin: 40px auto;
+      padding: 0 24px 60px;
+      flex: 1;
+      width: 100%;
+    }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, #0f2e1f, #013a1d);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 36px;
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      border-left: 6px solid #ffd700;
+    }
+    .welcome-banner .welcome-icon { font-size: 3.2rem; color: #ffd700; }
+    .welcome-banner .welcome-text h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+    .welcome-banner .welcome-text p { color: #aaa; font-size: 0.92rem; line-height: 1.5; }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ccc;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-title i { color: #ffd700; font-size: 1.1rem; }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, #2a2a2a, transparent);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .tool-card {
+      background: #161616;
+      border-radius: 22px;
+      border: 1px solid #2a2a2a;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.25s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+    }
+    .tool-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 50px rgba(1,68,33,0.4);
+      border-color: #02743a;
+    }
+    .tool-card:hover .tool-icon { transform: scale(1.08); background: #02743a; }
+    .tool-card:hover .tool-arrow { transform: translateX(5px); color: #ffd700; }
+    .tool-card:hover .tool-title { color: #ffd700; }
+
+    .tool-card.ghost-card:hover { border-color: #a37800; box-shadow: 0 18px 50px rgba(122,85,0,0.4); }
+    .tool-card.ghost-card:hover .tool-icon { background: #7a5500; }
+
+    .tool-card.danger-card:hover { border-color: #b71c1c; box-shadow: 0 18px 50px rgba(122,31,31,0.4); }
+    .tool-card.danger-card:hover .tool-icon { background: #7a1f1f; }
+
+    .tool-card.fixer-card:hover { border-color: #a37800; box-shadow: 0 18px 50px rgba(122,85,0,0.4); }
+    .tool-card.fixer-card:hover .tool-icon { background: #7a5500; }
+
+    .tool-card-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .tool-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #014421;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #ffd700;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+    .tool-card.ghost-card .tool-icon { background: #5a3d00; color: #ffd700; }
+    .tool-card.danger-card .tool-icon { background: #5a1a1a; color: #ff6b6b; }
+    .tool-card.fixer-card .tool-icon { background: #5a3d00; color: #ffd700; }
+
+    .tool-header-text h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      transition: color 0.2s;
+    }
+    .tool-header-text .tool-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: #014421;
+      color: #9bffb0;
+      display: inline-block;
+    }
+    .tool-card.ghost-card .tool-tag { background: #3a2a01; color: #ffd700; }
+    .tool-card.danger-card .tool-tag { background: #3a1a1a; color: #ff9b9b; }
+    .tool-card.fixer-card .tool-tag { background: #3a2a01; color: #ffd700; }
+
+    .tool-card-body { padding: 14px 24px 20px; flex: 1; }
+    .tool-card-body p { color: #aaa; font-size: 0.86rem; line-height: 1.6; }
+
+    .tool-card-footer {
+      padding: 16px 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #1e1e1e;
+      margin-top: auto;
+    }
+    .tool-card-footer .launch-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #ccc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-card-footer .launch-label i { font-size: 0.7rem; color: #02743a; }
+    .tool-arrow { font-size: 1.1rem; color: #555; transition: all 0.25s ease; }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 40px;
+      color: #555;
+      font-size: 0.82rem;
+      padding: 20px;
+    }
+    .footer-note i { color: #02743a; margin-right: 6px; }
+
+    @media (max-width: 640px) {
+      .header h1 { font-size: 1.3rem; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .welcome-banner { padding: 20px; }
+      .welcome-banner .welcome-icon { font-size: 2.2rem; }
+      .welcome-banner .welcome-text h2 { font-size: 1.2rem; }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tool-card { animation: fadeInUp 0.45s ease backwards; }
+    .tool-card:nth-child(1) { animation-delay: 0.05s; }
+    .tool-card:nth-child(2) { animation-delay: 0.12s; }
+    .tool-card:nth-child(3) { animation-delay: 0.19s; }
+    .tool-card:nth-child(4) { animation-delay: 0.26s; }
+    .tool-card:nth-child(5) { animation-delay: 0.33s; }
+    .tool-card:nth-child(6) { animation-delay: 0.40s; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>⚽ Gombe <span>Football</span> – System Manager</h1>
+    <div class="badge"><i class="fas fa-crown"></i> Control Center</div>
+  </div>
+
+  <div class="container">
+
+    <div class="welcome-banner">
+      <div class="welcome-icon"><i class="fas fa-futbol"></i></div>
+      <div class="welcome-text">
+        <h2>Welcome, System Manager</h2>
+        <p>Manage teams, players, transfers, ghost squad seeding, name fixes, and deletions — all from one central hub. Choose a tool below to get started.</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <i class="fas fa-toolbox"></i> Available Management Tools (6)
+    </div>
+
+    <div class="dashboard-grid">
+ <!-- 1. TOOL 1 — PLACEHOLDER (replace href + text when you share the file) -->
+      <a href="OfficialsApprovalOfficer.html" class="tool-card" target="_blank" rel="noopener">
+        <div class="tool-card-header">
+          <div class="tool-icon"><i class="fas fa-cogs"></i></div>
+          <div class="tool-header-text">
+            <h3 class="tool-title">Official Approvals</h3>
+            <span class="tool-tag"><i class="fas fa-question"></i> Approve officials</span>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>This slot is reserved for the 6th tool. Share the filename and I'll connect it here.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="launch-label"><i class="fas fa-circle"></i> Open Tool</span>
+          <span class="tool-arrow"><i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+      <!-- 1. TOOL 1 — PLACEHOLDER (replace href + text when you share the file) -->
+      <a href="AdminApproveTeams.html" class="tool-card" target="_blank" rel="noopener">
+        <div class="tool-card-header">
+          <div class="tool-icon"><i class="fas fa-cogs"></i></div>
+          <div class="tool-header-text">
+            <h3 class="tool-title">Team Approvals</h3>
+            <span class="tool-tag"><i class="fas fa-question"></i> Approve Teams</span>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>This slot is reserved for the 6th tool. Share the filename and I'll connect it here.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="launch-label"><i class="fas fa-circle"></i> Open Tool</span>
+          <span class="tool-arrow"><i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+
+      <!-- 2. Squad Transfer Tool -->
+      <a href="Gombe FootballSquadTransferTool.html" class="tool-card" target="_blank" rel="noopener">
+        <div class="tool-card-header">
+          <div class="tool-icon"><i class="fas fa-exchange-alt"></i></div>
+          <div class="tool-header-text">
+            <h3 class="tool-title">Squad Transfer Tool</h3>
+            <span class="tool-tag"><i class="fas fa-arrows-alt-h"></i> Move Players</span>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>Transfer players between teams with automatic jersey reassignment. Capacity guards ensure squads never exceed 33 players.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="launch-label"><i class="fas fa-circle"></i> Open Tool</span>
+          <span class="tool-arrow"><i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+
+      <!-- 3. Team & Player Management -->
+      <a href="Gombe FootballTeamPlayerManagement.html" class="tool-card" target="_blank" rel="noopener">
+        <div class="tool-card-header">
+          <div class="tool-icon"><i class="fas fa-users-cog"></i></div>
+          <div class="tool-header-text">
+            <h3 class="tool-title">Team &amp; Player Manager</h3>
+            <span class="tool-tag"><i class="fas fa-pen"></i> View &amp; Delete</span>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>Browse all registered teams and players. Search by name, view squad details, and remove individual players when needed.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="launch-label"><i class="fas fa-circle"></i> Open Tool</span>
+          <span class="tool-arrow"><i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+      <!-- 5. Team Name Fixer -->
+      <a href="Gombe FootballTeamNameFixer.html" class="tool-card fixer-card" target="_blank" rel="noopener">
+        <div class="tool-card-header">
+          <div class="tool-icon"><i class="fas fa-wrench"></i></div>
+          <div class="tool-header-text">
+            <h3 class="tool-title">Team Name Fixer</h3>
+            <span class="tool-tag"><i class="fas fa-tools"></i> Repair Tool</span>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>Detect and correct invalid or inconsistent team names. Scans for malformed entries and offers one-click fixes.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="launch-label"><i class="fas fa-circle"></i> Open Tool</span>
+          <span class="tool-arrow"><i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a> 
+<!-- 6. Ghost Squad Seeder -->
+      <a href="Gombe FootballGhostSquadSeeder.html" class="tool-card ghost-card" target="_blank" rel="noopener">
+        <div class="tool-card-header">
+          <div class="tool-icon"><i class="fas fa-ghost"></i></div>
+          <div class="tool-header-text">
+            <h3 class="tool-title">Ghost Squad Seeder</h3>
+            <span class="tool-tag"><i class="fas fa-bolt"></i> Force Mode</span>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>Auto-fill under-populated squads with temporary ghost players. Perfect for demos, testing, or forcing minimum squad sizes.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="launch-label"><i class="fas fa-circle"></i> Open Tool</span>
+          <span class="tool-arrow"><i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+	  <!-- 4. Team Deletion Manager -->
+      <a href="Gombe FootballTeamDeletionManager.html" class="tool-card danger-card" target="_blank" rel="noopener">
+        <div class="tool-card-header">
+          <div class="tool-icon"><i class="fas fa-trash-can"></i></div>
+          <div class="tool-header-text">
+            <h3 class="tool-title">Team Deletion Manager</h3>
+            <span class="tool-tag"><i class="fas fa-skull-crossbones"></i> Danger Zone</span>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>Permanently delete teams and their associated players. Use with caution — this action cannot be undone.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="launch-label"><i class="fas fa-circle"></i> Open Tool</span>
+          <span class="tool-arrow"><i class="fas fa-arrow-right"></i></span>
+        </div>
+      </a>
+	  
+    </div>
+
+    <div class="footer-note">
+      <i class="fas fa-shield-alt"></i> Gombe Football Admin Suite — All tools connect to the same Firestore database. Use responsibly.
+    </div>
+
+  </div>
+
+</body>
+</html>
