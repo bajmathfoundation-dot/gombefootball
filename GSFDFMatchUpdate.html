@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>GSFDF · Today's Scores & Tables</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Roboto',sans-serif;
+      background:#f1f8e9;
+      color:#1e3a1e;
+      line-height:1.5;
+      padding:12px 12px 30px;
+      min-height:100vh;
+    }
+    .app { max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+
+    .header-compact {
+      background:linear-gradient(145deg,#1b5e20,#2e7d32);
+      border-radius:20px;
+      padding:18px 16px;
+      color:white;
+      text-align:center;
+      box-shadow:0 6px 14px rgba(0,0,0,0.12);
+      border-bottom:3px solid #ffd966;
+    }
+    .header-compact h1 {
+      font-size:1.5rem;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    .header-compact .sub { font-size:0.78rem; opacity:0.9; margin-top:4px; }
+
+    .step-card {
+      background:white;
+      border-radius:24px;
+      padding:18px 16px;
+      box-shadow:0 5px 14px rgba(0,40,0,0.06);
+      border:1px solid #d0e4c0;
+    }
+    .step-title {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:600;
+      font-size:1.15rem;
+      color:#1b5e20;
+      margin-bottom:16px;
+      padding-bottom:10px;
+      border-bottom:2px dashed #c8e6c9;
+    }
+    .step-title i { font-size:1.1rem; color:#3b7a3b; }
+
+    .match-card {
+      background:#fafff7;
+      border-radius:18px;
+      padding:14px 12px;
+      margin-bottom:12px;
+      border:1px solid #d9ebd2;
+      box-shadow:0 2px 6px rgba(0,30,0,0.03);
+      position:relative;
+    }
+    .match-card.live {
+      border-color:#ff9800;
+      box-shadow:0 0 0 2px rgba(255,152,0,0.25);
+    }
+    .match-card.halftime {
+      border-color:#2196f3;
+      box-shadow:0 0 0 2px rgba(33,150,243,0.2);
+    }
+    .match-card.finished {
+      border-color:#4caf50;
+      background:#f4fbf4;
+    }
+    .match-card.finished::after {
+      content:'✓';
+      position:absolute;
+      top:8px;
+      right:10px;
+      color:#2e7d32;
+      font-weight:700;
+      font-size:0.85rem;
+    }
+    .match-id {
+      font-size:0.7rem;
+      font-weight:600;
+      color:#558b2f;
+      letter-spacing:0.3px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      margin-bottom:8px;
+      flex-wrap:wrap;
+    }
+    .match-status-badge {
+      display:inline-block;
+      font-size:0.6rem;
+      font-weight:700;
+      padding:2px 8px;
+      border-radius:10px;
+      margin-left:2px;
+      text-transform:uppercase;
+      letter-spacing:0.4px;
+    }
+    .ms-scheduled { background:#eceff1; color:#546e7a; }
+    .ms-live { background:#ff9800; color:white; animation:pulse 1.5s infinite; }
+    .ms-halftime { background:#2196f3; color:white; }
+    .ms-finished { background:#4caf50; color:white; }
+    @keyframes pulse {
+      0% { opacity:1; }
+      50% { opacity:0.6; }
+      100% { opacity:1; }
+    }
+
+    .teams-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin:8px 0 10px;
+    }
+    .team-home, .team-away {
+      font-weight:600;
+      font-size:0.9rem;
+      flex:1;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .team-home { text-align:left; color:#1b5e20; }
+    .team-away { text-align:right; color:#1b5e20; }
+
+    .score-row {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      margin:10px 0;
+    }
+    .score-input {
+      width:60px;
+      text-align:center;
+      font-size:1.2rem;
+      font-weight:700;
+      background:white;
+      border:2px solid #c8e6c9;
+      border-radius:16px;
+      padding:8px 4px;
+      color:#1e3a1e;
+      outline:none;
+    }
+    .score-input:focus { border-color:#4caf50; box-shadow:0 0 0 3px rgba(76,175,80,0.15); }
+    .score-input:disabled {
+      background:#f5f5f5;
+      color:#555;
+      border-color:#e0e0e0;
+    }
+    .vs-badge {
+      font-weight:700;
+      color:#558b2f;
+      font-size:0.9rem;
+    }
+
+    .btn {
+      border:none;
+      border-radius:40px;
+      padding:14px 18px;
+      font-weight:600;
+      font-size:0.95rem;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      cursor:pointer;
+      transition:0.2s;
+      box-shadow:0 4px 8px rgba(0,0,0,0.08);
+      width:100%;
+      letter-spacing:0.2px;
+    }
+    .btn-primary {
+      background:linear-gradient(145deg,#2e7d32,#1b5e20);
+      color:white;
+    }
+    .btn-accent {
+      background:linear-gradient(145deg,#ff9800,#f57c00);
+      color:white;
+    }
+    .btn-secondary {
+      background:#e8f5e9;
+      color:#1b5e20;
+      border:1.5px solid #a5d6a7;
+      box-shadow:none;
+    }
+    .btn:disabled { opacity:0.5; pointer-events:none; }
+
+    .btn-save-individual {
+      background:#2e7d32;
+      color:white;
+      border:none;
+      border-radius:30px;
+      padding:8px 16px;
+      font-size:0.78rem;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      box-shadow:0 3px 8px rgba(46,125,50,0.2);
+      cursor:pointer;
+      width:100%;
+      margin-top:8px;
+      transition:0.2s;
+    }
+    .btn-save-individual:hover { background:#1b5e20; }
+    .btn-save-individual:disabled { opacity:0.5; pointer-events:none; }
+    .btn-save-individual.saved {
+      background:#e8f5e9;
+      color:#2e7d32;
+      border:1.5px solid #a5d6a7;
+      box-shadow:none;
+    }
+
+    .status-badge {
+      background:#e8f5e9;
+      border-radius:40px;
+      padding:10px 14px;
+      font-size:0.8rem;
+      color:#1b5e20;
+      text-align:center;
+      border:1px solid #b8dfb8;
+      margin-top:8px;
+    }
+    .status-badge.error {
+      background:#ffebee;
+      border-color:#ef9a9a;
+      color:#b71c1c;
+    }
+
+    .table-wrapper {
+      overflow-x:auto;
+      margin-top:12px;
+      border-radius:16px;
+      border:1px solid #d9ebd2;
+    }
+    table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:0.78rem;
+      min-width:400px;
+    }
+    th {
+      background:#e8f5e9;
+      color:#1b5e20;
+      font-weight:600;
+      padding:10px 8px;
+      text-align:center;
+      border-bottom:2px solid #c8e6c9;
+      white-space:nowrap;
+    }
+    td {
+      padding:8px 6px;
+      text-align:center;
+      border-bottom:1px solid #e8f5e9;
+      white-space:nowrap;
+    }
+    tr:last-child td { border-bottom:none; }
+    .team-name-cell {
+      text-align:left;
+      font-weight:500;
+      max-width:140px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .pos-cell { font-weight:700; color:#2e7d32; }
+
+    .loader {
+      display:inline-block;
+      width:16px;
+      height:16px;
+      border:2px solid rgba(255,255,255,0.4);
+      border-radius:50%;
+      border-top-color:white;
+      animation:spin 0.8s linear infinite;
+    }
+    .loader-dark {
+      border-color:rgba(46,125,50,0.3);
+      border-top-color:#2e7d32;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .empty-state {
+      text-align:center;
+      padding:24px;
+      color:#6a8f6a;
+      font-size:0.9rem;
+    }
+
+    .footer-note {
+      text-align:center;
+      font-size:0.7rem;
+      color:#6b8e6b;
+      margin-top:12px;
+    }
+
+    .group-badge {
+      display:inline-block;
+      background:#2e7d32;
+      color:white;
+      border-radius:40px;
+      padding:4px 14px;
+      font-size:0.75rem;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+
+    .match-footer {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
+      font-size:0.7rem;
+      color:#6a8f6a;
+    }
+    .match-footer .venue {
+      flex:1;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .match-footer .time {
+      margin-left:10px;
+      font-weight:600;
+      color:#558b2f;
+    }
+
+    /* Scorer section */
+    .scorers-section {
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
+    }
+    .scorers-title {
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      margin-bottom:6px;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+    .scorer-row {
+      display:flex;
+      gap:6px;
+      margin-bottom:6px;
+      align-items:center;
+    }
+    .scorer-row input {
+      flex:1;
+      padding:7px 10px;
+      border:1px solid #c8e6c9;
+      border-radius:10px;
+      font-size:0.75rem;
+      background:white;
+      outline:none;
+    }
+    .scorer-row input:focus {
+      border-color:#4caf50;
+      box-shadow:0 0 0 2px rgba(76,175,80,0.12);
+    }
+    .scorer-row input.scorer-team {
+      flex:0 0 78px;
+      font-weight:600;
+      font-size:0.68rem;
+      background:#f1f8e9;
+      border-color:#d9ebd2;
+      cursor:pointer;
+    }
+    .scorer-row input.scorer-team.home {
+      color:#1b5e20;
+      background:#e8f5e9;
+    }
+    .scorer-row input.scorer-team.away {
+      color:#0d47a1;
+      background:#e3f2fd;
+      border-color:#bbdefb;
+    }
+    .scorer-row .remove-scorer {
+      background:#ffebee;
+      color:#c62828;
+      border:none;
+      border-radius:50%;
+      width:26px;
+      height:26px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      font-size:0.7rem;
+      flex-shrink:0;
+    }
+    .scorer-row .remove-scorer:hover { background:#ffcdd2; }
+    .add-scorer-btn {
+      background:#e8f5e9;
+      color:#2e7d32;
+      border:1px dashed #a5d6a7;
+      border-radius:10px;
+      padding:7px 12px;
+      font-size:0.72rem;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      margin-top:4px;
+    }
+    .add-scorer-btn:hover { background:#d4edda; }
+
+    /* Match status / time control section */
+    .status-control-section {
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
+    }
+    .status-control-title {
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+    .status-control-row {
+      display:flex;
+      gap:8px;
+      margin-bottom:8px;
+      align-items:center;
+    }
+    .status-control-row label {
+      font-size:0.7rem;
+      font-weight:600;
+      color:#4b6e4b;
+      flex:0 0 60px;
+    }
+    .status-control-row select,
+    .status-control-row input {
+      flex:1;
+      padding:7px 10px;
+      border:1px solid #c8e6c9;
+      border-radius:10px;
+      font-size:0.75rem;
+      background:white;
+      outline:none;
+    }
+    .status-control-row select:focus,
+    .status-control-row input:focus {
+      border-color:#4caf50;
+      box-shadow:0 0 0 2px rgba(76,175,80,0.12);
+    }
+    .status-buttons {
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+    .status-pill-btn {
+      flex:1;
+      min-width:70px;
+      padding:7px 10px;
+      border:1.5px solid #d9ebd2;
+      border-radius:20px;
+      background:#fafff7;
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      cursor:pointer;
+      transition:0.15s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+    }
+    .status-pill-btn:hover { background:#e8f5e9; }
+    .status-pill-btn.active { background:#2e7d32; color:white; border-color:#2e7d32; }
+    .status-pill-btn.active-live { background:#ff9800; color:white; border-color:#ff9800; }
+    .status-pill-btn.active-ht { background:#2196f3; color:white; border-color:#2196f3; }
+    .status-pill-btn.active-ft { background:#4caf50; color:white; border-color:#4caf50; }
+
+    .edit-toggle-btn {
+      background:#e3f2fd;
+      color:#0d47a1;
+      border:1px solid #bbdefb;
+      border-radius:20px;
+      padding:6px 12px;
+      font-size:0.72rem;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      margin-top:8px;
+      width:100%;
+      justify-content:center;
+    }
+    .edit-toggle-btn:hover { background:#bbdefb; }
+    .editing-badge {
+      display:inline-block;
+      background:#fff3e0;
+      color:#e65100;
+      border:1px solid #ffe0b2;
+      border-radius:10px;
+      padding:1px 6px;
+      font-size:0.6rem;
+      font-weight:700;
+      margin-left:4px;
+    }
+
+    /* Team selection modal */
+    .team-modal {
+      display:none;
+      position:fixed;
+      top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.55);
+      z-index:2000;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .team-modal.show { display:flex; }
+    .team-modal-content {
+      background:white;
+      border-radius:20px;
+      padding:22px 18px;
+      width:100%;
+      max-width:340px;
+      box-shadow:0 12px 40px rgba(0,0,0,0.3);
+      animation:popIn 0.18s ease-out;
+    }
+    @keyframes popIn {
+      from { transform:scale(0.92); opacity:0; }
+      to { transform:scale(1); opacity:1; }
+    }
+    .team-modal-title {
+      font-weight:700;
+      font-size:1.05rem;
+      color:#1b5e20;
+      text-align:center;
+      margin-bottom:14px;
+    }
+    .team-modal-sub {
+      font-size:0.75rem;
+      color:#6a8f6a;
+      text-align:center;
+      margin-bottom:16px;
+    }
+    .team-choice-btn {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      width:100%;
+      padding:14px 16px;
+      border:2px solid #d9ebd2;
+      background:#fafff7;
+      border-radius:14px;
+      font-weight:600;
+      font-size:0.9rem;
+      color:#1b5e20;
+      cursor:pointer;
+      margin-bottom:10px;
+      transition:0.15s;
+      text-align:left;
+    }
+    .team-choice-btn:hover {
+      border-color:#4caf50;
+      background:#e8f5e9;
+      transform:translateY(-1px);
+    }
+    .team-choice-btn .team-icon {
+      width:34px;
+      height:34px;
+      border-radius:50%;
+      background:#2e7d32;
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.95rem;
+      flex-shrink:0;
+    }
+    .team-choice-btn.away-choice .team-icon {
+      background:#1565c0;
+    }
+    .team-choice-btn .team-label {
+      flex:1;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .team-modal-cancel {
+      width:100%;
+      padding:11px;
+      border:none;
+      border-radius:12px;
+      background:#f5f5f5;
+      color:#666;
+      font-weight:600;
+      font-size:0.85rem;
+      cursor:pointer;
+      margin-top:4px;
+    }
+    .team-modal-cancel:hover { background:#eceff1; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header-compact">
+    <h1><i class="fas fa-futbol"></i> Today's Scores</h1>
+    <div class="sub">GSFDF · Enter results, scorers & update tables</div>
+  </div>
+
+  <!-- Load today's fixtures -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-calendar-day"></i> Today's Fixtures</div>
+    <button id="loadTodayBtn" class="btn btn-primary">
+      <i class="fas fa-download"></i> Load today's matches
+      <span id="loadLoader" class="loader" style="display:none;"></span>
+    </button>
+    <div id="todayInfo" class="status-badge" style="margin-top:14px;">Tap to load matches scheduled for today.</div>
+  </div>
+
+  <!-- Fixtures list -->
+  <div id="fixturesCard" style="display:none;">
+    <div class="step-card">
+      <div class="step-title"><i class="fas fa-list-ul"></i> Matches · <span id="todayDateLabel"></span></div>
+      <div id="fixturesBody"></div>
+      <div style="margin-top:16px;">
+        <button id="saveAllBtn" class="btn btn-accent">
+          <i class="fas fa-save"></i> Save all scores & update tables
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group tables -->
+  <div id="tablesCard" style="display:none;">
+    <div class="step-card">
+      <div class="step-title"><i class="fas fa-table"></i> Group Tables</div>
+      <div id="tablesBody"></div>
+    </div>
+  </div>
+
+  <!-- Update Tables Button (NEW) -->
+  <div class="step-card" style="padding:16px;">
+    <div class="step-title"><i class="fas fa-sync-alt"></i> Recalculate Group Tables</div>
+    <p style="font-size:0.8rem;color:#6a8f6a;margin-bottom:14px;text-align:center;">
+      Recompute all 16 group standings from match results and save to <strong>GroupTables</strong>.
+    </p>
+    <button id="updateTablesBtn" class="btn btn-primary">
+      <i class="fas fa-table"></i> Update Tables
+      <span id="updateTablesLoader" class="loader" style="display:none;"></span>
+    </button>
+    <div id="updateTablesInfo" class="status-badge" style="margin-top:12px;display:none;"></div>
+  </div>
+
+  <div id="statusMessage" style="display:none;"></div>
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<!-- Team Selection Modal -->
+<div class="team-modal" id="teamModal">
+  <div class="team-modal-content">
+    <div class="team-modal-title" id="teamModalTitle">Add Goal Scorer</div>
+    <div class="team-modal-sub">Which team scored this goal?</div>
+    <div id="teamModalChoices"></div>
+    <button class="team-modal-cancel" id="teamModalCancel">Cancel</button>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // Firebase
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
+  const TEAMS_PER_GROUP = 4;
+
+  // State
+  let todayFixtures = [];
+  let groupTables = {};
+  let pendingScorerFixtureIdx = null;
+
+  // DOM
+  const loadTodayBtn = document.getElementById('loadTodayBtn');
+  const loadLoader = document.getElementById('loadLoader');
+  const todayInfo = document.getElementById('todayInfo');
+  const fixturesCard = document.getElementById('fixturesCard');
+  const fixturesBody = document.getElementById('fixturesBody');
+  const todayDateLabel = document.getElementById('todayDateLabel');
+  const saveAllBtn = document.getElementById('saveAllBtn');
+  const tablesCard = document.getElementById('tablesCard');
+  const tablesBody = document.getElementById('tablesBody');
+  const statusMessage = document.getElementById('statusMessage');
+  const teamModal = document.getElementById('teamModal');
+  const teamModalChoices = document.getElementById('teamModalChoices');
+  const teamModalCancel = document.getElementById('teamModalCancel');
+  const updateTablesBtn = document.getElementById('updateTablesBtn');
+  const updateTablesLoader = document.getElementById('updateTablesLoader');
+  const updateTablesInfo = document.getElementById('updateTablesInfo');
+
+  // ============================================================
+  // Helpers
+  // ============================================================
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getSeasonFromDate(dateStr) {
+    if (!dateStr) return 'Season2025-26';
+    const d = new Date(dateStr);
+    const year = d.getFullYear();
+    return `Season${year}-${String(year + 1).slice(-2)}`;
+  }
+
+  function showStatus(html, type) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = `<div class="status-badge ${type === 'error' ? 'error' : ''}">${html}</div>`;
+    if (type === 'success') {
+      setTimeout(() => {
+        if (statusMessage.innerHTML.includes('✅') || statusMessage.innerHTML.includes('📭')) {
+          statusMessage.style.display = 'none';
+        }
+      }, 6000);
+    }
+  }
+
+  function sortStandings(a, b) {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
+    if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+    return a.name.localeCompare(b.name);
+  }
+
+  function getStatusLabel(status) {
+    switch (status) {
+      case 'live': return 'LIVE';
+      case 'halftime': return 'HT';
+      case 'finished': return 'FT';
+      default: return 'SCHEDULED';
+    }
+  }
+
+  // ============================================================
+  // Team selection modal
+  // ============================================================
+  function openTeamModal(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    pendingScorerFixtureIdx = fixtureIdx;
+    document.getElementById('teamModalTitle').textContent = `Add Goal Scorer · ${f.id}`;
+    teamModalChoices.innerHTML = `
+      <button class="team-choice-btn" data-team="home">
+        <span class="team-icon"><i class="fas fa-home"></i></span>
+        <span class="team-label">${escapeHtml(f.homeTeam)} <span style="font-weight:400;color:#6a8f6a;font-size:0.75rem;">(Home)</span></span>
+      </button>
+      <button class="team-choice-btn away-choice" data-team="away">
+        <span class="team-icon"><i class="fas fa-plane"></i></span>
+        <span class="team-label">${escapeHtml(f.awayTeam)} <span style="font-weight:400;color:#6a8f6a;font-size:0.75rem;">(Away)</span></span>
+      </button>
+    `;
+    teamModal.classList.add('show');
+
+    teamModalChoices.querySelectorAll('.team-choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const team = btn.dataset.team;
+        addScorerWithTeam(fixtureIdx, team);
+        closeTeamModal();
+      });
+    });
+  }
+
+  function closeTeamModal() {
+    teamModal.classList.remove('show');
+    pendingScorerFixtureIdx = null;
+  }
+
+  function addScorerWithTeam(fixtureIdx, team) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    if (!f.scorers) f.scorers = [];
+    f.scorers.push({ team, name: '' });
+    renderFixtures();
+    setTimeout(() => {
+      const inputs = document.querySelectorAll(`.scorer-name[data-idx="${fixtureIdx}"]`);
+      if (inputs.length > 0) {
+        const last = inputs[inputs.length - 1];
+        last.focus();
+        last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
+  }
+
+  teamModalCancel.addEventListener('click', closeTeamModal);
+  teamModal.addEventListener('click', (e) => {
+    if (e.target === teamModal) closeTeamModal();
+  });
+
+  // ============================================================
+  // Load today's fixtures from Firestore
+  // ============================================================
+  loadTodayBtn.addEventListener('click', loadTodayFixtures);
+
+  async function loadTodayFixtures() {
+    loadLoader.style.display = 'inline-block';
+    loadTodayBtn.disabled = true;
+    todayInfo.textContent = 'Loading...';
+    fixturesCard.style.display = 'none';
+    tablesCard.style.display = 'none';
+
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+
+      const groupFixturesRefs = GROUP_LETTERS.map(letter =>
+        db.collection('GombeChampionsCup')
+          .doc('fixtures')
+          .collection('GroupFixtures')
+          .doc(`Group_${letter}`)
+          .get()
+      );
+      const snaps = await Promise.all(groupFixturesRefs);
+
+      const fixtures = [];
+      snaps.forEach((snap, i) => {
+        if (!snap.exists) return;
+        const letter = GROUP_LETTERS[i];
+        const data = snap.data() || {};
+        const list = Array.isArray(data.fixtures) ? data.fixtures : [];
+        list.forEach(f => {
+          if (f.date === today) {
+            fixtures.push({
+              id: f.id,
+              group: letter,
+              round: f.round || 1,
+              homeTeam: f.homeTeam,
+              homeTeamId: f.homeTeamId || '',
+              awayTeam: f.awayTeam,
+              awayTeamId: f.awayTeamId || '',
+              date: f.date,
+              time: f.time || '16:00',
+              venue: f.venue || '',
+              homeScore: null,
+              awayScore: null,
+              matchStatus: 'scheduled',
+              completed: false,
+              scorers: [],
+              homePenaltyScore: null,
+              awayPenaltyScore: null,
+              matchTime: '',
+              editing: false
+            });
+          }
+        });
+      });
+
+      const enriched = await Promise.all(fixtures.map(async (f) => {
+        try {
+          const season = getSeasonFromDate(f.date);
+          const matchRef = db.collection('GombeChampionsCupMatches')
+            .doc(f.homeTeam)
+            .collection(season)
+            .doc(f.id);
+          const matchSnap = await matchRef.get();
+          if (matchSnap.exists) {
+            const m = matchSnap.data();
+            let scorers = [];
+            if (Array.isArray(m.scorers)) {
+              scorers = m.scorers.map(s => ({
+                team: s.team === 'away' ? 'away' : 'home',
+                name: s.name || s.playerName || ''
+              }));
+            } else if (Array.isArray(m.events)) {
+              m.events.filter(e => e.type === 'goal').forEach(g => {
+                scorers.push({
+                  team: g.team === 'away' ? 'away' : 'home',
+                  name: g.playerName || ''
+                });
+              });
+            }
+            return {
+              ...f,
+              homeScore: m.goalScored != null ? m.goalScored : (m.liveHomeScore != null ? m.liveHomeScore : null),
+              awayScore: m.goalConceded != null ? m.goalConceded : (m.liveAwayScore != null ? m.liveAwayScore : null),
+              matchStatus: m.matchStatus || (m.matchCompleted ? 'finished' : 'scheduled'),
+              completed: !!m.matchCompleted,
+              scorers: scorers.length > 0 ? scorers : f.scorers,
+              homePenaltyScore: m.homePenaltyScore || null,
+              awayPenaltyScore: m.awayPenaltyScore || null,
+              matchTime: m.matchTime || m.liveTime || '',
+              editing: false
+            };
+          }
+        } catch (e) { /* ignore */ }
+        return f;
+      }));
+
+      todayFixtures = enriched;
+
+      if (todayFixtures.length === 0) {
+        todayInfo.innerHTML = `📭 No matches scheduled for today (${today}).`;
+        fixturesCard.style.display = 'none';
+        showStatus(`No matches found for ${today}.`, 'success');
+        loadLoader.style.display = 'none';
+        loadTodayBtn.disabled = false;
+        return;
+      }
+
+      todayDateLabel.textContent = today;
+      todayInfo.innerHTML = `✅ ${todayFixtures.length} match(es) found for today.`;
+      renderFixtures();
+      fixturesCard.style.display = 'block';
+      loadTodayBtn.disabled = false;
+      loadLoader.style.display = 'none';
+
+      await loadGroupTables();
+
+    } catch (err) {
+      console.error('[GSFDF] Load today error:', err);
+      todayInfo.innerHTML = `<span style="color:#d32f2f;">Load failed: ${err.message}</span>`;
+      showStatus(`❌ Load failed: ${err.message}`, 'error');
+      loadLoader.style.display = 'none';
+      loadTodayBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Render today's fixtures
+  // ============================================================
+  function renderFixtures() {
+    fixturesBody.innerHTML = '';
+    todayFixtures.forEach((f, idx) => {
+      const card = document.createElement('div');
+      const statusClass = f.matchStatus === 'live' ? ' live' :
+                          f.matchStatus === 'halftime' ? ' halftime' :
+                          f.matchStatus === 'finished' ? ' finished' : '';
+      card.className = 'match-card' + statusClass;
+      card.dataset.matchId = f.id;
+      card.dataset.idx = idx;
+
+      const homeVal = f.homeScore !== null && f.homeScore !== undefined ? f.homeScore : '';
+      const awayVal = f.awayScore !== null && f.awayScore !== undefined ? f.awayScore : '';
+
+      const isEditable = (f.matchStatus !== 'finished' && f.matchStatus !== 'live') || f.editing;
+      const disabledAttr = isEditable ? '' : 'disabled';
+
+      const statusBadge = f.matchStatus === 'live'
+        ? '<span class="match-status-badge ms-live">● LIVE</span>'
+        : f.matchStatus === 'halftime'
+        ? '<span class="match-status-badge ms-halftime">HT</span>'
+        : f.matchStatus === 'finished'
+        ? '<span class="match-status-badge ms-finished">FT</span>'
+        : '<span class="match-status-badge ms-scheduled">SCHEDULED</span>';
+
+      const editingBadge = f.editing ? '<span class="editing-badge">EDITING</span>' : '';
+
+      let scorersHtml = '';
+      const scorers = f.scorers || [];
+      if (scorers.length > 0) {
+        const rows = scorers.map((s, sIdx) => {
+          const teamLabel = s.team === 'home' ? f.homeTeam : f.awayTeam;
+          const teamClass = s.team === 'home' ? 'scorer-team home' : 'scorer-team away';
+          const teamTitle = s.team === 'home' ? 'Home team' : 'Away team';
+          return `
+            <div class="scorer-row" data-scorer-idx="${sIdx}">
+              <input type="text" class="${teamClass}" value="${escapeHtml(teamLabel)}" readonly title="${teamTitle}">
+              <input type="text" class="scorer-name" placeholder="Scorer name" value="${escapeHtml(s.name || '')}" data-idx="${idx}" data-scorer-idx="${sIdx}" ${disabledAttr}>
+              ${isEditable ? `<button class="remove-scorer" data-idx="${idx}" data-scorer-idx="${sIdx}" title="Remove scorer"><i class="fas fa-times"></i></button>` : ''}
+            </div>
+          `;
+        }).join('');
+        scorersHtml = `
+          <div class="scorers-section">
+            <div class="scorers-title"><i class="fas fa-futbol"></i> Goal Scorers (${scorers.length})</div>
+            ${rows}
+            ${isEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
+          </div>
+        `;
+      } else {
+        scorersHtml = `
+          <div class="scorers-section">
+            <div class="scorers-title"><i class="fas fa-futbol"></i> Goal Scorers</div>
+            ${isEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
+          </div>
+        `;
+      }
+
+      let statusControlHtml = '';
+      if (isEditable) {
+        const statusButtons = ['scheduled', 'live', 'halftime', 'finished'].map(st => {
+          let activeClass = '';
+          if (f.matchStatus === st) {
+            if (st === 'live') activeClass = 'active-live';
+            else if (st === 'halftime') activeClass = 'active-ht';
+            else if (st === 'finished') activeClass = 'active-ft';
+            else activeClass = 'active';
+          }
+          const icon = st === 'live' ? 'fa-circle' :
+                       st === 'halftime' ? 'fa-pause-circle' :
+                       st === 'finished' ? 'fa-check-circle' : 'fa-clock';
+          return `<button class="status-pill-btn ${activeClass}" data-idx="${idx}" data-status="${st}">
+            <i class="fas ${icon}"></i> ${getStatusLabel(st)}
+          </button>`;
+        }).join('');
+        statusControlHtml = `
+          <div class="status-control-section">
+            <div class="status-control-title"><i class="fas fa-clock"></i> Match Status & Time</div>
+            <div class="status-control-row">
+              <label>Time</label>
+              <input type="text" class="match-time-input" data-idx="${idx}" placeholder="e.g. 45', 90+2'" value="${escapeHtml(f.matchTime || '')}">
+            </div>
+            <div class="status-buttons">
+              ${statusButtons}
+            </div>
+          </div>
+        `;
+      } else {
+        if (f.matchTime) {
+          statusControlHtml = `
+            <div class="status-control-section">
+              <div class="status-control-title"><i class="fas fa-clock"></i> Match Time</div>
+              <div style="font-size:0.8rem;color:#2e5e2e;font-weight:600;padding:4px 0;">
+                <i class="fas fa-stopwatch"></i> ${escapeHtml(f.matchTime)}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      let editToggleHtml = '';
+      if (f.matchStatus === 'finished' && !f.editing) {
+        editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}"><i class="fas fa-edit"></i> Edit this match</button>`;
+      } else if (f.editing) {
+        editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}" style="background:#ffebee;color:#c62828;border-color:#ef9a9a;"><i class="fas fa-times"></i> Cancel editing</button>`;
+      }
+
+      let penaltyHtml = '';
+      if (f.homePenaltyScore !== null && f.awayPenaltyScore !== null && f.matchStatus === 'finished') {
+        penaltyHtml = `<div style="text-align:center;font-size:0.75rem;color:#e65100;font-weight:600;margin-top:4px;">Penalties: ${f.homePenaltyScore} - ${f.awayPenaltyScore}</div>`;
+      }
+
+      const saveBtnClass = f.completed ? 'btn-save-individual saved' : 'btn-save-individual';
+      const saveBtnLabel = f.completed ? '<i class="fas fa-check"></i> Saved' : '<i class="fas fa-save"></i> Save this match';
+
+      card.innerHTML = `
+        <div class="match-id">
+          <i class="fas fa-hashtag"></i> ${escapeHtml(f.id)} · Group ${f.group} · R${f.round}
+          ${statusBadge}
+          ${editingBadge}
+        </div>
+        <div class="teams-row">
+          <span class="team-home">${escapeHtml(f.homeTeam)}</span>
+          <span class="vs-badge">vs</span>
+          <span class="team-away">${escapeHtml(f.awayTeam)}</span>
+        </div>
+        <div class="score-row">
+          <input type="number" class="score-input home-score" data-idx="${idx}" min="0" max="20" value="${homeVal}" placeholder="0" ${disabledAttr}>
+          <span class="vs-badge">-</span>
+          <input type="number" class="score-input away-score" data-idx="${idx}" min="0" max="20" value="${awayVal}" placeholder="0" ${disabledAttr}>
+        </div>
+        <div class="match-footer">
+          <span class="venue"><i class="fas fa-map-pin"></i> ${escapeHtml(f.venue || 'No venue')}</span>
+          <span class="time"><i class="far fa-clock"></i> ${escapeHtml(f.time)}</span>
+        </div>
+        ${penaltyHtml}
+        ${scorersHtml}
+        ${statusControlHtml}
+        ${editToggleHtml}
+        <button class="${saveBtnClass}" data-idx="${idx}">
+          ${saveBtnLabel}
+        </button>
+      `;
+      fixturesBody.appendChild(card);
+    });
+
+    document.querySelectorAll('.score-input').forEach(input => {
+      input.addEventListener('change', handleScoreChange);
+    });
+    document.querySelectorAll('.btn-save-individual').forEach(btn => {
+      btn.addEventListener('click', handleSaveIndividual);
+    });
+    document.querySelectorAll('.scorer-name').forEach(input => {
+      input.addEventListener('change', handleScorerNameChange);
+    });
+    document.querySelectorAll('.remove-scorer').forEach(btn => {
+      btn.addEventListener('click', handleRemoveScorer);
+    });
+    document.querySelectorAll('.add-scorer-btn').forEach(btn => {
+      btn.addEventListener('click', handleAddScorerClick);
+    });
+    document.querySelectorAll('.status-pill-btn').forEach(btn => {
+      btn.addEventListener('click', handleStatusPillClick);
+    });
+    document.querySelectorAll('.match-time-input').forEach(input => {
+      input.addEventListener('change', handleMatchTimeChange);
+    });
+    document.querySelectorAll('.edit-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', handleEditToggle);
+    });
+  }
+
+  // ============================================================
+  // Input handlers
+  // ============================================================
+  function handleScoreChange(e) {
+    const input = e.target;
+    const idx = parseInt(input.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    const isHome = input.classList.contains('home-score');
+    const val = input.value === '' ? null : parseInt(input.value, 10);
+    if (isHome) f.homeScore = val;
+    else f.awayScore = val;
+  }
+
+  function handleScorerNameChange(e) {
+    const input = e.target;
+    const idx = parseInt(input.dataset.idx, 10);
+    const sIdx = parseInt(input.dataset.scorerIdx, 10);
+    if (isNaN(idx) || isNaN(sIdx)) return;
+    const f = todayFixtures[idx];
+    if (!f || !f.scorers || !f.scorers[sIdx]) return;
+    f.scorers[sIdx].name = input.value.trim();
+  }
+
+  function handleRemoveScorer(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const sIdx = parseInt(btn.dataset.scorerIdx, 10);
+    if (isNaN(idx) || isNaN(sIdx)) return;
+    const f = todayFixtures[idx];
+    if (!f || !f.scorers) return;
+    f.scorers.splice(sIdx, 1);
+    renderFixtures();
+  }
+
+  function handleAddScorerClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    openTeamModal(idx);
+  }
+
+  function handleStatusPillClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const status = btn.dataset.status;
+    if (isNaN(idx) || !status) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    f.matchStatus = status;
+    if (status !== 'finished') {
+      f.completed = false;
+      f.editing = false;
+    }
+    renderFixtures();
+  }
+
+  function handleMatchTimeChange(e) {
+    const input = e.target;
+    const idx = parseInt(input.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+    f.matchTime = input.value.trim();
+  }
+
+  function handleEditToggle(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    if (f.editing) {
+      f.editing = false;
+      renderFixtures();
+    } else {
+      f.editing = true;
+      renderFixtures();
+    }
+  }
+
+  // ============================================================
+  // Individual save
+  // ============================================================
+  async function handleSaveIndividual(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    if (f.homeScore === null || f.awayScore === null) {
+      showStatus(`⚠️ Please enter both scores for ${f.id}.`, 'error');
+      return;
+    }
+
+    const homeScorers = (f.scorers || []).filter(s => s.team === 'home' && s.name.trim());
+    const awayScorers = (f.scorers || []).filter(s => s.team === 'away' && s.name.trim());
+    if (homeScorers.length !== f.homeScore) {
+      showStatus(`⚠️ Home team has ${f.homeScore} goal(s) but ${homeScorers.length} scorer(s) entered. Please match them.`, 'error');
+      return;
+    }
+    if (awayScorers.length !== f.awayScore) {
+      showStatus(`⚠️ Away team has ${f.awayScore} goal(s) but ${awayScorers.length} scorer(s) entered. Please match them.`, 'error');
+      return;
+    }
+
+    const status = 'finished';
+
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader loader-dark" style="width:14px;height:14px;"></span>';
+
+    try {
+      await saveMatchResult(f, status);
+      f.completed = true;
+      f.matchStatus = 'finished';
+      f.editing = false;
+      showStatus(`✅ ${f.id} saved and marked finished.`, 'success');
+      renderFixtures();
+      await loadGroupTables();
+    } catch (err) {
+      console.error('[GSFDF] Individual save error:', err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  }
+
+  // ============================================================
+  // Save all scores & update tables
+  // ============================================================
+  saveAllBtn.addEventListener('click', saveAllScores);
+
+  async function saveAllScores() {
+    const incomplete = todayFixtures.filter(f => f.homeScore === null || f.awayScore === null);
+    if (incomplete.length > 0) {
+      showStatus(`⚠️ ${incomplete.length} match(es) have no score. Please fill all scores.`, 'error');
+      return;
+    }
+
+    for (const f of todayFixtures) {
+      const homeScorers = (f.scorers || []).filter(s => s.team === 'home' && s.name.trim());
+      const awayScorers = (f.scorers || []).filter(s => s.team === 'away' && s.name.trim());
+      if (homeScorers.length !== f.homeScore) {
+        showStatus(`⚠️ ${f.id}: Home team has ${f.homeScore} goal(s) but ${homeScorers.length} scorer(s).`, 'error');
+        return;
+      }
+      if (awayScorers.length !== f.awayScore) {
+        showStatus(`⚠️ ${f.id}: Away team has ${f.awayScore} goal(s) but ${awayScorers.length} scorer(s).`, 'error');
+        return;
+      }
+    }
+
+    saveAllBtn.disabled = true;
+    saveAllBtn.innerHTML = '<span class="loader"></span> Saving...';
+
+    try {
+      for (const f of todayFixtures) {
+        await saveMatchResult(f, 'finished');
+        f.completed = true;
+        f.matchStatus = 'finished';
+        f.editing = false;
+      }
+      await loadGroupTables();
+      renderFixtures();
+      showStatus(`✅ All ${todayFixtures.length} match(es) saved. Tables updated.`, 'success');
+    } catch (err) {
+      console.error('[GSFDF] Save error:', err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+    } finally {
+      saveAllBtn.disabled = false;
+      saveAllBtn.innerHTML = '<i class="fas fa-save"></i> Save all scores & update tables';
+    }
+  }
+
+  // ============================================================
+  // Save one match result
+  // ============================================================
+  async function saveMatchResult(f, status) {
+    const season = getSeasonFromDate(f.date);
+    const matchDate = new Date(f.date);
+    const year = matchDate.getFullYear();
+    const seasonName = `Season${year}-${String(year + 1).slice(-2)}`;
+
+    const homeWon = f.homeScore > f.awayScore;
+    const awayWon = f.awayScore > f.homeScore;
+    const isDraw = f.homeScore === f.awayScore;
+
+    let shootoutWinner = null;
+    if (f.homePenaltyScore !== null && f.awayPenaltyScore !== null) {
+      if (f.homePenaltyScore > f.awayPenaltyScore) shootoutWinner = 'home';
+      else if (f.awayPenaltyScore > f.homePenaltyScore) shootoutWinner = 'away';
+    }
+
+    let homePoints = 0, awayPoints = 0;
+    if (homeWon) homePoints = 3;
+    else if (awayWon) awayPoints = 3;
+    else { homePoints = 1; awayPoints = 1; }
+
+    const scorersArray = (f.scorers || [])
+      .filter(s => s.name && s.name.trim())
+      .map(s => ({
+        team: s.team === 'away' ? 'away' : 'home',
+        name: s.name.trim(),
+        playerName: s.name.trim(),
+        teamName: s.team === 'home' ? f.homeTeam : f.awayTeam
+      }));
+
+    const eventsArray = scorersArray.map((s, i) => ({
+      type: 'goal',
+      team: s.team,
+      playerName: s.name,
+      details: `${s.name} scored for ${s.teamName}`,
+      time: f.matchTime || '',
+      order: i + 1
+    }));
+
+    const common = {
+      matchStatus: status,
+      group: f.group,
+      round: f.round,
+      matchId: f.id,
+      date: f.date,
+      time: f.time,
+      venue: f.venue || '',
+      matchTime: f.matchTime || '',
+      matchCompleted: status === 'finished',
+      status: status === 'finished' ? 'completed' : status,
+      competitionType: 'GSFDF',
+      scorers: scorersArray,
+      events: eventsArray,
+      liveEvents: eventsArray,
+      liveMinutes: 90,
+      liveSeconds: 0,
+      liveHomeScore: f.homeScore,
+      liveAwayScore: f.awayScore,
+      homeScore: f.homeScore,
+      awayScore: f.awayScore,
+      wentToPenalties: f.homePenaltyScore !== null && f.awayPenaltyScore !== null,
+      homePenaltyScore: f.homePenaltyScore,
+      awayPenaltyScore: f.awayPenaltyScore,
+      shootoutWinner,
+      confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    // HOME team doc — always home's own perspective
+    await db.collection('GombeChampionsCupMatches')
+      .doc(f.homeTeam)
+      .collection(seasonName)
+      .doc(f.id)
+      .set({
+        ...common,
+        opponent: f.awayTeam,
+        venueType: 'home',
+        goalScored: f.homeScore,
+        goalConceded: f.awayScore,
+        points: homePoints,
+        won: homeWon || shootoutWinner === 'home',
+        lost: awayWon || shootoutWinner === 'away',
+        drawn: isDraw && !shootoutWinner
+      }, { merge: true });
+
+    // AWAY team doc — always away's own perspective
+    await db.collection('GombeChampionsCupMatches')
+      .doc(f.awayTeam)
+      .collection(seasonName)
+      .doc(f.id)
+      .set({
+        ...common,
+        opponent: f.homeTeam,
+        venueType: 'away',
+        goalScored: f.awayScore,
+        goalConceded: f.homeScore,
+        points: awayPoints,
+        won: awayWon || shootoutWinner === 'away',
+        lost: homeWon || shootoutWinner === 'home',
+        drawn: isDraw && !shootoutWinner
+      }, { merge: true });
+  }
+
+  // ============================================================
+  // Load group tables — recalculates + saves to GroupTables
+  // ============================================================
+  async function loadGroupTables() {
+    try {
+      const groupRefs = GROUP_LETTERS.map(letter =>
+        db.collection('GombeChampionsCup')
+          .doc('Groupstage')
+          .collection('Groups')
+          .doc(`Group${letter}`)
+          .get()
+      );
+      const groupSnaps = await Promise.all(groupRefs);
+
+      const groupsData = {};
+      groupSnaps.forEach((snap, i) => {
+        const letter = GROUP_LETTERS[i];
+        if (!snap.exists) return;
+        const data = snap.data() || {};
+        const teams = Array.isArray(data.teams) ? data.teams : [];
+        if (teams.length === 0) return;
+        groupsData[letter] = teams.map(t => ({
+          id: t.id,
+          name: (t.name || 'Unknown').trim(),
+          zone: t.zone || ''
+        }));
+      });
+
+      const tables = {};
+
+      for (const letter of Object.keys(groupsData)) {
+        const teams = groupsData[letter];
+        const standings = teams.map(t => ({
+          teamId: t.id,
+          name: t.name,
+          zone: t.zone || '',
+          played: 0, won: 0, drawn: 0, lost: 0,
+          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
+          yellowCards: 0, redCards: 0,
+          form: []
+        }));
+
+        const gfSnap = await db.collection('GombeChampionsCup')
+          .doc('fixtures')
+          .collection('GroupFixtures')
+          .doc(`Group_${letter}`)
+          .get();
+
+        if (!gfSnap.exists) {
+          tables[letter] = standings.sort(sortStandings);
+          continue;
+        }
+
+        const gfData = gfSnap.data() || {};
+        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
+
+        const matchPromises = fixturesList.map(async (f) => {
+          if (!f.homeTeam || !f.awayTeam) return null;
+          const season = getSeasonFromDate(f.date);
+          const matchSnap = await db.collection('GombeChampionsCupMatches')
+            .doc(f.homeTeam)
+            .collection(season)
+            .doc(f.id)
+            .get();
+          if (matchSnap.exists) {
+            const m = matchSnap.data();
+            if (m.matchCompleted) {
+              return {
+                homeTeam: f.homeTeam,
+                awayTeam: f.awayTeam,
+                homeScore: m.goalScored,
+                awayScore: m.goalConceded,
+                homeYellow: m.yellowCards || 0,
+                homeRed: m.redCards || 0
+              };
+            }
+          }
+          return null;
+        });
+
+        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
+
+        matchResults.forEach(r => {
+          const home = standings.find(s => s.name === r.homeTeam);
+          const away = standings.find(s => s.name === r.awayTeam);
+          if (!home || !away) return;
+
+          home.played++; away.played++;
+          home.goalsFor += r.homeScore;
+          home.goalsAgainst += r.awayScore;
+          away.goalsFor += r.awayScore;
+          away.goalsAgainst += r.homeScore;
+
+          if (r.homeScore > r.awayScore) {
+            home.won++; home.points += 3;
+            away.lost++;
+            home.form.push('W'); away.form.push('L');
+          } else if (r.homeScore < r.awayScore) {
+            away.won++; away.points += 3;
+            home.lost++;
+            home.form.push('L'); away.form.push('W');
+          } else {
+            home.drawn++; away.drawn++;
+            home.points += 1; away.points += 1;
+            home.form.push('D'); away.form.push('D');
+          }
+
+          home.yellowCards += r.homeYellow;
+          home.redCards += r.homeRed;
+        });
+
+        standings.forEach(s => {
+          s.goalDifference = s.goalsFor - s.goalsAgainst;
+        });
+
+        tables[letter] = standings.sort(sortStandings);
+      }
+
+      groupTables = tables;
+      renderTables();
+
+      // SAVE to GroupTables collection
+      const savePromises = Object.keys(tables).map(letter => {
+        const standings = tables[letter].map((s, idx) => ({
+          position: idx + 1,
+          teamId: s.teamId,
+          name: s.name,
+          zone: s.zone || '',
+          played: s.played,
+          won: s.won,
+          drawn: s.drawn,
+          lost: s.lost,
+          goalsFor: s.goalsFor,
+          goalsAgainst: s.goalsAgainst,
+          goalDifference: s.goalDifference,
+          points: s.points,
+          yellowCards: s.yellowCards,
+          redCards: s.redCards,
+          form: s.form
+        }));
+
+        return db.collection('GombeChampionsCup')
+          .doc('fixtures')
+          .collection('GroupTables')
+          .doc(`Table_${letter}`)
+          .set({
+            group: letter,
+            standings,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+      });
+
+      await Promise.all(savePromises);
+
+    } catch (err) {
+      console.error('[GSFDF] Load tables error:', err);
+      showStatus(`❌ Table load failed: ${err.message}`, 'error');
+    }
+  }
+
+  // ============================================================
+  // Render group tables
+  // ============================================================
+  function renderTables() {
+    tablesBody.innerHTML = '';
+
+    const letters = Object.keys(groupTables).sort();
+    if (letters.length === 0) {
+      tablesBody.innerHTML = `<div class="empty-state">No group tables available.</div>`;
+      tablesCard.style.display = 'block';
+      return;
+    }
+
+    letters.forEach(letter => {
+      const standings = groupTables[letter];
+      if (!standings || standings.length === 0) return;
+
+      const groupDiv = document.createElement('div');
+      groupDiv.style.marginBottom = '20px';
+
+      const badge = document.createElement('div');
+      badge.className = 'group-badge';
+      badge.textContent = `Group ${letter}`;
+      groupDiv.appendChild(badge);
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-wrapper';
+
+      const table = document.createElement('table');
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="text-align:left;">Team</th>
+            <th>P</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>GF</th>
+            <th>GA</th>
+            <th>GD</th>
+            <th>Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${standings.map((s, idx) => `
+            <tr>
+              <td class="pos-cell">${idx + 1}</td>
+              <td class="team-name-cell">${escapeHtml(s.name)}</td>
+              <td>${s.played}</td>
+              <td>${s.won}</td>
+              <td>${s.drawn}</td>
+              <td>${s.lost}</td>
+              <td>${s.goalsFor}</td>
+              <td>${s.goalsAgainst}</td>
+              <td>${s.goalDifference > 0 ? '+' : ''}${s.goalDifference}</td>
+              <td style="font-weight:700;">${s.points}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+      wrapper.appendChild(table);
+      groupDiv.appendChild(wrapper);
+      tablesBody.appendChild(groupDiv);
+    });
+
+    tablesCard.style.display = 'block';
+  }
+
+  // ============================================================
+  // UPDATE TABLES BUTTON — recalculates all tables from scratch
+  // Uses same group formation as Group Draw page:
+  //   - Reads GombeChampionsCup/Groupstage/Groups/GroupX
+  //   - Reads GombeChampionsCup/fixtures/GroupFixtures/Group_X
+  //   - Reads GombeChampionsCupMatches/{homeTeam}/{season}/{matchId}
+  //   - Saves results to GombeChampionsCup/fixtures/GroupTables/Table_X
+  // ============================================================
+  updateTablesBtn.addEventListener('click', async () => {
+    updateTablesBtn.disabled = true;
+    updateTablesLoader.style.display = 'inline-block';
+    updateTablesInfo.style.display = 'none';
+
+    try {
+      // 1. Get team lists per group (from Group Draw)
+      const groupRefs = GROUP_LETTERS.map(letter =>
+        db.collection('GombeChampionsCup')
+          .doc('Groupstage')
+          .collection('Groups')
+          .doc(`Group${letter}`)
+          .get()
+      );
+      const groupSnaps = await Promise.all(groupRefs);
+
+      const groupsData = {};
+      let groupsFound = 0;
+      let totalTeams = 0;
+
+      groupSnaps.forEach((snap, i) => {
+        const letter = GROUP_LETTERS[i];
+        if (!snap.exists) return;
+        const data = snap.data() || {};
+        const teams = Array.isArray(data.teams) ? data.teams : [];
+        if (teams.length === 0) return;
+        groupsData[letter] = teams.map(t => ({
+          id: t.id,
+          name: (t.name || 'Unknown').trim(),
+          zone: t.zone || ''
+        }));
+        groupsFound++;
+        totalTeams += teams.length;
+      });
+
+      if (groupsFound === 0) {
+        updateTablesInfo.style.display = 'block';
+        updateTablesInfo.innerHTML = `<span style="color:#b71c1c;">❌ No groups found. Run Group Draw first.</span>`;
+        updateTablesBtn.disabled = false;
+        updateTablesLoader.style.display = 'none';
+        return;
+      }
+
+      // 2. Recalculate standings for each group
+      const tables = {};
+      let totalMatchesProcessed = 0;
+
+      for (const letter of Object.keys(groupsData)) {
+        const teams = groupsData[letter];
+        const standings = teams.map(t => ({
+          teamId: t.id,
+          name: t.name,
+          zone: t.zone || '',
+          played: 0, won: 0, drawn: 0, lost: 0,
+          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
+          yellowCards: 0, redCards: 0,
+          form: []
+        }));
+
+        // Read fixtures for this group
+        const gfSnap = await db.collection('GombeChampionsCup')
+          .doc('fixtures')
+          .collection('GroupFixtures')
+          .doc(`Group_${letter}`)
+          .get();
+
+        if (!gfSnap.exists) {
+          tables[letter] = standings.sort(sortStandings);
+          continue;
+        }
+
+        const gfData = gfSnap.data() || {};
+        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
+
+        // For each fixture, read match result
+        const matchPromises = fixturesList.map(async (f) => {
+          if (!f.homeTeam || !f.awayTeam || !f.date) return null;
+          const season = getSeasonFromDate(f.date);
+          try {
+            const matchSnap = await db.collection('GombeChampionsCupMatches')
+              .doc(f.homeTeam)
+              .collection(season)
+              .doc(f.id)
+              .get();
+            if (matchSnap.exists) {
+              const m = matchSnap.data();
+              if (m.matchCompleted) {
+                return {
+                  homeTeam: f.homeTeam,
+                  awayTeam: f.awayTeam,
+                  homeScore: m.goalScored,
+                  awayScore: m.goalConceded,
+                  homeYellow: m.yellowCards || 0,
+                  homeRed: m.redCards || 0
+                };
+              }
+            }
+          } catch (e) { /* ignore */ }
+          return null;
+        });
+
+        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
+        totalMatchesProcessed += matchResults.length;
+
+        // Apply results
+        matchResults.forEach(r => {
+          const home = standings.find(s => s.name === r.homeTeam);
+          const away = standings.find(s => s.name === r.awayTeam);
+          if (!home || !away) return;
+
+          home.played++; away.played++;
+          home.goalsFor += r.homeScore;
+          home.goalsAgainst += r.awayScore;
+          away.goalsFor += r.awayScore;
+          away.goalsAgainst += r.homeScore;
+
+          if (r.homeScore > r.awayScore) {
+            home.won++; home.points += 3;
+            away.lost++;
+            home.form.push('W'); away.form.push('L');
+          } else if (r.homeScore < r.awayScore) {
+            away.won++; away.points += 3;
+            home.lost++;
+            home.form.push('L'); away.form.push('W');
+          } else {
+            home.drawn++; away.drawn++;
+            home.points += 1; away.points += 1;
+            home.form.push('D'); away.form.push('D');
+          }
+
+          home.yellowCards += r.homeYellow;
+          home.redCards += r.homeRed;
+        });
+
+        standings.forEach(s => {
+          s.goalDifference = s.goalsFor - s.goalsAgainst;
+        });
+
+        tables[letter] = standings.sort(sortStandings);
+      }
+
+      // 3. Save all tables to GroupTables collection
+      const savePromises = Object.keys(tables).map(letter => {
+        const standings = tables[letter].map((s, idx) => ({
+          position: idx + 1,
+          teamId: s.teamId,
+          name: s.name,
+          zone: s.zone || '',
+          played: s.played,
+          won: s.won,
+          drawn: s.drawn,
+          lost: s.lost,
+          goalsFor: s.goalsFor,
+          goalsAgainst: s.goalsAgainst,
+          goalDifference: s.goalDifference,
+          points: s.points,
+          yellowCards: s.yellowCards,
+          redCards: s.redCards,
+          form: s.form
+        }));
+
+        return db.collection('GombeChampionsCup')
+          .doc('fixtures')
+          .collection('GroupTables')
+          .doc(`Table_${letter}`)
+          .set({
+            group: letter,
+            standings,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+      });
+
+      await Promise.all(savePromises);
+
+      // Update local cache + re-render
+      groupTables = tables;
+      renderTables();
+
+      // Show success info
+      updateTablesInfo.style.display = 'block';
+      updateTablesInfo.innerHTML = `✅ Updated ${groupsFound} group(s) · ${totalTeams} team(s) · ${totalMatchesProcessed} match(es) processed.`;
+      showStatus(`✅ Tables updated and saved to Firestore.`, 'success');
+
+    } catch (err) {
+      console.error('[GSFDF] Update tables error:', err);
+      updateTablesInfo.style.display = 'block';
+      updateTablesInfo.innerHTML = `<span style="color:#b71c1c;">❌ Failed: ${escapeHtml(err.message)}</span>`;
+      showStatus(`❌ Update failed: ${err.message}`, 'error');
+    } finally {
+      updateTablesBtn.disabled = false;
+      updateTablesLoader.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>
