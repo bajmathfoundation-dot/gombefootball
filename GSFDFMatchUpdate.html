@@ -660,11 +660,12 @@
     </div>
   </div>
 
-  <!-- Update Tables Button (NEW) -->
+  <!-- Recalculate Group Tables Button -->
   <div class="step-card" style="padding:16px;">
     <div class="step-title"><i class="fas fa-sync-alt"></i> Recalculate Group Tables</div>
     <p style="font-size:0.8rem;color:#6a8f6a;margin-bottom:14px;text-align:center;">
       Recompute all 16 group standings from match results and save to <strong>GroupTables</strong>.
+      This runs automatically after every match save, but you can also run it manually.
     </p>
     <button id="updateTablesBtn" class="btn btn-primary">
       <i class="fas fa-table"></i> Update Tables
@@ -828,7 +829,7 @@
   });
 
   // ============================================================
-  // Load today's fixtures from Firestore
+  // Load today's fixtures
   // ============================================================
   loadTodayBtn.addEventListener('click', loadTodayFixtures);
 
@@ -884,6 +885,7 @@
         });
       });
 
+      // Enrich with existing match data
       const enriched = await Promise.all(fixtures.map(async (f) => {
         try {
           const season = getSeasonFromDate(f.date);
@@ -894,6 +896,17 @@
           const matchSnap = await matchRef.get();
           if (matchSnap.exists) {
             const m = matchSnap.data();
+
+            // Determine true status
+            let status = m.matchStatus || 'scheduled';
+            if (m.matchCompleted === true || m.matchStatus === 'finished') {
+              status = 'finished';
+            } else if (m.matchStatus === 'live') {
+              status = 'live';
+            } else if (m.matchStatus === 'halftime') {
+              status = 'halftime';
+            }
+
             let scorers = [];
             if (Array.isArray(m.scorers)) {
               scorers = m.scorers.map(s => ({
@@ -912,8 +925,8 @@
               ...f,
               homeScore: m.goalScored != null ? m.goalScored : (m.liveHomeScore != null ? m.liveHomeScore : null),
               awayScore: m.goalConceded != null ? m.goalConceded : (m.liveAwayScore != null ? m.liveAwayScore : null),
-              matchStatus: m.matchStatus || (m.matchCompleted ? 'finished' : 'scheduled'),
-              completed: !!m.matchCompleted,
+              matchStatus: status,
+              completed: status === 'finished',
               scorers: scorers.length > 0 ? scorers : f.scorers,
               homePenaltyScore: m.homePenaltyScore || null,
               awayPenaltyScore: m.awayPenaltyScore || null,
@@ -955,7 +968,7 @@
   }
 
   // ============================================================
-  // Render today's fixtures
+  // Render fixtures
   // ============================================================
   function renderFixtures() {
     fixturesBody.innerHTML = '';
@@ -984,6 +997,7 @@
 
       const editingBadge = f.editing ? '<span class="editing-badge">EDITING</span>' : '';
 
+      // Scorers
       let scorersHtml = '';
       const scorers = f.scorers || [];
       if (scorers.length > 0) {
@@ -1015,6 +1029,7 @@
         `;
       }
 
+      // Status & time control
       let statusControlHtml = '';
       if (isEditable) {
         const statusButtons = ['scheduled', 'live', 'halftime', 'finished'].map(st => {
@@ -1057,6 +1072,7 @@
         }
       }
 
+      // Edit toggle
       let editToggleHtml = '';
       if (f.matchStatus === 'finished' && !f.editing) {
         editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}"><i class="fas fa-edit"></i> Edit this match</button>`;
@@ -1103,30 +1119,15 @@
       fixturesBody.appendChild(card);
     });
 
-    document.querySelectorAll('.score-input').forEach(input => {
-      input.addEventListener('change', handleScoreChange);
-    });
-    document.querySelectorAll('.btn-save-individual').forEach(btn => {
-      btn.addEventListener('click', handleSaveIndividual);
-    });
-    document.querySelectorAll('.scorer-name').forEach(input => {
-      input.addEventListener('change', handleScorerNameChange);
-    });
-    document.querySelectorAll('.remove-scorer').forEach(btn => {
-      btn.addEventListener('click', handleRemoveScorer);
-    });
-    document.querySelectorAll('.add-scorer-btn').forEach(btn => {
-      btn.addEventListener('click', handleAddScorerClick);
-    });
-    document.querySelectorAll('.status-pill-btn').forEach(btn => {
-      btn.addEventListener('click', handleStatusPillClick);
-    });
-    document.querySelectorAll('.match-time-input').forEach(input => {
-      input.addEventListener('change', handleMatchTimeChange);
-    });
-    document.querySelectorAll('.edit-toggle-btn').forEach(btn => {
-      btn.addEventListener('click', handleEditToggle);
-    });
+    // Attach listeners
+    document.querySelectorAll('.score-input').forEach(input => input.addEventListener('change', handleScoreChange));
+    document.querySelectorAll('.btn-save-individual').forEach(btn => btn.addEventListener('click', handleSaveIndividual));
+    document.querySelectorAll('.scorer-name').forEach(input => input.addEventListener('change', handleScorerNameChange));
+    document.querySelectorAll('.remove-scorer').forEach(btn => btn.addEventListener('click', handleRemoveScorer));
+    document.querySelectorAll('.add-scorer-btn').forEach(btn => btn.addEventListener('click', handleAddScorerClick));
+    document.querySelectorAll('.status-pill-btn').forEach(btn => btn.addEventListener('click', handleStatusPillClick));
+    document.querySelectorAll('.match-time-input').forEach(input => input.addEventListener('change', handleMatchTimeChange));
+    document.querySelectorAll('.edit-toggle-btn').forEach(btn => btn.addEventListener('click', handleEditToggle));
   }
 
   // ============================================================
@@ -1205,13 +1206,8 @@
     const f = todayFixtures[idx];
     if (!f) return;
 
-    if (f.editing) {
-      f.editing = false;
-      renderFixtures();
-    } else {
-      f.editing = true;
-      renderFixtures();
-    }
+    f.editing = !f.editing;
+    renderFixtures();
   }
 
   // ============================================================
@@ -1240,20 +1236,20 @@
       return;
     }
 
-    const status = 'finished';
-
     const originalHtml = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<span class="loader loader-dark" style="width:14px;height:14px;"></span>';
 
     try {
-      await saveMatchResult(f, status);
-      f.completed = true;
+      // Force-finish: always save as finished
       f.matchStatus = 'finished';
+      f.completed = true;
+
+      await saveMatchResult(f, 'finished');
       f.editing = false;
       showStatus(`✅ ${f.id} saved and marked finished.`, 'success');
       renderFixtures();
-      await loadGroupTables();
+      await autoUpdateGroupTables();
     } catch (err) {
       console.error('[GSFDF] Individual save error:', err);
       showStatus(`❌ Save failed: ${err.message}`, 'error');
@@ -1263,7 +1259,7 @@
   }
 
   // ============================================================
-  // Save all scores & update tables
+  // Save all scores
   // ============================================================
   saveAllBtn.addEventListener('click', saveAllScores);
 
@@ -1292,12 +1288,12 @@
 
     try {
       for (const f of todayFixtures) {
-        await saveMatchResult(f, 'finished');
-        f.completed = true;
         f.matchStatus = 'finished';
+        f.completed = true;
+        await saveMatchResult(f, 'finished');
         f.editing = false;
       }
-      await loadGroupTables();
+      await autoUpdateGroupTables();
       renderFixtures();
       showStatus(`✅ All ${todayFixtures.length} match(es) saved. Tables updated.`, 'success');
     } catch (err) {
@@ -1352,7 +1348,7 @@
     }));
 
     const common = {
-      matchStatus: status,
+      matchStatus: 'finished',
       group: f.group,
       round: f.round,
       matchId: f.id,
@@ -1360,8 +1356,8 @@
       time: f.time,
       venue: f.venue || '',
       matchTime: f.matchTime || '',
-      matchCompleted: status === 'finished',
-      status: status === 'finished' ? 'completed' : status,
+      matchCompleted: true,
+      status: 'completed',
       competitionType: 'GSFDF',
       scorers: scorersArray,
       events: eventsArray,
@@ -1379,7 +1375,7 @@
       confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
-    // HOME team doc — always home's own perspective
+    // HOME team doc
     await db.collection('GombeChampionsCupMatches')
       .doc(f.homeTeam)
       .collection(seasonName)
@@ -1396,7 +1392,7 @@
         drawn: isDraw && !shootoutWinner
       }, { merge: true });
 
-    // AWAY team doc — always away's own perspective
+    // AWAY team doc
     await db.collection('GombeChampionsCupMatches')
       .doc(f.awayTeam)
       .collection(seasonName)
@@ -1415,64 +1411,65 @@
   }
 
   // ============================================================
-  // Load group tables — recalculates + saves to GroupTables
+  // COMPUTE ALL GROUP TABLES (with defensive status check)
   // ============================================================
-  async function loadGroupTables() {
-    try {
-      const groupRefs = GROUP_LETTERS.map(letter =>
-        db.collection('GombeChampionsCup')
-          .doc('Groupstage')
-          .collection('Groups')
-          .doc(`Group${letter}`)
-          .get()
-      );
-      const groupSnaps = await Promise.all(groupRefs);
+  async function computeAllGroupTables() {
+    const groupRefs = GROUP_LETTERS.map(letter =>
+      db.collection('GombeChampionsCup')
+        .doc('Groupstage')
+        .collection('Groups')
+        .doc(`Group${letter}`)
+        .get()
+    );
+    const groupSnaps = await Promise.all(groupRefs);
 
-      const groupsData = {};
-      groupSnaps.forEach((snap, i) => {
-        const letter = GROUP_LETTERS[i];
-        if (!snap.exists) return;
-        const data = snap.data() || {};
-        const teams = Array.isArray(data.teams) ? data.teams : [];
-        if (teams.length === 0) return;
-        groupsData[letter] = teams.map(t => ({
-          id: t.id,
-          name: (t.name || 'Unknown').trim(),
-          zone: t.zone || ''
-        }));
-      });
+    const groupsData = {};
+    groupSnaps.forEach((snap, i) => {
+      const letter = GROUP_LETTERS[i];
+      if (!snap.exists) return;
+      const data = snap.data() || {};
+      const teams = Array.isArray(data.teams) ? data.teams : [];
+      if (teams.length === 0) return;
+      groupsData[letter] = teams.map(t => ({
+        id: t.id,
+        name: (t.name || 'Unknown').trim(),
+        zone: t.zone || ''
+      }));
+    });
 
-      const tables = {};
+    const tables = {};
 
-      for (const letter of Object.keys(groupsData)) {
-        const teams = groupsData[letter];
-        const standings = teams.map(t => ({
-          teamId: t.id,
-          name: t.name,
-          zone: t.zone || '',
-          played: 0, won: 0, drawn: 0, lost: 0,
-          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
-          yellowCards: 0, redCards: 0,
-          form: []
-        }));
+    for (const letter of Object.keys(groupsData)) {
+      const teams = groupsData[letter];
+      const standings = teams.map(t => ({
+        teamId: t.id,
+        name: t.name,
+        zone: t.zone || '',
+        played: 0, won: 0, drawn: 0, lost: 0,
+        goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
+        yellowCards: 0, redCards: 0,
+        form: []
+      }));
 
-        const gfSnap = await db.collection('GombeChampionsCup')
-          .doc('fixtures')
-          .collection('GroupFixtures')
-          .doc(`Group_${letter}`)
-          .get();
+      const gfSnap = await db.collection('GombeChampionsCup')
+        .doc('fixtures')
+        .collection('GroupFixtures')
+        .doc(`Group_${letter}`)
+        .get();
 
-        if (!gfSnap.exists) {
-          tables[letter] = standings.sort(sortStandings);
-          continue;
-        }
+      if (!gfSnap.exists) {
+        tables[letter] = standings.sort(sortStandings);
+        continue;
+      }
 
-        const gfData = gfSnap.data() || {};
-        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
+      const gfData = gfSnap.data() || {};
+      const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
 
-        const matchPromises = fixturesList.map(async (f) => {
-          if (!f.homeTeam || !f.awayTeam) return null;
-          const season = getSeasonFromDate(f.date);
+      // Read every match — defensive: treat matchCompleted OR matchStatus === 'finished' as done
+      const matchPromises = fixturesList.map(async (f) => {
+        if (!f.homeTeam || !f.awayTeam || !f.date) return null;
+        const season = getSeasonFromDate(f.date);
+        try {
           const matchSnap = await db.collection('GombeChampionsCupMatches')
             .doc(f.homeTeam)
             .collection(season)
@@ -1480,7 +1477,8 @@
             .get();
           if (matchSnap.exists) {
             const m = matchSnap.data();
-            if (m.matchCompleted) {
+            const isFinished = (m.matchCompleted === true) || (m.matchStatus === 'finished');
+            if (isFinished && m.goalScored != null && m.goalConceded != null) {
               return {
                 homeTeam: f.homeTeam,
                 awayTeam: f.awayTeam,
@@ -1491,83 +1489,111 @@
               };
             }
           }
-          return null;
-        });
-
-        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
-
-        matchResults.forEach(r => {
-          const home = standings.find(s => s.name === r.homeTeam);
-          const away = standings.find(s => s.name === r.awayTeam);
-          if (!home || !away) return;
-
-          home.played++; away.played++;
-          home.goalsFor += r.homeScore;
-          home.goalsAgainst += r.awayScore;
-          away.goalsFor += r.awayScore;
-          away.goalsAgainst += r.homeScore;
-
-          if (r.homeScore > r.awayScore) {
-            home.won++; home.points += 3;
-            away.lost++;
-            home.form.push('W'); away.form.push('L');
-          } else if (r.homeScore < r.awayScore) {
-            away.won++; away.points += 3;
-            home.lost++;
-            home.form.push('L'); away.form.push('W');
-          } else {
-            home.drawn++; away.drawn++;
-            home.points += 1; away.points += 1;
-            home.form.push('D'); away.form.push('D');
-          }
-
-          home.yellowCards += r.homeYellow;
-          home.redCards += r.homeRed;
-        });
-
-        standings.forEach(s => {
-          s.goalDifference = s.goalsFor - s.goalsAgainst;
-        });
-
-        tables[letter] = standings.sort(sortStandings);
-      }
-
-      groupTables = tables;
-      renderTables();
-
-      // SAVE to GroupTables collection
-      const savePromises = Object.keys(tables).map(letter => {
-        const standings = tables[letter].map((s, idx) => ({
-          position: idx + 1,
-          teamId: s.teamId,
-          name: s.name,
-          zone: s.zone || '',
-          played: s.played,
-          won: s.won,
-          drawn: s.drawn,
-          lost: s.lost,
-          goalsFor: s.goalsFor,
-          goalsAgainst: s.goalsAgainst,
-          goalDifference: s.goalDifference,
-          points: s.points,
-          yellowCards: s.yellowCards,
-          redCards: s.redCards,
-          form: s.form
-        }));
-
-        return db.collection('GombeChampionsCup')
-          .doc('fixtures')
-          .collection('GroupTables')
-          .doc(`Table_${letter}`)
-          .set({
-            group: letter,
-            standings,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
+        } catch (e) { /* ignore */ }
+        return null;
       });
 
-      await Promise.all(savePromises);
+      const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
 
+      matchResults.forEach(r => {
+        const home = standings.find(s => s.name === r.homeTeam);
+        const away = standings.find(s => s.name === r.awayTeam);
+        if (!home || !away) return;
+
+        home.played++; away.played++;
+        home.goalsFor += r.homeScore;
+        home.goalsAgainst += r.awayScore;
+        away.goalsFor += r.awayScore;
+        away.goalsAgainst += r.homeScore;
+
+        if (r.homeScore > r.awayScore) {
+          home.won++; home.points += 3;
+          away.lost++;
+          home.form.push('W'); away.form.push('L');
+        } else if (r.homeScore < r.awayScore) {
+          away.won++; away.points += 3;
+          home.lost++;
+          home.form.push('L'); away.form.push('W');
+        } else {
+          home.drawn++; away.drawn++;
+          home.points += 1; away.points += 1;
+          home.form.push('D'); away.form.push('D');
+        }
+
+        home.yellowCards += r.homeYellow;
+        home.redCards += r.homeRed;
+      });
+
+      standings.forEach(s => {
+        s.goalDifference = s.goalsFor - s.goalsAgainst;
+      });
+
+      tables[letter] = standings.sort(sortStandings);
+    }
+
+    return tables;
+  }
+
+  // ============================================================
+  // SAVE COMPUTED TABLES TO FIRESTORE
+  // ============================================================
+  async function saveGroupTablesToFirestore(tables) {
+    const savePromises = Object.keys(tables).map(letter => {
+      const standings = tables[letter].map((s, idx) => ({
+        position: idx + 1,
+        teamId: s.teamId,
+        name: s.name,
+        zone: s.zone || '',
+        played: s.played,
+        won: s.won,
+        drawn: s.drawn,
+        lost: s.lost,
+        goalsFor: s.goalsFor,
+        goalsAgainst: s.goalsAgainst,
+        goalDifference: s.goalDifference,
+        points: s.points,
+        yellowCards: s.yellowCards,
+        redCards: s.redCards,
+        form: s.form
+      }));
+
+      return db.collection('GombeChampionsCup')
+        .doc('fixtures')
+        .collection('GroupTables')
+        .doc(`Table_${letter}`)
+        .set({
+          group: letter,
+          standings,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+    });
+
+    await Promise.all(savePromises);
+  }
+
+  // ============================================================
+  // AUTO-UPDATE: compute + save + re-render (called after every match save)
+  // ============================================================
+  async function autoUpdateGroupTables() {
+    try {
+      const tables = await computeAllGroupTables();
+      await saveGroupTablesToFirestore(tables);
+      groupTables = tables;
+      renderTables();
+    } catch (err) {
+      console.error('[GSFDF] autoUpdateGroupTables error:', err);
+    }
+  }
+
+  // ============================================================
+  // LOAD GROUP TABLES (also writes back to Firestore)
+  // ============================================================
+  async function loadGroupTables() {
+    try {
+      const tables = await computeAllGroupTables();
+      await saveGroupTablesToFirestore(tables);
+      groupTables = tables;
+      renderTables();
     } catch (err) {
       console.error('[GSFDF] Load tables error:', err);
       showStatus(`❌ Table load failed: ${err.message}`, 'error');
@@ -1644,12 +1670,7 @@
   }
 
   // ============================================================
-  // UPDATE TABLES BUTTON — recalculates all tables from scratch
-  // Uses same group formation as Group Draw page:
-  //   - Reads GombeChampionsCup/Groupstage/Groups/GroupX
-  //   - Reads GombeChampionsCup/fixtures/GroupFixtures/Group_X
-  //   - Reads GombeChampionsCupMatches/{homeTeam}/{season}/{matchId}
-  //   - Saves results to GombeChampionsCup/fixtures/GroupTables/Table_X
+  // UPDATE TABLES BUTTON — manual recalc
   // ============================================================
   updateTablesBtn.addEventListener('click', async () => {
     updateTablesBtn.disabled = true;
@@ -1657,183 +1678,20 @@
     updateTablesInfo.style.display = 'none';
 
     try {
-      // 1. Get team lists per group (from Group Draw)
-      const groupRefs = GROUP_LETTERS.map(letter =>
-        db.collection('GombeChampionsCup')
-          .doc('Groupstage')
-          .collection('Groups')
-          .doc(`Group${letter}`)
-          .get()
-      );
-      const groupSnaps = await Promise.all(groupRefs);
-
-      const groupsData = {};
-      let groupsFound = 0;
-      let totalTeams = 0;
-
-      groupSnaps.forEach((snap, i) => {
-        const letter = GROUP_LETTERS[i];
-        if (!snap.exists) return;
-        const data = snap.data() || {};
-        const teams = Array.isArray(data.teams) ? data.teams : [];
-        if (teams.length === 0) return;
-        groupsData[letter] = teams.map(t => ({
-          id: t.id,
-          name: (t.name || 'Unknown').trim(),
-          zone: t.zone || ''
-        }));
-        groupsFound++;
-        totalTeams += teams.length;
-      });
-
-      if (groupsFound === 0) {
-        updateTablesInfo.style.display = 'block';
-        updateTablesInfo.innerHTML = `<span style="color:#b71c1c;">❌ No groups found. Run Group Draw first.</span>`;
-        updateTablesBtn.disabled = false;
-        updateTablesLoader.style.display = 'none';
-        return;
-      }
-
-      // 2. Recalculate standings for each group
-      const tables = {};
-      let totalMatchesProcessed = 0;
-
-      for (const letter of Object.keys(groupsData)) {
-        const teams = groupsData[letter];
-        const standings = teams.map(t => ({
-          teamId: t.id,
-          name: t.name,
-          zone: t.zone || '',
-          played: 0, won: 0, drawn: 0, lost: 0,
-          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
-          yellowCards: 0, redCards: 0,
-          form: []
-        }));
-
-        // Read fixtures for this group
-        const gfSnap = await db.collection('GombeChampionsCup')
-          .doc('fixtures')
-          .collection('GroupFixtures')
-          .doc(`Group_${letter}`)
-          .get();
-
-        if (!gfSnap.exists) {
-          tables[letter] = standings.sort(sortStandings);
-          continue;
-        }
-
-        const gfData = gfSnap.data() || {};
-        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
-
-        // For each fixture, read match result
-        const matchPromises = fixturesList.map(async (f) => {
-          if (!f.homeTeam || !f.awayTeam || !f.date) return null;
-          const season = getSeasonFromDate(f.date);
-          try {
-            const matchSnap = await db.collection('GombeChampionsCupMatches')
-              .doc(f.homeTeam)
-              .collection(season)
-              .doc(f.id)
-              .get();
-            if (matchSnap.exists) {
-              const m = matchSnap.data();
-              if (m.matchCompleted) {
-                return {
-                  homeTeam: f.homeTeam,
-                  awayTeam: f.awayTeam,
-                  homeScore: m.goalScored,
-                  awayScore: m.goalConceded,
-                  homeYellow: m.yellowCards || 0,
-                  homeRed: m.redCards || 0
-                };
-              }
-            }
-          } catch (e) { /* ignore */ }
-          return null;
-        });
-
-        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
-        totalMatchesProcessed += matchResults.length;
-
-        // Apply results
-        matchResults.forEach(r => {
-          const home = standings.find(s => s.name === r.homeTeam);
-          const away = standings.find(s => s.name === r.awayTeam);
-          if (!home || !away) return;
-
-          home.played++; away.played++;
-          home.goalsFor += r.homeScore;
-          home.goalsAgainst += r.awayScore;
-          away.goalsFor += r.awayScore;
-          away.goalsAgainst += r.homeScore;
-
-          if (r.homeScore > r.awayScore) {
-            home.won++; home.points += 3;
-            away.lost++;
-            home.form.push('W'); away.form.push('L');
-          } else if (r.homeScore < r.awayScore) {
-            away.won++; away.points += 3;
-            home.lost++;
-            home.form.push('L'); away.form.push('W');
-          } else {
-            home.drawn++; away.drawn++;
-            home.points += 1; away.points += 1;
-            home.form.push('D'); away.form.push('D');
-          }
-
-          home.yellowCards += r.homeYellow;
-          home.redCards += r.homeRed;
-        });
-
-        standings.forEach(s => {
-          s.goalDifference = s.goalsFor - s.goalsAgainst;
-        });
-
-        tables[letter] = standings.sort(sortStandings);
-      }
-
-      // 3. Save all tables to GroupTables collection
-      const savePromises = Object.keys(tables).map(letter => {
-        const standings = tables[letter].map((s, idx) => ({
-          position: idx + 1,
-          teamId: s.teamId,
-          name: s.name,
-          zone: s.zone || '',
-          played: s.played,
-          won: s.won,
-          drawn: s.drawn,
-          lost: s.lost,
-          goalsFor: s.goalsFor,
-          goalsAgainst: s.goalsAgainst,
-          goalDifference: s.goalDifference,
-          points: s.points,
-          yellowCards: s.yellowCards,
-          redCards: s.redCards,
-          form: s.form
-        }));
-
-        return db.collection('GombeChampionsCup')
-          .doc('fixtures')
-          .collection('GroupTables')
-          .doc(`Table_${letter}`)
-          .set({
-            group: letter,
-            standings,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-      });
-
-      await Promise.all(savePromises);
-
-      // Update local cache + re-render
+      const tables = await computeAllGroupTables();
+      await saveGroupTablesToFirestore(tables);
       groupTables = tables;
       renderTables();
 
-      // Show success info
-      updateTablesInfo.style.display = 'block';
-      updateTablesInfo.innerHTML = `✅ Updated ${groupsFound} group(s) · ${totalTeams} team(s) · ${totalMatchesProcessed} match(es) processed.`;
-      showStatus(`✅ Tables updated and saved to Firestore.`, 'success');
+      const groupsFound = Object.keys(tables).length;
+      const totalTeams = Object.values(tables).reduce((s, g) => s + g.length, 0);
+      const totalMatches = Object.values(tables).reduce((s, g) => {
+        return s + g.reduce((x, t) => x + t.played, 0) / 2;
+      }, 0);
 
+      updateTablesInfo.style.display = 'block';
+      updateTablesInfo.innerHTML = `✅ Updated ${groupsFound} group(s) · ${totalTeams} team(s) · ${Math.round(totalMatches)} match(es) processed.`;
+      showStatus(`✅ Tables updated and saved to Firestore.`, 'success');
     } catch (err) {
       console.error('[GSFDF] Update tables error:', err);
       updateTablesInfo.style.display = 'block';
@@ -1844,6 +1702,7 @@
       updateTablesLoader.style.display = 'none';
     }
   });
+
 </script>
 </body>
 </html>
