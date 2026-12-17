@@ -120,6 +120,23 @@
       100% { opacity:1; }
     }
 
+    .clock-display {
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      background:#ff9800;
+      color:white;
+      border-radius:12px;
+      padding:2px 9px;
+      font-size:0.72rem;
+      font-weight:700;
+      font-variant-numeric:tabular-nums;
+      letter-spacing:0.5px;
+      margin-left:6px;
+    }
+    .clock-display.ht { background:#2196f3; }
+    .clock-display.paused { background:#78909c; }
+
     .teams-row {
       display:flex;
       align-items:center;
@@ -343,7 +360,6 @@
       color:#558b2f;
     }
 
-    /* Scorer section */
     .scorers-section {
       margin-top:10px;
       padding-top:10px;
@@ -425,7 +441,6 @@
     }
     .add-scorer-btn:hover { background:#d4edda; }
 
-    /* Match status / time control section */
     .status-control-section {
       margin-top:10px;
       padding-top:10px;
@@ -525,7 +540,6 @@
       margin-left:4px;
     }
 
-    /* Team selection modal */
     .team-modal {
       display:none;
       position:fixed;
@@ -629,7 +643,6 @@
     <div class="sub">GSFDF · Enter results, scorers & update tables</div>
   </div>
 
-  <!-- Load today's fixtures -->
   <div class="step-card">
     <div class="step-title"><i class="fas fa-calendar-day"></i> Today's Fixtures</div>
     <button id="loadTodayBtn" class="btn btn-primary">
@@ -639,7 +652,6 @@
     <div id="todayInfo" class="status-badge" style="margin-top:14px;">Tap to load matches scheduled for today.</div>
   </div>
 
-  <!-- Fixtures list -->
   <div id="fixturesCard" style="display:none;">
     <div class="step-card">
       <div class="step-title"><i class="fas fa-list-ul"></i> Matches · <span id="todayDateLabel"></span></div>
@@ -652,7 +664,6 @@
     </div>
   </div>
 
-  <!-- Group tables -->
   <div id="tablesCard" style="display:none;">
     <div class="step-card">
       <div class="step-title"><i class="fas fa-table"></i> Group Tables</div>
@@ -660,12 +671,10 @@
     </div>
   </div>
 
-  <!-- Recalculate Group Tables Button -->
   <div class="step-card" style="padding:16px;">
     <div class="step-title"><i class="fas fa-sync-alt"></i> Recalculate Group Tables</div>
     <p style="font-size:0.8rem;color:#6a8f6a;margin-bottom:14px;text-align:center;">
       Recompute all 16 group standings from match results and save to <strong>GroupTables</strong>.
-      This runs automatically after every match save, but you can also run it manually.
     </p>
     <button id="updateTablesBtn" class="btn btn-primary">
       <i class="fas fa-table"></i> Update Tables
@@ -678,7 +687,6 @@
   <div class="footer-note">Gombe FA · 2025</div>
 </div>
 
-<!-- Team Selection Modal -->
 <div class="team-modal" id="teamModal">
   <div class="team-modal-content">
     <div class="team-modal-title" id="teamModalTitle">Add Goal Scorer</div>
@@ -708,6 +716,10 @@
   let groupTables = {};
   let pendingScorerFixtureIdx = null;
 
+  // Clock tickers per fixture index
+  const clockTickers = new Map();
+  const CLOCK_WRITE_INTERVAL_MS = 15000;
+
   // DOM
   const loadTodayBtn = document.getElementById('loadTodayBtn');
   const loadLoader = document.getElementById('loadLoader');
@@ -731,11 +743,8 @@
   // ============================================================
   function escapeHtml(str) {
     return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function getSeasonFromDate(dateStr) {
@@ -771,6 +780,21 @@
       case 'finished': return 'FT';
       default: return 'SCHEDULED';
     }
+  }
+
+  function formatClock(minutes, seconds) {
+    const m = Math.max(0, Number(minutes) || 0);
+    const s = Math.max(0, Number(seconds) || 0);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function matchDocRefs(f) {
+    const season = getSeasonFromDate(f.date);
+    return {
+      home: db.collection('GombeChampionsCupMatches').doc(f.homeTeam).collection(season).doc(f.id),
+      away: db.collection('GombeChampionsCupMatches').doc(f.awayTeam).collection(season).doc(f.id),
+      season
+    };
   }
 
   // ============================================================
@@ -844,11 +868,8 @@
       const today = new Date().toISOString().slice(0, 10);
 
       const groupFixturesRefs = GROUP_LETTERS.map(letter =>
-        db.collection('GombeChampionsCup')
-          .doc('fixtures')
-          .collection('GroupFixtures')
-          .doc(`Group_${letter}`)
-          .get()
+        db.collection('GombeChampionsCup').doc('fixtures')
+          .collection('GroupFixtures').doc(`Group_${letter}`).get()
       );
       const snaps = await Promise.all(groupFixturesRefs);
 
@@ -861,52 +882,28 @@
         list.forEach(f => {
           if (f.date === today) {
             fixtures.push({
-              id: f.id,
-              group: letter,
-              round: f.round || 1,
-              homeTeam: f.homeTeam,
-              homeTeamId: f.homeTeamId || '',
-              awayTeam: f.awayTeam,
-              awayTeamId: f.awayTeamId || '',
-              date: f.date,
-              time: f.time || '16:00',
-              venue: f.venue || '',
-              homeScore: null,
-              awayScore: null,
-              matchStatus: 'scheduled',
-              completed: false,
+              id: f.id, group: letter, round: f.round || 1,
+              homeTeam: f.homeTeam, homeTeamId: f.homeTeamId || '',
+              awayTeam: f.awayTeam, awayTeamId: f.awayTeamId || '',
+              date: f.date, time: f.time || '16:00', venue: f.venue || '',
+              homeScore: null, awayScore: null,
+              matchStatus: 'scheduled', completed: false,
               scorers: [],
-              homePenaltyScore: null,
-              awayPenaltyScore: null,
+              homePenaltyScore: null, awayPenaltyScore: null,
               matchTime: '',
+              liveMinutes: 0, liveSeconds: 0,
               editing: false
             });
           }
         });
       });
 
-      // Enrich with existing match data
       const enriched = await Promise.all(fixtures.map(async (f) => {
         try {
-          const season = getSeasonFromDate(f.date);
-          const matchRef = db.collection('GombeChampionsCupMatches')
-            .doc(f.homeTeam)
-            .collection(season)
-            .doc(f.id);
-          const matchSnap = await matchRef.get();
+          const { home } = matchDocRefs(f);
+          const matchSnap = await home.get();
           if (matchSnap.exists) {
             const m = matchSnap.data();
-
-            // Determine true status
-            let status = m.matchStatus || 'scheduled';
-            if (m.matchCompleted === true || m.matchStatus === 'finished') {
-              status = 'finished';
-            } else if (m.matchStatus === 'live') {
-              status = 'live';
-            } else if (m.matchStatus === 'halftime') {
-              status = 'halftime';
-            }
-
             let scorers = [];
             if (Array.isArray(m.scorers)) {
               scorers = m.scorers.map(s => ({
@@ -915,22 +912,29 @@
               }));
             } else if (Array.isArray(m.events)) {
               m.events.filter(e => e.type === 'goal').forEach(g => {
-                scorers.push({
-                  team: g.team === 'away' ? 'away' : 'home',
-                  name: g.playerName || ''
-                });
+                scorers.push({ team: g.team === 'away' ? 'away' : 'home', name: g.playerName || '' });
               });
+            }
+            let status = 'scheduled';
+            if (m.matchStatus === 'halftime' || (m.isPaused === true && m.isLive !== true && !m.matchCompleted)) {
+              status = 'halftime';
+            } else if (m.matchCompleted === true || m.matchStatus === 'finished') {
+              status = 'finished';
+            } else if (m.isLive === true || m.matchStatus === 'live') {
+              status = 'live';
             }
             return {
               ...f,
               homeScore: m.goalScored != null ? m.goalScored : (m.liveHomeScore != null ? m.liveHomeScore : null),
               awayScore: m.goalConceded != null ? m.goalConceded : (m.liveAwayScore != null ? m.liveAwayScore : null),
               matchStatus: status,
-              completed: status === 'finished',
+              completed: !!m.matchCompleted || status === 'finished',
               scorers: scorers.length > 0 ? scorers : f.scorers,
               homePenaltyScore: m.homePenaltyScore || null,
               awayPenaltyScore: m.awayPenaltyScore || null,
               matchTime: m.matchTime || m.liveTime || '',
+              liveMinutes: Number(m.liveMinutes) || 0,
+              liveSeconds: Number(m.liveSeconds) || 0,
               editing: false
             };
           }
@@ -956,8 +960,12 @@
       loadTodayBtn.disabled = false;
       loadLoader.style.display = 'none';
 
-      await loadGroupTables();
+      // Restart clocks for any match that loaded as live
+      todayFixtures.forEach((f, idx) => {
+        if (f.matchStatus === 'live') startClockTicker(idx, true);
+      });
 
+      await loadGroupTables();
     } catch (err) {
       console.error('[GSFDF] Load today error:', err);
       todayInfo.innerHTML = `<span style="color:#d32f2f;">Load failed: ${err.message}</span>`;
@@ -968,7 +976,84 @@
   }
 
   // ============================================================
-  // Render fixtures
+  // CLOCK TICKER
+  // ============================================================
+  function startClockTicker(fixtureIdx, resumeFromServer = false) {
+    stopClockTicker(fixtureIdx);
+
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    if (f.matchStatus !== 'live') return;
+
+    if (!resumeFromServer) {
+      f.liveMinutes = 0;
+      f.liveSeconds = 0;
+    }
+
+    let lastWriteTs = 0;
+
+    const tick = async () => {
+      const ff = todayFixtures[fixtureIdx];
+      if (!ff || ff.matchStatus !== 'live') return;
+
+      ff.liveSeconds = (Number(ff.liveSeconds) || 0) + 1;
+      if (ff.liveSeconds >= 60) {
+        ff.liveSeconds = 0;
+        ff.liveMinutes = (Number(ff.liveMinutes) || 0) + 1;
+      }
+
+      updateClockDisplay(fixtureIdx);
+
+      const now = Date.now();
+      if (now - lastWriteTs >= CLOCK_WRITE_INTERVAL_MS) {
+        lastWriteTs = now;
+        try {
+          const { home, away } = matchDocRefs(ff);
+          const payload = {
+            liveMinutes: ff.liveMinutes,
+            liveSeconds: ff.liveSeconds,
+            isLive: true,
+            isPaused: false,
+            matchStatus: 'live'
+          };
+          await Promise.all([
+            home.set(payload, { merge: true }),
+            away.set(payload, { merge: true })
+          ]);
+        } catch (e) {
+          console.warn('Clock write failed:', e);
+        }
+      }
+    };
+
+    tick();
+    const timerId = setInterval(tick, 1000);
+    clockTickers.set(fixtureIdx, { timerId, lastWriteTs });
+  }
+
+  function stopClockTicker(fixtureIdx) {
+    const entry = clockTickers.get(fixtureIdx);
+    if (entry) {
+      clearInterval(entry.timerId);
+      clockTickers.delete(fixtureIdx);
+    }
+  }
+
+  function updateClockDisplay(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    const card = document.querySelector(`.match-card[data-idx="${fixtureIdx}"]`);
+    if (!card) return;
+    const clockEl = card.querySelector('.clock-display');
+    if (!clockEl) return;
+    if (f.matchStatus === 'live') {
+      clockEl.textContent = `● ${formatClock(f.liveMinutes, f.liveSeconds)}`;
+      clockEl.classList.remove('ht', 'paused');
+    }
+  }
+
+  // ============================================================
+  // Render today's fixtures
   // ============================================================
   function renderFixtures() {
     fixturesBody.innerHTML = '';
@@ -984,20 +1069,23 @@
       const homeVal = f.homeScore !== null && f.homeScore !== undefined ? f.homeScore : '';
       const awayVal = f.awayScore !== null && f.awayScore !== undefined ? f.awayScore : '';
 
-      const isEditable = (f.matchStatus !== 'finished' && f.matchStatus !== 'live') || f.editing;
+      const isEditable = (f.matchStatus !== 'finished') || f.editing;
       const disabledAttr = isEditable ? '' : 'disabled';
 
-      const statusBadge = f.matchStatus === 'live'
-        ? '<span class="match-status-badge ms-live">● LIVE</span>'
-        : f.matchStatus === 'halftime'
-        ? '<span class="match-status-badge ms-halftime">HT</span>'
-        : f.matchStatus === 'finished'
-        ? '<span class="match-status-badge ms-finished">FT</span>'
-        : '<span class="match-status-badge ms-scheduled">SCHEDULED</span>';
+      let statusBadge = '<span class="match-status-badge ms-scheduled">SCHEDULED</span>';
+      if (f.matchStatus === 'live') statusBadge = '<span class="match-status-badge ms-live">● LIVE</span>';
+      else if (f.matchStatus === 'halftime') statusBadge = '<span class="match-status-badge ms-halftime">HT</span>';
+      else if (f.matchStatus === 'finished') statusBadge = '<span class="match-status-badge ms-finished">FT</span>';
+
+      let clockHtml = '';
+      if (f.matchStatus === 'live') {
+        clockHtml = `<span class="clock-display">● ${formatClock(f.liveMinutes, f.liveSeconds)}</span>`;
+      } else if (f.matchStatus === 'halftime') {
+        clockHtml = `<span class="clock-display ht">HT ${formatClock(f.liveMinutes, f.liveSeconds)}</span>`;
+      }
 
       const editingBadge = f.editing ? '<span class="editing-badge">EDITING</span>' : '';
 
-      // Scorers
       let scorersHtml = '';
       const scorers = f.scorers || [];
       if (scorers.length > 0) {
@@ -1029,7 +1117,6 @@
         `;
       }
 
-      // Status & time control
       let statusControlHtml = '';
       if (isEditable) {
         const statusButtons = ['scheduled', 'live', 'halftime', 'finished'].map(st => {
@@ -1047,32 +1134,33 @@
             <i class="fas ${icon}"></i> ${getStatusLabel(st)}
           </button>`;
         }).join('');
+
+        const startBtnHtml = f.matchStatus === 'scheduled'
+          ? `<button class="btn-start-match" data-idx="${idx}" style="width:100%;padding:11px;border:none;border-radius:30px;background:linear-gradient(145deg,#ff9800,#f57c00);color:white;font-weight:700;font-size:0.85rem;cursor:pointer;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 8px rgba(255,152,0,0.3);"><i class="fas fa-play"></i> Start Match</button>`
+          : '';
+
         statusControlHtml = `
           <div class="status-control-section">
             <div class="status-control-title"><i class="fas fa-clock"></i> Match Status & Time</div>
+            ${startBtnHtml}
             <div class="status-control-row">
               <label>Time</label>
               <input type="text" class="match-time-input" data-idx="${idx}" placeholder="e.g. 45', 90+2'" value="${escapeHtml(f.matchTime || '')}">
             </div>
-            <div class="status-buttons">
-              ${statusButtons}
+            <div class="status-buttons">${statusButtons}</div>
+          </div>
+        `;
+      } else if (f.matchTime) {
+        statusControlHtml = `
+          <div class="status-control-section">
+            <div class="status-control-title"><i class="fas fa-clock"></i> Match Time</div>
+            <div style="font-size:0.8rem;color:#2e5e2e;font-weight:600;padding:4px 0;">
+              <i class="fas fa-stopwatch"></i> ${escapeHtml(f.matchTime)}
             </div>
           </div>
         `;
-      } else {
-        if (f.matchTime) {
-          statusControlHtml = `
-            <div class="status-control-section">
-              <div class="status-control-title"><i class="fas fa-clock"></i> Match Time</div>
-              <div style="font-size:0.8rem;color:#2e5e2e;font-weight:600;padding:4px 0;">
-                <i class="fas fa-stopwatch"></i> ${escapeHtml(f.matchTime)}
-              </div>
-            </div>
-          `;
-        }
       }
 
-      // Edit toggle
       let editToggleHtml = '';
       if (f.matchStatus === 'finished' && !f.editing) {
         editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}"><i class="fas fa-edit"></i> Edit this match</button>`;
@@ -1092,6 +1180,7 @@
         <div class="match-id">
           <i class="fas fa-hashtag"></i> ${escapeHtml(f.id)} · Group ${f.group} · R${f.round}
           ${statusBadge}
+          ${clockHtml}
           ${editingBadge}
         </div>
         <div class="teams-row">
@@ -1112,14 +1201,11 @@
         ${scorersHtml}
         ${statusControlHtml}
         ${editToggleHtml}
-        <button class="${saveBtnClass}" data-idx="${idx}">
-          ${saveBtnLabel}
-        </button>
+        <button class="${saveBtnClass}" data-idx="${idx}">${saveBtnLabel}</button>
       `;
       fixturesBody.appendChild(card);
     });
 
-    // Attach listeners
     document.querySelectorAll('.score-input').forEach(input => input.addEventListener('change', handleScoreChange));
     document.querySelectorAll('.btn-save-individual').forEach(btn => btn.addEventListener('click', handleSaveIndividual));
     document.querySelectorAll('.scorer-name').forEach(input => input.addEventListener('change', handleScorerNameChange));
@@ -1128,6 +1214,7 @@
     document.querySelectorAll('.status-pill-btn').forEach(btn => btn.addEventListener('click', handleStatusPillClick));
     document.querySelectorAll('.match-time-input').forEach(input => input.addEventListener('change', handleMatchTimeChange));
     document.querySelectorAll('.edit-toggle-btn').forEach(btn => btn.addEventListener('click', handleEditToggle));
+    document.querySelectorAll('.btn-start-match').forEach(btn => btn.addEventListener('click', handleStartMatchClick));
   }
 
   // ============================================================
@@ -1139,11 +1226,9 @@
     if (isNaN(idx)) return;
     const f = todayFixtures[idx];
     if (!f) return;
-
     const isHome = input.classList.contains('home-score');
     const val = input.value === '' ? null : parseInt(input.value, 10);
-    if (isHome) f.homeScore = val;
-    else f.awayScore = val;
+    if (isHome) f.homeScore = val; else f.awayScore = val;
   }
 
   function handleScorerNameChange(e) {
@@ -1174,22 +1259,6 @@
     openTeamModal(idx);
   }
 
-  function handleStatusPillClick(e) {
-    const btn = e.currentTarget;
-    const idx = parseInt(btn.dataset.idx, 10);
-    const status = btn.dataset.status;
-    if (isNaN(idx) || !status) return;
-    const f = todayFixtures[idx];
-    if (!f) return;
-
-    f.matchStatus = status;
-    if (status !== 'finished') {
-      f.completed = false;
-      f.editing = false;
-    }
-    renderFixtures();
-  }
-
   function handleMatchTimeChange(e) {
     const input = e.target;
     const idx = parseInt(input.dataset.idx, 10);
@@ -1205,9 +1274,148 @@
     if (isNaN(idx)) return;
     const f = todayFixtures[idx];
     if (!f) return;
-
     f.editing = !f.editing;
     renderFixtures();
+  }
+
+  // ============================================================
+  // START MATCH
+  // ============================================================
+  async function handleStartMatchClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    btn.disabled = true;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<span class="loader" style="width:14px;height:14px;border-width:2px;"></span> Starting…';
+
+    try {
+      f.matchStatus = 'live';
+      f.liveMinutes = 0;
+      f.liveSeconds = 0;
+      f.completed = false;
+      f.editing = false;
+
+      const { home, away } = matchDocRefs(f);
+      const payload = {
+        matchStatus: 'live',
+        status: 'live',
+        isLive: true,
+        isPaused: false,
+        liveMinutes: 0,
+        liveSeconds: 0,
+        matchCompleted: false,
+        matchStartedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        liveHomeScore: f.homeScore != null ? f.homeScore : 0,
+        liveAwayScore: f.awayScore != null ? f.awayScore : 0
+      };
+      await Promise.all([
+        home.set(payload, { merge: true }),
+        away.set(payload, { merge: true })
+      ]);
+
+      renderFixtures();
+      startClockTicker(idx, false);
+      showStatus(`▶️ ${f.id} started — clock running.`, 'success');
+    } catch (err) {
+      console.error('Start match failed:', err);
+      showStatus(`❌ Start failed: ${err.message}`, 'error');
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  }
+
+  // ============================================================
+  // STATUS PILLS
+  // ============================================================
+  async function handleStatusPillClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const status = btn.dataset.status;
+    if (isNaN(idx) || !status) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+    if (f.matchStatus === status) return;
+
+    const prevStatus = f.matchStatus;
+    f.matchStatus = status;
+
+    try {
+      const { home, away } = matchDocRefs(f);
+      let payload = { matchStatus: status };
+
+      if (status === 'scheduled') {
+        payload = {
+          matchStatus: 'scheduled',
+          status: 'scheduled',
+          isLive: false,
+          isPaused: false,
+          matchCompleted: false,
+          liveMinutes: 0,
+          liveSeconds: 0
+        };
+        stopClockTicker(idx);
+        f.liveMinutes = 0;
+        f.liveSeconds = 0;
+        f.completed = false;
+        f.editing = false;
+      } else if (status === 'live') {
+        payload = {
+          matchStatus: 'live',
+          status: 'live',
+          isLive: true,
+          isPaused: false,
+          matchCompleted: false,
+          liveMinutes: f.liveMinutes || 0,
+          liveSeconds: f.liveSeconds || 0
+        };
+        f.completed = false;
+        f.editing = false;
+        startClockTicker(idx, true);
+      } else if (status === 'halftime') {
+        payload = {
+          matchStatus: 'halftime',
+          status: 'halftime',
+          isLive: false,
+          isPaused: true,
+          matchCompleted: false,
+          liveMinutes: f.liveMinutes || 0,
+          liveSeconds: f.liveSeconds || 0
+        };
+        stopClockTicker(idx);
+        f.completed = false;
+      } else if (status === 'finished') {
+        payload = {
+          matchStatus: 'finished',
+          status: 'completed',
+          isLive: false,
+          isPaused: false,
+          matchCompleted: true,
+          liveMinutes: 90,
+          liveSeconds: 0,
+          matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        stopClockTicker(idx);
+        f.liveMinutes = 90;
+        f.liveSeconds = 0;
+      }
+
+      await Promise.all([
+        home.set(payload, { merge: true }),
+        away.set(payload, { merge: true })
+      ]);
+
+      renderFixtures();
+      showStatus(`✅ ${f.id} → ${getStatusLabel(status)}`, 'success');
+    } catch (err) {
+      console.error('Status change failed:', err);
+      f.matchStatus = prevStatus;
+      renderFixtures();
+      showStatus(`❌ Status change failed: ${err.message}`, 'error');
+    }
   }
 
   // ============================================================
@@ -1241,15 +1449,16 @@
     btn.innerHTML = '<span class="loader loader-dark" style="width:14px;height:14px;"></span>';
 
     try {
-      // Force-finish: always save as finished
-      f.matchStatus = 'finished';
-      f.completed = true;
-
       await saveMatchResult(f, 'finished');
+      stopClockTicker(idx);
+      f.completed = true;
+      f.matchStatus = 'finished';
       f.editing = false;
+      f.liveMinutes = 90;
+      f.liveSeconds = 0;
       showStatus(`✅ ${f.id} saved and marked finished.`, 'success');
       renderFixtures();
-      await autoUpdateGroupTables();
+      await loadGroupTables();
     } catch (err) {
       console.error('[GSFDF] Individual save error:', err);
       showStatus(`❌ Save failed: ${err.message}`, 'error');
@@ -1259,7 +1468,7 @@
   }
 
   // ============================================================
-  // Save all scores
+  // Save all
   // ============================================================
   saveAllBtn.addEventListener('click', saveAllScores);
 
@@ -1287,13 +1496,17 @@
     saveAllBtn.innerHTML = '<span class="loader"></span> Saving...';
 
     try {
-      for (const f of todayFixtures) {
-        f.matchStatus = 'finished';
-        f.completed = true;
+      for (let i = 0; i < todayFixtures.length; i++) {
+        const f = todayFixtures[i];
         await saveMatchResult(f, 'finished');
+        stopClockTicker(i);
+        f.completed = true;
+        f.matchStatus = 'finished';
         f.editing = false;
+        f.liveMinutes = 90;
+        f.liveSeconds = 0;
       }
-      await autoUpdateGroupTables();
+      await loadGroupTables();
       renderFixtures();
       showStatus(`✅ All ${todayFixtures.length} match(es) saved. Tables updated.`, 'success');
     } catch (err) {
@@ -1309,7 +1522,6 @@
   // Save one match result
   // ============================================================
   async function saveMatchResult(f, status) {
-    const season = getSeasonFromDate(f.date);
     const matchDate = new Date(f.date);
     const year = matchDate.getFullYear();
     const seasonName = `Season${year}-${String(year + 1).slice(-2)}`;
@@ -1348,7 +1560,7 @@
     }));
 
     const common = {
-      matchStatus: 'finished',
+      matchStatus: status,
       group: f.group,
       round: f.round,
       matchId: f.id,
@@ -1356,14 +1568,16 @@
       time: f.time,
       venue: f.venue || '',
       matchTime: f.matchTime || '',
-      matchCompleted: true,
-      status: 'completed',
+      matchCompleted: status === 'finished',
+      status: status === 'finished' ? 'completed' : status,
       competitionType: 'GSFDF',
       scorers: scorersArray,
       events: eventsArray,
       liveEvents: eventsArray,
       liveMinutes: 90,
       liveSeconds: 0,
+      isLive: false,
+      isPaused: false,
       liveHomeScore: f.homeScore,
       liveAwayScore: f.awayScore,
       homeScore: f.homeScore,
@@ -1375,11 +1589,8 @@
       confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
-    // HOME team doc
     await db.collection('GombeChampionsCupMatches')
-      .doc(f.homeTeam)
-      .collection(seasonName)
-      .doc(f.id)
+      .doc(f.homeTeam).collection(seasonName).doc(f.id)
       .set({
         ...common,
         opponent: f.awayTeam,
@@ -1392,11 +1603,8 @@
         drawn: isDraw && !shootoutWinner
       }, { merge: true });
 
-    // AWAY team doc
     await db.collection('GombeChampionsCupMatches')
-      .doc(f.awayTeam)
-      .collection(seasonName)
-      .doc(f.id)
+      .doc(f.awayTeam).collection(seasonName).doc(f.id)
       .set({
         ...common,
         opponent: f.homeTeam,
@@ -1411,189 +1619,115 @@
   }
 
   // ============================================================
-  // COMPUTE ALL GROUP TABLES (with defensive status check)
-  // ============================================================
-  async function computeAllGroupTables() {
-    const groupRefs = GROUP_LETTERS.map(letter =>
-      db.collection('GombeChampionsCup')
-        .doc('Groupstage')
-        .collection('Groups')
-        .doc(`Group${letter}`)
-        .get()
-    );
-    const groupSnaps = await Promise.all(groupRefs);
-
-    const groupsData = {};
-    groupSnaps.forEach((snap, i) => {
-      const letter = GROUP_LETTERS[i];
-      if (!snap.exists) return;
-      const data = snap.data() || {};
-      const teams = Array.isArray(data.teams) ? data.teams : [];
-      if (teams.length === 0) return;
-      groupsData[letter] = teams.map(t => ({
-        id: t.id,
-        name: (t.name || 'Unknown').trim(),
-        zone: t.zone || ''
-      }));
-    });
-
-    const tables = {};
-
-    for (const letter of Object.keys(groupsData)) {
-      const teams = groupsData[letter];
-      const standings = teams.map(t => ({
-        teamId: t.id,
-        name: t.name,
-        zone: t.zone || '',
-        played: 0, won: 0, drawn: 0, lost: 0,
-        goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
-        yellowCards: 0, redCards: 0,
-        form: []
-      }));
-
-      const gfSnap = await db.collection('GombeChampionsCup')
-        .doc('fixtures')
-        .collection('GroupFixtures')
-        .doc(`Group_${letter}`)
-        .get();
-
-      if (!gfSnap.exists) {
-        tables[letter] = standings.sort(sortStandings);
-        continue;
-      }
-
-      const gfData = gfSnap.data() || {};
-      const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
-
-      // Read every match — defensive: treat matchCompleted OR matchStatus === 'finished' as done
-      const matchPromises = fixturesList.map(async (f) => {
-        if (!f.homeTeam || !f.awayTeam || !f.date) return null;
-        const season = getSeasonFromDate(f.date);
-        try {
-          const matchSnap = await db.collection('GombeChampionsCupMatches')
-            .doc(f.homeTeam)
-            .collection(season)
-            .doc(f.id)
-            .get();
-          if (matchSnap.exists) {
-            const m = matchSnap.data();
-            const isFinished = (m.matchCompleted === true) || (m.matchStatus === 'finished');
-            if (isFinished && m.goalScored != null && m.goalConceded != null) {
-              return {
-                homeTeam: f.homeTeam,
-                awayTeam: f.awayTeam,
-                homeScore: m.goalScored,
-                awayScore: m.goalConceded,
-                homeYellow: m.yellowCards || 0,
-                homeRed: m.redCards || 0
-              };
-            }
-          }
-        } catch (e) { /* ignore */ }
-        return null;
-      });
-
-      const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
-
-      matchResults.forEach(r => {
-        const home = standings.find(s => s.name === r.homeTeam);
-        const away = standings.find(s => s.name === r.awayTeam);
-        if (!home || !away) return;
-
-        home.played++; away.played++;
-        home.goalsFor += r.homeScore;
-        home.goalsAgainst += r.awayScore;
-        away.goalsFor += r.awayScore;
-        away.goalsAgainst += r.homeScore;
-
-        if (r.homeScore > r.awayScore) {
-          home.won++; home.points += 3;
-          away.lost++;
-          home.form.push('W'); away.form.push('L');
-        } else if (r.homeScore < r.awayScore) {
-          away.won++; away.points += 3;
-          home.lost++;
-          home.form.push('L'); away.form.push('W');
-        } else {
-          home.drawn++; away.drawn++;
-          home.points += 1; away.points += 1;
-          home.form.push('D'); away.form.push('D');
-        }
-
-        home.yellowCards += r.homeYellow;
-        home.redCards += r.homeRed;
-      });
-
-      standings.forEach(s => {
-        s.goalDifference = s.goalsFor - s.goalsAgainst;
-      });
-
-      tables[letter] = standings.sort(sortStandings);
-    }
-
-    return tables;
-  }
-
-  // ============================================================
-  // SAVE COMPUTED TABLES TO FIRESTORE
-  // ============================================================
-  async function saveGroupTablesToFirestore(tables) {
-    const savePromises = Object.keys(tables).map(letter => {
-      const standings = tables[letter].map((s, idx) => ({
-        position: idx + 1,
-        teamId: s.teamId,
-        name: s.name,
-        zone: s.zone || '',
-        played: s.played,
-        won: s.won,
-        drawn: s.drawn,
-        lost: s.lost,
-        goalsFor: s.goalsFor,
-        goalsAgainst: s.goalsAgainst,
-        goalDifference: s.goalDifference,
-        points: s.points,
-        yellowCards: s.yellowCards,
-        redCards: s.redCards,
-        form: s.form
-      }));
-
-      return db.collection('GombeChampionsCup')
-        .doc('fixtures')
-        .collection('GroupTables')
-        .doc(`Table_${letter}`)
-        .set({
-          group: letter,
-          standings,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-    });
-
-    await Promise.all(savePromises);
-  }
-
-  // ============================================================
-  // AUTO-UPDATE: compute + save + re-render (called after every match save)
-  // ============================================================
-  async function autoUpdateGroupTables() {
-    try {
-      const tables = await computeAllGroupTables();
-      await saveGroupTablesToFirestore(tables);
-      groupTables = tables;
-      renderTables();
-    } catch (err) {
-      console.error('[GSFDF] autoUpdateGroupTables error:', err);
-    }
-  }
-
-  // ============================================================
-  // LOAD GROUP TABLES (also writes back to Firestore)
+  // Load group tables
   // ============================================================
   async function loadGroupTables() {
     try {
-      const tables = await computeAllGroupTables();
-      await saveGroupTablesToFirestore(tables);
+      const groupRefs = GROUP_LETTERS.map(letter =>
+        db.collection('GombeChampionsCup').doc('Groupstage')
+          .collection('Groups').doc(`Group${letter}`).get()
+      );
+      const groupSnaps = await Promise.all(groupRefs);
+
+      const groupsData = {};
+      groupSnaps.forEach((snap, i) => {
+        const letter = GROUP_LETTERS[i];
+        if (!snap.exists) return;
+        const data = snap.data() || {};
+        const teams = Array.isArray(data.teams) ? data.teams : [];
+        if (teams.length === 0) return;
+        groupsData[letter] = teams.map(t => ({
+          id: t.id, name: (t.name || 'Unknown').trim(), zone: t.zone || ''
+        }));
+      });
+
+      const tables = {};
+
+      for (const letter of Object.keys(groupsData)) {
+        const teams = groupsData[letter];
+        const standings = teams.map(t => ({
+          teamId: t.id, name: t.name, zone: t.zone || '',
+          played: 0, won: 0, drawn: 0, lost: 0,
+          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
+          yellowCards: 0, redCards: 0, form: []
+        }));
+
+        const gfSnap = await db.collection('GombeChampionsCup')
+          .doc('fixtures').collection('GroupFixtures').doc(`Group_${letter}`).get();
+
+        if (!gfSnap.exists) { tables[letter] = standings.sort(sortStandings); continue; }
+
+        const gfData = gfSnap.data() || {};
+        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
+
+        const matchPromises = fixturesList.map(async (f) => {
+          if (!f.homeTeam || !f.awayTeam) return null;
+          const season = getSeasonFromDate(f.date);
+          const matchSnap = await db.collection('GombeChampionsCupMatches')
+            .doc(f.homeTeam).collection(season).doc(f.id).get();
+          if (matchSnap.exists) {
+            const m = matchSnap.data();
+            if (m.matchCompleted) {
+              return {
+                homeTeam: f.homeTeam, awayTeam: f.awayTeam,
+                homeScore: m.goalScored, awayScore: m.goalConceded,
+                homeYellow: m.yellowCards || 0, homeRed: m.redCards || 0
+              };
+            }
+          }
+          return null;
+        });
+
+        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
+
+        matchResults.forEach(r => {
+          const home = standings.find(s => s.name === r.homeTeam);
+          const away = standings.find(s => s.name === r.awayTeam);
+          if (!home || !away) return;
+
+          home.played++; away.played++;
+          home.goalsFor += r.homeScore; home.goalsAgainst += r.awayScore;
+          away.goalsFor += r.awayScore; away.goalsAgainst += r.homeScore;
+
+          if (r.homeScore > r.awayScore) {
+            home.won++; home.points += 3; away.lost++;
+            home.form.push('W'); away.form.push('L');
+          } else if (r.homeScore < r.awayScore) {
+            away.won++; away.points += 3; home.lost++;
+            home.form.push('L'); away.form.push('W');
+          } else {
+            home.drawn++; away.drawn++;
+            home.points += 1; away.points += 1;
+            home.form.push('D'); away.form.push('D');
+          }
+
+          home.yellowCards += r.homeYellow;
+          home.redCards += r.homeRed;
+        });
+
+        standings.forEach(s => { s.goalDifference = s.goalsFor - s.goalsAgainst; });
+        tables[letter] = standings.sort(sortStandings);
+      }
+
       groupTables = tables;
       renderTables();
+
+      const savePromises = Object.keys(tables).map(letter => {
+        const standings = tables[letter].map((s, idx) => ({
+          position: idx + 1, teamId: s.teamId, name: s.name, zone: s.zone || '',
+          played: s.played, won: s.won, drawn: s.drawn, lost: s.lost,
+          goalsFor: s.goalsFor, goalsAgainst: s.goalsAgainst, goalDifference: s.goalDifference,
+          points: s.points, yellowCards: s.yellowCards, redCards: s.redCards, form: s.form
+        }));
+        return db.collection('GombeChampionsCup').doc('fixtures')
+          .collection('GroupTables').doc(`Table_${letter}`)
+          .set({
+            group: letter, standings,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+      });
+
+      await Promise.all(savePromises);
     } catch (err) {
       console.error('[GSFDF] Load tables error:', err);
       showStatus(`❌ Table load failed: ${err.message}`, 'error');
@@ -1605,7 +1739,6 @@
   // ============================================================
   function renderTables() {
     tablesBody.innerHTML = '';
-
     const letters = Object.keys(groupTables).sort();
     if (letters.length === 0) {
       tablesBody.innerHTML = `<div class="empty-state">No group tables available.</div>`;
@@ -1632,16 +1765,9 @@
       table.innerHTML = `
         <thead>
           <tr>
-            <th>#</th>
-            <th style="text-align:left;">Team</th>
-            <th>P</th>
-            <th>W</th>
-            <th>D</th>
-            <th>L</th>
-            <th>GF</th>
-            <th>GA</th>
-            <th>GD</th>
-            <th>Pts</th>
+            <th>#</th><th style="text-align:left;">Team</th>
+            <th>P</th><th>W</th><th>D</th><th>L</th>
+            <th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
           </tr>
         </thead>
         <tbody>
@@ -1649,12 +1775,8 @@
             <tr>
               <td class="pos-cell">${idx + 1}</td>
               <td class="team-name-cell">${escapeHtml(s.name)}</td>
-              <td>${s.played}</td>
-              <td>${s.won}</td>
-              <td>${s.drawn}</td>
-              <td>${s.lost}</td>
-              <td>${s.goalsFor}</td>
-              <td>${s.goalsAgainst}</td>
+              <td>${s.played}</td><td>${s.won}</td><td>${s.drawn}</td><td>${s.lost}</td>
+              <td>${s.goalsFor}</td><td>${s.goalsAgainst}</td>
               <td>${s.goalDifference > 0 ? '+' : ''}${s.goalDifference}</td>
               <td style="font-weight:700;">${s.points}</td>
             </tr>
@@ -1670,7 +1792,7 @@
   }
 
   // ============================================================
-  // UPDATE TABLES BUTTON — manual recalc
+  // UPDATE TABLES BUTTON
   // ============================================================
   updateTablesBtn.addEventListener('click', async () => {
     updateTablesBtn.disabled = true;
@@ -1678,19 +1800,129 @@
     updateTablesInfo.style.display = 'none';
 
     try {
-      const tables = await computeAllGroupTables();
-      await saveGroupTablesToFirestore(tables);
+      const groupRefs = GROUP_LETTERS.map(letter =>
+        db.collection('GombeChampionsCup').doc('Groupstage')
+          .collection('Groups').doc(`Group${letter}`).get()
+      );
+      const groupSnaps = await Promise.all(groupRefs);
+
+      const groupsData = {};
+      let groupsFound = 0, totalTeams = 0;
+
+      groupSnaps.forEach((snap, i) => {
+        const letter = GROUP_LETTERS[i];
+        if (!snap.exists) return;
+        const data = snap.data() || {};
+        const teams = Array.isArray(data.teams) ? data.teams : [];
+        if (teams.length === 0) return;
+        groupsData[letter] = teams.map(t => ({
+          id: t.id, name: (t.name || 'Unknown').trim(), zone: t.zone || ''
+        }));
+        groupsFound++; totalTeams += teams.length;
+      });
+
+      if (groupsFound === 0) {
+        updateTablesInfo.style.display = 'block';
+        updateTablesInfo.innerHTML = `<span style="color:#b71c1c;">❌ No groups found. Run Group Draw first.</span>`;
+        updateTablesBtn.disabled = false;
+        updateTablesLoader.style.display = 'none';
+        return;
+      }
+
+      const tables = {};
+      let totalMatchesProcessed = 0;
+
+      for (const letter of Object.keys(groupsData)) {
+        const teams = groupsData[letter];
+        const standings = teams.map(t => ({
+          teamId: t.id, name: t.name, zone: t.zone || '',
+          played: 0, won: 0, drawn: 0, lost: 0,
+          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
+          yellowCards: 0, redCards: 0, form: []
+        }));
+
+        const gfSnap = await db.collection('GombeChampionsCup').doc('fixtures')
+          .collection('GroupFixtures').doc(`Group_${letter}`).get();
+
+        if (!gfSnap.exists) { tables[letter] = standings.sort(sortStandings); continue; }
+
+        const gfData = gfSnap.data() || {};
+        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
+
+        const matchPromises = fixturesList.map(async (f) => {
+          if (!f.homeTeam || !f.awayTeam || !f.date) return null;
+          const season = getSeasonFromDate(f.date);
+          try {
+            const matchSnap = await db.collection('GombeChampionsCupMatches')
+              .doc(f.homeTeam).collection(season).doc(f.id).get();
+            if (matchSnap.exists) {
+              const m = matchSnap.data();
+              if (m.matchCompleted) {
+                return {
+                  homeTeam: f.homeTeam, awayTeam: f.awayTeam,
+                  homeScore: m.goalScored, awayScore: m.goalConceded,
+                  homeYellow: m.yellowCards || 0, homeRed: m.redCards || 0
+                };
+              }
+            }
+          } catch (e) { /* ignore */ }
+          return null;
+        });
+
+        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
+        totalMatchesProcessed += matchResults.length;
+
+        matchResults.forEach(r => {
+          const home = standings.find(s => s.name === r.homeTeam);
+          const away = standings.find(s => s.name === r.awayTeam);
+          if (!home || !away) return;
+
+          home.played++; away.played++;
+          home.goalsFor += r.homeScore; home.goalsAgainst += r.awayScore;
+          away.goalsFor += r.awayScore; away.goalsAgainst += r.homeScore;
+
+          if (r.homeScore > r.awayScore) {
+            home.won++; home.points += 3; away.lost++;
+            home.form.push('W'); away.form.push('L');
+          } else if (r.homeScore < r.awayScore) {
+            away.won++; away.points += 3; home.lost++;
+            home.form.push('L'); away.form.push('W');
+          } else {
+            home.drawn++; away.drawn++;
+            home.points += 1; away.points += 1;
+            home.form.push('D'); away.form.push('D');
+          }
+
+          home.yellowCards += r.homeYellow;
+          home.redCards += r.homeRed;
+        });
+
+        standings.forEach(s => { s.goalDifference = s.goalsFor - s.goalsAgainst; });
+        tables[letter] = standings.sort(sortStandings);
+      }
+
+      const savePromises = Object.keys(tables).map(letter => {
+        const standings = tables[letter].map((s, idx) => ({
+          position: idx + 1, teamId: s.teamId, name: s.name, zone: s.zone || '',
+          played: s.played, won: s.won, drawn: s.drawn, lost: s.lost,
+          goalsFor: s.goalsFor, goalsAgainst: s.goalsAgainst, goalDifference: s.goalDifference,
+          points: s.points, yellowCards: s.yellowCards, redCards: s.redCards, form: s.form
+        }));
+        return db.collection('GombeChampionsCup').doc('fixtures')
+          .collection('GroupTables').doc(`Table_${letter}`)
+          .set({
+            group: letter, standings,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+      });
+
+      await Promise.all(savePromises);
+
       groupTables = tables;
       renderTables();
 
-      const groupsFound = Object.keys(tables).length;
-      const totalTeams = Object.values(tables).reduce((s, g) => s + g.length, 0);
-      const totalMatches = Object.values(tables).reduce((s, g) => {
-        return s + g.reduce((x, t) => x + t.played, 0) / 2;
-      }, 0);
-
       updateTablesInfo.style.display = 'block';
-      updateTablesInfo.innerHTML = `✅ Updated ${groupsFound} group(s) · ${totalTeams} team(s) · ${Math.round(totalMatches)} match(es) processed.`;
+      updateTablesInfo.innerHTML = `✅ Updated ${groupsFound} group(s) · ${totalTeams} team(s) · ${totalMatchesProcessed} match(es) processed.`;
       showStatus(`✅ Tables updated and saved to Firestore.`, 'success');
     } catch (err) {
       console.error('[GSFDF] Update tables error:', err);
@@ -1703,6 +1935,10 @@
     }
   });
 
+  // Cleanup tickers on unload
+  window.addEventListener('beforeunload', () => {
+    for (const idx of clockTickers.keys()) stopClockTicker(idx);
+  });
 </script>
 </body>
 </html>
