@@ -345,6 +345,8 @@
             transition: var(--transition);
             position: relative;
             border: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
         }
         .card:hover { transform: translateY(-10px); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); }
         .card-header {
@@ -365,8 +367,8 @@
         }
         .card-icon { font-size: 2.3rem; margin-bottom: 12px; color: var(--secondary); }
         .card-title { font-size: 1.45rem; margin-bottom: 0; }
-        .card-body { padding: 26px; }
-        .card-text { margin-bottom: 22px; color: var(--gray); line-height: 1.7; }
+        .card-body { padding: 26px; display: flex; flex-direction: column; flex: 1; }
+        .card-text { margin-bottom: 22px; color: var(--gray); line-height: 1.7; flex: 1; }
 
         .partners {
             background: linear-gradient(135deg, #f1f5f9 0%, #e5e9f0 100%);
@@ -655,6 +657,7 @@
             .btn { width: 100%; max-width: 300px; }
             .section { padding: 65px 0; }
             .section-title { font-size: 2.1rem; }
+            .registration-cards { grid-template-columns: 1fr; gap: 20px; }
             .partners-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 18px; }
             .partner-card { height: 160px; padding: 20px 14px; }
             .partner-logo { max-height: 56px; }
@@ -674,6 +677,8 @@
             .carousel-caption { padding: 18px 12px 12px; }
             .carousel-caption h3 { font-size: 1.2rem; }
             .footer-content { gap: 24px; }
+            .card-title { font-size: 1.25rem; }
+            .card-body { padding: 20px; }
         }
 
         .fade-in {
@@ -844,6 +849,7 @@
                             <li class="dropdown-item"><a href="" class="dropdown-link">Project information</a></li>
                         </ul>
                     </li>
+					
                     <li class="nav-item">
                         <a href="#" class="nav-link">Admin Only <i class="fas fa-chevron-down"></i></a>
                         <ul class="dropdown">
@@ -851,11 +857,6 @@
                             <li class="dropdown-item"><a href="GOMSportsRegistrationPortal.html" class="dropdown-link">Registration</a></li>
                              <li class="dropdown-item"><a href="Gombe FootballSystemManagerLogin.html" class="dropdown-link">System Manager</a></li>
                         </ul>
-                        <a href="/Gomsport.apk" download>
-  <button style="padding: 12px 24px; font-size: 16px; border-radius: 8px; background: #16a34a; color: white; border: none; cursor: pointer;">
-    Download Android App
-  </button>
-</a>
                     </li>
                     <li class="nav-item language-switcher">
                         <button class="language-btn" id="languageBtn">
@@ -905,14 +906,20 @@
             <h1 class="hero-title fade-in" data-en="GOMSports Application" data-ha="Aikace-aikacen GOMSports">GOMSports Application</h1>
             <p class="hero-subtitle fade-in" data-en="Excellence, Teamwork, and Passion for the Beautiful Game" data-ha="Kyau, Aiki Tare, da Son Wasan">Excellence, Teamwork, and Passion for the Beautiful Game</p>
             <p class="hero-subtitle fade-in" data-en="Powered by Bajmath Solutions - Innovative Football Ecosystem" data-ha="Bajmath Solutions ne suka yi - Sabon Tsarin Kwallon Kafa">Powered by Bajmath Solutions - Innovative Football Ecosystem</p>
-            <div class="hero-buttons">
+            <li class="nav-item">
+    <a href="/Gomsport.apk" download style="text-decoration:none;">
+        <button style="padding: 12px 24px; font-size: 16px; border-radius: 8px; background: #16a34a; color: white; border: none; cursor: pointer;">
+            Download Android App
+        </button>
+    </a>
+</li>
+			<div class="hero-buttons">
                 <a href="GombeCoachesFormPublic.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Saka 'Yan Wasanka">claim your team as coach</a>
-                <a href="Home.html" class="btn btn-outline fade-in" data-en="Live Matches" data-ha="Wasanni Kai Tsaye">Live Matches</a>
+                <a href="index2.html" class="btn btn-outline fade-in" data-en="Live Matches" data-ha="Wasanni Kai Tsaye">Live Matches</a>
             </div>
         </div>
+		
     </section>
-
-    
 
     <section class="carousel-section">
         <div class="container">
@@ -955,8 +962,6 @@
         </div>
     </section>
 
-   
-
     <section class="section">
         <div class="container">
             <h2 class="section-title" data-en="Registration Opportunities" data-ha="Damar Yin Rajista">Registration Opportunities</h2>
@@ -992,19 +997,20 @@
                         <a href="AgentsAccess.html" class="btn" data-en="Register Now" data-ha="Yi Rajista Yanzu">Register Now</a>
                     </div>
                 </div>
-                div class="card fade-in">
+                <div class="card fade-in">
                     <div class="card-header">
                         <div class="card-icon"><i class="fas fa-handshake"></i></div>
                         <h3 class="card-title" data-en="Match Commissioner Registration" data-ha="Rajista Wakili">Match Commissioner Registration</h3>
                     </div>
                     <div class="card-body">
-                        <p class="card-text" data-en="Access match handle and narate the game with talented players and help them advance their football careers. Join our network of certified football agents." data-ha="Had u da 'yan wasa masu basira ka taimaka musu su ci gaba da ayyukan kwallon kafa. Shiga cikin hanyar sadarwar mu ta kwararrun wakilan kwallon kafa.">Connect with talented players and help them advance their football careers. Join our network of certified football agents.</p>
+                        <p class="card-text" data-en="Access match handle and narate the game with talented players and help them advance their football careers. Join our network of certified football agents." data-ha="Had u da 'yan wasa masu basira ka taimaka musu su ci gaba da ayyukan kwallon kafa. Shiga cikin hanyar sadarwar mu ta kwararrun wakilan kwallon kafa.">Access match handle and narate the game with talented players and help them advance their football careers. Join our network of certified football agents.</p>
                         <a href="MatchCommissionerAccess.html" class="btn" data-en="Register Now" data-ha="Yi Rajista Yanzu">Register Now</a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
 <script>
   atOptions = {
     'key' : '19ed72de2cb41c3f935b007673834aae',
@@ -1015,7 +1021,7 @@
   };
 </script>
 <script data-cfasync="false" src="https://czernik.org/22/19ed72de2cb41c3f935b007673834aae"></script>
-  
+
     <section class="partners">
         <div class="container">
             <h2 class="section-title" data-en="Strategic Partners & Sponsors" data-ha="Abokan Hulda da Masu Tallafawa">Strategic Partners & Sponsors</h2>
@@ -1044,8 +1050,6 @@
             </div>
         </div>
     </section>
-
-   
 
     <footer>
         <div class="container">
@@ -1333,7 +1337,6 @@
 
             if (!notification) return;
 
-            // ===== CLICK TRACKING (localStorage) =====
             const CLICK_KEY = 'supportNotificationClickedAt';
             const CLICK_COUNT_KEY = 'supportNotificationClickCount';
             const LAST_SHOWN_KEY = 'supportNotificationLastShown';
@@ -1351,8 +1354,6 @@
                 localStorage.setItem(CLICK_KEY, now);
                 localStorage.setItem(CLICK_COUNT_KEY, count.toString());
                 console.log(`[Support Notification] Clicked! Total clicks: ${count} at ${now}`);
-                // You can send this to a server here:
-                // fetch('/api/track-support-click', { method: 'POST', body: JSON.stringify({ time: now, count }) });
             }
 
             function recordClose() {
@@ -1361,7 +1362,6 @@
                 console.log(`[Support Notification] Closed (without clicking). Total closes: ${count}`);
             }
 
-            // Check if user already clicked today
             function hasClickedToday() {
                 const { clickedAt } = getClickData();
                 if (!clickedAt) return false;
@@ -1370,14 +1370,12 @@
                 return last.toDateString() === now.toDateString();
             }
 
-            // ===== SHOW/HIDE LOGIC =====
             let moveAnimationFrame = null;
             let reappearTimeout = null;
             let hideTimeout = null;
             let isHidden = false;
             let hasBeenClosedThisSession = false;
 
-            // Position setup
             let posX = window.innerWidth - 320;
             let posY = window.innerHeight - 240;
             if (posX < 10) posX = 10;
@@ -1439,16 +1437,12 @@
                 if (reappearTimeout) clearTimeout(reappearTimeout);
                 if (hideTimeout) clearTimeout(hideTimeout);
 
-                // Record last shown time
                 localStorage.setItem(LAST_SHOWN_KEY, new Date().toISOString());
 
-                // Determine how long to stay hidden
                 let hideDuration;
                 if (reason === 'clicked') {
-                    // After clicking, hide for 24 hours (until next day)
                     hideDuration = 24 * 60 * 60 * 1000;
                 } else {
-                    // After closing (not clicked), reappear after 2 minutes
                     hideDuration = 2 * 60 * 1000;
                 }
 
@@ -1464,7 +1458,6 @@
                 hasBeenClosedThisSession = false;
                 notification.classList.remove('hidden');
 
-                // Reset position to avoid being stuck at edge
                 const rect = notification.getBoundingClientRect();
                 const maxX = window.innerWidth - rect.width;
                 const maxY = window.innerHeight - rect.height;
@@ -1482,13 +1475,10 @@
                 console.log('[Support Notification] Shown again.');
             }
 
-            // ===== INITIAL VISIBILITY CHECK =====
-            // If user already clicked today, don't show at all
             if (hasClickedToday()) {
                 console.log('[Support Notification] User already clicked today. Hiding for 24 hours.');
                 notification.classList.add('hidden');
                 isHidden = true;
-                // Set reappear for next day
                 const lastClick = new Date(localStorage.getItem(CLICK_KEY));
                 const nextDay = new Date(lastClick.getTime() + 24 * 60 * 60 * 1000);
                 const delay = Math.max(0, nextDay.getTime() - Date.now());
@@ -1496,11 +1486,9 @@
                     showNotification();
                 }, delay);
             } else {
-                // Start moving after a short delay
                 setTimeout(startMoving, 400);
             }
 
-            // ===== EVENT LISTENERS =====
             closeBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
                 recordClose();
@@ -1509,13 +1497,9 @@
 
             supportLink.addEventListener('click', function(e) {
                 recordClick();
-                // Allow navigation to proceed
-                // Hide notification
                 hideNotification('clicked');
-                // Do not preventDefault – let the browser navigate
             });
 
-            // Pause on hover
             notification.addEventListener('mouseenter', function() {
                 if (!isHidden) stopMoving();
             });
@@ -1523,7 +1507,6 @@
                 if (!isHidden) startMoving();
             });
 
-            // Handle window resize
             window.addEventListener('resize', function() {
                 if (!document.body.contains(notification) || isHidden) return;
                 const rect = notification.getBoundingClientRect();
@@ -1539,7 +1522,6 @@
                 notification.style.top = top + 'px';
             });
 
-            // Expose tracking data for debugging
             window.getSupportNotificationStats = function() {
                 return {
                     clickedAt: localStorage.getItem(CLICK_KEY),
