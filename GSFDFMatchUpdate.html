@@ -67,6 +67,7 @@
       border:1px solid #d9ebd2;
       box-shadow:0 2px 6px rgba(0,30,0,0.03);
       position:relative;
+      transition:border-color 0.2s, box-shadow 0.2s;
     }
     .match-card.live {
       border-color:#ff9800;
@@ -136,6 +137,7 @@
     }
     .clock-display.ht { background:#2196f3; }
     .clock-display.paused { background:#78909c; }
+    .clock-display.fulltime { background:#4caf50; }
 
     .teams-row {
       display:flex;
@@ -163,14 +165,14 @@
       margin:10px 0;
     }
     .score-input {
-      width:60px;
+      width:70px;
       text-align:center;
-      font-size:1.2rem;
+      font-size:1.35rem;
       font-weight:700;
       background:white;
       border:2px solid #c8e6c9;
       border-radius:16px;
-      padding:8px 4px;
+      padding:10px 4px;
       color:#1e3a1e;
       outline:none;
     }
@@ -223,8 +225,8 @@
       color:white;
       border:none;
       border-radius:30px;
-      padding:8px 16px;
-      font-size:0.78rem;
+      padding:10px 16px;
+      font-size:0.8rem;
       font-weight:600;
       display:flex;
       align-items:center;
@@ -236,13 +238,25 @@
       margin-top:8px;
       transition:0.2s;
     }
-    .btn-save-individual:hover { background:#1b5e20; }
-    .btn-save-individual:disabled { opacity:0.5; pointer-events:none; }
+    .btn-save-individual:hover:not(:disabled) { background:#1b5e20; }
+    .btn-save-individual:disabled {
+      background:#e0e0e0;
+      color:#999;
+      box-shadow:none;
+      cursor:not-allowed;
+    }
     .btn-save-individual.saved {
       background:#e8f5e9;
       color:#2e7d32;
       border:1.5px solid #a5d6a7;
       box-shadow:none;
+    }
+    .save-hint {
+      font-size:0.68rem;
+      color:#6a8f6a;
+      text-align:center;
+      margin-top:6px;
+      font-style:italic;
     }
 
     .status-badge {
@@ -491,7 +505,7 @@
     .status-pill-btn {
       flex:1;
       min-width:70px;
-      padding:7px 10px;
+      padding:8px 10px;
       border:1.5px solid #d9ebd2;
       border-radius:20px;
       background:#fafff7;
@@ -540,6 +554,219 @@
       margin-left:4px;
     }
 
+    /* ===== NEW: START MATCH PROMPT MODAL ===== */
+    .prompt-modal {
+      display:none;
+      position:fixed;
+      top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.6);
+      z-index:3000;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .prompt-modal.show { display:flex; }
+    .prompt-content {
+      background:white;
+      border-radius:24px;
+      padding:24px 20px;
+      width:100%;
+      max-width:360px;
+      box-shadow:0 12px 40px rgba(0,0,0,0.35);
+      animation:popIn 0.2s ease-out;
+      text-align:center;
+    }
+    @keyframes popIn {
+      from { transform:scale(0.92); opacity:0; }
+      to { transform:scale(1); opacity:1; }
+    }
+    .prompt-icon {
+      width:64px; height:64px;
+      border-radius:50%;
+      background:linear-gradient(145deg,#ff9800,#f57c00);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.8rem;
+      margin:0 auto 14px;
+      box-shadow:0 6px 14px rgba(255,152,0,0.3);
+    }
+    .prompt-title {
+      font-weight:700;
+      font-size:1.15rem;
+      color:#1b5e20;
+      margin-bottom:8px;
+    }
+    .prompt-sub {
+      font-size:0.85rem;
+      color:#6a8f6a;
+      margin-bottom:20px;
+      line-height:1.5;
+    }
+    .prompt-match-info {
+      background:#f1f8e9;
+      border-radius:12px;
+      padding:10px 12px;
+      margin-bottom:18px;
+      font-size:0.85rem;
+      font-weight:600;
+      color:#2e5e2e;
+    }
+    .prompt-actions {
+      display:flex;
+      gap:10px;
+    }
+    .prompt-btn {
+      flex:1;
+      padding:13px;
+      border:none;
+      border-radius:30px;
+      font-weight:700;
+      font-size:0.85rem;
+      cursor:pointer;
+      transition:0.15s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .prompt-btn-start {
+      background:linear-gradient(145deg,#ff9800,#f57c00);
+      color:white;
+      box-shadow:0 4px 10px rgba(255,152,0,0.3);
+    }
+    .prompt-btn-start:hover { background:linear-gradient(145deg,#fb8c00,#ef6c00); }
+    .prompt-btn-cancel {
+      background:#f5f5f5;
+      color:#666;
+    }
+    .prompt-btn-cancel:hover { background:#eceff1; }
+
+    /* ===== NEW: COMMENTARY SECTION ===== */
+    .commentary-section {
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
+    }
+    .commentary-title {
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+    .commentary-title .comment-count {
+      background:#2e7d32;
+      color:white;
+      border-radius:10px;
+      padding:0 6px;
+      font-size:0.6rem;
+      font-weight:700;
+    }
+    .commentary-list {
+      max-height:180px;
+      overflow-y:auto;
+      margin-bottom:8px;
+    }
+    .commentary-item {
+      display:flex;
+      gap:8px;
+      padding:7px 10px;
+      background:#f8fdf6;
+      border-radius:10px;
+      margin-bottom:5px;
+      font-size:0.75rem;
+      border-left:3px solid #4caf50;
+      align-items:flex-start;
+    }
+    .commentary-item .c-time {
+      font-weight:700;
+      color:#2e7d32;
+      font-size:0.68rem;
+      flex-shrink:0;
+      min-width:32px;
+    }
+    .commentary-item .c-text {
+      flex:1;
+      color:#333;
+      word-break:break-word;
+    }
+    .commentary-item .c-remove {
+      background:none;
+      border:none;
+      color:#c62828;
+      cursor:pointer;
+      font-size:0.65rem;
+      padding:2px;
+      flex-shrink:0;
+    }
+    .commentary-input-row {
+      display:flex;
+      gap:6px;
+      align-items:center;
+    }
+    .commentary-input-row input {
+      flex:1;
+      padding:9px 12px;
+      border:1px solid #c8e6c9;
+      border-radius:10px;
+      font-size:0.78rem;
+      background:white;
+      outline:none;
+    }
+    .commentary-input-row input:focus {
+      border-color:#4caf50;
+      box-shadow:0 0 0 2px rgba(76,175,80,0.12);
+    }
+    .commentary-input-row button {
+      background:#2e7d32;
+      color:white;
+      border:none;
+      border-radius:10px;
+      padding:9px 14px;
+      font-weight:600;
+      font-size:0.78rem;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      flex-shrink:0;
+    }
+    .commentary-input-row button:hover { background:#1b5e20; }
+    .commentary-input-row button:disabled {
+      background:#e0e0e0;
+      color:#999;
+      cursor:not-allowed;
+    }
+
+    /* ===== NEW: AUTO-SAVE INDICATOR ===== */
+    .autosave-indicator {
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      font-size:0.65rem;
+      font-weight:600;
+      padding:2px 8px;
+      border-radius:10px;
+      margin-left:6px;
+    }
+    .autosave-indicator.saved {
+      background:#e8f5e9;
+      color:#2e7d32;
+    }
+    .autosave-indicator.saving {
+      background:#fff3e0;
+      color:#e65100;
+    }
+    .autosave-indicator.idle {
+      background:#eceff1;
+      color:#78909c;
+    }
+
+    /* ===== MODAL (team choice) ===== */
     .team-modal {
       display:none;
       position:fixed;
@@ -559,10 +786,6 @@
       max-width:340px;
       box-shadow:0 12px 40px rgba(0,0,0,0.3);
       animation:popIn 0.18s ease-out;
-    }
-    @keyframes popIn {
-      from { transform:scale(0.92); opacity:0; }
-      to { transform:scale(1); opacity:1; }
     }
     .team-modal-title {
       font-weight:700;
@@ -633,6 +856,33 @@
       margin-top:4px;
     }
     .team-modal-cancel:hover { background:#eceff1; }
+
+    /* ===== NEW: Toast for auto-save feedback ===== */
+    .toast {
+      position:fixed;
+      bottom:20px;
+      left:50%;
+      transform:translateX(-50%) translateY(100px);
+      background:#2e7d32;
+      color:white;
+      padding:10px 20px;
+      border-radius:30px;
+      font-size:0.8rem;
+      font-weight:600;
+      box-shadow:0 6px 20px rgba(0,0,0,0.25);
+      z-index:4000;
+      transition:transform 0.3s ease, opacity 0.3s ease;
+      opacity:0;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      pointer-events:none;
+    }
+    .toast.show {
+      transform:translateX(-50%) translateY(0);
+      opacity:1;
+    }
+    .toast.error { background:#c62828; }
   </style>
 </head>
 <body>
@@ -687,6 +937,25 @@
   <div class="footer-note">Gombe FA · 2025</div>
 </div>
 
+<!-- ===== START MATCH PROMPT MODAL ===== -->
+<div class="prompt-modal" id="startPromptModal">
+  <div class="prompt-content">
+    <div class="prompt-icon"><i class="fas fa-play"></i></div>
+    <div class="prompt-title" id="startPromptTitle">Start Match?</div>
+    <div class="prompt-sub" id="startPromptSub">The clock will begin and live auto-save will be enabled.</div>
+    <div class="prompt-match-info" id="startPromptInfo"></div>
+    <div class="prompt-actions">
+      <button class="prompt-btn prompt-btn-cancel" id="startPromptCancel">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+      <button class="prompt-btn prompt-btn-start" id="startPromptConfirm">
+        <i class="fas fa-play"></i> Start Match
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TEAM CHOICE MODAL (scorer) ===== -->
 <div class="team-modal" id="teamModal">
   <div class="team-modal-content">
     <div class="team-modal-title" id="teamModalTitle">Add Goal Scorer</div>
@@ -695,6 +964,9 @@
     <button class="team-modal-cancel" id="teamModalCancel">Cancel</button>
   </div>
 </div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastText">Saved</span></div>
 
 <script>
   // ============================================================
@@ -709,16 +981,17 @@
   const db = firebase.firestore();
 
   const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
-  const TEAMS_PER_GROUP = 4;
 
   // State
   let todayFixtures = [];
   let groupTables = {};
   let pendingScorerFixtureIdx = null;
+  let pendingStartFixtureIdx = null;
 
-  // Clock tickers per fixture index
   const clockTickers = new Map();
   const CLOCK_WRITE_INTERVAL_MS = 15000;
+  const AUTOSAVE_DEBOUNCE_MS = 1500;
+  const autosaveTimers = new Map();
 
   // DOM
   const loadTodayBtn = document.getElementById('loadTodayBtn');
@@ -737,6 +1010,14 @@
   const updateTablesBtn = document.getElementById('updateTablesBtn');
   const updateTablesLoader = document.getElementById('updateTablesLoader');
   const updateTablesInfo = document.getElementById('updateTablesInfo');
+  const startPromptModal = document.getElementById('startPromptModal');
+  const startPromptTitle = document.getElementById('startPromptTitle');
+  const startPromptSub = document.getElementById('startPromptSub');
+  const startPromptInfo = document.getElementById('startPromptInfo');
+  const startPromptCancel = document.getElementById('startPromptCancel');
+  const startPromptConfirm = document.getElementById('startPromptConfirm');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
 
   // ============================================================
   // Helpers
@@ -764,6 +1045,14 @@
         }
       }, 6000);
     }
+  }
+
+  function showToast(text, isError) {
+    toastText.textContent = text;
+    toast.className = 'toast' + (isError ? ' error' : '');
+    toast.querySelector('i').className = isError ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
   function sortStandings(a, b) {
@@ -798,7 +1087,90 @@
   }
 
   // ============================================================
-  // Team selection modal
+  // START MATCH PROMPT MODAL
+  // ============================================================
+  function openStartPrompt(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    pendingStartFixtureIdx = fixtureIdx;
+    startPromptTitle.textContent = `Start Match?`;
+    startPromptSub.textContent = 'The clock will begin and live auto-save will be enabled. You can pause at any time.';
+    startPromptInfo.innerHTML = `${escapeHtml(f.homeTeam)} <span style="color:#558b2f;">vs</span> ${escapeHtml(f.awayTeam)}<br><span style="font-size:0.7rem;font-weight:400;color:#6a8f6a;">${escapeHtml(f.id)} · Group ${f.group}</span>`;
+    startPromptModal.classList.add('show');
+  }
+
+  function closeStartPrompt() {
+    startPromptModal.classList.remove('show');
+    pendingStartFixtureIdx = null;
+  }
+
+  startPromptCancel.addEventListener('click', closeStartPrompt);
+  startPromptModal.addEventListener('click', (e) => {
+    if (e.target === startPromptModal) closeStartPrompt();
+  });
+  startPromptConfirm.addEventListener('click', async () => {
+    const idx = pendingStartFixtureIdx;
+    if (idx === null) return;
+    const btn = startPromptConfirm;
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader" style="width:14px;height:14px;border-width:2px;"></span> Starting…';
+
+    try {
+      await beginMatch(idx);
+      closeStartPrompt();
+    } catch (err) {
+      console.error('Start match failed:', err);
+      showToast('Start failed: ' + err.message, true);
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
+
+  async function beginMatch(idx) {
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    // If match already live with time > 0, don't reset
+    const alreadyLive = f.matchStatus === 'live' && (f.liveMinutes > 0 || f.liveSeconds > 0);
+
+    if (!alreadyLive) {
+      f.liveMinutes = 0;
+      f.liveSeconds = 0;
+    }
+    f.matchStatus = 'live';
+    f.completed = false;
+    f.editing = false;
+    f.autosaveStatus = 'idle';
+
+    const { home, away } = matchDocRefs(f);
+    const payload = {
+      matchStatus: 'live',
+      status: 'live',
+      isLive: true,
+      isPaused: false,
+      liveMinutes: f.liveMinutes,
+      liveSeconds: f.liveSeconds,
+      matchCompleted: false,
+      liveHomeScore: f.homeScore != null ? f.homeScore : 0,
+      liveAwayScore: f.awayScore != null ? f.awayScore : 0
+    };
+    if (!alreadyLive) {
+      payload.matchStartedAt = firebase.firestore.FieldValue.serverTimestamp();
+    }
+
+    await Promise.all([
+      home.set(payload, { merge: true }),
+      away.set(payload, { merge: true })
+    ]);
+
+    renderFixtures();
+    startClockTicker(idx, alreadyLive);
+    showToast(`${f.id} started — clock running`);
+  }
+
+  // ============================================================
+  // Team selection modal (scorer)
   // ============================================================
   function openTeamModal(fixtureIdx) {
     const f = todayFixtures[fixtureIdx];
@@ -835,7 +1207,7 @@
     const f = todayFixtures[fixtureIdx];
     if (!f) return;
     if (!f.scorers) f.scorers = [];
-    f.scorers.push({ team, name: '' });
+    f.scorers.push({ team, name: '', id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) });
     renderFixtures();
     setTimeout(() => {
       const inputs = document.querySelectorAll(`.scorer-name[data-idx="${fixtureIdx}"]`);
@@ -889,10 +1261,13 @@
               homeScore: null, awayScore: null,
               matchStatus: 'scheduled', completed: false,
               scorers: [],
+              commentary: [],
               homePenaltyScore: null, awayPenaltyScore: null,
               matchTime: '',
               liveMinutes: 0, liveSeconds: 0,
-              editing: false
+              editing: false,
+              autosaveStatus: 'idle',
+              hasStarted: false
             });
           }
         });
@@ -908,12 +1283,25 @@
             if (Array.isArray(m.scorers)) {
               scorers = m.scorers.map(s => ({
                 team: s.team === 'away' ? 'away' : 'home',
-                name: s.name || s.playerName || ''
+                name: s.name || s.playerName || '',
+                id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
               }));
             } else if (Array.isArray(m.events)) {
               m.events.filter(e => e.type === 'goal').forEach(g => {
-                scorers.push({ team: g.team === 'away' ? 'away' : 'home', name: g.playerName || '' });
+                scorers.push({
+                  team: g.team === 'away' ? 'away' : 'home',
+                  name: g.playerName || '',
+                  id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+                });
               });
+            }
+            let commentary = [];
+            if (Array.isArray(m.commentary)) {
+              commentary = m.commentary.map(c => ({
+                time: c.time || '',
+                text: c.text || '',
+                id: c.id || 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+              }));
             }
             let status = 'scheduled';
             if (m.matchStatus === 'halftime' || (m.isPaused === true && m.isLive !== true && !m.matchCompleted)) {
@@ -923,6 +1311,7 @@
             } else if (m.isLive === true || m.matchStatus === 'live') {
               status = 'live';
             }
+            const alreadyStarted = status !== 'scheduled' || m.matchStartedAt != null || (Number(m.liveMinutes) > 0) || (Number(m.liveSeconds) > 0);
             return {
               ...f,
               homeScore: m.goalScored != null ? m.goalScored : (m.liveHomeScore != null ? m.liveHomeScore : null),
@@ -930,12 +1319,15 @@
               matchStatus: status,
               completed: !!m.matchCompleted || status === 'finished',
               scorers: scorers.length > 0 ? scorers : f.scorers,
+              commentary: commentary,
               homePenaltyScore: m.homePenaltyScore || null,
               awayPenaltyScore: m.awayPenaltyScore || null,
               matchTime: m.matchTime || m.liveTime || '',
               liveMinutes: Number(m.liveMinutes) || 0,
               liveSeconds: Number(m.liveSeconds) || 0,
-              editing: false
+              editing: false,
+              autosaveStatus: 'idle',
+              hasStarted: alreadyStarted
             };
           }
         } catch (e) { /* ignore */ }
@@ -960,9 +1352,11 @@
       loadTodayBtn.disabled = false;
       loadLoader.style.display = 'none';
 
-      // Restart clocks for any match that loaded as live
+      // Resume clocks for any match that loaded as live — DO NOT RESET
       todayFixtures.forEach((f, idx) => {
-        if (f.matchStatus === 'live') startClockTicker(idx, true);
+        if (f.matchStatus === 'live') {
+          startClockTicker(idx, true);
+        }
       });
 
       await loadGroupTables();
@@ -976,7 +1370,7 @@
   }
 
   // ============================================================
-  // CLOCK TICKER
+  // CLOCK TICKER — never resets mid-match
   // ============================================================
   function startClockTicker(fixtureIdx, resumeFromServer = false) {
     stopClockTicker(fixtureIdx);
@@ -985,16 +1379,24 @@
     if (!f) return;
     if (f.matchStatus !== 'live') return;
 
-    if (!resumeFromServer) {
+    // Only reset if explicitly starting fresh
+    if (!resumeFromServer && !f.hasStarted) {
       f.liveMinutes = 0;
       f.liveSeconds = 0;
     }
+    f.hasStarted = true;
 
     let lastWriteTs = 0;
 
     const tick = async () => {
       const ff = todayFixtures[fixtureIdx];
       if (!ff || ff.matchStatus !== 'live') return;
+
+      // Check if reached 90:00 → auto-finish
+      if (ff.liveMinutes >= 90) {
+        await autoFinishAt90(fixtureIdx);
+        return;
+      }
 
       ff.liveSeconds = (Number(ff.liveSeconds) || 0) + 1;
       if (ff.liveSeconds >= 60) {
@@ -1048,7 +1450,175 @@
     if (!clockEl) return;
     if (f.matchStatus === 'live') {
       clockEl.textContent = `● ${formatClock(f.liveMinutes, f.liveSeconds)}`;
-      clockEl.classList.remove('ht', 'paused');
+      clockEl.classList.remove('ht', 'paused', 'fulltime');
+    }
+  }
+
+  // ============================================================
+  // AUTO-FINISH AT 90:00
+  // ============================================================
+  async function autoFinishAt90(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    if (f.matchStatus !== 'live') return;
+
+    stopClockTicker(fixtureIdx);
+    f.matchStatus = 'finished';
+    f.completed = true;
+    f.liveMinutes = 90;
+    f.liveSeconds = 0;
+    f.matchTime = "90'";
+    f.editing = false;
+
+    try {
+      const { home, away } = matchDocRefs(f);
+      await Promise.all([
+        home.set({
+          matchStatus: 'finished',
+          status: 'completed',
+          isLive: false,
+          isPaused: false,
+          matchCompleted: true,
+          liveMinutes: 90,
+          liveSeconds: 0,
+          matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }),
+        away.set({
+          matchStatus: 'finished',
+          status: 'completed',
+          isLive: false,
+          isPaused: false,
+          matchCompleted: true,
+          liveMinutes: 90,
+          liveSeconds: 0,
+          matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true })
+      ]);
+      renderFixtures();
+      showToast(`${f.id} reached 90:00 — auto-finished`);
+      await loadGroupTables();
+    } catch (err) {
+      console.error('Auto-finish failed:', err);
+      showToast('Auto-finish failed: ' + err.message, true);
+    }
+  }
+
+  // ============================================================
+  // AUTO-SAVE: debounce save of score + scorers + commentary
+  // ============================================================
+  function scheduleAutosave(fixtureIdx, immediate = false) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+
+    if (autosaveTimers.has(fixtureIdx)) {
+      clearTimeout(autosaveTimers.get(fixtureIdx));
+      autosaveTimers.delete(fixtureIdx);
+    }
+
+    const delay = immediate ? 0 : AUTOSAVE_DEBOUNCE_MS;
+    const timer = setTimeout(async () => {
+      autosaveTimers.delete(fixtureIdx);
+      await performAutosave(fixtureIdx);
+    }, delay);
+    autosaveTimers.set(fixtureIdx, timer);
+  }
+
+  async function performAutosave(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+
+    // Only autosave when match is live, halftime, or finished (not scheduled)
+    if (f.matchStatus === 'scheduled') return;
+
+    f.autosaveStatus = 'saving';
+    updateAutosaveIndicator(fixtureIdx);
+
+    try {
+      const scorersArray = (f.scorers || [])
+        .filter(s => s.name && s.name.trim())
+        .map(s => ({
+          team: s.team === 'away' ? 'away' : 'home',
+          name: s.name.trim(),
+          playerName: s.name.trim(),
+          teamName: s.team === 'home' ? f.homeTeam : f.awayTeam
+        }));
+
+      const eventsArray = scorersArray.map((s, i) => ({
+        type: 'goal',
+        team: s.team,
+        playerName: s.name,
+        details: `${s.name} scored for ${s.teamName}`,
+        time: f.matchTime || '',
+        order: i + 1
+      }));
+
+      const commentaryArray = (f.commentary || [])
+        .filter(c => c.text && c.text.trim())
+        .map((c, i) => ({
+          time: c.time || '',
+          text: c.text.trim(),
+          order: i + 1
+        }));
+
+      const { home, away } = matchDocRefs(f);
+      const scorePayload = {
+        liveHomeScore: f.homeScore != null ? f.homeScore : 0,
+        liveAwayScore: f.awayScore != null ? f.awayScore : 0,
+        goalScored: f.homeScore != null ? f.homeScore : 0,
+        goalConceded: f.awayScore != null ? f.awayScore : 0,
+        scorers: scorersArray,
+        events: eventsArray,
+        liveEvents: eventsArray,
+        commentary: commentaryArray,
+        matchTime: f.matchTime || ''
+      };
+
+      await Promise.all([
+        home.set(scorePayload, { merge: true }),
+        away.set({
+          liveHomeScore: f.homeScore != null ? f.homeScore : 0,
+          liveAwayScore: f.awayScore != null ? f.awayScore : 0,
+          goalScored: f.awayScore != null ? f.awayScore : 0,
+          goalConceded: f.homeScore != null ? f.homeScore : 0,
+          scorers: scorersArray,
+          events: eventsArray,
+          liveEvents: eventsArray,
+          commentary: commentaryArray,
+          matchTime: f.matchTime || ''
+        }, { merge: true })
+      ]);
+
+      f.autosaveStatus = 'saved';
+      updateAutosaveIndicator(fixtureIdx);
+      setTimeout(() => {
+        if (f.autosaveStatus === 'saved') {
+          f.autosaveStatus = 'idle';
+          updateAutosaveIndicator(fixtureIdx);
+        }
+      }, 2000);
+    } catch (err) {
+      console.error('Autosave failed:', err);
+      f.autosaveStatus = 'idle';
+      updateAutosaveIndicator(fixtureIdx);
+      showToast('Auto-save failed', true);
+    }
+  }
+
+  function updateAutosaveIndicator(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    const card = document.querySelector(`.match-card[data-idx="${fixtureIdx}"]`);
+    if (!card || !f) return;
+    const el = card.querySelector('.autosave-indicator');
+    if (!el) return;
+    if (f.autosaveStatus === 'saving') {
+      el.className = 'autosave-indicator saving';
+      el.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+    } else if (f.autosaveStatus === 'saved') {
+      el.className = 'autosave-indicator saved';
+      el.innerHTML = '<i class="fas fa-check"></i> Auto-saved';
+    } else {
+      el.className = 'autosave-indicator idle';
+      el.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Auto-save on';
     }
   }
 
@@ -1069,23 +1639,47 @@
       const homeVal = f.homeScore !== null && f.homeScore !== undefined ? f.homeScore : '';
       const awayVal = f.awayScore !== null && f.awayScore !== undefined ? f.awayScore : '';
 
-      const isEditable = (f.matchStatus !== 'finished') || f.editing;
-      const disabledAttr = isEditable ? '' : 'disabled';
+      const isLive = f.matchStatus === 'live';
+      const isPaused = f.matchStatus === 'halftime';
+      const isFinished = f.matchStatus === 'finished';
+      const isScheduled = f.matchStatus === 'scheduled';
+
+      // Score editable when NOT finished (or editing), including live
+      const scoreEditable = (!isFinished || f.editing);
+      const scoreDisabledAttr = scoreEditable ? '' : 'disabled';
+
+      // Scorer editable when NOT finished (or editing), and NOT scheduled
+      const scorerEditable = (!isFinished || f.editing) && !isScheduled;
+
+      // Save button disabled while live; enabled when paused (HT) or 90 reached
+      const canSaveNow = !isLive;
+      const saveDisabledAttr = canSaveNow ? '' : 'disabled';
+      const saveBtnClass = f.completed ? 'btn-save-individual saved' : 'btn-save-individual';
+      let saveBtnLabel = '<i class="fas fa-save"></i> Save this match';
+      if (f.completed) saveBtnLabel = '<i class="fas fa-check"></i> Saved';
+      else if (isLive) saveBtnLabel = '<i class="fas fa-lock"></i> Save disabled while live';
+      else if (isPaused) saveBtnLabel = '<i class="fas fa-save"></i> Save match (paused)';
+      else if (isFinished && f.editing) saveBtnLabel = '<i class="fas fa-save"></i> Save changes';
+      else saveBtnLabel = '<i class="fas fa-save"></i> Save this match';
 
       let statusBadge = '<span class="match-status-badge ms-scheduled">SCHEDULED</span>';
-      if (f.matchStatus === 'live') statusBadge = '<span class="match-status-badge ms-live">● LIVE</span>';
-      else if (f.matchStatus === 'halftime') statusBadge = '<span class="match-status-badge ms-halftime">HT</span>';
-      else if (f.matchStatus === 'finished') statusBadge = '<span class="match-status-badge ms-finished">FT</span>';
+      if (isLive) statusBadge = '<span class="match-status-badge ms-live">● LIVE</span>';
+      else if (isPaused) statusBadge = '<span class="match-status-badge ms-halftime">HT</span>';
+      else if (isFinished) statusBadge = '<span class="match-status-badge ms-finished">FT</span>';
 
       let clockHtml = '';
-      if (f.matchStatus === 'live') {
+      if (isLive) {
         clockHtml = `<span class="clock-display">● ${formatClock(f.liveMinutes, f.liveSeconds)}</span>`;
-      } else if (f.matchStatus === 'halftime') {
+      } else if (isPaused) {
         clockHtml = `<span class="clock-display ht">HT ${formatClock(f.liveMinutes, f.liveSeconds)}</span>`;
+      } else if (isFinished) {
+        clockHtml = `<span class="clock-display fulltime">FT 90:00</span>`;
       }
 
       const editingBadge = f.editing ? '<span class="editing-badge">EDITING</span>' : '';
+      const autosaveBadge = (isLive || isPaused || isFinished) ? `<span class="autosave-indicator idle"><i class="fas fa-cloud-upload-alt"></i> Auto-save on</span>` : '';
 
+      // --- SCORERS ---
       let scorersHtml = '';
       const scorers = f.scorers || [];
       if (scorers.length > 0) {
@@ -1093,11 +1687,13 @@
           const teamLabel = s.team === 'home' ? f.homeTeam : f.awayTeam;
           const teamClass = s.team === 'home' ? 'scorer-team home' : 'scorer-team away';
           const teamTitle = s.team === 'home' ? 'Home team' : 'Away team';
+          const dis = scorerEditable ? '' : 'disabled';
+          const rmBtn = scorerEditable ? `<button class="remove-scorer" data-idx="${idx}" data-scorer-idx="${sIdx}" title="Remove scorer"><i class="fas fa-times"></i></button>` : '';
           return `
             <div class="scorer-row" data-scorer-idx="${sIdx}">
               <input type="text" class="${teamClass}" value="${escapeHtml(teamLabel)}" readonly title="${teamTitle}">
-              <input type="text" class="scorer-name" placeholder="Scorer name" value="${escapeHtml(s.name || '')}" data-idx="${idx}" data-scorer-idx="${sIdx}" ${disabledAttr}>
-              ${isEditable ? `<button class="remove-scorer" data-idx="${idx}" data-scorer-idx="${sIdx}" title="Remove scorer"><i class="fas fa-times"></i></button>` : ''}
+              <input type="text" class="scorer-name" placeholder="Scorer name" value="${escapeHtml(s.name || '')}" data-idx="${idx}" data-scorer-idx="${sIdx}" ${dis}>
+              ${rmBtn}
             </div>
           `;
         }).join('');
@@ -1105,20 +1701,43 @@
           <div class="scorers-section">
             <div class="scorers-title"><i class="fas fa-futbol"></i> Goal Scorers (${scorers.length})</div>
             ${rows}
-            ${isEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
+            ${scorerEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
           </div>
         `;
       } else {
         scorersHtml = `
           <div class="scorers-section">
             <div class="scorers-title"><i class="fas fa-futbol"></i> Goal Scorers</div>
-            ${isEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
+            ${scorerEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
           </div>
         `;
       }
 
+      // --- COMMENTARY ---
+      const commentary = f.commentary || [];
+      let commentaryHtml = '';
+      const commentaryItems = commentary.map((c, cIdx) => `
+        <div class="commentary-item">
+          <span class="c-time">${escapeHtml(c.time || '—')}'</span>
+          <span class="c-text">${escapeHtml(c.text || '')}</span>
+          ${(!isFinished || f.editing) ? `<button class="c-remove" data-idx="${idx}" data-comment-idx="${cIdx}" title="Remove"><i class="fas fa-times"></i></button>` : ''}
+        </div>
+      `).join('');
+      const commentaryInputDisabled = (!scorerEditable) ? 'disabled' : '';
+      commentaryHtml = `
+        <div class="commentary-section">
+          <div class="commentary-title"><i class="fas fa-comment-alt"></i> Commentary ${commentary.length ? `<span class="comment-count">${commentary.length}</span>` : ''}</div>
+          ${commentary.length ? `<div class="commentary-list">${commentaryItems}</div>` : ''}
+          <div class="commentary-input-row">
+            <input type="text" class="commentary-input" data-idx="${idx}" placeholder="Add commentary note…" ${commentaryInputDisabled}>
+            <button class="commentary-add-btn" data-idx="${idx}" ${commentaryInputDisabled}><i class="fas fa-plus"></i> Add</button>
+          </div>
+        </div>
+      `;
+
+      // --- STATUS CONTROLS ---
       let statusControlHtml = '';
-      if (isEditable) {
+      if (!isFinished || f.editing) {
         const statusButtons = ['scheduled', 'live', 'halftime', 'finished'].map(st => {
           let activeClass = '';
           if (f.matchStatus === st) {
@@ -1135,8 +1754,8 @@
           </button>`;
         }).join('');
 
-        const startBtnHtml = f.matchStatus === 'scheduled'
-          ? `<button class="btn-start-match" data-idx="${idx}" style="width:100%;padding:11px;border:none;border-radius:30px;background:linear-gradient(145deg,#ff9800,#f57c00);color:white;font-weight:700;font-size:0.85rem;cursor:pointer;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 8px rgba(255,152,0,0.3);"><i class="fas fa-play"></i> Start Match</button>`
+        const startBtnHtml = isScheduled
+          ? `<button class="btn-start-match" data-idx="${idx}" style="width:100%;padding:12px;border:none;border-radius:30px;background:linear-gradient(145deg,#ff9800,#f57c00);color:white;font-weight:700;font-size:0.9rem;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 8px rgba(255,152,0,0.3);"><i class="fas fa-play"></i> Start Match</button>`
           : '';
 
         statusControlHtml = `
@@ -1145,7 +1764,7 @@
             ${startBtnHtml}
             <div class="status-control-row">
               <label>Time</label>
-              <input type="text" class="match-time-input" data-idx="${idx}" placeholder="e.g. 45', 90+2'" value="${escapeHtml(f.matchTime || '')}">
+              <input type="text" class="match-time-input" data-idx="${idx}" placeholder="e.g. 45', 90+2'" value="${escapeHtml(f.matchTime || '')}" ${isFinished && !f.editing ? 'disabled' : ''}>
             </div>
             <div class="status-buttons">${statusButtons}</div>
           </div>
@@ -1161,20 +1780,27 @@
         `;
       }
 
+      // --- EDIT TOGGLE ---
       let editToggleHtml = '';
-      if (f.matchStatus === 'finished' && !f.editing) {
+      if (isFinished && !f.editing) {
         editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}"><i class="fas fa-edit"></i> Edit this match</button>`;
       } else if (f.editing) {
         editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}" style="background:#ffebee;color:#c62828;border-color:#ef9a9a;"><i class="fas fa-times"></i> Cancel editing</button>`;
       }
 
+      // --- PENALTIES ---
       let penaltyHtml = '';
-      if (f.homePenaltyScore !== null && f.awayPenaltyScore !== null && f.matchStatus === 'finished') {
+      if (f.homePenaltyScore !== null && f.awayPenaltyScore !== null && isFinished) {
         penaltyHtml = `<div style="text-align:center;font-size:0.75rem;color:#e65100;font-weight:600;margin-top:4px;">Penalties: ${f.homePenaltyScore} - ${f.awayPenaltyScore}</div>`;
       }
 
-      const saveBtnClass = f.completed ? 'btn-save-individual saved' : 'btn-save-individual';
-      const saveBtnLabel = f.completed ? '<i class="fas fa-check"></i> Saved' : '<i class="fas fa-save"></i> Save this match';
+      // --- SAVE HINT ---
+      let saveHint = '';
+      if (isLive) {
+        saveHint = `<div class="save-hint"><i class="fas fa-info-circle"></i> Save is disabled while live. Score and scorers auto-save. Pause (HT) or wait for 90:00 to manually finish.</div>`;
+      } else if (isPaused) {
+        saveHint = `<div class="save-hint"><i class="fas fa-info-circle"></i> Match is paused. You can save now to finalize the result.</div>`;
+      }
 
       card.innerHTML = `
         <div class="match-id">
@@ -1182,6 +1808,7 @@
           ${statusBadge}
           ${clockHtml}
           ${editingBadge}
+          ${autosaveBadge}
         </div>
         <div class="teams-row">
           <span class="team-home">${escapeHtml(f.homeTeam)}</span>
@@ -1189,9 +1816,9 @@
           <span class="team-away">${escapeHtml(f.awayTeam)}</span>
         </div>
         <div class="score-row">
-          <input type="number" class="score-input home-score" data-idx="${idx}" min="0" max="20" value="${homeVal}" placeholder="0" ${disabledAttr}>
+          <input type="number" class="score-input home-score" data-idx="${idx}" min="0" max="20" value="${homeVal}" placeholder="0" ${scoreDisabledAttr}>
           <span class="vs-badge">-</span>
-          <input type="number" class="score-input away-score" data-idx="${idx}" min="0" max="20" value="${awayVal}" placeholder="0" ${disabledAttr}>
+          <input type="number" class="score-input away-score" data-idx="${idx}" min="0" max="20" value="${awayVal}" placeholder="0" ${scoreDisabledAttr}>
         </div>
         <div class="match-footer">
           <span class="venue"><i class="fas fa-map-pin"></i> ${escapeHtml(f.venue || 'No venue')}</span>
@@ -1199,13 +1826,16 @@
         </div>
         ${penaltyHtml}
         ${scorersHtml}
+        ${commentaryHtml}
         ${statusControlHtml}
         ${editToggleHtml}
-        <button class="${saveBtnClass}" data-idx="${idx}">${saveBtnLabel}</button>
+        <button class="${saveBtnClass}" data-idx="${idx}" ${saveDisabledAttr}>${saveBtnLabel}</button>
+        ${saveHint}
       `;
       fixturesBody.appendChild(card);
     });
 
+    // Bind events
     document.querySelectorAll('.score-input').forEach(input => input.addEventListener('change', handleScoreChange));
     document.querySelectorAll('.btn-save-individual').forEach(btn => btn.addEventListener('click', handleSaveIndividual));
     document.querySelectorAll('.scorer-name').forEach(input => input.addEventListener('change', handleScorerNameChange));
@@ -1215,6 +1845,22 @@
     document.querySelectorAll('.match-time-input').forEach(input => input.addEventListener('change', handleMatchTimeChange));
     document.querySelectorAll('.edit-toggle-btn').forEach(btn => btn.addEventListener('click', handleEditToggle));
     document.querySelectorAll('.btn-start-match').forEach(btn => btn.addEventListener('click', handleStartMatchClick));
+    document.querySelectorAll('.commentary-add-btn').forEach(btn => btn.addEventListener('click', handleCommentaryAdd));
+    document.querySelectorAll('.commentary-input').forEach(input => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const idx = parseInt(input.dataset.idx, 10);
+          handleCommentaryAdd({ currentTarget: { dataset: { idx } } });
+        }
+      });
+    });
+    document.querySelectorAll('.c-remove').forEach(btn => btn.addEventListener('click', handleCommentaryRemove));
+
+    // Update autosave indicators from state
+    todayFixtures.forEach((f, idx) => {
+      if (f.autosaveStatus && f.autosaveStatus !== 'idle') updateAutosaveIndicator(idx);
+    });
   }
 
   // ============================================================
@@ -1229,6 +1875,11 @@
     const isHome = input.classList.contains('home-score');
     const val = input.value === '' ? null : parseInt(input.value, 10);
     if (isHome) f.homeScore = val; else f.awayScore = val;
+
+    // Auto-save score if match is live / halftime / finished
+    if (f.matchStatus !== 'scheduled') {
+      scheduleAutosave(idx);
+    }
   }
 
   function handleScorerNameChange(e) {
@@ -1239,6 +1890,7 @@
     const f = todayFixtures[idx];
     if (!f || !f.scorers || !f.scorers[sIdx]) return;
     f.scorers[sIdx].name = input.value.trim();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
   }
 
   function handleRemoveScorer(e) {
@@ -1250,6 +1902,7 @@
     if (!f || !f.scorers) return;
     f.scorers.splice(sIdx, 1);
     renderFixtures();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
   }
 
   function handleAddScorerClick(e) {
@@ -1266,6 +1919,7 @@
     const f = todayFixtures[idx];
     if (!f) return;
     f.matchTime = input.value.trim();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
   }
 
   function handleEditToggle(e) {
@@ -1279,53 +1933,52 @@
   }
 
   // ============================================================
-  // START MATCH
+  // COMMENTARY handlers
   // ============================================================
-  async function handleStartMatchClick(e) {
+  function handleCommentaryAdd(e) {
     const btn = e.currentTarget;
     const idx = parseInt(btn.dataset.idx, 10);
     if (isNaN(idx)) return;
     const f = todayFixtures[idx];
     if (!f) return;
+    const card = document.querySelector(`.match-card[data-idx="${idx}"]`);
+    if (!card) return;
+    const input = card.querySelector('.commentary-input');
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) return;
 
-    btn.disabled = true;
-    const orig = btn.innerHTML;
-    btn.innerHTML = '<span class="loader" style="width:14px;height:14px;border-width:2px;"></span> Starting…';
+    // Default time: current clock if live, else matchTime, else minute marker
+    let time = '';
+    if (f.matchStatus === 'live') time = String(f.liveMinutes);
+    else if (f.matchTime) time = f.matchTime.replace(/[^0-9+]/g, '') || '';
+    if (!f.commentary) f.commentary = [];
+    f.commentary.push({ time: time || '—', text: text, id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) });
+    input.value = '';
+    renderFixtures();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
+  }
 
-    try {
-      f.matchStatus = 'live';
-      f.liveMinutes = 0;
-      f.liveSeconds = 0;
-      f.completed = false;
-      f.editing = false;
+  function handleCommentaryRemove(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const cIdx = parseInt(btn.dataset.commentIdx, 10);
+    if (isNaN(idx) || isNaN(cIdx)) return;
+    const f = todayFixtures[idx];
+    if (!f || !f.commentary) return;
+    f.commentary.splice(cIdx, 1);
+    renderFixtures();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
+  }
 
-      const { home, away } = matchDocRefs(f);
-      const payload = {
-        matchStatus: 'live',
-        status: 'live',
-        isLive: true,
-        isPaused: false,
-        liveMinutes: 0,
-        liveSeconds: 0,
-        matchCompleted: false,
-        matchStartedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        liveHomeScore: f.homeScore != null ? f.homeScore : 0,
-        liveAwayScore: f.awayScore != null ? f.awayScore : 0
-      };
-      await Promise.all([
-        home.set(payload, { merge: true }),
-        away.set(payload, { merge: true })
-      ]);
-
-      renderFixtures();
-      startClockTicker(idx, false);
-      showStatus(`▶️ ${f.id} started — clock running.`, 'success');
-    } catch (err) {
-      console.error('Start match failed:', err);
-      showStatus(`❌ Start failed: ${err.message}`, 'error');
-      btn.disabled = false;
-      btn.innerHTML = orig;
-    }
+  // ============================================================
+  // START MATCH — opens prompt
+  // ============================================================
+  function handleStartMatchClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    openStartPrompt(idx);
   }
 
   // ============================================================
@@ -1339,6 +1992,12 @@
     const f = todayFixtures[idx];
     if (!f) return;
     if (f.matchStatus === status) return;
+
+    // If clicking "live" on a scheduled match → open start prompt
+    if (status === 'live' && f.matchStatus === 'scheduled') {
+      openStartPrompt(idx);
+      return;
+    }
 
     const prevStatus = f.matchStatus;
     f.matchStatus = status;
@@ -1362,6 +2021,7 @@
         f.liveSeconds = 0;
         f.completed = false;
         f.editing = false;
+        f.hasStarted = false;
       } else if (status === 'live') {
         payload = {
           matchStatus: 'live',
@@ -1374,6 +2034,7 @@
         };
         f.completed = false;
         f.editing = false;
+        f.hasStarted = true;
         startClockTicker(idx, true);
       } else if (status === 'halftime') {
         payload = {
@@ -1387,6 +2048,7 @@
         };
         stopClockTicker(idx);
         f.completed = false;
+        f.hasStarted = true;
       } else if (status === 'finished') {
         payload = {
           matchStatus: 'finished',
@@ -1401,6 +2063,8 @@
         stopClockTicker(idx);
         f.liveMinutes = 90;
         f.liveSeconds = 0;
+        f.completed = true;
+        f.hasStarted = true;
       }
 
       await Promise.all([
@@ -1409,17 +2073,17 @@
       ]);
 
       renderFixtures();
-      showStatus(`✅ ${f.id} → ${getStatusLabel(status)}`, 'success');
+      showToast(`${f.id} → ${getStatusLabel(status)}`);
     } catch (err) {
       console.error('Status change failed:', err);
       f.matchStatus = prevStatus;
       renderFixtures();
-      showStatus(`❌ Status change failed: ${err.message}`, 'error');
+      showToast('Status change failed: ' + err.message, true);
     }
   }
 
   // ============================================================
-  // Individual save
+  // Individual save (only allowed when NOT live)
   // ============================================================
   async function handleSaveIndividual(e) {
     const btn = e.currentTarget;
@@ -1427,6 +2091,11 @@
     if (isNaN(idx)) return;
     const f = todayFixtures[idx];
     if (!f) return;
+
+    if (f.matchStatus === 'live') {
+      showToast('Cannot save while match is live', true);
+      return;
+    }
 
     if (f.homeScore === null || f.awayScore === null) {
       showStatus(`⚠️ Please enter both scores for ${f.id}.`, 'error');
@@ -1456,7 +2125,7 @@
       f.editing = false;
       f.liveMinutes = 90;
       f.liveSeconds = 0;
-      showStatus(`✅ ${f.id} saved and marked finished.`, 'success');
+      showToast(`${f.id} saved and marked finished`);
       renderFixtures();
       await loadGroupTables();
     } catch (err) {
@@ -1473,6 +2142,12 @@
   saveAllBtn.addEventListener('click', saveAllScores);
 
   async function saveAllScores() {
+    const liveOnes = todayFixtures.filter(f => f.matchStatus === 'live');
+    if (liveOnes.length > 0) {
+      showStatus(`⚠️ ${liveOnes.length} match(es) still live. Pause (HT) or wait for 90:00 before saving all.`, 'error');
+      return;
+    }
+
     const incomplete = todayFixtures.filter(f => f.homeScore === null || f.awayScore === null);
     if (incomplete.length > 0) {
       showStatus(`⚠️ ${incomplete.length} match(es) have no score. Please fill all scores.`, 'error');
@@ -1559,6 +2234,14 @@
       order: i + 1
     }));
 
+    const commentaryArray = (f.commentary || [])
+      .filter(c => c.text && c.text.trim())
+      .map((c, i) => ({
+        time: c.time || '',
+        text: c.text.trim(),
+        order: i + 1
+      }));
+
     const common = {
       matchStatus: status,
       group: f.group,
@@ -1574,6 +2257,7 @@
       scorers: scorersArray,
       events: eventsArray,
       liveEvents: eventsArray,
+      commentary: commentaryArray,
       liveMinutes: 90,
       liveSeconds: 0,
       isLive: false,
@@ -1935,9 +2619,13 @@
     }
   });
 
-  // Cleanup tickers on unload
+  // Cleanup tickers and autosave timers on unload
   window.addEventListener('beforeunload', () => {
     for (const idx of clockTickers.keys()) stopClockTicker(idx);
+    for (const idx of autosaveTimers.keys()) {
+      clearTimeout(autosaveTimers.get(idx));
+      autosaveTimers.delete(idx);
+    }
   });
 </script>
 </body>
