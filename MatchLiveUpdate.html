@@ -7,27 +7,28 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background: #f0f2f5; color: #333; line-height: 1.6; }
+  body { background: #f0f2f5; color: #333; line-height: 1.6; font-size: 16px; }
   .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
   header { background: linear-gradient(135deg, #0d3b1e, #2a6e37); color: white; padding: 15px 0; text-align: center; border-radius: 10px 10px 0 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+  header h1 { font-size: 24px; }
   .match-info { background: white; padding: 20px; border-radius: 0 0 10px 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-  .teams { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 20px 0; }
-  .team { text-align: center; flex: 1; }
+  .teams { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 20px 0; gap: 8px; }
+  .team { text-align: center; flex: 1; min-width: 0; }
   .team-logo { width: 100px; height: 100px; background: #f0f0f0; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; color: #666; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border: 3px solid #fff; overflow: hidden; }
   .team-logo img { width: 100%; height: 100%; object-fit: cover; }
   .home-logo { background: linear-gradient(135deg, #0d3b1e, #2a6e37); color: white; }
   .away-logo { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; }
-  .team-name { font-size: 22px; font-weight: bold; margin-bottom: 5px; }
-  .score { font-size: 48px; font-weight: bold; margin: 0 20px; color: #0d3b1e; text-shadow: 1px 1px 3px rgba(0,0,0,0.1); }
+  .team-name { font-size: 22px; font-weight: bold; margin-bottom: 5px; word-wrap: break-word; overflow-wrap: break-word; }
+  .score { font-size: 48px; font-weight: bold; margin: 0 20px; color: #0d3b1e; text-shadow: 1px 1px 3px rgba(0,0,0,0.1); white-space: nowrap; }
   .match-details { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   .match-details p { margin: 0; font-size: 14px; }
-  .match-status { display: inline-block; padding: 6px 15px; background: #e74c3c; color: white; border-radius: 20px; font-size: 14px; font-weight: bold; box-shadow: 0 2px 4px rgba(231,76,60,0.3); }
+  .match-status { display: inline-block; padding: 6px 15px; background: #e74c3c; color: white; border-radius: 20px; font-size: 14px; font-weight: bold; box-shadow: 0 2px 4px rgba(231,76,60,0.3); white-space: nowrap; }
   .match-status.live { background: #28a745; animation: pulse 1.5s infinite; }
   .match-status.pending { background: #ffc107; color: #333; }
   .match-status.ended { background: #dc3545; }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-  .live-timer { font-size: 22px; font-weight: bold; color: #0d3b1e; background: #e9f5eb; padding: 6px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 8px; }
+  .live-timer { font-size: 22px; font-weight: bold; color: #0d3b1e; background: #e9f5eb; padding: 6px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
   .live-timer.offline { color: #856404; background: #fff3cd; }
   .sync-indicator { font-size: 11px; color: #888; margin-left: 8px; display: inline-flex; align-items: center; gap: 4px; }
   .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #28a745; }
@@ -35,8 +36,8 @@
   .sync-dot.offline { background: #dc3545; }
   .sync-dot.paused { background: #6c757d; }
 
-  .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
-  .tab { padding: 12px 25px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; color: #666; transition: all 0.3s ease; }
+  .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #ddd; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab { padding: 12px 25px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; color: #666; transition: all 0.3s ease; white-space: nowrap; flex: 1; text-align: center; }
   .tab.active { border-bottom: 3px solid #0d3b1e; color: #0d3b1e; }
   .tab:hover { color: #0d3b1e; }
   .tab-content { display: none; }
@@ -70,7 +71,7 @@
   .lineups-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px 0; }
   @media (max-width: 768px) { .lineups-panel { grid-template-columns: 1fr; } }
   .team-lineup { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-  .team-lineup h3 { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid; }
+  .team-lineup h3 { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid; font-size: 18px; }
   .team-lineup.home h3 { border-color: #0d3b1e; color: #0d3b1e; }
   .team-lineup.away h3 { border-color: #1a1a2e; color: #1a1a2e; }
   .player-row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; gap: 12px; }
@@ -81,18 +82,18 @@
   .player-number { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; color: white; flex-shrink: 0; }
   .home .player-number { background: #0d3b1e; }
   .away .player-number { background: #1a1a2e; }
-  .player-name { font-weight: 600; font-size: 14px; flex: 1; }
-  .player-pos { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .player-name { font-weight: 600; font-size: 14px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-pos { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
 
   .substitutes { margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }
   .substitutes h4 { margin-bottom: 10px; color: #555; padding-bottom: 5px; border-bottom: 1px solid #ddd; font-size: 14px; }
 
   /* Events */
   .events-panel { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-  .events-panel h3 { color: #0d3b1e; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #0d3b1e; }
+  .events-panel h3 { color: #0d3b1e; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #0d3b1e; font-size: 18px; }
   .event-item { padding: 10px 12px; margin-bottom: 8px; border-radius: 6px; background: #f8f9fa; display: flex; align-items: center; gap: 10px; border-left: 4px solid #0d3b1e; font-size: 14px; }
-  .event-time { font-weight: bold; color: #0d3b1e; min-width: 45px; }
-  .event-icon { width: 24px; text-align: center; }
+  .event-time { font-weight: bold; color: #0d3b1e; min-width: 45px; flex-shrink: 0; }
+  .event-icon { width: 24px; text-align: center; flex-shrink: 0; }
   .goal-icon { color: #28a745; } .yellow-icon { color: #ffc107; } .red-icon { color: #dc3545; }
   .sub-icon { color: #004085; } .match-icon { color: #0d3b1e; } .shootout-icon { color: #e65100; }
   .no-events { text-align: center; padding: 20px; color: #888; font-style: italic; }
@@ -100,6 +101,85 @@
   .loading { text-align: center; padding: 40px; color: #0d3b1e; }
   .loading i { font-size: 2rem; animation: spin 1s infinite linear; }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* --- MOBILE FRIENDLY --- */
+  @media (max-width: 768px) {
+    body { font-size: 15px; }
+    .container { padding: 12px; }
+    header h1 { font-size: 20px; }
+    header p { font-size: 12px; }
+    .match-info { padding: 16px 14px; }
+    .teams { padding: 12px 0; gap: 6px; }
+    .team-logo { width: 68px; height: 68px; font-size: 24px; margin-bottom: 10px; }
+    .team-name { font-size: 16px; }
+    .score { font-size: 32px; margin: 0 8px; }
+    .live-timer { font-size: 18px; padding: 5px 12px; }
+    .match-details { padding: 12px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .match-details p { font-size: 13px; }
+    .match-status { font-size: 12px; padding: 5px 12px; }
+    .tabs { margin-bottom: 14px; }
+    .tab { padding: 10px 12px; font-size: 13px; }
+    .pitch-container { margin: 12px auto; border-width: 2px; }
+    .pin-photo { width: 28px; height: 28px; }
+    .pin-photo i { font-size: 12px; }
+    .pin-jersey { width: 14px; height: 14px; font-size: 8px; bottom: -3px; right: -5px; }
+    .pin-label { font-size: 0.5rem; padding: 1px 4px; max-width: 70px; margin-top: 3px; }
+    .formation-badge { font-size: 11px; padding: 4px 10px; bottom: 8px; }
+    .formation-badge.home { left: 8px; }
+    .formation-badge.away { right: 8px; }
+    .lineups-panel { padding: 12px 0; gap: 14px; }
+    .team-lineup { padding: 16px 14px; }
+    .team-lineup h3 { font-size: 16px; margin-bottom: 12px; }
+    .player-row { gap: 10px; padding: 7px 0; }
+    .player-photo { width: 30px; height: 30px; }
+    .player-number { width: 24px; height: 24px; font-size: 10px; }
+    .player-name { font-size: 13px; }
+    .player-pos { font-size: 10px; }
+    .substitutes { margin-top: 14px; padding-top: 12px; }
+    .substitutes h4 { font-size: 13px; }
+    .events-panel { padding: 16px 14px; }
+    .events-panel h3 { font-size: 16px; margin-bottom: 12px; }
+    .event-item { padding: 8px 10px; font-size: 13px; gap: 8px; }
+    .event-time { min-width: 38px; }
+  }
+  @media (max-width: 480px) {
+    body { font-size: 14px; }
+    .container { padding: 10px; }
+    header h1 { font-size: 18px; }
+    header p { font-size: 11px; }
+    .match-info { padding: 14px 12px; }
+    .team-logo { width: 56px; height: 56px; font-size: 20px; }
+    .team-name { font-size: 14px; }
+    .score { font-size: 26px; margin: 0 6px; }
+    .live-timer { font-size: 16px; padding: 4px 10px; }
+    .match-details p { font-size: 12px; }
+    .match-status { font-size: 11px; padding: 4px 10px; }
+    .tab { padding: 9px 8px; font-size: 12px; }
+    .pin-photo { width: 24px; height: 24px; }
+    .pin-photo i { font-size: 10px; }
+    .pin-jersey { width: 12px; height: 12px; font-size: 7px; bottom: -2px; right: -4px; }
+    .pin-label { font-size: 0.45rem; padding: 1px 3px; max-width: 58px; }
+    .formation-badge { font-size: 10px; padding: 3px 8px; }
+    .team-lineup { padding: 14px 12px; }
+    .team-lineup h3 { font-size: 15px; }
+    .player-photo { width: 28px; height: 28px; }
+    .player-number { width: 22px; height: 22px; font-size: 9px; }
+    .player-name { font-size: 12px; }
+    .player-pos { font-size: 9px; }
+    .events-panel { padding: 14px 12px; }
+    .events-panel h3 { font-size: 15px; }
+    .event-item { font-size: 12px; padding: 7px 9px; }
+    .event-time { min-width: 34px; }
+  }
+  @media (max-width: 360px) {
+    .team-logo { width: 48px; height: 48px; font-size: 18px; }
+    .team-name { font-size: 13px; }
+    .score { font-size: 22px; }
+    .live-timer { font-size: 14px; }
+    .tab { font-size: 11px; padding: 8px 6px; }
+    .pin-photo { width: 22px; height: 22px; }
+    .pin-label { font-size: 0.4rem; max-width: 50px; }
+  }
 </style>
 </head>
 <body>
@@ -231,7 +311,7 @@ const V = {
   homePlayers: [], awayPlayers: [],
   homeStarters: [], awayStarters: [],
   homeSubs: [], awaySubs: [],
-  playerCache: {},   // id -> {name, jerseyNumber, position, imageUrl}
+  playerCache: {},
   live: { minutes: 0, seconds: 0, homeScore: 0, awayScore: 0, events: [], completed: false, isLive: false, isPaused: false },
   lastServerSync: 0,
   unsubscribe: null,
@@ -239,10 +319,10 @@ const V = {
   tickTimer: null,
   stalenessTimer: null,
   initialized: false,
-  isTabVisible: true,       // NEW: track tab visibility
-  isListenerActive: false,  // NEW: track listener state
-  isPollActive: false,      // NEW: track poll state
-  lastLineupHash: ''        // NEW: detect lineup changes
+  isTabVisible: true,
+  isListenerActive: false,
+  isPollActive: false,
+  lastLineupHash: ''
 };
 
 const $ = id => document.getElementById(id);
@@ -311,7 +391,7 @@ function readMatchLocation() {
 }
 
 /* ============================================================
- * PLAYER RESOLUTION (cached — fire-and-forget, no repeat reads)
+ * PLAYER RESOLUTION
  * ============================================================ */
 async function resolvePlayer(id) {
   if (!id) return null;
@@ -342,7 +422,7 @@ async function resolvePlayers(ids) {
 }
 
 /* ============================================================
- * INITIAL LOAD — ONE-TIME HEAVY READS
+ * INITIAL LOAD
  * ============================================================ */
 async function loadOnce() {
   if (!readMatchLocation()) {
@@ -378,7 +458,6 @@ async function loadOnce() {
 
     V.lastLineupHash = computeLineupHash(V.homeLineup) + '::' + computeLineupHash(V.awayLineup);
 
-    // Resolve players (cached in memory; won't re-read unless new IDs appear)
     if (V.homeLineup) {
       const starterIds = V.homeLineup.starters || [];
       const squad = V.homeLineup.squad || [];
@@ -401,11 +480,9 @@ async function loadOnce() {
 
     V.initialized = true;
 
-    // Start the realtime listener + ticker (but NOT the safety poll yet)
     startRealtimeListener();
     startLocalTicker();
 
-    // Initial sync timestamp
     V.lastServerSync = Date.now();
     markSync('live');
 
@@ -443,11 +520,11 @@ function applyLiveFields(data) {
 }
 
 /* ============================================================
- * REALTIME LISTENER (only while tab is visible)
+ * REALTIME LISTENER
  * ============================================================ */
 function startRealtimeListener() {
-  if (V.isListenerActive) return; // already running
-  if (!V.isTabVisible) return;    // don't start if hidden
+  if (V.isListenerActive) return;
+  if (!V.isTabVisible) return;
 
   if (V.unsubscribe) {
     try { V.unsubscribe(); } catch (e) {}
@@ -455,7 +532,7 @@ function startRealtimeListener() {
   }
 
   V.isListenerActive = true;
-  console.log('🔴 Live listener attached (real-time reads begin)');
+  console.log('🔴 Live listener attached');
 
   V.unsubscribe = V.matchDocRef.onSnapshot(
     snap => {
@@ -482,7 +559,7 @@ function startRealtimeListener() {
 
 function stopRealtimeListener() {
   if (!V.isListenerActive) return;
-  console.log('⏹️ Live listener detached (real-time reads stopped)');
+  console.log('⏹️ Live listener detached');
   if (V.unsubscribe) {
     try { V.unsubscribe(); } catch (e) {}
     V.unsubscribe = null;
@@ -491,12 +568,12 @@ function stopRealtimeListener() {
 }
 
 /* ============================================================
- * LOCAL TICKER — advances timer with zero network cost
+ * LOCAL TICKER
  * ============================================================ */
 function startLocalTicker() {
   if (V.tickTimer) clearInterval(V.tickTimer);
   V.tickTimer = setInterval(() => {
-    if (!V.isTabVisible) return; // paused tab = no work
+    if (!V.isTabVisible) return;
     if (V.live.isLive && !V.live.isPaused && !V.live.completed) {
       V.live.seconds++;
       if (V.live.seconds >= 60) { V.live.minutes++; V.live.seconds = 0; }
@@ -507,17 +584,17 @@ function startLocalTicker() {
 }
 
 /* ============================================================
- * SAFETY POLL — only active when listener is broken
+ * SAFETY POLL
  * ============================================================ */
 function startSafetyPoll() {
   if (V.isPollActive) return;
   V.isPollActive = true;
-  console.log('🔄 Safety poll started (3 min interval, only fires if listener is stale)');
+  console.log('🔄 Safety poll started');
 
   V.pollTimer = setInterval(async () => {
-    if (!V.isTabVisible) return;                   // paused tab = no reads
-    if (V.isListenerActive) return;                // listener is healthy, no need to poll
-    if (Date.now() - V.lastServerSync < 120000) return; // recent sync, skip
+    if (!V.isTabVisible) return;
+    if (V.isListenerActive) return;
+    if (Date.now() - V.lastServerSync < 120000) return;
     try {
       const snap = await V.matchDocRef.get({ source: 'server' });
       if (!snap.exists) return;
@@ -549,13 +626,12 @@ document.addEventListener('visibilitychange', () => {
 
   if (V.isTabVisible) {
     console.log('👀 Tab visible — resuming listener');
-    // Resume the live listener if it was active
     if (V.initialized) {
       startRealtimeListener();
       markSync('live');
     }
   } else {
-    console.log('👀 Tab hidden — pausing listener to save reads');
+    console.log('👀 Tab hidden — pausing listener');
     stopRealtimeListener();
     stopSafetyPoll();
     markSync('paused');
