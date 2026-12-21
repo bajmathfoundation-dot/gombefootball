@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <title>GSFDF · Fixtures (mobile)</title>
+  <title>GSFDF · Today's Scores & Tables</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
@@ -11,668 +11,962 @@
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     body {
-      font-family: 'Roboto', sans-serif;
-      background: #f1f8e9;
-      color: #1e3a1e;
-      line-height: 1.5;
-      padding: 12px 12px 30px;
-      min-height: 100vh;
+      font-family:'Roboto',sans-serif;
+      background:#f1f8e9;
+      color:#1e3a1e;
+      line-height:1.5;
+      padding:12px 12px 30px;
+      min-height:100vh;
     }
-    .app {
-      max-width: 480px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    .app { max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+
     .header-compact {
-      background: linear-gradient(145deg, #1b5e20, #2e7d32);
-      border-radius: 20px;
-      padding: 18px 16px;
-      color: white;
-      text-align: center;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
-      border-bottom: 3px solid #ffd966;
+      background:linear-gradient(145deg,#1b5e20,#2e7d32);
+      border-radius:20px;
+      padding:18px 16px;
+      color:white;
+      text-align:center;
+      box-shadow:0 6px 14px rgba(0,0,0,0.12);
+      border-bottom:3px solid #ffd966;
     }
     .header-compact h1 {
-      font-size: 1.6rem;
-      font-weight: 600;
-      letter-spacing: -0.3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+      font-size:1.5rem;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
     }
-    .header-compact .sub {
-      font-size: 0.78rem;
-      opacity: 0.9;
-      margin-top: 4px;
-    }
+    .header-compact .sub { font-size:0.78rem; opacity:0.9; margin-top:4px; }
+
     .step-card {
-      background: white;
-      border-radius: 24px;
-      padding: 18px 16px;
-      box-shadow: 0 5px 14px rgba(0,40,0,0.06);
-      border: 1px solid #d0e4c0;
+      background:white;
+      border-radius:24px;
+      padding:18px 16px;
+      box-shadow:0 5px 14px rgba(0,40,0,0.06);
+      border:1px solid #d0e4c0;
     }
     .step-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 1.15rem;
-      color: #1b5e20;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 2px dashed #c8e6c9;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:600;
+      font-size:1.15rem;
+      color:#1b5e20;
+      margin-bottom:16px;
+      padding-bottom:10px;
+      border-bottom:2px dashed #c8e6c9;
     }
-    .step-title i { font-size: 1.1rem; color: #3b7a3b; }
-    .form-row { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: #2e5e2e;
-      letter-spacing: 0.3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    select, input[type="date"], input[type="text"], input[type="time"], textarea {
-      background: #fafff7;
-      border: 1.5px solid #c8e6c9;
-      border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      color: #1e3a1e;
-      font-weight: 500;
-      width: 100%;
-      outline: none;
-      transition: 0.2s;
-    }
-    textarea {
-      resize: vertical;
-      min-height: 150px;
-      font-family: 'Courier New', monospace;
-      font-size: 0.8rem;
-      line-height: 1.5;
-    }
-    select:focus, input:focus, textarea:focus {
-      border-color: #4caf50;
-      box-shadow: 0 0 0 3px rgba(76,175,80,0.15);
-    }
-    .btn {
-      border: none;
-      border-radius: 40px;
-      padding: 14px 18px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: 0.2s;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
-      width: 100%;
-      letter-spacing: 0.2px;
-    }
-    .btn-primary { background: linear-gradient(145deg,#2e7d32,#1b5e20); color: white; }
-    .btn-secondary { background: #e8f5e9; color: #1b5e20; border: 1.5px solid #a5d6a7; box-shadow: none; }
-    .btn-accent { background: linear-gradient(145deg,#ff9800,#f57c00); color: white; }
-    .btn:disabled { opacity: 0.5; pointer-events: none; }
+    .step-title i { font-size:1.1rem; color:#3b7a3b; }
 
-    .group-nav-scroll {
-      display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .group-nav-scroll::-webkit-scrollbar { height: 4px; background: #e0e0e0; border-radius: 10px; }
-    .group-nav-scroll::-webkit-scrollbar-thumb { background: #81c784; border-radius: 10px; }
-    .group-chip {
-      flex: 0 0 auto; background: white; border: 1.5px solid #c8e6c9;
-      border-radius: 40px; padding: 8px 18px; font-weight: 600;
-      font-size: 0.85rem; color: #1e3a1e; transition: 0.15s; white-space: nowrap;
-    }
-    .group-chip.active {
-      background: #2e7d32; color: white; border-color: #2e7d32;
-      box-shadow: 0 4px 8px rgba(46,125,50,0.3);
-    }
-    .teams-scroll {
-      display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .team-pill {
-      flex: 0 0 auto; background: #f1f8e9; border-radius: 40px;
-      padding: 6px 14px 6px 8px; display: flex; align-items: center;
-      gap: 8px; font-size: 0.8rem; font-weight: 500;
-      border: 1px solid #b8dfb8; white-space: nowrap;
-    }
-    .team-pill .badge {
-      background: #2e7d32; color: white; width: 24px; height: 24px;
-      border-radius: 50%; display: flex; align-items: center;
-      justify-content: center; font-size: 0.7rem; font-weight: 700;
-    }
     .match-card {
-      background: #fafff7; border-radius: 18px; padding: 14px 12px;
-      margin-bottom: 12px; border: 1px solid #d9ebd2;
-      box-shadow: 0 2px 6px rgba(0,30,0,0.03);
+      background:#fafff7;
+      border-radius:18px;
+      padding:14px 12px;
+      margin-bottom:12px;
+      border:1px solid #d9ebd2;
+      box-shadow:0 2px 6px rgba(0,30,0,0.03);
+      position:relative;
+      transition:border-color 0.2s, box-shadow 0.2s;
     }
-    .match-card .match-id {
-      font-size: 0.7rem; font-weight: 600; color: #558b2f;
-      letter-spacing: 0.3px; display: flex; align-items: center;
-      gap: 6px; margin-bottom: 8px;
+    .match-card.live {
+      border-color:#ff9800;
+      box-shadow:0 0 0 2px rgba(255,152,0,0.25);
     }
-    .match-card .round-move {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px;
+    .match-card.halftime {
+      border-color:#2196f3;
+      box-shadow:0 0 0 2px rgba(33,150,243,0.2);
     }
-    .round-move select {
-      width: auto; padding: 5px 24px 5px 10px; font-size: 0.75rem;
-      border-radius: 30px; background: #e8f5e9;
-      border: 1px solid #a5d6a7; font-weight: 600; color: #1b5e20;
+    .match-card.finished {
+      border-color:#4caf50;
+      background:#f4fbf4;
     }
+    .match-card.finished::after {
+      content:'✓';
+      position:absolute;
+      top:8px;
+      right:10px;
+      color:#2e7d32;
+      font-weight:700;
+      font-size:0.85rem;
+    }
+    .match-id {
+      font-size:0.7rem;
+      font-weight:600;
+      color:#558b2f;
+      letter-spacing:0.3px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      margin-bottom:8px;
+      flex-wrap:wrap;
+    }
+    .match-status-badge {
+      display:inline-block;
+      font-size:0.6rem;
+      font-weight:700;
+      padding:2px 8px;
+      border-radius:10px;
+      margin-left:2px;
+      text-transform:uppercase;
+      letter-spacing:0.4px;
+    }
+    .ms-scheduled { background:#eceff1; color:#546e7a; }
+    .ms-live { background:#ff9800; color:white; animation:pulse 1.5s infinite; }
+    .ms-halftime { background:#2196f3; color:white; }
+    .ms-finished { background:#4caf50; color:white; }
+    @keyframes pulse {
+      0% { opacity:1; }
+      50% { opacity:0.6; }
+      100% { opacity:1; }
+    }
+
+    .clock-display {
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      background:#ff9800;
+      color:white;
+      border-radius:12px;
+      padding:2px 9px;
+      font-size:0.72rem;
+      font-weight:700;
+      font-variant-numeric:tabular-nums;
+      letter-spacing:0.5px;
+      margin-left:6px;
+    }
+    .clock-display.ht { background:#2196f3; }
+    .clock-display.paused { background:#78909c; }
+    .clock-display.fulltime { background:#4caf50; }
+
     .teams-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin: 8px 0 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin:8px 0 10px;
     }
     .team-home, .team-away {
-      font-weight: 600; font-size: 0.9rem; flex: 1;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-weight:600;
+      font-size:0.9rem;
+      flex:1;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
     }
-    .team-home { text-align: left; color: #1b5e20; }
-    .team-away { text-align: right; color: #1b5e20; }
-    .swap-btn-mobile {
-      background: #e3f2fd; border: none; border-radius: 30px;
-      padding: 6px 12px; font-size: 1rem; font-weight: 700;
-      color: #0d47a1; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-      cursor: pointer; flex-shrink: 0;
+    .team-home { text-align:left; color:#1b5e20; }
+    .team-away { text-align:right; color:#1b5e20; }
+
+    .score-row {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      margin:10px 0;
     }
-    .swap-btn-mobile:active { background: #bbdefb; transform: scale(0.96); }
-    .details-row {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    .score-input {
+      width:70px;
+      text-align:center;
+      font-size:1.35rem;
+      font-weight:700;
+      background:white;
+      border:2px solid #c8e6c9;
+      border-radius:16px;
+      padding:10px 4px;
+      color:#1e3a1e;
+      outline:none;
     }
-    .detail-item {
-      flex: 1 0 130px; display: flex; flex-direction: column; gap: 3px;
+    .score-input:focus { border-color:#4caf50; box-shadow:0 0 0 3px rgba(76,175,80,0.15); }
+    .score-input:disabled {
+      background:#f5f5f5;
+      color:#555;
+      border-color:#e0e0e0;
     }
-    .detail-item label {
-      font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.3px;
-      color: #4b6e4b; font-weight: 600;
+    .vs-badge {
+      font-weight:700;
+      color:#558b2f;
+      font-size:0.9rem;
     }
-    .detail-item input {
-      background: white; border: 1px solid #c8e6c9;
-      border-radius: 12px; padding: 8px 10px; font-size: 0.75rem; width: 100%;
+
+    .btn {
+      border:none;
+      border-radius:40px;
+      padding:14px 18px;
+      font-weight:600;
+      font-size:0.95rem;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      cursor:pointer;
+      transition:0.2s;
+      box-shadow:0 4px 8px rgba(0,0,0,0.08);
+      width:100%;
+      letter-spacing:0.2px;
     }
-    .save-row { display: flex; justify-content: flex-end; margin-top: 12px; }
-    .btn-save-small {
-      background: #2e7d32; color: white; border: none;
-      border-radius: 30px; padding: 8px 20px; font-size: 0.75rem;
-      font-weight: 600; display: flex; align-items: center; gap: 6px;
-      box-shadow: 0 3px 8px rgba(46,125,50,0.2); cursor: pointer;
+    .btn-primary {
+      background:linear-gradient(145deg,#2e7d32,#1b5e20);
+      color:white;
     }
+    .btn-accent {
+      background:linear-gradient(145deg,#ff9800,#f57c00);
+      color:white;
+    }
+    .btn-secondary {
+      background:#e8f5e9;
+      color:#1b5e20;
+      border:1.5px solid #a5d6a7;
+      box-shadow:none;
+    }
+    .btn:disabled { opacity:0.5; pointer-events:none; }
+
+    .btn-save-individual {
+      background:#2e7d32;
+      color:white;
+      border:none;
+      border-radius:30px;
+      padding:10px 16px;
+      font-size:0.8rem;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      box-shadow:0 3px 8px rgba(46,125,50,0.2);
+      cursor:pointer;
+      width:100%;
+      margin-top:8px;
+      transition:0.2s;
+    }
+    .btn-save-individual:hover:not(:disabled) { background:#1b5e20; }
+    .btn-save-individual:disabled {
+      background:#e0e0e0;
+      color:#999;
+      box-shadow:none;
+      cursor:not-allowed;
+    }
+    .btn-save-individual.saved {
+      background:#e8f5e9;
+      color:#2e7d32;
+      border:1.5px solid #a5d6a7;
+      box-shadow:none;
+    }
+    .save-hint {
+      font-size:0.68rem;
+      color:#6a8f6a;
+      text-align:center;
+      margin-top:6px;
+      font-style:italic;
+    }
+
     .status-badge {
-      background: #e8f5e9; border-radius: 40px; padding: 10px 14px;
-      font-size: 0.8rem; color: #1b5e20; text-align: center;
-      border: 1px solid #b8dfb8; margin-top: 8px;
+      background:#e8f5e9;
+      border-radius:40px;
+      padding:10px 14px;
+      font-size:0.8rem;
+      color:#1b5e20;
+      text-align:center;
+      border:1px solid #b8dfb8;
+      margin-top:8px;
     }
     .status-badge.error {
-      background: #ffebee; border-color: #ef9a9a; color: #b71c1c;
+      background:#ffebee;
+      border-color:#ef9a9a;
+      color:#b71c1c;
     }
-    .status-badge.warn {
-      background: #fff8e1; border-color: #ffcc80; color: #e65100;
+
+    .table-wrapper {
+      overflow-x:auto;
+      margin-top:12px;
+      border-radius:16px;
+      border:1px solid #d9ebd2;
     }
-    .footer-note {
-      text-align: center; font-size: 0.7rem;
-      color: #6b8e6b; margin-top: 12px;
+    table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:0.78rem;
+      min-width:400px;
     }
+    th {
+      background:#e8f5e9;
+      color:#1b5e20;
+      font-weight:600;
+      padding:10px 8px;
+      text-align:center;
+      border-bottom:2px solid #c8e6c9;
+      white-space:nowrap;
+    }
+    td {
+      padding:8px 6px;
+      text-align:center;
+      border-bottom:1px solid #e8f5e9;
+      white-space:nowrap;
+    }
+    tr:last-child td { border-bottom:none; }
+    .team-name-cell {
+      text-align:left;
+      font-weight:500;
+      max-width:140px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .pos-cell { font-weight:700; color:#2e7d32; }
+
     .loader {
-      display: inline-block; width: 16px; height: 16px;
-      border: 2px solid rgba(255,255,255,0.4); border-radius: 50%;
-      border-top-color: white; animation: spin 0.8s linear infinite;
+      display:inline-block;
+      width:16px;
+      height:16px;
+      border:2px solid rgba(255,255,255,0.4);
+      border-radius:50%;
+      border-top-color:white;
+      animation:spin 0.8s linear infinite;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
     .loader-dark {
-      border-color: rgba(46,125,50,0.3); border-top-color: #2e7d32;
+      border-color:rgba(46,125,50,0.3);
+      border-top-color:#2e7d32;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .empty-state {
+      text-align:center;
+      padding:24px;
+      color:#6a8f6a;
+      font-size:0.9rem;
     }
 
-    /* Locked match styling */
-    .match-card.locked {
-      background: #f5f5f5;
-      border-color: #cfd8dc;
-      opacity: 0.92;
-    }
-    .locked-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: #263238; color: #fff;
-      font-size: 0.62rem; font-weight: 700;
-      padding: 2px 8px; border-radius: 10px;
-      letter-spacing: 0.3px;
-      margin-left: 6px;
-    }
-    .locked-badge.inprogress { background: #e65100; }
-    .locked-note {
-      font-size: 0.68rem; color: #546e7a;
-      margin-top: 6px; font-style: italic;
+    .footer-note {
+      text-align:center;
+      font-size:0.7rem;
+      color:#6b8e6b;
+      margin-top:12px;
     }
 
-    /* PASTE ASSISTANT */
-    .paste-card {
-      background: white; border-radius: 24px; padding: 18px 16px;
-      box-shadow: 0 5px 14px rgba(0,40,0,0.06);
-      border: 1px solid #d0e4c0;
-    }
-    .paste-title {
-      display: flex; align-items: center; gap: 8px;
-      font-weight: 600; font-size: 1.05rem; color: #1b5e20;
-      margin-bottom: 14px; padding-bottom: 10px;
-      border-bottom: 2px dashed #c8e6c9;
-    }
-    .paste-title i { color: #3498db; }
-
-    .paste-info {
-      background: #e3f2fd; border: 1px solid #90caf9;
-      border-left: 4px solid #2196f3; color: #0d47a1;
-      padding: 10px 14px; border-radius: 12px;
-      margin-bottom: 14px; font-size: 0.78rem; line-height: 1.5;
-    }
-    .paste-info strong { color: #01579b; }
-    .paste-info code {
-      background: white; padding: 1px 6px;
-      border-radius: 4px; font-size: 0.72rem;
+    .group-badge {
+      display:inline-block;
+      background:#2e7d32;
+      color:white;
+      border-radius:40px;
+      padding:4px 14px;
+      font-size:0.75rem;
+      font-weight:600;
+      margin-bottom:8px;
     }
 
-    .paste-textarea {
-      min-height: 180px;
-      font-family: 'Courier New', monospace;
-      font-size: 0.75rem;
-      line-height: 1.4;
+    .match-footer {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
+      font-size:0.7rem;
+      color:#6a8f6a;
+    }
+    .match-footer .venue {
+      flex:1;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .match-footer .time {
+      margin-left:10px;
+      font-weight:600;
+      color:#558b2f;
     }
 
-    .paste-actions {
-      display: flex; gap: 10px; margin-top: 12px;
-      flex-direction: column;
+    .scorers-section {
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
+    }
+    .scorers-title {
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      margin-bottom:6px;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+    .scorer-row {
+      display:flex;
+      gap:6px;
+      margin-bottom:6px;
+      align-items:center;
+    }
+    .scorer-row input {
+      flex:1;
+      padding:7px 10px;
+      border:1px solid #c8e6c9;
+      border-radius:10px;
+      font-size:0.75rem;
+      background:white;
+      outline:none;
+    }
+    .scorer-row input:focus {
+      border-color:#4caf50;
+      box-shadow:0 0 0 2px rgba(76,175,80,0.12);
+    }
+    .scorer-row input.scorer-team {
+      flex:0 0 78px;
+      font-weight:600;
+      font-size:0.68rem;
+      background:#f1f8e9;
+      border-color:#d9ebd2;
+      cursor:pointer;
+    }
+    .scorer-row input.scorer-team.home {
+      color:#1b5e20;
+      background:#e8f5e9;
+    }
+    .scorer-row input.scorer-team.away {
+      color:#0d47a1;
+      background:#e3f2fd;
+      border-color:#bbdefb;
+    }
+    .scorer-row .remove-scorer {
+      background:#ffebee;
+      color:#c62828;
+      border:none;
+      border-radius:50%;
+      width:26px;
+      height:26px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      font-size:0.7rem;
+      flex-shrink:0;
+    }
+    .scorer-row .remove-scorer:hover { background:#ffcdd2; }
+    .add-scorer-btn {
+      background:#e8f5e9;
+      color:#2e7d32;
+      border:1px dashed #a5d6a7;
+      border-radius:10px;
+      padding:7px 12px;
+      font-size:0.72rem;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      margin-top:4px;
+    }
+    .add-scorer-btn:hover { background:#d4edda; }
+
+    .status-control-section {
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
+    }
+    .status-control-title {
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+    .status-control-row {
+      display:flex;
+      gap:8px;
+      margin-bottom:8px;
+      align-items:center;
+    }
+    .status-control-row label {
+      font-size:0.7rem;
+      font-weight:600;
+      color:#4b6e4b;
+      flex:0 0 60px;
+    }
+    .status-control-row select,
+    .status-control-row input {
+      flex:1;
+      padding:7px 10px;
+      border:1px solid #c8e6c9;
+      border-radius:10px;
+      font-size:0.75rem;
+      background:white;
+      outline:none;
+    }
+    .status-control-row select:focus,
+    .status-control-row input:focus {
+      border-color:#4caf50;
+      box-shadow:0 0 0 2px rgba(76,175,80,0.12);
+    }
+    .status-buttons {
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+    .status-pill-btn {
+      flex:1;
+      min-width:70px;
+      padding:8px 10px;
+      border:1.5px solid #d9ebd2;
+      border-radius:20px;
+      background:#fafff7;
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      cursor:pointer;
+      transition:0.15s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+    }
+    .status-pill-btn:hover { background:#e8f5e9; }
+    .status-pill-btn.active { background:#2e7d32; color:white; border-color:#2e7d32; }
+    .status-pill-btn.active-live { background:#ff9800; color:white; border-color:#ff9800; }
+    .status-pill-btn.active-ht { background:#2196f3; color:white; border-color:#2196f3; }
+    .status-pill-btn.active-ft { background:#4caf50; color:white; border-color:#4caf50; }
+
+    .edit-toggle-btn {
+      background:#e3f2fd;
+      color:#0d47a1;
+      border:1px solid #bbdefb;
+      border-radius:20px;
+      padding:6px 12px;
+      font-size:0.72rem;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      margin-top:8px;
+      width:100%;
+      justify-content:center;
+    }
+    .edit-toggle-btn:hover { background:#bbdefb; }
+    .editing-badge {
+      display:inline-block;
+      background:#fff3e0;
+      color:#e65100;
+      border:1px solid #ffe0b2;
+      border-radius:10px;
+      padding:1px 6px;
+      font-size:0.6rem;
+      font-weight:700;
+      margin-left:4px;
     }
 
-    .paste-preview {
-      margin-top: 16px;
-      display: none;
+    /* ===== NEW: START MATCH PROMPT MODAL ===== */
+    .prompt-modal {
+      display:none;
+      position:fixed;
+      top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.6);
+      z-index:3000;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
     }
-    .paste-preview.visible { display: block; }
+    .prompt-modal.show { display:flex; }
+    .prompt-content {
+      background:white;
+      border-radius:24px;
+      padding:24px 20px;
+      width:100%;
+      max-width:360px;
+      box-shadow:0 12px 40px rgba(0,0,0,0.35);
+      animation:popIn 0.2s ease-out;
+      text-align:center;
+    }
+    @keyframes popIn {
+      from { transform:scale(0.92); opacity:0; }
+      to { transform:scale(1); opacity:1; }
+    }
+    .prompt-icon {
+      width:64px; height:64px;
+      border-radius:50%;
+      background:linear-gradient(145deg,#ff9800,#f57c00);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.8rem;
+      margin:0 auto 14px;
+      box-shadow:0 6px 14px rgba(255,152,0,0.3);
+    }
+    .prompt-title {
+      font-weight:700;
+      font-size:1.15rem;
+      color:#1b5e20;
+      margin-bottom:8px;
+    }
+    .prompt-sub {
+      font-size:0.85rem;
+      color:#6a8f6a;
+      margin-bottom:20px;
+      line-height:1.5;
+    }
+    .prompt-match-info {
+      background:#f1f8e9;
+      border-radius:12px;
+      padding:10px 12px;
+      margin-bottom:18px;
+      font-size:0.85rem;
+      font-weight:600;
+      color:#2e5e2e;
+    }
+    .prompt-actions {
+      display:flex;
+      gap:10px;
+    }
+    .prompt-btn {
+      flex:1;
+      padding:13px;
+      border:none;
+      border-radius:30px;
+      font-weight:700;
+      font-size:0.85rem;
+      cursor:pointer;
+      transition:0.15s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .prompt-btn-start {
+      background:linear-gradient(145deg,#ff9800,#f57c00);
+      color:white;
+      box-shadow:0 4px 10px rgba(255,152,0,0.3);
+    }
+    .prompt-btn-start:hover { background:linear-gradient(145deg,#fb8c00,#ef6c00); }
+    .prompt-btn-cancel {
+      background:#f5f5f5;
+      color:#666;
+    }
+    .prompt-btn-cancel:hover { background:#eceff1; }
 
-    .preview-summary {
-      background: #f8f9fa; border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 12px; font-size: 0.82rem;
-      display: flex; flex-wrap: wrap; gap: 8px;
+    /* ===== NEW: COMMENTARY SECTION ===== */
+    .commentary-section {
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px dashed #d9ebd2;
     }
-    .preview-summary .psum-item {
-      background: white; border: 1px solid #ddd;
-      padding: 6px 12px; border-radius: 20px; font-weight: 600;
-      font-size: 0.75rem; display: flex; align-items: center; gap: 5px;
+    .commentary-title {
+      font-size:0.72rem;
+      font-weight:600;
+      color:#2e5e2e;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:5px;
     }
-    .preview-summary .psum-item.ok { border-color: #27ae60; color: #27ae60; }
-    .preview-summary .psum-item.warn { border-color: #f39c12; color: #f39c12; }
-    .preview-summary .psum-item.err { border-color: #e74c3c; color: #e74c3c; }
-    .preview-summary .psum-item.locked { border-color: #263238; color: #263238; }
-
-    .preview-list {
-      max-height: 420px; overflow-y: auto;
-      border: 1px solid #d0e4c0; border-radius: 12px;
-      padding: 8px; background: #fafff7;
+    .commentary-title .comment-count {
+      background:#2e7d32;
+      color:white;
+      border-radius:10px;
+      padding:0 6px;
+      font-size:0.6rem;
+      font-weight:700;
     }
-    .preview-row {
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 10px 12px; border-bottom: 1px solid #e0f0d8;
-      font-size: 0.82rem;
-      position: relative;
+    .commentary-list {
+      max-height:180px;
+      overflow-y:auto;
+      margin-bottom:8px;
     }
-    .preview-row:last-child { border-bottom: none; }
-    .preview-row.unmatched {
-      background: #fff8e1;
-      border-left: 3px solid #f39c12;
+    .commentary-item {
+      display:flex;
+      gap:8px;
+      padding:7px 10px;
+      background:#f8fdf6;
+      border-radius:10px;
+      margin-bottom:5px;
+      font-size:0.75rem;
+      border-left:3px solid #4caf50;
+      align-items:flex-start;
     }
-    .preview-row.locked-row {
-      background: #eceff1;
-      border-left: 3px solid #263238;
+    .commentary-item .c-time {
+      font-weight:700;
+      color:#2e7d32;
+      font-size:0.68rem;
+      flex-shrink:0;
+      min-width:32px;
     }
-    .preview-row .pr-match {
-      display: flex; align-items: center; gap: 8px;
-      font-weight: 600; flex-wrap: wrap;
+    .commentary-item .c-text {
+      flex:1;
+      color:#333;
+      word-break:break-word;
     }
-    .preview-row .pr-status {
-      font-size: 0.68rem; font-weight: 700;
-      padding: 2px 8px; border-radius: 12px;
+    .commentary-item .c-remove {
+      background:none;
+      border:none;
+      color:#c62828;
+      cursor:pointer;
+      font-size:0.65rem;
+      padding:2px;
+      flex-shrink:0;
     }
-    .preview-row .pr-status.ok { background: #d4edda; color: #155724; }
-    .preview-row .pr-status.warn { background: #fff3cd; color: #856404; }
-    .preview-row .pr-status.err { background: #f8d7da; color: #721c24; }
-    .preview-row .pr-status.saved { background: #e3f2fd; color: #0d47a1; }
-    .preview-row .pr-status.locked { background: #263238; color: #fff; }
-
-    /* Editable preview controls */
-    .pr-edit-row {
-      display: flex; align-items: center; gap: 6px;
-      flex-wrap: wrap;
+    .commentary-input-row {
+      display:flex;
+      gap:6px;
+      align-items:center;
     }
-    .pr-edit-row .pr-vs {
-      font-size: 0.7rem; color: #888; flex: 0 0 auto;
-      padding: 0 4px;
+    .commentary-input-row input {
+      flex:1;
+      padding:9px 12px;
+      border:1px solid #c8e6c9;
+      border-radius:10px;
+      font-size:0.78rem;
+      background:white;
+      outline:none;
     }
-    .pr-edit-row .pr-side {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+    .commentary-input-row input:focus {
+      border-color:#4caf50;
+      box-shadow:0 0 0 2px rgba(76,175,80,0.12);
     }
-    .pr-edit-row .pr-side label {
-      font-size: 0.58rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: #4b6e4b;
+    .commentary-input-row button {
+      background:#2e7d32;
+      color:white;
+      border:none;
+      border-radius:10px;
+      padding:9px 14px;
+      font-weight:600;
+      font-size:0.78rem;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      flex-shrink:0;
     }
-    .pr-edit-row .pr-side select.pr-team-select {
-      padding: 6px 8px;
-      font-size: 0.75rem;
-      border-radius: 10px;
-      border: 1.5px solid #c8e6c9;
-      background: white;
-      color: #1e3a1e;
-      font-weight: 500;
-      outline: none;
-      width: 100%;
-    }
-    .pr-edit-row .pr-side select.pr-team-select:focus {
-      border-color: #4caf50;
-      box-shadow: 0 0 0 2px rgba(76,175,80,0.12);
-    }
-    .pr-edit-row .pr-side select.pr-team-select.manual {
-      border-color: #ff9800;
-      background: #fff8e1;
-    }
-    .pr-edit-row .pr-side select.pr-team-select.samegroup {
-      border-color: #2196f3;
-      background: #e3f2fd;
-    }
-    .pr-edit-row .pr-side select.pr-team-select.crossgroup {
-      border-color: #9b59b6;
-      background: #f5eafc;
-    }
-
-    .pr-edit-meta {
-      display: flex; gap: 6px; flex-wrap: wrap;
-      margin-top: 2px;
-    }
-    .pr-edit-meta input, .pr-edit-meta select {
-      padding: 5px 8px;
-      font-size: 0.72rem;
-      border-radius: 10px;
-      border: 1.5px solid #c8e6c9;
-      background: white;
-      color: #1e3a1e;
-      outline: none;
-      flex: 1;
-      min-width: 0;
-    }
-    .pr-edit-meta input[type="date"] { flex: 1 1 130px; }
-    .pr-edit-meta input[type="time"] { flex: 0 0 100px; }
-    .pr-edit-meta input.venue { flex: 1 1 120px; }
-    .pr-edit-meta select.pr-round-select {
-      flex: 0 0 110px;
-      font-weight: 600;
-      color: #1b5e20;
-    }
-    .pr-edit-meta input:focus, .pr-edit-meta select:focus {
-      border-color: #4caf50;
-      box-shadow: 0 0 0 2px rgba(76,175,80,0.12);
-    }
-    .pr-edit-meta input:disabled, .pr-edit-meta select:disabled {
-      background: #eceff1;
-      color: #78909c;
-      border-color: #cfd8dc;
-    }
-
-    .pr-group-picker {
-      display: flex; align-items: center; gap: 6px;
-      margin-top: 4px;
-    }
-    .pr-group-picker label {
-      font-size: 0.66rem; font-weight: 700;
-      color: #4b6e4b; text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    .pr-group-picker select {
-      padding: 5px 8px;
-      font-size: 0.75rem;
-      border-radius: 10px;
-      border: 1.5px solid #c8e6c9;
-      background: white;
-      color: #1e3a1e;
-      font-weight: 600;
-      flex: 1;
-      outline: none;
-    }
-    .pr-group-picker select:focus {
-      border-color: #4caf50;
-      box-shadow: 0 0 0 2px rgba(76,175,80,0.12);
-    }
-    .pr-group-picker select.manual {
-      border-color: #ff9800;
-      background: #fff8e1;
-    }
-    .pr-group-picker select:disabled {
-      background: #eceff1;
-      color: #78909c;
-      border-color: #cfd8dc;
-    }
-
-    .pr-mapping {
-      font-size: 0.66rem; color: #666;
-      font-style: italic;
-      margin-top: 2px;
-    }
-    .pr-mapping strong { color: #2e7d32; font-style: normal; }
-
-    /* Per-fixture save row */
-    .pr-save-row {
-      display: flex; gap: 6px; margin-top: 8px;
-      justify-content: flex-end;
-      align-items: center;
-    }
-    .pr-save-btn {
-      background: linear-gradient(145deg,#2e7d32,#1b5e20);
-      color: white;
-      border: none;
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 2px 6px rgba(46,125,50,0.25);
-      transition: 0.2s;
-    }
-    .pr-save-btn:hover { transform: translateY(-1px); }
-    .pr-save-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .pr-save-btn.saved {
-      background: linear-gradient(145deg,#1565c0,#0d47a1);
-    }
-    .pr-save-btn.locked {
-      background: linear-gradient(145deg,#455a64,#263238);
-    }
-    .pr-saved-tag {
-      background: #e3f2fd;
-      color: #0d47a1;
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 12px;
-      display: none;
-    }
-    .pr-saved-tag.visible { display: inline-block; }
-    .pr-saved-tag.lockedtag {
-      background: #eceff1;
-      color: #263238;
+    .commentary-input-row button:hover { background:#1b5e20; }
+    .commentary-input-row button:disabled {
+      background:#e0e0e0;
+      color:#999;
+      cursor:not-allowed;
     }
 
-    .confidence-badge {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 8px;
-      font-size: 0.6rem;
-      font-weight: 700;
-      margin-left: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+    /* ===== NEW: AUTO-SAVE INDICATOR ===== */
+    .autosave-indicator {
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      font-size:0.65rem;
+      font-weight:600;
+      padding:2px 8px;
+      border-radius:10px;
+      margin-left:6px;
     }
-    .confidence-badge.exact { background: #c8e6c9; color: #1b5e20; }
-    .confidence-badge.fuzzy { background: #fff3cd; color: #856404; }
-    .confidence-badge.manual { background: #e3f2fd; color: #0d47a1; }
-    .confidence-badge.samegroup { background: #e3f2fd; color: #0d47a1; }
-    .confidence-badge.crossgroup { background: #f5eafc; color: #6b21a8; }
+    .autosave-indicator.saved {
+      background:#e8f5e9;
+      color:#2e7d32;
+    }
+    .autosave-indicator.saving {
+      background:#fff3e0;
+      color:#e65100;
+    }
+    .autosave-indicator.idle {
+      background:#eceff1;
+      color:#78909c;
+    }
 
-    .paste-confirm-row {
-      display: flex; gap: 10px; margin-top: 14px;
-      flex-direction: column;
+    /* ===== MODAL (team choice) ===== */
+    .team-modal {
+      display:none;
+      position:fixed;
+      top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.55);
+      z-index:2000;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
     }
+    .team-modal.show { display:flex; }
+    .team-modal-content {
+      background:white;
+      border-radius:20px;
+      padding:22px 18px;
+      width:100%;
+      max-width:340px;
+      box-shadow:0 12px 40px rgba(0,0,0,0.3);
+      animation:popIn 0.18s ease-out;
+    }
+    .team-modal-title {
+      font-weight:700;
+      font-size:1.05rem;
+      color:#1b5e20;
+      text-align:center;
+      margin-bottom:14px;
+    }
+    .team-modal-sub {
+      font-size:0.75rem;
+      color:#6a8f6a;
+      text-align:center;
+      margin-bottom:16px;
+    }
+    .team-choice-btn {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      width:100%;
+      padding:14px 16px;
+      border:2px solid #d9ebd2;
+      background:#fafff7;
+      border-radius:14px;
+      font-weight:600;
+      font-size:0.9rem;
+      color:#1b5e20;
+      cursor:pointer;
+      margin-bottom:10px;
+      transition:0.15s;
+      text-align:left;
+    }
+    .team-choice-btn:hover {
+      border-color:#4caf50;
+      background:#e8f5e9;
+      transform:translateY(-1px);
+    }
+    .team-choice-btn .team-icon {
+      width:34px;
+      height:34px;
+      border-radius:50%;
+      background:#2e7d32;
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.95rem;
+      flex-shrink:0;
+    }
+    .team-choice-btn.away-choice .team-icon {
+      background:#1565c0;
+    }
+    .team-choice-btn .team-label {
+      flex:1;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .team-modal-cancel {
+      width:100%;
+      padding:11px;
+      border:none;
+      border-radius:12px;
+      background:#f5f5f5;
+      color:#666;
+      font-weight:600;
+      font-size:0.85rem;
+      cursor:pointer;
+      margin-top:4px;
+    }
+    .team-modal-cancel:hover { background:#eceff1; }
 
-    .no-groups-warning {
-      background: #ffebee;
-      border: 1px solid #ef9a9a;
-      border-left: 4px solid #e74c3c;
-      color: #b71c1c;
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-top: 14px;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      display: none;
+    /* ===== NEW: Toast for auto-save feedback ===== */
+    .toast {
+      position:fixed;
+      bottom:20px;
+      left:50%;
+      transform:translateX(-50%) translateY(100px);
+      background:#2e7d32;
+      color:white;
+      padding:10px 20px;
+      border-radius:30px;
+      font-size:0.8rem;
+      font-weight:600;
+      box-shadow:0 6px 20px rgba(0,0,0,0.25);
+      z-index:4000;
+      transition:transform 0.3s ease, opacity 0.3s ease;
+      opacity:0;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      pointer-events:none;
     }
-    .no-groups-warning.visible { display: block; }
-    .no-groups-warning strong { color: #8b0000; }
-    .no-groups-warning code {
-      background: white; padding: 2px 6px; border-radius: 4px;
-      font-family: monospace; font-size: 0.78rem; color: #c62828;
+    .toast.show {
+      transform:translateX(-50%) translateY(0);
+      opacity:1;
     }
+    .toast.error { background:#c62828; }
   </style>
 </head>
 <body>
 <div class="app">
 
   <div class="header-compact">
-    <h1><i class="fas fa-calendar-alt"></i> GSFDF Fixtures</h1>
-    <div class="sub">Gombe State Football Developer's Competition</div>
+    <h1><i class="fas fa-futbol"></i> Today's Scores</h1>
+    <div class="sub">GSFDF · Enter results, scorers & update tables</div>
   </div>
 
-  <!-- STEP 1 -->
   <div class="step-card">
-    <div class="step-title"><i class="fas fa-sliders-h"></i> Step 1 · Group & format</div>
-    <div class="form-row">
-      <div class="field">
-        <label><i class="fas fa-layer-group"></i> Group</label>
-        <select id="groupSelect"><option value="">-- choose group --</option></select>
-      </div>
-      <div class="field">
-        <label><i class="fas fa-exchange-alt"></i> Format</label>
-        <select id="legSelect">
-          <option value="single" selected>Single round‑robin (6 matches)</option>
-          <option value="double">Double round‑robin (12 matches)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label><i class="far fa-calendar"></i> Start date (optional)</label>
-        <input type="date" id="startDate">
-      </div>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
-      <button id="loadGroupsBtn" class="btn btn-primary">
-        <i class="fas fa-download"></i> Load groups & fixtures
-        <span id="loadGroupsLoader" class="loader" style="display: none;"></span>
-      </button>
-      <button id="generateAllBtn" class="btn btn-accent" disabled>
-        <i class="fas fa-magic"></i> Generate all 16 groups
-        <span id="genAllLoader" class="loader" style="display: none;"></span>
-      </button>
-    </div>
-    <div id="groupsLoadedInfo" class="status-badge" style="margin-top: 14px;"></div>
+    <div class="step-title"><i class="fas fa-calendar-day"></i> Today's Fixtures</div>
+    <button id="loadTodayBtn" class="btn btn-primary">
+      <i class="fas fa-download"></i> Load today's matches
+      <span id="loadLoader" class="loader" style="display:none;"></span>
+    </button>
+    <div id="todayInfo" class="status-badge" style="margin-top:14px;">Tap to load matches scheduled for today.</div>
   </div>
 
-  <!-- PASTE ASSISTANT -->
-  <div class="paste-card" id="pasteCard">
-    <div class="paste-title">
-      <i class="fas fa-paste"></i>
-      Smart Paste · Fixtures from Text
-    </div>
-
-    <div class="paste-info">
-      <i class="fas fa-info-circle"></i>
-      <strong>Paste raw fixture text</strong>. The assistant is <strong>not case-sensitive</strong> and uses <strong>smart name pairing</strong>.
-      After parsing, you can <strong>edit each fixture</strong>, set its <strong>round</strong>, and <strong>save it individually</strong>.
-      <br><br>
-      <strong>🔒 Protected:</strong> matches already marked <strong>completed</strong> or <strong>in progress</strong> are locked and will never be overwritten.
-    </div>
-
-    <div class="field">
-      <label><i class="fas fa-file-alt"></i> Paste fixtures text</label>
-      <textarea id="pasteTextarea" class="paste-textarea" placeholder="Paste the fixture text here..."></textarea>
-    </div>
-
-    <div class="paste-actions">
-      <button class="btn btn-accent" id="parsePasteBtn">
-        <i class="fas fa-magic"></i> Parse Fixtures
-        <span id="parsePasteLoader" class="loader" style="display: none;"></span>
-      </button>
-    </div>
-
-    <div class="no-groups-warning" id="noGroupsWarning">
-      <i class="fas fa-exclamation-triangle"></i>
-      <strong>No groups loaded!</strong><br>
-      Save the draw first with the <strong>Group Draw</strong> tool, then come back and click <strong>Parse Fixtures</strong>.
-    </div>
-
-    <div class="paste-preview" id="pastePreview">
-      <div class="preview-summary" id="previewSummary"></div>
-      <div class="preview-list" id="previewList"></div>
-
-      <div class="paste-confirm-row">
-        <button class="btn btn-primary" id="applyPasteBtn">
-          <i class="fas fa-check-double"></i> Apply All Remaining
-          <span id="applyPasteLoader" class="loader" style="display: none;"></span>
-        </button>
-        <button class="btn btn-secondary" id="cancelPasteBtn">
-          <i class="fas fa-times"></i> Cancel
+  <div id="fixturesCard" style="display:none;">
+    <div class="step-card">
+      <div class="step-title"><i class="fas fa-list-ul"></i> Matches · <span id="todayDateLabel"></span></div>
+      <div id="fixturesBody"></div>
+      <div style="margin-top:16px;">
+        <button id="saveAllBtn" class="btn btn-accent">
+          <i class="fas fa-save"></i> Save all scores & update tables
         </button>
       </div>
     </div>
   </div>
 
-  <!-- STEP 2 -->
-  <div id="fixturesCard" style="display: none;">
-    <div class="step-card" style="padding: 12px 8px 16px;">
-      <div class="group-nav-scroll" id="groupNav"></div>
-      <div style="display: flex; align-items: center; justify-content: space-between; margin: 6px 8px 12px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="background: #2e7d32; color: white; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.3rem;" id="groupBadge">A</div>
-          <div>
-            <div style="font-weight: 700; font-size: 1.2rem; color: #1b5e20;">Group <span id="groupName">A</span></div>
-            <div style="font-size: 0.7rem; color: #558b2f;" id="savedIndicator"></div>
-          </div>
-        </div>
-      </div>
-      <div class="teams-scroll" id="teamsContainer"></div>
-      <div id="fixturesBody" style="margin-top: 6px;"></div>
-      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
-        <button id="generateCurrentBtn" class="btn btn-secondary">
-          <i class="fas fa-sync"></i> Regenerate this group
-        </button>
-      </div>
+  <div id="tablesCard" style="display:none;">
+    <div class="step-card">
+      <div class="step-title"><i class="fas fa-table"></i> Group Tables</div>
+      <div id="tablesBody"></div>
     </div>
   </div>
 
-  <div id="statusMessage" style="display: none;"></div>
+  <div class="step-card" style="padding:16px;">
+    <div class="step-title"><i class="fas fa-sync-alt"></i> Recalculate Group Tables</div>
+    <p style="font-size:0.8rem;color:#6a8f6a;margin-bottom:14px;text-align:center;">
+      Recompute all 16 group standings from match results and save to <strong>GroupTables</strong>.
+    </p>
+    <button id="updateTablesBtn" class="btn btn-primary">
+      <i class="fas fa-table"></i> Update Tables
+      <span id="updateTablesLoader" class="loader" style="display:none;"></span>
+    </button>
+    <div id="updateTablesInfo" class="status-badge" style="margin-top:12px;display:none;"></div>
+  </div>
+
+  <div id="statusMessage" style="display:none;"></div>
   <div class="footer-note">Gombe FA · 2025</div>
 </div>
+
+<!-- ===== START MATCH PROMPT MODAL ===== -->
+<div class="prompt-modal" id="startPromptModal">
+  <div class="prompt-content">
+    <div class="prompt-icon"><i class="fas fa-play"></i></div>
+    <div class="prompt-title" id="startPromptTitle">Start Match?</div>
+    <div class="prompt-sub" id="startPromptSub">The clock will begin and live auto-save will be enabled.</div>
+    <div class="prompt-match-info" id="startPromptInfo"></div>
+    <div class="prompt-actions">
+      <button class="prompt-btn prompt-btn-cancel" id="startPromptCancel">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+      <button class="prompt-btn prompt-btn-start" id="startPromptConfirm">
+        <i class="fas fa-play"></i> Start Match
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TEAM CHOICE MODAL (scorer) ===== -->
+<div class="team-modal" id="teamModal">
+  <div class="team-modal-content">
+    <div class="team-modal-title" id="teamModalTitle">Add Goal Scorer</div>
+    <div class="team-modal-sub">Which team scored this goal?</div>
+    <div id="teamModalChoices"></div>
+    <button class="team-modal-cancel" id="teamModalCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastText">Saved</span></div>
 
 <script>
   // ============================================================
@@ -686,1892 +980,1672 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  // ============================================================
-  // Constants
-  // ============================================================
   const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
-  const TEAMS_PER_GROUP = 4;
 
-  const STOP_WORDS = new Set([
-    'fc', 'united', 'utd', 'academy', 'acad', 'stars', 'star',
-    'boys', 'boy', 'girls', 'girl', 'club', 'the', 'and', 'of', 'de',
-    'sc', 'afc', 'sporting', 'sports', 'sport', 'team', 'football',
-    'feeder', 'feeders', 'junior', 'jr', 'senior', 'sr',
-    'gombe'
-  ]);
-
-  // Statuses that mean "this match has real data — do not touch"
-  const LOCKED_STATUSES = new Set([
-    'completed', 'complete', 'finished', 'fulltime', 'full-time',
-    'live', 'inprogress', 'in-progress', 'ongoing', 'started',
-    'cancelled', 'canceled', 'abandoned', 'postponed'
-  ]);
-
-  // ============================================================
   // State
-  // ============================================================
-  let allGroups = {};
-  let currentGroup = '';
-  let generatedFixtures = {};
-  let groupsLoaded = false;
-  let savedFixtureIds = {};
-  let parsedPasteFixtures = [];
-  let allGombeTeams = [];
-  let candidateCache = {};
-  let savedPerFixture = {};
-  let lockedFixtureKeys = new Set(); // `${group}|${fixtureId}` for locked matches
+  let todayFixtures = [];
+  let groupTables = {};
+  let pendingScorerFixtureIdx = null;
+  let pendingStartFixtureIdx = null;
+
+  const clockTickers = new Map();
+  const CLOCK_WRITE_INTERVAL_MS = 15000;
+  const AUTOSAVE_DEBOUNCE_MS = 1500;
+  const autosaveTimers = new Map();
 
   // DOM
-  const groupSelect = document.getElementById('groupSelect');
-  const legSelect = document.getElementById('legSelect');
-  const startDate = document.getElementById('startDate');
-  const loadGroupsBtn = document.getElementById('loadGroupsBtn');
-  const loadGroupsLoader = document.getElementById('loadGroupsLoader');
-  const generateAllBtn = document.getElementById('generateAllBtn');
-  const genAllLoader = document.getElementById('genAllLoader');
-  const groupsLoadedInfo = document.getElementById('groupsLoadedInfo');
-
+  const loadTodayBtn = document.getElementById('loadTodayBtn');
+  const loadLoader = document.getElementById('loadLoader');
+  const todayInfo = document.getElementById('todayInfo');
   const fixturesCard = document.getElementById('fixturesCard');
-  const groupNav = document.getElementById('groupNav');
-  const groupBadge = document.getElementById('groupBadge');
-  const groupName = document.getElementById('groupName');
-  const teamsContainer = document.getElementById('teamsContainer');
   const fixturesBody = document.getElementById('fixturesBody');
-  const savedIndicator = document.getElementById('savedIndicator');
-  const generateCurrentBtn = document.getElementById('generateCurrentBtn');
+  const todayDateLabel = document.getElementById('todayDateLabel');
+  const saveAllBtn = document.getElementById('saveAllBtn');
+  const tablesCard = document.getElementById('tablesCard');
+  const tablesBody = document.getElementById('tablesBody');
   const statusMessage = document.getElementById('statusMessage');
-
-  const pasteTextarea = document.getElementById('pasteTextarea');
-  const parsePasteBtn = document.getElementById('parsePasteBtn');
-  const parsePasteLoader = document.getElementById('parsePasteLoader');
-  const pastePreview = document.getElementById('pastePreview');
-  const previewSummary = document.getElementById('previewSummary');
-  const previewList = document.getElementById('previewList');
-  const applyPasteBtn = document.getElementById('applyPasteBtn');
-  const applyPasteLoader = document.getElementById('applyPasteLoader');
-  const cancelPasteBtn = document.getElementById('cancelPasteBtn');
-  const noGroupsWarning = document.getElementById('noGroupsWarning');
-
-  GROUP_LETTERS.forEach(letter => {
-    const opt = document.createElement('option');
-    opt.value = letter;
-    opt.textContent = `Group ${letter}`;
-    groupSelect.appendChild(opt);
-  });
+  const teamModal = document.getElementById('teamModal');
+  const teamModalChoices = document.getElementById('teamModalChoices');
+  const teamModalCancel = document.getElementById('teamModalCancel');
+  const updateTablesBtn = document.getElementById('updateTablesBtn');
+  const updateTablesLoader = document.getElementById('updateTablesLoader');
+  const updateTablesInfo = document.getElementById('updateTablesInfo');
+  const startPromptModal = document.getElementById('startPromptModal');
+  const startPromptTitle = document.getElementById('startPromptTitle');
+  const startPromptSub = document.getElementById('startPromptSub');
+  const startPromptInfo = document.getElementById('startPromptInfo');
+  const startPromptCancel = document.getElementById('startPromptCancel');
+  const startPromptConfirm = document.getElementById('startPromptConfirm');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
 
   // ============================================================
-  // Events
+  // Helpers
   // ============================================================
-  loadGroupsBtn.addEventListener('click', () => loadAllGroupsAndFixtures(false));
-  generateAllBtn.addEventListener('click', generateAllGroups);
-  groupSelect.addEventListener('change', () => {
-    if (groupSelect.value) showGroup(groupSelect.value);
-  });
-  generateCurrentBtn.addEventListener('click', () => regenerateCurrentGroup());
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
 
-  parsePasteBtn.addEventListener('click', parsePasteText);
-  applyPasteBtn.addEventListener('click', applyParsedFixtures);
-  cancelPasteBtn.addEventListener('click', () => {
-    pastePreview.classList.remove('visible');
-    parsedPasteFixtures = [];
-    candidateCache = {};
-    savedPerFixture = {};
-  });
+  // FIX #1: local date (not UTC) + normalize any stored date
+  function localDateStr(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
 
-  // ============================================================
-  // Load all groups + saved fixtures + locked-match detection
-  // ============================================================
-  async function loadAllGroupsAndFixtures(silent = false) {
-    if (!silent) {
-      loadGroupsLoader.style.display = 'inline-block';
-      loadGroupsBtn.disabled = true;
+  function normDate(v) {
+    if (!v) return '';
+    if (typeof v.toDate === 'function') return localDateStr(v.toDate());
+    if (v.seconds !== undefined) return localDateStr(new Date(v.seconds * 1000));
+    const s = String(v).trim();
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return localDateStr(d);
+    const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    return s;
+  }
+
+  // FIX #3: safe season name (never NaN)
+  function getSeasonFromDate(dateStr) {
+    const d = new Date(normDate(dateStr));
+    if (isNaN(d.getTime())) {
+      const y = new Date().getFullYear();
+      return `Season${y}-${String(y + 1).slice(-2)}`;
     }
-    savedIndicator.textContent = '';
-    noGroupsWarning.classList.remove('visible');
+    const year = d.getFullYear();
+    return `Season${year}-${String(year + 1).slice(-2)}`;
+  }
+
+  function showStatus(html, type) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = `<div class="status-badge ${type === 'error' ? 'error' : ''}">${html}</div>`;
+    if (type === 'success') {
+      setTimeout(() => {
+        if (statusMessage.innerHTML.includes('✅') || statusMessage.innerHTML.includes('📭')) {
+          statusMessage.style.display = 'none';
+        }
+      }, 6000);
+    }
+  }
+
+  function showToast(text, isError) {
+    toastText.textContent = text;
+    toast.className = 'toast' + (isError ? ' error' : '');
+    toast.querySelector('i').className = isError ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function sortStandings(a, b) {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
+    if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+    return a.name.localeCompare(b.name);
+  }
+
+  function getStatusLabel(status) {
+    switch (status) {
+      case 'live': return 'LIVE';
+      case 'halftime': return 'HT';
+      case 'finished': return 'FT';
+      default: return 'SCHEDULED';
+    }
+  }
+
+  function formatClock(minutes, seconds) {
+    const m = Math.max(0, Number(minutes) || 0);
+    const s = Math.max(0, Number(seconds) || 0);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function matchDocRefs(f) {
+    const season = getSeasonFromDate(f.date);
+    return {
+      home: db.collection('GombeChampionsCupMatches').doc(f.homeTeam).collection(season).doc(f.id),
+      away: db.collection('GombeChampionsCupMatches').doc(f.awayTeam).collection(season).doc(f.id),
+      season
+    };
+  }
+
+  // FIX #2: try multiple doc-ID variants for the GroupFixtures doc
+  async function getGroupFixturesDoc(letter) {
+    const base = db.collection('GombeChampionsCup').doc('fixtures').collection('GroupFixtures');
+    for (const id of [`Group_${letter}`, `Group${letter}`, `Group ${letter}`]) {
+      const snap = await base.doc(id).get();
+      if (snap.exists) return { snap, docId: id };
+    }
+    return { snap: null, docId: null };
+  }
+
+  // FIX #4: match team by ID first, then normalized name
+  function normName(s) { return String(s || '').trim().toLowerCase(); }
+  function findStanding(standings, teamId, teamName) {
+    return standings.find(s => s.teamId && teamId && s.teamId === teamId)
+        || standings.find(s => normName(s.name) === normName(teamName));
+  }
+
+  // ============================================================
+  // START MATCH PROMPT MODAL
+  // ============================================================
+  function openStartPrompt(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    pendingStartFixtureIdx = fixtureIdx;
+    startPromptTitle.textContent = `Start Match?`;
+    startPromptSub.textContent = 'The clock will begin and live auto-save will be enabled. You can pause at any time.';
+    startPromptInfo.innerHTML = `${escapeHtml(f.homeTeam)} <span style="color:#558b2f;">vs</span> ${escapeHtml(f.awayTeam)}<br><span style="font-size:0.7rem;font-weight:400;color:#6a8f6a;">${escapeHtml(f.id)} · Group ${f.group}</span>`;
+    startPromptModal.classList.add('show');
+  }
+
+  function closeStartPrompt() {
+    startPromptModal.classList.remove('show');
+    pendingStartFixtureIdx = null;
+  }
+
+  startPromptCancel.addEventListener('click', closeStartPrompt);
+  startPromptModal.addEventListener('click', (e) => {
+    if (e.target === startPromptModal) closeStartPrompt();
+  });
+  startPromptConfirm.addEventListener('click', async () => {
+    const idx = pendingStartFixtureIdx;
+    if (idx === null) return;
+    const btn = startPromptConfirm;
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader" style="width:14px;height:14px;border-width:2px;"></span> Starting…';
 
     try {
+      await beginMatch(idx);
+      closeStartPrompt();
+    } catch (err) {
+      console.error('Start match failed:', err);
+      showToast('Start failed: ' + err.message, true);
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
+
+  async function beginMatch(idx) {
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    const alreadyLive = f.matchStatus === 'live' && (f.liveMinutes > 0 || f.liveSeconds > 0);
+
+    if (!alreadyLive) {
+      f.liveMinutes = 0;
+      f.liveSeconds = 0;
+    }
+    f.matchStatus = 'live';
+    f.completed = false;
+    f.editing = false;
+    f.autosaveStatus = 'idle';
+
+    const { home, away } = matchDocRefs(f);
+    const payload = {
+      matchStatus: 'live',
+      status: 'live',
+      isLive: true,
+      isPaused: false,
+      liveMinutes: f.liveMinutes,
+      liveSeconds: f.liveSeconds,
+      matchCompleted: false,
+      liveHomeScore: f.homeScore != null ? f.homeScore : 0,
+      liveAwayScore: f.awayScore != null ? f.awayScore : 0
+    };
+    if (!alreadyLive) {
+      payload.matchStartedAt = firebase.firestore.FieldValue.serverTimestamp();
+    }
+
+    await Promise.all([
+      home.set(payload, { merge: true }),
+      away.set(payload, { merge: true })
+    ]);
+
+    renderFixtures();
+    startClockTicker(idx, alreadyLive);
+    showToast(`${f.id} started — clock running`);
+  }
+
+  // ============================================================
+  // Team selection modal (scorer)
+  // ============================================================
+  function openTeamModal(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    pendingScorerFixtureIdx = fixtureIdx;
+    document.getElementById('teamModalTitle').textContent = `Add Goal Scorer · ${f.id}`;
+    teamModalChoices.innerHTML = `
+      <button class="team-choice-btn" data-team="home">
+        <span class="team-icon"><i class="fas fa-home"></i></span>
+        <span class="team-label">${escapeHtml(f.homeTeam)} <span style="font-weight:400;color:#6a8f6a;font-size:0.75rem;">(Home)</span></span>
+      </button>
+      <button class="team-choice-btn away-choice" data-team="away">
+        <span class="team-icon"><i class="fas fa-plane"></i></span>
+        <span class="team-label">${escapeHtml(f.awayTeam)} <span style="font-weight:400;color:#6a8f6a;font-size:0.75rem;">(Away)</span></span>
+      </button>
+    `;
+    teamModal.classList.add('show');
+
+    teamModalChoices.querySelectorAll('.team-choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const team = btn.dataset.team;
+        addScorerWithTeam(fixtureIdx, team);
+        closeTeamModal();
+      });
+    });
+  }
+
+  function closeTeamModal() {
+    teamModal.classList.remove('show');
+    pendingScorerFixtureIdx = null;
+  }
+
+  function addScorerWithTeam(fixtureIdx, team) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    if (!f.scorers) f.scorers = [];
+    f.scorers.push({ team, name: '', id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) });
+    renderFixtures();
+    setTimeout(() => {
+      const inputs = document.querySelectorAll(`.scorer-name[data-idx="${fixtureIdx}"]`);
+      if (inputs.length > 0) {
+        const last = inputs[inputs.length - 1];
+        last.focus();
+        last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
+  }
+
+  teamModalCancel.addEventListener('click', closeTeamModal);
+  teamModal.addEventListener('click', (e) => {
+    if (e.target === teamModal) closeTeamModal();
+  });
+
+  // ============================================================
+  // Load today's fixtures
+  // ============================================================
+  loadTodayBtn.addEventListener('click', loadTodayFixtures);
+
+  async function loadTodayFixtures() {
+    loadLoader.style.display = 'inline-block';
+    loadTodayBtn.disabled = true;
+    todayInfo.textContent = 'Loading...';
+    fixturesCard.style.display = 'none';
+    tablesCard.style.display = 'none';
+
+    try {
+      const today = localDateStr(); // FIX #1
+
+      const fixtures = [];
+
+      for (const letter of GROUP_LETTERS) {
+        const { snap, docId } = await getGroupFixturesDoc(letter); // FIX #2
+        if (!snap) {
+          console.warn(`[GSFDF] Group ${letter} fixtures doc not found (tried Group_${letter}, Group${letter}, "Group ${letter}")`);
+          continue;
+        }
+        const data = snap.data() || {};
+        const list = Array.isArray(data.fixtures) ? data.fixtures : [];
+        list.forEach(f => {
+          const fDate = normDate(f.date); // FIX #1
+          if (fDate === today) {
+            fixtures.push({
+              id: f.id, group: letter, round: f.round || 1,
+              homeTeam: f.homeTeam, homeTeamId: f.homeTeamId || '',
+              awayTeam: f.awayTeam, awayTeamId: f.awayTeamId || '',
+              date: fDate, time: f.time || '16:00', venue: f.venue || '',
+              homeScore: null, awayScore: null,
+              matchStatus: 'scheduled', completed: false,
+              scorers: [],
+              commentary: [],
+              homePenaltyScore: null, awayPenaltyScore: null,
+              matchTime: '',
+              liveMinutes: 0, liveSeconds: 0,
+              editing: false,
+              autosaveStatus: 'idle',
+              hasStarted: false
+            });
+          }
+        });
+      }
+
+      const enriched = await Promise.all(fixtures.map(async (f) => {
+        try {
+          const { home } = matchDocRefs(f);
+          const matchSnap = await home.get();
+          if (matchSnap.exists) {
+            const m = matchSnap.data();
+            let scorers = [];
+            if (Array.isArray(m.scorers)) {
+              scorers = m.scorers.map(s => ({
+                team: s.team === 'away' ? 'away' : 'home',
+                name: s.name || s.playerName || '',
+                id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+              }));
+            } else if (Array.isArray(m.events)) {
+              m.events.filter(e => e.type === 'goal').forEach(g => {
+                scorers.push({
+                  team: g.team === 'away' ? 'away' : 'home',
+                  name: g.playerName || '',
+                  id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+                });
+              });
+            }
+            let commentary = [];
+            if (Array.isArray(m.commentary)) {
+              commentary = m.commentary.map(c => ({
+                time: c.time || '',
+                text: c.text || '',
+                id: c.id || 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+              }));
+            }
+            let status = 'scheduled';
+            if (m.matchStatus === 'halftime' || (m.isPaused === true && m.isLive !== true && !m.matchCompleted)) {
+              status = 'halftime';
+            } else if (m.matchCompleted === true || m.matchStatus === 'finished') {
+              status = 'finished';
+            } else if (m.isLive === true || m.matchStatus === 'live') {
+              status = 'live';
+            }
+            const alreadyStarted = status !== 'scheduled' || m.matchStartedAt != null || (Number(m.liveMinutes) > 0) || (Number(m.liveSeconds) > 0);
+            return {
+              ...f,
+              homeScore: m.goalScored != null ? m.goalScored : (m.liveHomeScore != null ? m.liveHomeScore : null),
+              awayScore: m.goalConceded != null ? m.goalConceded : (m.liveAwayScore != null ? m.liveAwayScore : null),
+              matchStatus: status,
+              completed: !!m.matchCompleted || status === 'finished',
+              scorers: scorers.length > 0 ? scorers : f.scorers,
+              commentary: commentary,
+              homePenaltyScore: m.homePenaltyScore || null,
+              awayPenaltyScore: m.awayPenaltyScore || null,
+              matchTime: m.matchTime || m.liveTime || '',
+              liveMinutes: Number(m.liveMinutes) || 0,
+              liveSeconds: Number(m.liveSeconds) || 0,
+              editing: false,
+              autosaveStatus: 'idle',
+              hasStarted: alreadyStarted
+            };
+          }
+        } catch (e) { /* ignore */ }
+        return f;
+      }));
+
+      todayFixtures = enriched;
+
+      if (todayFixtures.length === 0) {
+        todayInfo.innerHTML = `📭 No matches scheduled for today (${today}).`;
+        fixturesCard.style.display = 'none';
+        showStatus(`No matches found for ${today}.`, 'success');
+        loadLoader.style.display = 'none';
+        loadTodayBtn.disabled = false;
+        return;
+      }
+
+      todayDateLabel.textContent = today;
+      todayInfo.innerHTML = `✅ ${todayFixtures.length} match(es) found for today.`;
+      renderFixtures();
+      fixturesCard.style.display = 'block';
+      loadTodayBtn.disabled = false;
+      loadLoader.style.display = 'none';
+
+      todayFixtures.forEach((f, idx) => {
+        if (f.matchStatus === 'live') {
+          startClockTicker(idx, true);
+        }
+      });
+
+      await loadGroupTables();
+    } catch (err) {
+      console.error('[GSFDF] Load today error:', err);
+      todayInfo.innerHTML = `<span style="color:#d32f2f;">Load failed: ${err.message}</span>`;
+      showStatus(`❌ Load failed: ${err.message}`, 'error');
+      loadLoader.style.display = 'none';
+      loadTodayBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // CLOCK TICKER — never resets mid-match
+  // ============================================================
+  function startClockTicker(fixtureIdx, resumeFromServer = false) {
+    stopClockTicker(fixtureIdx);
+
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    if (f.matchStatus !== 'live') return;
+
+    if (!resumeFromServer && !f.hasStarted) {
+      f.liveMinutes = 0;
+      f.liveSeconds = 0;
+    }
+    f.hasStarted = true;
+
+    let lastWriteTs = 0;
+
+    const tick = async () => {
+      const ff = todayFixtures[fixtureIdx];
+      if (!ff || ff.matchStatus !== 'live') return;
+
+      if (ff.liveMinutes >= 90) {
+        await autoFinishAt90(fixtureIdx);
+        return;
+      }
+
+      ff.liveSeconds = (Number(ff.liveSeconds) || 0) + 1;
+      if (ff.liveSeconds >= 60) {
+        ff.liveSeconds = 0;
+        ff.liveMinutes = (Number(ff.liveMinutes) || 0) + 1;
+      }
+
+      updateClockDisplay(fixtureIdx);
+
+      const now = Date.now();
+      if (now - lastWriteTs >= CLOCK_WRITE_INTERVAL_MS) {
+        lastWriteTs = now;
+        try {
+          const { home, away } = matchDocRefs(ff);
+          const payload = {
+            liveMinutes: ff.liveMinutes,
+            liveSeconds: ff.liveSeconds,
+            isLive: true,
+            isPaused: false,
+            matchStatus: 'live'
+          };
+          await Promise.all([
+            home.set(payload, { merge: true }),
+            away.set(payload, { merge: true })
+          ]);
+        } catch (e) {
+          console.warn('Clock write failed:', e);
+        }
+      }
+    };
+
+    tick();
+    const timerId = setInterval(tick, 1000);
+    clockTickers.set(fixtureIdx, { timerId, lastWriteTs });
+  }
+
+  function stopClockTicker(fixtureIdx) {
+    const entry = clockTickers.get(fixtureIdx);
+    if (entry) {
+      clearInterval(entry.timerId);
+      clockTickers.delete(fixtureIdx);
+    }
+  }
+
+  function updateClockDisplay(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    const card = document.querySelector(`.match-card[data-idx="${fixtureIdx}"]`);
+    if (!card) return;
+    const clockEl = card.querySelector('.clock-display');
+    if (!clockEl) return;
+    if (f.matchStatus === 'live') {
+      clockEl.textContent = `● ${formatClock(f.liveMinutes, f.liveSeconds)}`;
+      clockEl.classList.remove('ht', 'paused', 'fulltime');
+    }
+  }
+
+  // ============================================================
+  // AUTO-FINISH AT 90:00
+  // ============================================================
+  async function autoFinishAt90(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+    if (f.matchStatus !== 'live') return;
+
+    stopClockTicker(fixtureIdx);
+    f.matchStatus = 'finished';
+    f.completed = true;
+    f.liveMinutes = 90;
+    f.liveSeconds = 0;
+    f.matchTime = "90'";
+    f.editing = false;
+
+    try {
+      // FIX #5: ensure matchCompleted + scores are written so tables count it
+      await saveMatchResult(f, 'finished');
+      renderFixtures();
+      showToast(`${f.id} reached 90:00 — auto-finished`);
+      await loadGroupTables();
+    } catch (err) {
+      console.error('Auto-finish failed:', err);
+      showToast('Auto-finish failed: ' + err.message, true);
+    }
+  }
+
+  // ============================================================
+  // AUTO-SAVE: debounce save of score + scorers + commentary
+  // ============================================================
+  function scheduleAutosave(fixtureIdx, immediate = false) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+
+    if (autosaveTimers.has(fixtureIdx)) {
+      clearTimeout(autosaveTimers.get(fixtureIdx));
+      autosaveTimers.delete(fixtureIdx);
+    }
+
+    const delay = immediate ? 0 : AUTOSAVE_DEBOUNCE_MS;
+    const timer = setTimeout(async () => {
+      autosaveTimers.delete(fixtureIdx);
+      await performAutosave(fixtureIdx);
+    }, delay);
+    autosaveTimers.set(fixtureIdx, timer);
+  }
+
+  async function performAutosave(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    if (!f) return;
+
+    if (f.matchStatus === 'scheduled') return;
+
+    f.autosaveStatus = 'saving';
+    updateAutosaveIndicator(fixtureIdx);
+
+    try {
+      const scorersArray = (f.scorers || [])
+        .filter(s => s.name && s.name.trim())
+        .map(s => ({
+          team: s.team === 'away' ? 'away' : 'home',
+          name: s.name.trim(),
+          playerName: s.name.trim(),
+          teamName: s.team === 'home' ? f.homeTeam : f.awayTeam
+        }));
+
+      const eventsArray = scorersArray.map((s, i) => ({
+        type: 'goal',
+        team: s.team,
+        playerName: s.name,
+        details: `${s.name} scored for ${s.teamName}`,
+        time: f.matchTime || '',
+        order: i + 1
+      }));
+
+      const commentaryArray = (f.commentary || [])
+        .filter(c => c.text && c.text.trim())
+        .map((c, i) => ({
+          time: c.time || '',
+          text: c.text.trim(),
+          order: i + 1
+        }));
+
+      const { home, away } = matchDocRefs(f);
+      const scorePayload = {
+        liveHomeScore: f.homeScore != null ? f.homeScore : 0,
+        liveAwayScore: f.awayScore != null ? f.awayScore : 0,
+        goalScored: f.homeScore != null ? f.homeScore : 0,
+        goalConceded: f.awayScore != null ? f.awayScore : 0,
+        scorers: scorersArray,
+        events: eventsArray,
+        liveEvents: eventsArray,
+        commentary: commentaryArray,
+        matchTime: f.matchTime || ''
+      };
+
+      await Promise.all([
+        home.set(scorePayload, { merge: true }),
+        away.set({
+          liveHomeScore: f.homeScore != null ? f.homeScore : 0,
+          liveAwayScore: f.awayScore != null ? f.awayScore : 0,
+          goalScored: f.awayScore != null ? f.awayScore : 0,
+          goalConceded: f.homeScore != null ? f.homeScore : 0,
+          scorers: scorersArray,
+          events: eventsArray,
+          liveEvents: eventsArray,
+          commentary: commentaryArray,
+          matchTime: f.matchTime || ''
+        }, { merge: true })
+      ]);
+
+      f.autosaveStatus = 'saved';
+      updateAutosaveIndicator(fixtureIdx);
+      setTimeout(() => {
+        if (f.autosaveStatus === 'saved') {
+          f.autosaveStatus = 'idle';
+          updateAutosaveIndicator(fixtureIdx);
+        }
+      }, 2000);
+    } catch (err) {
+      console.error('Autosave failed:', err);
+      f.autosaveStatus = 'idle';
+      updateAutosaveIndicator(fixtureIdx);
+      showToast('Auto-save failed', true);
+    }
+  }
+
+  function updateAutosaveIndicator(fixtureIdx) {
+    const f = todayFixtures[fixtureIdx];
+    const card = document.querySelector(`.match-card[data-idx="${fixtureIdx}"]`);
+    if (!card || !f) return;
+    const el = card.querySelector('.autosave-indicator');
+    if (!el) return;
+    if (f.autosaveStatus === 'saving') {
+      el.className = 'autosave-indicator saving';
+      el.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+    } else if (f.autosaveStatus === 'saved') {
+      el.className = 'autosave-indicator saved';
+      el.innerHTML = '<i class="fas fa-check"></i> Auto-saved';
+    } else {
+      el.className = 'autosave-indicator idle';
+      el.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Auto-save on';
+    }
+  }
+
+  // ============================================================
+  // Render today's fixtures
+  // ============================================================
+  function renderFixtures() {
+    fixturesBody.innerHTML = '';
+    todayFixtures.forEach((f, idx) => {
+      const card = document.createElement('div');
+      const statusClass = f.matchStatus === 'live' ? ' live' :
+                          f.matchStatus === 'halftime' ? ' halftime' :
+                          f.matchStatus === 'finished' ? ' finished' : '';
+      card.className = 'match-card' + statusClass;
+      card.dataset.matchId = f.id;
+      card.dataset.idx = idx;
+
+      const homeVal = f.homeScore !== null && f.homeScore !== undefined ? f.homeScore : '';
+      const awayVal = f.awayScore !== null && f.awayScore !== undefined ? f.awayScore : '';
+
+      const isLive = f.matchStatus === 'live';
+      const isPaused = f.matchStatus === 'halftime';
+      const isFinished = f.matchStatus === 'finished';
+      const isScheduled = f.matchStatus === 'scheduled';
+
+      const scoreEditable = (!isFinished || f.editing);
+      const scoreDisabledAttr = scoreEditable ? '' : 'disabled';
+
+      const scorerEditable = (!isFinished || f.editing) && !isScheduled;
+
+      const canSaveNow = !isLive;
+      const saveDisabledAttr = canSaveNow ? '' : 'disabled';
+      const saveBtnClass = f.completed ? 'btn-save-individual saved' : 'btn-save-individual';
+      let saveBtnLabel = '<i class="fas fa-save"></i> Save this match';
+      if (f.completed) saveBtnLabel = '<i class="fas fa-check"></i> Saved';
+      else if (isLive) saveBtnLabel = '<i class="fas fa-lock"></i> Save disabled while live';
+      else if (isPaused) saveBtnLabel = '<i class="fas fa-save"></i> Save match (paused)';
+      else if (isFinished && f.editing) saveBtnLabel = '<i class="fas fa-save"></i> Save changes';
+      else saveBtnLabel = '<i class="fas fa-save"></i> Save this match';
+
+      let statusBadge = '<span class="match-status-badge ms-scheduled">SCHEDULED</span>';
+      if (isLive) statusBadge = '<span class="match-status-badge ms-live">● LIVE</span>';
+      else if (isPaused) statusBadge = '<span class="match-status-badge ms-halftime">HT</span>';
+      else if (isFinished) statusBadge = '<span class="match-status-badge ms-finished">FT</span>';
+
+      let clockHtml = '';
+      if (isLive) {
+        clockHtml = `<span class="clock-display">● ${formatClock(f.liveMinutes, f.liveSeconds)}</span>`;
+      } else if (isPaused) {
+        clockHtml = `<span class="clock-display ht">HT ${formatClock(f.liveMinutes, f.liveSeconds)}</span>`;
+      } else if (isFinished) {
+        clockHtml = `<span class="clock-display fulltime">FT 90:00</span>`;
+      }
+
+      const editingBadge = f.editing ? '<span class="editing-badge">EDITING</span>' : '';
+      const autosaveBadge = (isLive || isPaused || isFinished) ? `<span class="autosave-indicator idle"><i class="fas fa-cloud-upload-alt"></i> Auto-save on</span>` : '';
+
+      // --- SCORERS ---
+      let scorersHtml = '';
+      const scorers = f.scorers || [];
+      if (scorers.length > 0) {
+        const rows = scorers.map((s, sIdx) => {
+          const teamLabel = s.team === 'home' ? f.homeTeam : f.awayTeam;
+          const teamClass = s.team === 'home' ? 'scorer-team home' : 'scorer-team away';
+          const teamTitle = s.team === 'home' ? 'Home team' : 'Away team';
+          const dis = scorerEditable ? '' : 'disabled';
+          const rmBtn = scorerEditable ? `<button class="remove-scorer" data-idx="${idx}" data-scorer-idx="${sIdx}" title="Remove scorer"><i class="fas fa-times"></i></button>` : '';
+          return `
+            <div class="scorer-row" data-scorer-idx="${sIdx}">
+              <input type="text" class="${teamClass}" value="${escapeHtml(teamLabel)}" readonly title="${teamTitle}">
+              <input type="text" class="scorer-name" placeholder="Scorer name" value="${escapeHtml(s.name || '')}" data-idx="${idx}" data-scorer-idx="${sIdx}" ${dis}>
+              ${rmBtn}
+            </div>
+          `;
+        }).join('');
+        scorersHtml = `
+          <div class="scorers-section">
+            <div class="scorers-title"><i class="fas fa-futbol"></i> Goal Scorers (${scorers.length})</div>
+            ${rows}
+            ${scorerEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
+          </div>
+        `;
+      } else {
+        scorersHtml = `
+          <div class="scorers-section">
+            <div class="scorers-title"><i class="fas fa-futbol"></i> Goal Scorers</div>
+            ${scorerEditable ? `<button class="add-scorer-btn" data-idx="${idx}"><i class="fas fa-plus"></i> Add scorer</button>` : ''}
+          </div>
+        `;
+      }
+
+      // --- COMMENTARY ---
+      const commentary = f.commentary || [];
+      let commentaryHtml = '';
+      const commentaryItems = commentary.map((c, cIdx) => `
+        <div class="commentary-item">
+          <span class="c-time">${escapeHtml(c.time || '—')}'</span>
+          <span class="c-text">${escapeHtml(c.text || '')}</span>
+          ${(!isFinished || f.editing) ? `<button class="c-remove" data-idx="${idx}" data-comment-idx="${cIdx}" title="Remove"><i class="fas fa-times"></i></button>` : ''}
+        </div>
+      `).join('');
+      const commentaryInputDisabled = (!scorerEditable) ? 'disabled' : '';
+      commentaryHtml = `
+        <div class="commentary-section">
+          <div class="commentary-title"><i class="fas fa-comment-alt"></i> Commentary ${commentary.length ? `<span class="comment-count">${commentary.length}</span>` : ''}</div>
+          ${commentary.length ? `<div class="commentary-list">${commentaryItems}</div>` : ''}
+          <div class="commentary-input-row">
+            <input type="text" class="commentary-input" data-idx="${idx}" placeholder="Add commentary note…" ${commentaryInputDisabled}>
+            <button class="commentary-add-btn" data-idx="${idx}" ${commentaryInputDisabled}><i class="fas fa-plus"></i> Add</button>
+          </div>
+        </div>
+      `;
+
+      // --- STATUS CONTROLS ---
+      let statusControlHtml = '';
+      if (!isFinished || f.editing) {
+        const statusButtons = ['scheduled', 'live', 'halftime', 'finished'].map(st => {
+          let activeClass = '';
+          if (f.matchStatus === st) {
+            if (st === 'live') activeClass = 'active-live';
+            else if (st === 'halftime') activeClass = 'active-ht';
+            else if (st === 'finished') activeClass = 'active-ft';
+            else activeClass = 'active';
+          }
+          const icon = st === 'live' ? 'fa-circle' :
+                       st === 'halftime' ? 'fa-pause-circle' :
+                       st === 'finished' ? 'fa-check-circle' : 'fa-clock';
+          return `<button class="status-pill-btn ${activeClass}" data-idx="${idx}" data-status="${st}">
+            <i class="fas ${icon}"></i> ${getStatusLabel(st)}
+          </button>`;
+        }).join('');
+
+        const startBtnHtml = isScheduled
+          ? `<button class="btn-start-match" data-idx="${idx}" style="width:100%;padding:12px;border:none;border-radius:30px;background:linear-gradient(145deg,#ff9800,#f57c00);color:white;font-weight:700;font-size:0.9rem;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 8px rgba(255,152,0,0.3);"><i class="fas fa-play"></i> Start Match</button>`
+          : '';
+
+        statusControlHtml = `
+          <div class="status-control-section">
+            <div class="status-control-title"><i class="fas fa-clock"></i> Match Status & Time</div>
+            ${startBtnHtml}
+            <div class="status-control-row">
+              <label>Time</label>
+              <input type="text" class="match-time-input" data-idx="${idx}" placeholder="e.g. 45', 90+2'" value="${escapeHtml(f.matchTime || '')}" ${isFinished && !f.editing ? 'disabled' : ''}>
+            </div>
+            <div class="status-buttons">${statusButtons}</div>
+          </div>
+        `;
+      } else if (f.matchTime) {
+        statusControlHtml = `
+          <div class="status-control-section">
+            <div class="status-control-title"><i class="fas fa-clock"></i> Match Time</div>
+            <div style="font-size:0.8rem;color:#2e5e2e;font-weight:600;padding:4px 0;">
+              <i class="fas fa-stopwatch"></i> ${escapeHtml(f.matchTime)}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- EDIT TOGGLE ---
+      let editToggleHtml = '';
+      if (isFinished && !f.editing) {
+        editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}"><i class="fas fa-edit"></i> Edit this match</button>`;
+      } else if (f.editing) {
+        editToggleHtml = `<button class="edit-toggle-btn" data-idx="${idx}" style="background:#ffebee;color:#c62828;border-color:#ef9a9a;"><i class="fas fa-times"></i> Cancel editing</button>`;
+      }
+
+      // --- PENALTIES ---
+      let penaltyHtml = '';
+      if (f.homePenaltyScore !== null && f.awayPenaltyScore !== null && isFinished) {
+        penaltyHtml = `<div style="text-align:center;font-size:0.75rem;color:#e65100;font-weight:600;margin-top:4px;">Penalties: ${f.homePenaltyScore} - ${f.awayPenaltyScore}</div>`;
+      }
+
+      // --- SAVE HINT ---
+      let saveHint = '';
+      if (isLive) {
+        saveHint = `<div class="save-hint"><i class="fas fa-info-circle"></i> Save is disabled while live. Score and scorers auto-save. Pause (HT) or wait for 90:00 to manually finish.</div>`;
+      } else if (isPaused) {
+        saveHint = `<div class="save-hint"><i class="fas fa-info-circle"></i> Match is paused. You can save now to finalize the result.</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="match-id">
+          <i class="fas fa-hashtag"></i> ${escapeHtml(f.id)} · Group ${f.group} · R${f.round}
+          ${statusBadge}
+          ${clockHtml}
+          ${editingBadge}
+          ${autosaveBadge}
+        </div>
+        <div class="teams-row">
+          <span class="team-home">${escapeHtml(f.homeTeam)}</span>
+          <span class="vs-badge">vs</span>
+          <span class="team-away">${escapeHtml(f.awayTeam)}</span>
+        </div>
+        <div class="score-row">
+          <input type="number" class="score-input home-score" data-idx="${idx}" min="0" max="20" value="${homeVal}" placeholder="0" ${scoreDisabledAttr}>
+          <span class="vs-badge">-</span>
+          <input type="number" class="score-input away-score" data-idx="${idx}" min="0" max="20" value="${awayVal}" placeholder="0" ${scoreDisabledAttr}>
+        </div>
+        <div class="match-footer">
+          <span class="venue"><i class="fas fa-map-pin"></i> ${escapeHtml(f.venue || 'No venue')}</span>
+          <span class="time"><i class="far fa-clock"></i> ${escapeHtml(f.time)}</span>
+        </div>
+        ${penaltyHtml}
+        ${scorersHtml}
+        ${commentaryHtml}
+        ${statusControlHtml}
+        ${editToggleHtml}
+        <button class="${saveBtnClass}" data-idx="${idx}" ${saveDisabledAttr}>${saveBtnLabel}</button>
+        ${saveHint}
+      `;
+      fixturesBody.appendChild(card);
+    });
+
+    document.querySelectorAll('.score-input').forEach(input => input.addEventListener('change', handleScoreChange));
+    document.querySelectorAll('.btn-save-individual').forEach(btn => btn.addEventListener('click', handleSaveIndividual));
+    document.querySelectorAll('.scorer-name').forEach(input => input.addEventListener('change', handleScorerNameChange));
+    document.querySelectorAll('.remove-scorer').forEach(btn => btn.addEventListener('click', handleRemoveScorer));
+    document.querySelectorAll('.add-scorer-btn').forEach(btn => btn.addEventListener('click', handleAddScorerClick));
+    document.querySelectorAll('.status-pill-btn').forEach(btn => btn.addEventListener('click', handleStatusPillClick));
+    document.querySelectorAll('.match-time-input').forEach(input => input.addEventListener('change', handleMatchTimeChange));
+    document.querySelectorAll('.edit-toggle-btn').forEach(btn => btn.addEventListener('click', handleEditToggle));
+    document.querySelectorAll('.btn-start-match').forEach(btn => btn.addEventListener('click', handleStartMatchClick));
+    document.querySelectorAll('.commentary-add-btn').forEach(btn => btn.addEventListener('click', handleCommentaryAdd));
+    document.querySelectorAll('.commentary-input').forEach(input => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const idx = parseInt(input.dataset.idx, 10);
+          handleCommentaryAdd({ currentTarget: { dataset: { idx } } });
+        }
+      });
+    });
+    document.querySelectorAll('.c-remove').forEach(btn => btn.addEventListener('click', handleCommentaryRemove));
+
+    todayFixtures.forEach((f, idx) => {
+      if (f.autosaveStatus && f.autosaveStatus !== 'idle') updateAutosaveIndicator(idx);
+    });
+  }
+
+  // ============================================================
+  // Input handlers
+  // ============================================================
+  function handleScoreChange(e) {
+    const input = e.target;
+    const idx = parseInt(input.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+    const isHome = input.classList.contains('home-score');
+    const val = input.value === '' ? null : parseInt(input.value, 10);
+    if (isHome) f.homeScore = val; else f.awayScore = val;
+
+    if (f.matchStatus !== 'scheduled') {
+      scheduleAutosave(idx);
+    }
+  }
+
+  function handleScorerNameChange(e) {
+    const input = e.target;
+    const idx = parseInt(input.dataset.idx, 10);
+    const sIdx = parseInt(input.dataset.scorerIdx, 10);
+    if (isNaN(idx) || isNaN(sIdx)) return;
+    const f = todayFixtures[idx];
+    if (!f || !f.scorers || !f.scorers[sIdx]) return;
+    f.scorers[sIdx].name = input.value.trim();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
+  }
+
+  function handleRemoveScorer(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const sIdx = parseInt(btn.dataset.scorerIdx, 10);
+    if (isNaN(idx) || isNaN(sIdx)) return;
+    const f = todayFixtures[idx];
+    if (!f || !f.scorers) return;
+    f.scorers.splice(sIdx, 1);
+    renderFixtures();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
+  }
+
+  function handleAddScorerClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    openTeamModal(idx);
+  }
+
+  function handleMatchTimeChange(e) {
+    const input = e.target;
+    const idx = parseInt(input.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+    f.matchTime = input.value.trim();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
+  }
+
+  function handleEditToggle(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+    f.editing = !f.editing;
+    renderFixtures();
+  }
+
+  // ============================================================
+  // COMMENTARY handlers
+  // ============================================================
+  function handleCommentaryAdd(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+    const card = document.querySelector(`.match-card[data-idx="${idx}"]`);
+    if (!card) return;
+    const input = card.querySelector('.commentary-input');
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) return;
+
+    let time = '';
+    if (f.matchStatus === 'live') time = String(f.liveMinutes);
+    else if (f.matchTime) time = f.matchTime.replace(/[^0-9+]/g, '') || '';
+    if (!f.commentary) f.commentary = [];
+    f.commentary.push({ time: time || '—', text: text, id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) });
+    input.value = '';
+    renderFixtures();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
+  }
+
+  function handleCommentaryRemove(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const cIdx = parseInt(btn.dataset.commentIdx, 10);
+    if (isNaN(idx) || isNaN(cIdx)) return;
+    const f = todayFixtures[idx];
+    if (!f || !f.commentary) return;
+    f.commentary.splice(cIdx, 1);
+    renderFixtures();
+    if (f.matchStatus !== 'scheduled') scheduleAutosave(idx);
+  }
+
+  // ============================================================
+  // START MATCH — opens prompt
+  // ============================================================
+  function handleStartMatchClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    openStartPrompt(idx);
+  }
+
+  // ============================================================
+  // STATUS PILLS
+  // ============================================================
+  async function handleStatusPillClick(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const status = btn.dataset.status;
+    if (isNaN(idx) || !status) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+    if (f.matchStatus === status) return;
+
+    if (status === 'live' && f.matchStatus === 'scheduled') {
+      openStartPrompt(idx);
+      return;
+    }
+
+    const prevStatus = f.matchStatus;
+    f.matchStatus = status;
+
+    try {
+      const { home, away } = matchDocRefs(f);
+      let payload = { matchStatus: status };
+
+      if (status === 'scheduled') {
+        payload = {
+          matchStatus: 'scheduled',
+          status: 'scheduled',
+          isLive: false,
+          isPaused: false,
+          matchCompleted: false,
+          liveMinutes: 0,
+          liveSeconds: 0
+        };
+        stopClockTicker(idx);
+        f.liveMinutes = 0;
+        f.liveSeconds = 0;
+        f.completed = false;
+        f.editing = false;
+        f.hasStarted = false;
+      } else if (status === 'live') {
+        payload = {
+          matchStatus: 'live',
+          status: 'live',
+          isLive: true,
+          isPaused: false,
+          matchCompleted: false,
+          liveMinutes: f.liveMinutes || 0,
+          liveSeconds: f.liveSeconds || 0
+        };
+        f.completed = false;
+        f.editing = false;
+        f.hasStarted = true;
+        startClockTicker(idx, true);
+      } else if (status === 'halftime') {
+        payload = {
+          matchStatus: 'halftime',
+          status: 'halftime',
+          isLive: false,
+          isPaused: true,
+          matchCompleted: false,
+          liveMinutes: f.liveMinutes || 0,
+          liveSeconds: f.liveSeconds || 0
+        };
+        stopClockTicker(idx);
+        f.completed = false;
+        f.hasStarted = true;
+      } else if (status === 'finished') {
+        payload = {
+          matchStatus: 'finished',
+          status: 'completed',
+          isLive: false,
+          isPaused: false,
+          matchCompleted: true,
+          liveMinutes: 90,
+          liveSeconds: 0,
+          matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        stopClockTicker(idx);
+        f.liveMinutes = 90;
+        f.liveSeconds = 0;
+        f.completed = true;
+        f.hasStarted = true;
+      }
+
+      await Promise.all([
+        home.set(payload, { merge: true }),
+        away.set(payload, { merge: true })
+      ]);
+
+      renderFixtures();
+      showToast(`${f.id} → ${getStatusLabel(status)}`);
+    } catch (err) {
+      console.error('Status change failed:', err);
+      f.matchStatus = prevStatus;
+      renderFixtures();
+      showToast('Status change failed: ' + err.message, true);
+    }
+  }
+
+  // ============================================================
+  // Individual save (only allowed when NOT live)
+  // ============================================================
+  async function handleSaveIndividual(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (isNaN(idx)) return;
+    const f = todayFixtures[idx];
+    if (!f) return;
+
+    if (f.matchStatus === 'live') {
+      showToast('Cannot save while match is live', true);
+      return;
+    }
+
+    if (f.homeScore === null || f.awayScore === null) {
+      showStatus(`⚠️ Please enter both scores for ${f.id}.`, 'error');
+      return;
+    }
+
+    const homeScorers = (f.scorers || []).filter(s => s.team === 'home' && s.name.trim());
+    const awayScorers = (f.scorers || []).filter(s => s.team === 'away' && s.name.trim());
+    if (homeScorers.length !== f.homeScore) {
+      showStatus(`⚠️ Home team has ${f.homeScore} goal(s) but ${homeScorers.length} scorer(s) entered. Please match them.`, 'error');
+      return;
+    }
+    if (awayScorers.length !== f.awayScore) {
+      showStatus(`⚠️ Away team has ${f.awayScore} goal(s) but ${awayScorers.length} scorer(s) entered. Please match them.`, 'error');
+      return;
+    }
+
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader loader-dark" style="width:14px;height:14px;"></span>';
+
+    try {
+      await saveMatchResult(f, 'finished');
+      stopClockTicker(idx);
+      f.completed = true;
+      f.matchStatus = 'finished';
+      f.editing = false;
+      f.liveMinutes = 90;
+      f.liveSeconds = 0;
+      showToast(`${f.id} saved and marked finished`);
+      renderFixtures();
+      await loadGroupTables();
+    } catch (err) {
+      console.error('[GSFDF] Individual save error:', err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  }
+
+  // ============================================================
+  // Save all
+  // ============================================================
+  saveAllBtn.addEventListener('click', saveAllScores);
+
+  async function saveAllScores() {
+    const liveOnes = todayFixtures.filter(f => f.matchStatus === 'live');
+    if (liveOnes.length > 0) {
+      showStatus(`⚠️ ${liveOnes.length} match(es) still live. Pause (HT) or wait for 90:00 before saving all.`, 'error');
+      return;
+    }
+
+    const incomplete = todayFixtures.filter(f => f.homeScore === null || f.awayScore === null);
+    if (incomplete.length > 0) {
+      showStatus(`⚠️ ${incomplete.length} match(es) have no score. Please fill all scores.`, 'error');
+      return;
+    }
+
+    for (const f of todayFixtures) {
+      const homeScorers = (f.scorers || []).filter(s => s.team === 'home' && s.name.trim());
+      const awayScorers = (f.scorers || []).filter(s => s.team === 'away' && s.name.trim());
+      if (homeScorers.length !== f.homeScore) {
+        showStatus(`⚠️ ${f.id}: Home team has ${f.homeScore} goal(s) but ${homeScorers.length} scorer(s).`, 'error');
+        return;
+      }
+      if (awayScorers.length !== f.awayScore) {
+        showStatus(`⚠️ ${f.id}: Away team has ${f.awayScore} goal(s) but ${awayScorers.length} scorer(s).`, 'error');
+        return;
+      }
+    }
+
+    saveAllBtn.disabled = true;
+    saveAllBtn.innerHTML = '<span class="loader"></span> Saving...';
+
+    try {
+      for (let i = 0; i < todayFixtures.length; i++) {
+        const f = todayFixtures[i];
+        await saveMatchResult(f, 'finished');
+        stopClockTicker(i);
+        f.completed = true;
+        f.matchStatus = 'finished';
+        f.editing = false;
+        f.liveMinutes = 90;
+        f.liveSeconds = 0;
+      }
+      await loadGroupTables();
+      renderFixtures();
+      showStatus(`✅ All ${todayFixtures.length} match(es) saved. Tables updated.`, 'success');
+    } catch (err) {
+      console.error('[GSFDF] Save error:', err);
+      showStatus(`❌ Save failed: ${err.message}`, 'error');
+    } finally {
+      saveAllBtn.disabled = false;
+      saveAllBtn.innerHTML = '<i class="fas fa-save"></i> Save all scores & update tables';
+    }
+  }
+
+  // ============================================================
+  // Save one match result
+  // ============================================================
+  async function saveMatchResult(f, status) {
+    const matchDate = new Date(normDate(f.date)); // FIX #1/#3
+    const year = matchDate.getFullYear();
+    const seasonName = `Season${year}-${String(year + 1).slice(-2)}`;
+
+    const homeWon = f.homeScore > f.awayScore;
+    const awayWon = f.awayScore > f.homeScore;
+    const isDraw = f.homeScore === f.awayScore;
+
+    let shootoutWinner = null;
+    if (f.homePenaltyScore !== null && f.awayPenaltyScore !== null) {
+      if (f.homePenaltyScore > f.awayPenaltyScore) shootoutWinner = 'home';
+      else if (f.awayPenaltyScore > f.homePenaltyScore) shootoutWinner = 'away';
+    }
+
+    let homePoints = 0, awayPoints = 0;
+    if (homeWon) homePoints = 3;
+    else if (awayWon) awayPoints = 3;
+    else { homePoints = 1; awayPoints = 1; }
+
+    const scorersArray = (f.scorers || [])
+      .filter(s => s.name && s.name.trim())
+      .map(s => ({
+        team: s.team === 'away' ? 'away' : 'home',
+        name: s.name.trim(),
+        playerName: s.name.trim(),
+        teamName: s.team === 'home' ? f.homeTeam : f.awayTeam
+      }));
+
+    const eventsArray = scorersArray.map((s, i) => ({
+      type: 'goal',
+      team: s.team,
+      playerName: s.name,
+      details: `${s.name} scored for ${s.teamName}`,
+      time: f.matchTime || '',
+      order: i + 1
+    }));
+
+    const commentaryArray = (f.commentary || [])
+      .filter(c => c.text && c.text.trim())
+      .map((c, i) => ({
+        time: c.time || '',
+        text: c.text.trim(),
+        order: i + 1
+      }));
+
+    const common = {
+      matchStatus: status,
+      group: f.group,
+      round: f.round,
+      matchId: f.id,
+      date: normDate(f.date),
+      time: f.time,
+      venue: f.venue || '',
+      matchTime: f.matchTime || '',
+      matchCompleted: status === 'finished',
+      status: status === 'finished' ? 'completed' : status,
+      competitionType: 'GSFDF',
+      scorers: scorersArray,
+      events: eventsArray,
+      liveEvents: eventsArray,
+      commentary: commentaryArray,
+      liveMinutes: 90,
+      liveSeconds: 0,
+      isLive: false,
+      isPaused: false,
+      liveHomeScore: f.homeScore,
+      liveAwayScore: f.awayScore,
+      homeScore: f.homeScore,
+      awayScore: f.awayScore,
+      wentToPenalties: f.homePenaltyScore !== null && f.awayPenaltyScore !== null,
+      homePenaltyScore: f.homePenaltyScore,
+      awayPenaltyScore: f.awayPenaltyScore,
+      shootoutWinner,
+      confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    await db.collection('GombeChampionsCupMatches')
+      .doc(f.homeTeam).collection(seasonName).doc(f.id)
+      .set({
+        ...common,
+        opponent: f.awayTeam,
+        venueType: 'home',
+        goalScored: f.homeScore,
+        goalConceded: f.awayScore,
+        points: homePoints,
+        won: homeWon || shootoutWinner === 'home',
+        lost: awayWon || shootoutWinner === 'away',
+        drawn: isDraw && !shootoutWinner
+      }, { merge: true });
+
+    await db.collection('GombeChampionsCupMatches')
+      .doc(f.awayTeam).collection(seasonName).doc(f.id)
+      .set({
+        ...common,
+        opponent: f.homeTeam,
+        venueType: 'away',
+        goalScored: f.awayScore,
+        goalConceded: f.homeScore,
+        points: awayPoints,
+        won: awayWon || shootoutWinner === 'away',
+        lost: homeWon || shootoutWinner === 'home',
+        drawn: isDraw && !shootoutWinner
+      }, { merge: true });
+  }
+
+  // ============================================================
+  // Load group tables
+  // ============================================================
+  async function loadGroupTables() {
+    try {
       const groupRefs = GROUP_LETTERS.map(letter =>
-        db.collection('GombeChampionsCup')
-          .doc('Groupstage')
-          .collection('Groups')
-          .doc(`Group${letter}`)
-          .get()
+        db.collection('GombeChampionsCup').doc('Groupstage')
+          .collection('Groups').doc(`Group${letter}`).get()
       );
-      const snaps = await Promise.all(groupRefs);
+      const groupSnaps = await Promise.all(groupRefs);
 
-      allGroups = {};
-      let loadedCount = 0;
-      let totalTeams = 0;
-
-      snaps.forEach((snap, i) => {
+      const groupsData = {};
+      groupSnaps.forEach((snap, i) => {
         const letter = GROUP_LETTERS[i];
         if (!snap.exists) return;
         const data = snap.data() || {};
         const teams = Array.isArray(data.teams) ? data.teams : [];
         if (teams.length === 0) return;
-
-        allGroups[letter] = {
-          letter,
-          teams: teams.map(t => ({
-            id: t.id,
-            name: (t.name || 'Unknown').trim(),
-            zone: t.zone || 'All Zones'
-          }))
-        };
-        loadedCount++;
-        totalTeams += teams.length;
+        groupsData[letter] = teams.map(t => ({
+          id: t.id, name: (t.name || 'Unknown').trim(), zone: t.zone || ''
+        }));
       });
 
-      groupsLoaded = loadedCount > 0;
+      const tables = {};
 
-      const savedFixturesMap = {};
-      if (groupsLoaded) {
-        const fixtureRefs = GROUP_LETTERS
-          .filter(l => allGroups[l])
-          .map(letter =>
-            db.collection('GombeChampionsCup')
-              .doc('fixtures')
-              .collection('GroupFixtures')
-              .doc(`Group_${letter}`)
-              .get()
-          );
-        const fixtureSnaps = await Promise.all(fixtureRefs);
+      for (const letter of Object.keys(groupsData)) {
+        const teams = groupsData[letter];
+        const standings = teams.map(t => ({
+          teamId: t.id, name: t.name, zone: t.zone || '',
+          played: 0, won: 0, drawn: 0, lost: 0,
+          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
+          yellowCards: 0, redCards: 0, form: []
+        }));
 
-        fixtureSnaps.forEach((fsnap, i) => {
-          const letter = GROUP_LETTERS.filter(l => allGroups[l])[i];
-          if (!fsnap.exists) return;
-          const fdata = fsnap.data() || {};
-          if (Array.isArray(fdata.fixtures) && fdata.fixtures.length > 0) {
-            savedFixturesMap[letter] = fdata.fixtures;
-          }
-        });
-      }
+        const { snap: gfSnap } = await getGroupFixturesDoc(letter); // FIX #2
 
-      generatedFixtures = {};
-      savedFixtureIds = {};
-
-      GROUP_LETTERS.forEach(letter => {
-        if (!allGroups[letter]) return;
-        if (savedFixturesMap[letter]) {
-          generatedFixtures[letter] = savedFixturesMap[letter].map(f => ({
-            id: f.id,
-            group: f.group || letter,
-            round: f.round || 1,
-            homeTeam: f.homeTeam,
-            homeTeamId: f.homeTeamId || '',
-            awayTeam: f.awayTeam,
-            awayTeamId: f.awayTeamId || '',
-            date: f.date || '',
-            time: f.time || '16:00',
-            venue: f.venue || ''
-          }));
-          savedFixtureIds[letter] = new Set(generatedFixtures[letter].map(f => f.id));
-        } else {
-          generatedFixtures[letter] = buildRoundRobin(letter);
-        }
-      });
-
-      // Build the locked-fixture set from GombeChampionsCupMatches
-      await refreshLockedFixtures();
-
-      const savedGroupCount = Object.keys(savedFixturesMap).length;
-      groupsLoadedInfo.innerHTML = groupsLoaded
-        ? `✅ ${loadedCount} group(s) · ${totalTeams} team(s)` +
-          (savedGroupCount > 0 ? ` · ${savedGroupCount} saved` : '') +
-          (lockedFixtureKeys.size > 0 ? ` · 🔒 ${lockedFixtureKeys.size} locked` : '')
-        : '⚠️ No groups found.';
-
-      generateAllBtn.disabled = !groupsLoaded;
-      fixturesCard.style.display = groupsLoaded ? 'block' : 'none';
-      groupSelect.disabled = !groupsLoaded;
-
-      if (groupsLoaded) {
-        buildGroupNav();
-        const firstLetter = Object.keys(allGroups).sort()[0];
-        groupSelect.value = firstLetter;
-        showGroup(firstLetter);
-      } else {
-        noGroupsWarning.classList.add('visible');
-      }
-
-      if (!silent) {
-        showStatus(
-          groupsLoaded
-            ? `✅ Loaded ${loadedCount} group(s).` + (savedGroupCount > 0 ? ` ${savedGroupCount} restored.` : '')
-            : '⚠️ No groups found. Save the draw in Group Draw first.',
-          groupsLoaded ? 'success' : 'error'
-        );
-      }
-
-      return { loadedCount, totalTeams };
-
-    } catch (err) {
-      console.error('[GSFDF] Load error:', err);
-      showStatus(`❌ Load failed: ${err.message}`, 'error');
-      groupsLoadedInfo.innerHTML = `<span style="color:#d32f2f;">Load failed</span>`;
-      return { loadedCount: 0, totalTeams: 0 };
-    } finally {
-      if (!silent) {
-        loadGroupsLoader.style.display = 'none';
-        loadGroupsBtn.disabled = false;
-      }
-    }
-  }
-
-  // ============================================================
-  // Locked-fixture detection
-  // ============================================================
-  async function refreshLockedFixtures() {
-    lockedFixtureKeys = new Set();
-    try {
-      // For each group, read the home team's season match docs for that group's fixtures
-      for (const letter of GROUP_LETTERS) {
-        const group = allGroups[letter];
-        if (!group) continue;
-        const fixtures = generatedFixtures[letter] || [];
-        if (fixtures.length === 0) continue;
-
-        // Distinct seasons (by fixture date year) and home team names
-        const seasonByFixture = {};
-        const seasons = new Set();
-        fixtures.forEach(f => {
-          const year = f.date ? new Date(f.date).getFullYear() : new Date().getFullYear();
-          const season = `Season${year}-${String(year + 1).slice(-2)}`;
-          seasonByFixture[f.id] = season;
-          seasons.add(season);
-        });
-
-        const homeTeams = [...new Set(fixtures.map(f => f.homeTeam))];
-        for (const season of seasons) {
-          // firestore 'in' supports max 10 values; chunk if needed
-          const chunks = chunkArray(homeTeams, 10);
-          for (const chunk of chunks) {
-            if (chunk.length === 0) continue;
-            try {
-              const snap = await db.collection('GombeChampionsCupMatches')
-                .where(firebase.firestore.FieldPath.documentId(), 'in', chunk)
-                .get();
-              // We can't query subcollections directly; fall back to per-team reads below
-            } catch (e) { /* ignore */ }
-          }
+        if (!gfSnap) {
+          console.warn(`[GSFDF] No fixtures doc for Group ${letter} — table left empty`);
+          tables[letter] = standings.sort(sortStandings);
+          continue;
         }
 
-        // Per-home-team, per-season: fetch the season subcollection and find our fixture docs
-        for (const homeTeam of homeTeams) {
-          const teamFixtures = fixtures.filter(f => f.homeTeam === homeTeam);
-          const seasonsForTeam = [...new Set(teamFixtures.map(f => seasonByFixture[f.id]))];
-          for (const season of seasonsForTeam) {
-            try {
-              const snap = await db.collection('GombeChampionsCupMatches')
-                .doc(homeTeam)
-                .collection(season)
-                .get();
-              snap.forEach(doc => {
-                const d = doc.data() || {};
-                const fixture = teamFixtures.find(f => f.id === doc.id);
-                if (!fixture) return;
-                if (isMatchDocLocked(d)) {
-                  lockedFixtureKeys.add(`${letter}|${doc.id}`);
-                }
-              });
-            } catch (e) {
-              // Non-fatal — no matches saved yet for this team/season
+        const gfData = gfSnap.data() || {};
+        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
+
+        const matchPromises = fixturesList.map(async (f) => {
+          if (!f.homeTeam || !f.awayTeam) return null;
+          const season = getSeasonFromDate(f.date);
+          const matchSnap = await db.collection('GombeChampionsCupMatches')
+            .doc(f.homeTeam).collection(season).doc(f.id).get();
+          if (matchSnap.exists) {
+            const m = matchSnap.data();
+            if (m.matchCompleted) {
+              return {
+                homeTeam: f.homeTeam, awayTeam: f.awayTeam,
+                homeTeamId: f.homeTeamId || '', awayTeamId: f.awayTeamId || '',
+                homeScore: m.goalScored, awayScore: m.goalConceded,
+                homeYellow: m.yellowCards || 0, homeRed: m.redCards || 0
+              };
             }
           }
-        }
-      }
-    } catch (err) {
-      console.warn('refreshLockedFixtures failed (non-fatal):', err);
-    }
-  }
-
-  function isMatchDocLocked(d) {
-    if (!d) return false;
-    const status = String(d.status || '').toLowerCase();
-    if (LOCKED_STATUSES.has(status)) return true;
-    if (d.matchCompleted === true) return true;
-    if (typeof d.goalScored === 'number' && d.goalScored > 0) return true;
-    if (typeof d.goalConceded === 'number' && d.goalConceded > 0) return true;
-    if (typeof d.points === 'number' && d.points > 0) return true;
-    if (Array.isArray(d.scorers) && d.scorers.length > 0) return true;
-    if (d.commissionerAssigned === true) return true;
-    return false;
-  }
-
-  function isFixtureLocked(groupLetter, fixtureId) {
-    return lockedFixtureKeys.has(`${groupLetter}|${fixtureId}`);
-  }
-
-  // ============================================================
-  // Build group nav / render
-  // ============================================================
-  function buildGroupNav() {
-    groupNav.innerHTML = '';
-    GROUP_LETTERS.forEach(letter => {
-      if (!allGroups[letter]) return;
-      const btn = document.createElement('button');
-      btn.textContent = `Group ${letter}`;
-      btn.dataset.group = letter;
-      btn.className = 'group-chip';
-      if (letter === currentGroup) btn.classList.add('active');
-      btn.addEventListener('click', () => {
-        groupSelect.value = letter;
-        showGroup(letter);
-      });
-      groupNav.appendChild(btn);
-    });
-  }
-
-  function showGroup(letter) {
-    if (!allGroups[letter]) return;
-    currentGroup = letter;
-    groupBadge.textContent = letter;
-    groupName.textContent = letter;
-    groupNav.querySelectorAll('.group-chip').forEach(b => {
-      b.classList.toggle('active', b.dataset.group === letter);
-    });
-    renderTeams(letter);
-    if (!generatedFixtures[letter]) {
-      generatedFixtures[letter] = buildRoundRobin(letter);
-    }
-    renderFixtures(letter);
-    if (savedFixtureIds[letter] && savedFixtureIds[letter].size > 0) {
-      savedIndicator.innerHTML = `<i class="fas fa-database" style="color:#2e7d32;"></i> ${savedFixtureIds[letter].size} saved`;
-    } else {
-      savedIndicator.innerHTML = '';
-    }
-  }
-
-  function renderTeams(letter) {
-    const group = allGroups[letter];
-    teamsContainer.innerHTML = '';
-    group.teams.forEach((team, idx) => {
-      const pill = document.createElement('div');
-      pill.className = 'team-pill';
-      pill.innerHTML = `
-        <span class="badge">${idx + 1}</span>
-        <span>${escapeHtml(team.name)}</span>
-      `;
-      teamsContainer.appendChild(pill);
-    });
-  }
-
-  function buildRoundRobin(letter) {
-    const group = allGroups[letter];
-    const teams = group.teams;
-    if (teams.length < 2) return [];
-
-    const format = legSelect.value;
-    const startDateVal = startDate.value;
-
-    const ids = teams.map((_, i) => i);
-    if (ids.length % 2 !== 0) ids.push(-1);
-    const half = ids.length / 2;
-    const rounds = [];
-
-    for (let round = 0; round < ids.length - 1; round++) {
-      const pairs = [];
-      for (let i = 0; i < half; i++) {
-        const home = ids[i];
-        const away = ids[ids.length - 1 - i];
-        if (home !== -1 && away !== -1) {
-          if (round % 2 === 0) pairs.push([home, away]);
-          else pairs.push([away, home]);
-        }
-      }
-      rounds.push(pairs);
-      ids.splice(1, 0, ids.pop());
-    }
-
-    const fixtures = [];
-    let matchNum = 1;
-
-    rounds.forEach((roundPairs, roundIdx) => {
-      const roundDate = computeRoundDate(startDateVal, roundIdx);
-      roundPairs.forEach(([hIdx, aIdx]) => {
-        const homeTeam = teams[hIdx];
-        const awayTeam = teams[aIdx];
-        fixtures.push({
-          id: `GSFDF-${letter}${String(matchNum).padStart(2, '0')}`,
-          group: letter,
-          round: roundIdx + 1,
-          homeTeam: homeTeam.name,
-          homeTeamId: homeTeam.id,
-          awayTeam: awayTeam.name,
-          awayTeamId: awayTeam.id,
-          date: roundDate,
-          time: '16:00',
-          venue: ''
+          return null;
         });
-        matchNum++;
-      });
-    });
 
-    if (format === 'double') {
-      const reverse = fixtures.map((f, idx) => {
-        const roundIdx = rounds.length + f.round - 1;
-        return {
-          id: `GSFDF-${letter}${String(matchNum + idx).padStart(2, '0')}`,
-          group: letter,
-          round: roundIdx + 1,
-          homeTeam: f.awayTeam,
-          homeTeamId: f.awayTeamId,
-          awayTeam: f.homeTeam,
-          awayTeamId: f.homeTeamId,
-          date: computeRoundDate(startDateVal, roundIdx),
-          time: '16:00',
-          venue: ''
-        };
-      });
-      fixtures.push(...reverse);
-    }
+        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
 
-    return fixtures;
-  }
-
-  function computeRoundDate(startDateVal, roundIdx) {
-    if (!startDateVal) {
-      const base = new Date();
-      const daysUntilSat = (6 - base.getDay() + 7) % 7 || 7;
-      base.setDate(base.getDate() + daysUntilSat + roundIdx * 7);
-      return base.toISOString().slice(0, 10);
-    }
-    const base = new Date(startDateVal);
-    base.setDate(base.getDate() + roundIdx * 7);
-    return base.toISOString().slice(0, 10);
-  }
-
-  function renderFixtures(letter) {
-    const fixtures = generatedFixtures[letter] || [];
-    fixturesBody.innerHTML = '';
-
-    if (fixtures.length === 0) {
-      fixturesBody.innerHTML = `<div style="text-align:center; padding:24px; color:#6a8f6a; font-size:0.9rem;">No fixtures generated</div>`;
-      return;
-    }
-
-    const maxRound = legSelect.value === 'double' ? 6 : 3;
-    const byRound = {};
-    fixtures.forEach(f => {
-      if (!byRound[f.round]) byRound[f.round] = [];
-      byRound[f.round].push(f);
-    });
-
-    Object.keys(byRound).sort((a, b) => a - b).forEach(roundNum => {
-      const header = document.createElement('div');
-      header.style.cssText = 'font-weight:700; font-size:0.8rem; color:#2e5e2e; margin: 12px 0 6px 4px; letter-spacing:0.4px;';
-      header.textContent = `ROUND ${roundNum}`;
-      fixturesBody.appendChild(header);
-
-      byRound[roundNum].forEach(fixture => {
-        const card = document.createElement('div');
-        card.className = 'match-card';
-        card.dataset.matchId = fixture.id;
-
-        const locked = isFixtureLocked(letter, fixture.id);
-        if (locked) card.classList.add('locked');
-
-        let roundOpts = '';
-        for (let r = 1; r <= maxRound; r++) {
-          roundOpts += `<option value="${r}" ${r === fixture.round ? 'selected' : ''}>R${r}</option>`;
-        }
-
-        const isSaved = savedFixtureIds[letter] && savedFixtureIds[letter].has(fixture.id);
-
-        card.innerHTML = `
-          <div class="match-id">
-            <i class="fas fa-hashtag"></i> ${escapeHtml(fixture.id)}
-            ${isSaved ? ' <i class="fas fa-database" style="color:#2e7d32; font-size:0.7rem;"></i>' : ''}
-            ${locked ? ' <span class="locked-badge"><i class="fas fa-lock"></i> LOCKED</span>' : ''}
-          </div>
-          <div class="round-move">
-            <span style="font-size:0.75rem; color:#4b6e4b;">Round</span>
-            <select class="round-input-mobile" data-id="${escapeHtml(fixture.id)}" ${locked ? 'disabled' : ''}>
-              ${roundOpts}
-            </select>
-          </div>
-          <div class="teams-row">
-            <span class="team-home">${escapeHtml(fixture.homeTeam)}</span>
-            <button class="swap-btn-mobile" data-id="${escapeHtml(fixture.id)}" ${locked ? 'disabled' : ''}>⇄</button>
-            <span class="team-away">${escapeHtml(fixture.awayTeam)}</span>
-          </div>
-          <div class="details-row">
-            <div class="detail-item">
-              <label>Date</label>
-              <input type="date" class="date-input-mobile" data-id="${escapeHtml(fixture.id)}" value="${fixture.date}" ${locked ? 'disabled' : ''}>
-            </div>
-            <div class="detail-item">
-              <label>Time</label>
-              <input type="time" class="time-input-mobile" data-id="${escapeHtml(fixture.id)}" value="${fixture.time}" ${locked ? 'disabled' : ''}>
-            </div>
-          </div>
-          <div class="detail-item" style="margin-top: 6px;">
-            <label>Venue</label>
-            <input type="text" class="venue-input-mobile" data-id="${escapeHtml(fixture.id)}" value="${escapeHtml(fixture.venue || '')}" placeholder="e.g. Jankai Field" ${locked ? 'disabled' : ''}>
-          </div>
-          ${locked ? '<div class="locked-note"><i class="fas fa-lock"></i> Result/commissioner data exists — editing disabled to protect completed match.</div>' : ''}
-          <div class="save-row">
-            <button class="btn-save-small save-match-btn-mobile" data-id="${escapeHtml(fixture.id)}" ${locked ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
-              <i class="fas fa-save"></i> Save
-            </button>
-          </div>
-        `;
-        fixturesBody.appendChild(card);
-      });
-    });
-
-    attachFixtureEventsMobile();
-  }
-
-  function attachFixtureEventsMobile() {
-    document.querySelectorAll('.date-input-mobile, .time-input-mobile, .venue-input-mobile').forEach(input => {
-      if (input.disabled) return;
-      input.addEventListener('change', handleFieldChangeMobile);
-    });
-    document.querySelectorAll('.round-input-mobile').forEach(select => {
-      if (select.disabled) return;
-      select.addEventListener('change', handleRoundChangeMobile);
-    });
-    document.querySelectorAll('.save-match-btn-mobile').forEach(btn => {
-      if (btn.disabled) return;
-      btn.addEventListener('click', handleSaveSingleFixtureMobile);
-    });
-    document.querySelectorAll('.swap-btn-mobile').forEach(btn => {
-      if (btn.disabled) return;
-      btn.addEventListener('click', handleSwapMobile);
-    });
-  }
-
-  function handleSwapMobile(event) {
-    const btn = event.currentTarget;
-    const id = btn.dataset.id;
-    if (isFixtureLocked(currentGroup, id)) {
-      showStatus('🔒 This match is locked and cannot be modified.', 'error');
-      return;
-    }
-    const fixture = (generatedFixtures[currentGroup] || []).find(f => f.id === id);
-    if (!fixture) return;
-    const oldHome = fixture.homeTeam;
-    const oldHomeId = fixture.homeTeamId;
-    fixture.homeTeam = fixture.awayTeam;
-    fixture.homeTeamId = fixture.awayTeamId;
-    fixture.awayTeam = oldHome;
-    fixture.awayTeamId = oldHomeId;
-    renderFixtures(currentGroup);
-    const card = document.querySelector(`.match-card[data-match-id="${id}"]`);
-    if (card) {
-      card.style.transition = 'background 0.3s';
-      card.style.background = '#d4edda';
-      setTimeout(() => { card.style.background = ''; }, 400);
-    }
-    showStatus(`⇄ Swapped: ${fixture.homeTeam} (home) vs ${fixture.awayTeam} (away)`, 'success');
-  }
-
-  function handleFieldChangeMobile(event) {
-    const el = event.target;
-    const id = el.dataset.id;
-    if (isFixtureLocked(currentGroup, id)) return;
-    const fixtures = generatedFixtures[currentGroup];
-    const fixture = fixtures.find(f => f.id === id);
-    if (!fixture) return;
-    if (el.classList.contains('date-input-mobile')) fixture.date = el.value;
-    else if (el.classList.contains('time-input-mobile')) fixture.time = el.value;
-    else if (el.classList.contains('venue-input-mobile')) fixture.venue = el.value;
-  }
-
-  function handleRoundChangeMobile(event) {
-    const el = event.target;
-    const id = el.dataset.id;
-    if (isFixtureLocked(currentGroup, id)) {
-      renderFixtures(currentGroup);
-      return;
-    }
-    const fixtures = generatedFixtures[currentGroup];
-    const fixture = fixtures.find(f => f.id === id);
-    if (!fixture) return;
-    const newRound = parseInt(el.value, 10);
-    if (!newRound || newRound === fixture.round) return;
-    const oldRound = fixture.round;
-    fixture.round = newRound;
-    renderFixtures(currentGroup);
-    showStatus(`↕ ${fixture.id} moved from R${oldRound} to R${newRound}.`, 'success');
-  }
-
-  function regenerateCurrentGroup() {
-    if (!currentGroup) return;
-    const lockedInGroup = (generatedFixtures[currentGroup] || [])
-      .filter(f => isFixtureLocked(currentGroup, f.id)).length;
-    const warn = lockedInGroup > 0
-      ? `\n\n⚠️ ${lockedInGroup} match(es) in this group are LOCKED. Regenerating will only reset the unlocked ones.`
-      : '';
-    if (!confirm(`Regenerate fixtures for Group ${currentGroup}? Unsaved changes will be lost.${warn}`)) return;
-
-    const oldFixtures = generatedFixtures[currentGroup] || [];
-    const fresh = buildRoundRobin(currentGroup);
-    // Preserve locked fixtures as-is; merge fresh fixtures for the rest
-    const locked = oldFixtures.filter(f => isFixtureLocked(currentGroup, f.id));
-    const lockedIds = new Set(locked.map(f => f.id));
-    const merged = fresh.filter(f => !lockedIds.has(f.id)).concat(locked);
-
-    generatedFixtures[currentGroup] = merged;
-    if (savedFixtureIds[currentGroup]) {
-      // keep saved IDs for locked fixtures only
-      const kept = new Set([...savedFixtureIds[currentGroup]].filter(id => lockedIds.has(id)));
-      savedFixtureIds[currentGroup] = kept;
-    }
-    renderFixtures(currentGroup);
-    savedIndicator.innerHTML = '';
-    showStatus(
-      `↻ Regenerated Group ${currentGroup}` +
-      (locked.length ? ` (preserved ${locked.length} locked)` : '') + '.',
-      'success'
-    );
-  }
-
-  async function generateAllGroups() {
-    if (!groupsLoaded) return showStatus('Load groups first.', 'error');
-    if (!confirm('Generate all groups? This will overwrite unsaved groups (locked matches are preserved).')) return;
-    genAllLoader.style.display = 'inline-block';
-    generateAllBtn.disabled = true;
-    try {
-      if (!startDate.value) {
-        if (!confirm('No start date selected. Fixtures will default to upcoming Saturdays. Continue?')) {
-          genAllLoader.style.display = 'none';
-          generateAllBtn.disabled = false;
-          return;
-        }
-      }
-      let total = 0;
-      GROUP_LETTERS.forEach(letter => {
-        if (!allGroups[letter]) return;
-        if (!savedFixtureIds[letter] || savedFixtureIds[letter].size === 0) {
-          const oldFixtures = generatedFixtures[letter] || [];
-          const locked = oldFixtures.filter(f => isFixtureLocked(letter, f.id));
-          const lockedIds = new Set(locked.map(f => f.id));
-          const fresh = buildRoundRobin(letter);
-          generatedFixtures[letter] = fresh.filter(f => !lockedIds.has(f.id)).concat(locked);
-        }
-        total += generatedFixtures[letter].length;
-      });
-      const firstLetter = Object.keys(allGroups).sort()[0];
-      groupSelect.value = firstLetter;
-      showGroup(firstLetter);
-      showStatus(`⚡ Generated ${total} fixtures across ${Object.keys(allGroups).length} groups.`, 'success');
-    } catch (err) {
-      console.error(err);
-      showStatus(`❌ Generate failed: ${err.message}`, 'error');
-    } finally {
-      genAllLoader.style.display = 'none';
-      generateAllBtn.disabled = false;
-    }
-  }
-
-  async function handleSaveSingleFixtureMobile(event) {
-    const btn = event.currentTarget;
-    const id = btn.dataset.id;
-    if (isFixtureLocked(currentGroup, id)) {
-      showStatus('🔒 This match is locked (result exists) and cannot be overwritten.', 'error');
-      return;
-    }
-    const fixture = (generatedFixtures[currentGroup] || []).find(f => f.id === id);
-    if (!fixture) return;
-    if (!fixture.date) return showStatus('Set a date for this match.', 'error');
-    if (!fixture.venue) return showStatus('Enter a venue for this match.', 'error');
-
-    const originalHTML = btn.innerHTML;
-    btn.innerHTML = '<span class="loader loader-dark" style="width:14px;height:14px;"></span>';
-    btn.disabled = true;
-
-    try {
-      const result = await saveFixtureToFirestore(fixture);
-      if (result && result.skipped) {
-        lockedFixtureKeys.add(`${currentGroup}|${fixture.id}`);
-        renderFixtures(currentGroup);
-        showStatus(`🔒 ${fixture.id}: match already has data — skipped to protect it.`, 'error');
-        return;
-      }
-      if (!savedFixtureIds[currentGroup]) savedFixtureIds[currentGroup] = new Set();
-      savedFixtureIds[currentGroup].add(fixture.id);
-      renderFixtures(currentGroup);
-      showStatus(`✅ ${fixture.id} saved.`, 'success');
-    } catch (err) {
-      console.error(err);
-      showStatus(`❌ Save failed: ${err.message}`, 'error');
-    } finally {
-      btn.innerHTML = originalHTML;
-      btn.disabled = false;
-    }
-  }
-
-  // ============================================================
-  // PROTECTED saveFixtureToFirestore
-  // ============================================================
-  async function saveFixtureToFirestore(fixture) {
-    const matchDate = new Date(fixture.date);
-    const year = matchDate.getFullYear();
-    const season = `Season${year}-${String(year + 1).slice(-2)}`;
-
-    // Read existing docs first — if either side is locked, skip entirely
-    const homeRef = db.collection('GombeChampionsCupMatches').doc(fixture.homeTeam).collection(season).doc(fixture.id);
-    const awayRef = db.collection('GombeChampionsCupMatches').doc(fixture.awayTeam).collection(season).doc(fixture.id);
-
-    const [homeSnap, awaySnap] = await Promise.all([homeRef.get(), awayRef.get()]);
-    const homeExists = homeSnap.exists;
-    const awayExists = awaySnap.exists;
-    const homeData = homeExists ? (homeSnap.data() || {}) : null;
-    const awayData = awayExists ? (awaySnap.data() || {}) : null;
-
-    if (isMatchDocLocked(homeData) || isMatchDocLocked(awayData)) {
-      return { skipped: true, reason: 'locked' };
-    }
-
-    // Only write the scheduling fields. Never include score/points/scorers/etc. on update.
-    // On create (new doc), seed the full default shape.
-    const homePayload = homeExists
-      ? buildScheduleUpdate(fixture, 'away')
-      : buildFullMatchDoc(fixture, 'home');
-
-    const awayPayload = awayExists
-      ? buildScheduleUpdate(fixture, 'home')
-      : buildFullMatchDoc(fixture, 'away');
-
-    await homeRef.set(homePayload, { merge: true });
-    await awayRef.set(awayPayload, { merge: true });
-
-    await db.collection('GombeChampionsCup')
-      .doc('fixtures')
-      .collection('GroupFixtures')
-      .doc(`Group_${fixture.group}`)
-      .set({
-        groupId: fixture.group,
-        fixtures: generatedFixtures[fixture.group].map(f => ({
-          id: f.id,
-          group: f.group,
-          round: f.round,
-          homeTeam: f.homeTeam,
-          homeTeamId: f.homeTeamId,
-          awayTeam: f.awayTeam,
-          awayTeamId: f.awayTeamId,
-          date: f.date,
-          time: f.time,
-          venue: f.venue || ''
-        })),
-        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-
-    return { skipped: false };
-  }
-
-  // Fields that are safe to update on an existing match doc
-  function buildScheduleUpdate(fixture, opponent) {
-    return {
-      matchStatus: 'GroupStage',
-      group: fixture.group,
-      round: fixture.round,
-      matchId: fixture.id,
-      date: fixture.date,
-      time: fixture.time,
-      venue: fixture.venue || '',
-      opponent: opponent
-    };
-  }
-
-  // Full seed doc for a brand-new match
-  function buildFullMatchDoc(fixture, venueType) {
-    const opponent = venueType === 'home' ? fixture.awayTeam : fixture.homeTeam;
-    return {
-      matchStatus: 'GroupStage',
-      group: fixture.group,
-      round: fixture.round,
-      matchId: fixture.id,
-      date: fixture.date,
-      time: fixture.time,
-      venue: fixture.venue || '',
-      opponent: opponent,
-      venueType: venueType,
-      goalScored: 0, goalConceded: 0, matchCompleted: false,
-      points: 0, yellowCards: 0, redCards: 0,
-      referee: '', scorers: [], assistBy: [],
-      status: 'scheduled', competitionType: 'GSFDF',
-      commissioner: '', commissionerName: '', commissionerAssigned: false
-    };
-  }
-
-  // ============================================================
-  // SMART PASTE ASSISTANT
-  // ============================================================
-  async function parsePasteText() {
-    const raw = pasteTextarea.value.trim();
-    if (!raw) {
-      showStatus('Paste some fixture text first.', 'error');
-      return;
-    }
-
-    parsePasteLoader.style.display = 'inline-block';
-    parsePasteBtn.disabled = true;
-    pastePreview.classList.remove('visible');
-
-    try {
-      if (!groupsLoaded) {
-        const result = await loadAllGroupsAndFixtures(true);
-        if (!result || result.loadedCount === 0) {
-          noGroupsWarning.classList.add('visible');
-          showStatus('❌ No groups found. Save the draw first.', 'error');
-          return;
-        }
-      }
-
-      if (allGombeTeams.length === 0) {
-        try {
-          const snap = await db.collection('GombeTeams').get();
-          snap.forEach(d => {
-            const data = d.data();
-            const name = (data.name || data.teamName || d.id).trim();
-            if (!name) return;
-            allGombeTeams.push({
-              id: d.id,
-              name,
-              zone: data.zone || data.lga || 'Unknown'
-            });
-          });
-        } catch (e) {
-          console.warn('GombeTeams load failed (non-fatal):', e);
-        }
-      }
-
-      const parsed = parseFixtureText(raw);
-      parsedPasteFixtures = parsed;
-      candidateCache = {};
-      savedPerFixture = {};
-
-      parsedPasteFixtures.forEach((f, idx) => {
-        candidateCache[idx] = {
-          home: findCandidateTeams(f.homeTeam, f, 'home'),
-          away: findCandidateTeams(f.awayTeam, f, 'away')
-        };
-      });
-
-      renderPastePreview();
-      pastePreview.classList.add('visible');
-
-    } catch (err) {
-      console.error('Parse error:', err);
-      showStatus(`❌ Parse failed: ${err.message}`, 'error');
-    } finally {
-      parsePasteLoader.style.display = 'none';
-      parsePasteBtn.disabled = false;
-    }
-  }
-
-  // ============================================================
-  // Fixture text parser
-  // ============================================================
-  function parseFixtureText(text) {
-    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-    const fixtures = [];
-
-    let currentDate = '';
-    let currentVenue = '';
-
-    const dateRe = /(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)?[,\s]*\s*(\d{1,2})\s*(?:ST|ND|RD|TH)?\s*(?:OF\s+)?([A-Za-z]+)\s*(\d{4})/i;
-    const venueRe = /^VENUE\s*[:\-]\s*(.+)$/i;
-    const matchRe = /^(.+?)\s+(?:vs\.?|VS\.?|v\.?|V\.?)\s+(.+?)(?:\s*[\-–—:]\s*(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?))?\s*$/;
-
-    const monthsShort = {
-      jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06',
-      jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12'
-    };
-    const monthsFull = {
-      january:'01', february:'02', march:'03', april:'04', may:'05', june:'06',
-      july:'07', august:'08', september:'09', october:'10', november:'11', december:'12'
-    };
-
-    function toISODate(dayStr, monthStr, yearStr) {
-      const day = parseInt(dayStr, 10);
-      const year = parseInt(yearStr, 10);
-      const mKey = monthStr.toLowerCase();
-      const month = monthsFull[mKey] || monthsShort[mKey.slice(0,3)];
-      if (!day || !month || !year) return '';
-      return `${year}-${month}-${String(day).padStart(2, '0')}`;
-    }
-
-    function to24Hour(timeStr) {
-      if (!timeStr) return '16:00';
-      const m = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?/i);
-      if (!m) return '16:00';
-      let hh = parseInt(m[1], 10);
-      const mm = m[2];
-      const ampm = (m[3] || '').toLowerCase();
-      if (ampm === 'pm' && hh < 12) hh += 12;
-      if (ampm === 'am' && hh === 12) hh = 0;
-      return `${String(hh).padStart(2,'0')}:${mm}`;
-    }
-
-    lines.forEach(line => {
-      if (/GOMBE STATE|OFFICIAL FIXTURES|COMPETITION|GROUP STAGE|MATCHES OF|GSFDF|GSFDC/i.test(line)) return;
-
-      if (dateRe.test(line) && !/VENUE/i.test(line) && !/vs|VS|v\./i.test(line)) {
-        const m = line.match(dateRe);
-        if (m) {
-          currentDate = toISODate(m[1], m[2], m[3]);
-          return;
-        }
-      }
-
-      if (venueRe.test(line)) {
-        const m = line.match(venueRe);
-        if (m) {
-          currentVenue = m[1].trim();
-          return;
-        }
-      }
-
-      const mm = line.match(matchRe);
-      if (mm) {
-        const home = mm[1].trim();
-        const away = mm[2].trim();
-        const timeRaw = mm[3] ? mm[3].trim() : '';
-        fixtures.push({
-          homeTeam: home,
-          awayTeam: away,
-          date: currentDate,
-          venue: currentVenue,
-          time: to24Hour(timeRaw),
-          rawLine: line
-        });
-      }
-    });
-
-    return fixtures.map(f => {
-      const homeMatch = matchTeamToGroup(f.homeTeam, null);
-      const awayMatch = matchTeamToGroup(f.awayTeam, homeMatch ? homeMatch.groupLetter : null);
-
-      let finalHomeMatch = homeMatch;
-      if (homeMatch && homeMatch.confidence === 'fuzzy' &&
-          awayMatch && awayMatch.confidence === 'fuzzy' &&
-          homeMatch.groupLetter !== awayMatch.groupLetter) {
-        const retryHome = matchTeamToGroup(f.homeTeam, awayMatch.groupLetter);
-        if (retryHome && retryHome.groupLetter === awayMatch.groupLetter) {
-          finalHomeMatch = retryHome;
-        }
-      }
-
-      const h = finalHomeMatch;
-      const a = awayMatch;
-
-      return {
-        ...f,
-        round: 1,
-        homeTeamId: h ? h.team.id : '',
-        awayTeamId: a ? a.team.id : '',
-        homeTeamResolvedName: h ? h.team.name : '',
-        awayTeamResolvedName: a ? a.team.name : '',
-        homeGroup: h ? h.groupLetter : '',
-        awayGroup: a ? a.groupLetter : '',
-        homeConfidence: h ? h.confidence : '',
-        awayConfidence: a ? a.confidence : '',
-        matched: !!(h && a),
-        matchedSameGroup: !!(h && a && h.groupLetter === a.groupLetter),
-        groupLetter: (h && a && h.groupLetter === a.groupLetter) ? h.groupLetter : '',
-        manualGroup: '',
-        manualHome: false,
-        manualAway: false,
-        matchNotes: []
-      };
-    });
-  }
-
-  // ============================================================
-  // SMART NORMALIZATION + MATCHER v2
-  // ============================================================
-  function normalizeTeamName(name) {
-    return String(name || '')
-      .toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[.'`´]/g, '')
-      .replace(/[\/\\]/g, ' ')
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\bf\.?\s*c\.?\b/g, 'fc')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-  function tokenize(str) {
-    const norm = normalizeTeamName(str);
-    if (!norm) return [];
-    return norm.split(' ').filter(tok => tok.length >= 2);
-  }
-  function isSignificantToken(tok) {
-    if (!tok || tok.length < 2) return false;
-    if (STOP_WORDS.has(tok)) return false;
-    if (/^\d+$/.test(tok)) return false;
-    return true;
-  }
-  function singularize(tok) {
-    if (!tok) return '';
-    if (tok.length > 3 && tok.endsWith('s') && !tok.endsWith('ss')) {
-      return tok.slice(0, -1);
-    }
-    return tok;
-  }
-  function namesMatch(a, b) {
-    const na = normalizeTeamName(a);
-    const nb = normalizeTeamName(b);
-    if (!na || !nb) return false;
-    if (na === nb) return true;
-    const collapse = s => s.replace(/\s+/g, '');
-    if (collapse(na) === collapse(nb)) return true;
-    const ta = na.split(' ').filter(isSignificantToken).map(singularize);
-    const tb = nb.split(' ').filter(isSignificantToken).map(singularize);
-    if (ta.length === 0 || tb.length === 0) {
-      return collapse(na).includes(collapse(nb)) || collapse(nb).includes(collapse(na));
-    }
-    const shared = ta.filter(t => tb.includes(t)).length;
-    const ratio = shared / Math.max(ta.length, tb.length);
-    if (shared >= 1 && ratio >= 0.5) return true;
-    if (shared === 1) {
-      const sharedTok = ta.find(t => tb.includes(t));
-      if (sharedTok && sharedTok.length >= 5) return true;
-    }
-    return false;
-  }
-
-  function matchTeamToGroup(teamName, preferredGroupLetter = null) {
-    if (!teamName) return null;
-    const queryNorm = normalizeTeamName(teamName);
-    const queryTokens = tokenize(teamName);
-    const querySignificant = queryTokens.filter(isSignificantToken);
-    if (querySignificant.length === 0) return null;
-
-    const allGroupTeams = [];
-    for (const letter of GROUP_LETTERS) {
-      const group = allGroups[letter];
-      if (!group) continue;
-      for (const team of group.teams) {
-        const norm = normalizeTeamName(team.name);
-        const tokens = tokenize(team.name);
-        const significant = tokens.filter(isSignificantToken);
-        allGroupTeams.push({ team, groupLetter: letter, norm, tokens, significant });
-      }
-    }
-
-    for (const gt of allGroupTeams) {
-      if (gt.norm === queryNorm) {
-        return { team: gt.team, groupLetter: gt.groupLetter, confidence: 'exact' };
-      }
-    }
-    const queryLen = queryNorm.length;
-    for (const gt of allGroupTeams) {
-      const gtLen = gt.norm.length;
-      const shorterLen = Math.min(queryLen, gtLen);
-      if (shorterLen < 4) continue;
-      if (gt.norm.includes(queryNorm) || queryNorm.includes(gt.norm)) {
-        const contained = gtLen < queryLen ? gt.norm : queryNorm;
-        const containedTokens = contained.split(' ').filter(isSignificantToken);
-        if (containedTokens.length === 0) continue;
-        return { team: gt.team, groupLetter: gt.groupLetter, confidence: 'fuzzy' };
-      }
-    }
-    const scored = [];
-    for (const gt of allGroupTeams) {
-      let shared = 0;
-      const sharedTokens = [];
-      querySignificant.forEach(qtok => {
-        if (gt.significant.includes(qtok)) {
-          shared++;
-          sharedTokens.push(qtok);
-        }
-      });
-      if (shared === 0) continue;
-
-      let strongEnough = false;
-      if (shared >= 2) strongEnough = true;
-      else if (shared === 1) {
-        const tok = sharedTokens[0];
-        if (tok.length >= 4) {
-          if (querySignificant[0] === tok && gt.significant[0] === tok) strongEnough = true;
-          if (tok.length >= 6) strongEnough = true;
-        }
-      }
-      if (!strongEnough) continue;
-
-      const ratio = shared / Math.max(querySignificant.length, gt.significant.length);
-      let groupBonus = 0;
-      if (preferredGroupLetter && gt.groupLetter === preferredGroupLetter) groupBonus = 0.5;
-
-      scored.push({ gt, shared, ratio, groupBonus, score: shared + ratio * 2 + groupBonus });
-    }
-    if (scored.length > 0) {
-      scored.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return b.ratio - a.ratio;
-      });
-      const best = scored[0];
-      return { team: best.gt.team, groupLetter: best.gt.groupLetter, confidence: 'fuzzy' };
-    }
-    return null;
-  }
-
-  // ============================================================
-  // FIND CANDIDATE TEAMS (manual dropdown)
-  // ============================================================
-  function findCandidateTeams(teamName, fixture, side) {
-    const candidates = [];
-    const seenIds = new Set();
-
-    const queryNorm = normalizeTeamName(teamName);
-    const queryTokens = tokenize(teamName);
-    const querySignificant = queryTokens.filter(isSignificantToken);
-
-    if (querySignificant.length > 0 || queryNorm) {
-      for (const letter of GROUP_LETTERS) {
-        const group = allGroups[letter];
-        if (!group) continue;
-        for (const team of group.teams) {
-          const norm = normalizeTeamName(team.name);
-          const tokens = tokenize(team.name);
-          const significant = tokens.filter(isSignificantToken);
-
-          let score = 0;
-          let confidence = 'fuzzy';
-
-          if (norm === queryNorm) {
-            score = 1000;
-            confidence = 'exact';
-          } else if (queryNorm && (norm.includes(queryNorm) || queryNorm.includes(norm))) {
-            score = 500;
-          } else {
-            let shared = 0;
-            querySignificant.forEach(qtok => {
-              if (significant.includes(qtok)) shared++;
-            });
-            if (shared === 0) continue;
-            score = shared * 50;
-            if (querySignificant[0] && significant.includes(querySignificant[0])) score += 20;
-            if (significant[0] && querySignificant.includes(significant[0])) score += 20;
-          }
-
-          candidates.push({
-            team,
-            groupLetter: letter,
-            score,
-            confidence
-          });
-          seenIds.add(team.id);
-        }
-      }
-    }
-
-    const thisSideMatched = side === 'home' ? !!fixture.homeTeamId : !!fixture.awayTeamId;
-    const oppositeMatched = side === 'home' ? !!fixture.awayTeamId : !!fixture.homeTeamId;
-    const oppositeGroup = side === 'home' ? fixture.awayGroup : fixture.homeGroup;
-    const thisGroup = side === 'home' ? fixture.homeGroup : fixture.awayGroup;
-    const oppositeTeamId = side === 'home' ? fixture.awayTeamId : fixture.homeTeamId;
-
-    const isCrossGroup = !!(fixture.homeTeamId && fixture.awayTeamId &&
-                            fixture.homeGroup && fixture.awayGroup &&
-                            fixture.homeGroup !== fixture.awayGroup);
-    const shouldFallback =
-      (!thisSideMatched && oppositeMatched && oppositeGroup) ||
-      (isCrossGroup && oppositeGroup);
-
-    if (shouldFallback) {
-      const groupsToLoad = new Set();
-      if (oppositeGroup && allGroups[oppositeGroup]) groupsToLoad.add(oppositeGroup);
-      if (isCrossGroup && thisGroup && allGroups[thisGroup]) groupsToLoad.add(thisGroup);
-
-      for (const grp of groupsToLoad) {
-        const group = allGroups[grp];
-        if (!group) continue;
-        for (const team of group.teams) {
-          if (team.id === oppositeTeamId) continue;
-
-          const candidateConf = (grp === oppositeGroup) ? 'samegroup' : 'crossgroup';
-          if (seenIds.has(team.id)) {
-            const existing = candidates.find(c => c.team.id === team.id);
-            if (existing) {
-              existing.score += 200;
-              if (candidateConf === 'samegroup') existing.confidence = 'samegroup';
-              else if (existing.confidence !== 'samegroup') existing.confidence = 'crossgroup';
-            }
-            continue;
-          }
-          candidates.push({
-            team,
-            groupLetter: grp,
-            score: 200,
-            confidence: candidateConf
-          });
-          seenIds.add(team.id);
-        }
-      }
-    }
-
-    candidates.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      if (a.confidence === 'samegroup' && b.confidence !== 'samegroup') return -1;
-      if (b.confidence === 'samegroup' && a.confidence !== 'samegroup') return 1;
-      return a.team.name.localeCompare(b.team.name);
-    });
-
-    return candidates;
-  }
-
-  // ============================================================
-  // Render paste preview — with locked-row awareness
-  // ============================================================
-  function renderPastePreview() {
-    const list = parsedPasteFixtures;
-
-    let matched = 0, unmatched = 0, wrongGroup = 0, fuzzyMatches = 0, manualGroups = 0, savedCount = 0, lockedCount = 0;
-    const groupSet = new Set();
-
-    list.forEach((f, idx) => {
-      if (savedPerFixture[idx]) { savedCount++; return; }
-      const targetGroup = f.manualGroup || f.groupLetter;
-      if (targetGroup && f.matchedSameGroup || f.manualGroup) {
-        const groupFixtures = generatedFixtures[targetGroup] || [];
-        const homeName = f.homeTeamResolvedName || f.homeTeam;
-        const awayName = f.awayTeamResolvedName || f.awayTeam;
-        const match = findFixtureInGroup(groupFixtures, homeName, awayName);
-        if (match && isFixtureLocked(targetGroup, match.id)) {
-          f._lockedMatch = match;
-          lockedCount++;
-          return;
-        }
-      }
-      f._lockedMatch = null;
-      if (f.manualGroup) {
-        matched++; manualGroups++; groupSet.add(f.manualGroup);
-        if (f.homeConfidence === 'fuzzy' || f.awayConfidence === 'fuzzy') fuzzyMatches++;
-      } else if (f.matchedSameGroup) {
-        matched++; if (f.groupLetter) groupSet.add(f.groupLetter);
-        if (f.homeConfidence === 'fuzzy' || f.awayConfidence === 'fuzzy') fuzzyMatches++;
-      } else if (f.matched) {
-        wrongGroup++;
-      } else {
-        unmatched++;
-      }
-    });
-
-    previewSummary.innerHTML = `
-      <div class="psum-item ok"><i class="fas fa-check"></i> ${matched} matched</div>
-      ${savedCount > 0 ? `<div class="psum-item" style="border-color:#0d47a1;color:#0d47a1;"><i class="fas fa-floppy-disk"></i> ${savedCount} saved</div>` : ''}
-      ${lockedCount > 0 ? `<div class="psum-item locked"><i class="fas fa-lock"></i> ${lockedCount} locked (skipped)</div>` : ''}
-      ${fuzzyMatches > 0 ? `<div class="psum-item warn"><i class="fas fa-wand-magic"></i> ${fuzzyMatches} fuzzy</div>` : ''}
-      ${manualGroups > 0 ? `<div class="psum-item"><i class="fas fa-hand-pointer"></i> ${manualGroups} manual</div>` : ''}
-      <div class="psum-item warn"><i class="fas fa-exclamation"></i> ${wrongGroup} cross-group</div>
-      <div class="psum-item err"><i class="fas fa-times"></i> ${unmatched} unmatched</div>
-      <div class="psum-item"><i class="fas fa-layer-group"></i> ${groupSet.size} group(s)</div>
-      <div class="psum-item"><i class="fas fa-list"></i> ${list.length} total</div>
-    `;
-
-    if (list.length === 0) {
-      previewList.innerHTML = `<div style="text-align:center; padding:20px; color:#6a8f6a; font-style:italic;">No fixtures parsed from the text.</div>`;
-      applyPasteBtn.disabled = true;
-      return;
-    }
-
-    let html = '';
-    list.forEach((f, idx) => {
-      const isSaved = !!savedPerFixture[idx];
-      const lockedMatch = f._lockedMatch;
-      const isLockedRow = !!lockedMatch;
-
-      let statusClass = 'unmatched';
-      let statusText = 'Unmatched';
-      let statusCls = 'err';
-
-      if (isLockedRow) {
-        statusClass = 'locked-row';
-        statusText = `🔒 Locked — ${lockedMatch.id} has result`;
-        statusCls = 'locked';
-      } else if (isSaved) {
-        statusClass = '';
-        statusText = `Saved to Group ${f.manualGroup || f.groupLetter}`;
-        statusCls = 'saved';
-      } else if (f.manualGroup) {
-        statusClass = '';
-        statusText = `Group ${f.manualGroup} (manual)`;
-        statusCls = 'ok';
-      } else if (f.matchedSameGroup) {
-        statusClass = '';
-        statusText = `Group ${f.groupLetter}`;
-        statusCls = 'ok';
-      } else if (f.matched) {
-        statusText = `Cross-group (${f.homeGroup}/${f.awayGroup})`;
-        statusCls = 'warn';
-      }
-
-      let groupOpts = '<option value="">— Auto (no manual) —</option>';
-      GROUP_LETTERS.forEach(letter => {
-        if (!allGroups[letter]) return;
-        const sel = f.manualGroup === letter ? 'selected' : '';
-        groupOpts += `<option value="${letter}" ${sel}>Group ${letter}</option>`;
-      });
-
-      const homeCands = findCandidateTeams(f.homeTeam, f, 'home');
-      const awayCands = findCandidateTeams(f.awayTeam, f, 'away');
-      candidateCache[idx] = { home: homeCands, away: awayCands };
-
-      function buildOpts(cands, currentId) {
-        let opts = '';
-        cands.forEach(c => {
-          const sel = c.team.id === currentId ? 'selected' : '';
-          let suffix = '';
-          if (c.confidence === 'samegroup') suffix = ' · same group';
-          else if (c.confidence === 'crossgroup') suffix = ' · cross group';
-          opts += `<option value="${escapeHtml(c.team.id)}" ${sel}>${escapeHtml(c.team.name)} · ${c.groupLetter}${suffix}</option>`;
-        });
-        return opts;
-      }
-
-      const homeHasSameGroup = homeCands.some(c => c.confidence === 'samegroup');
-      const awayHasSameGroup = awayCands.some(c => c.confidence === 'samegroup');
-      const homeHasCrossGroup = homeCands.some(c => c.confidence === 'crossgroup');
-      const awayHasCrossGroup = awayCands.some(c => c.confidence === 'crossgroup');
-
-      const homeSelClass = f.manualHome ? ' manual' : (homeHasSameGroup || homeHasCrossGroup ? ' samegroup' : '');
-      const awaySelClass = f.manualAway ? ' manual' : (awayHasSameGroup || awayHasCrossGroup ? ' samegroup' : '');
-
-      let homeLabel = 'Home';
-      if (homeHasSameGroup) homeLabel += ' · same-group options';
-      else if (homeHasCrossGroup) homeLabel += ' · both-group options';
-
-      let awayLabel = 'Away';
-      if (awayHasSameGroup) awayLabel += ' · same-group options';
-      else if (awayHasCrossGroup) awayLabel += ' · both-group options';
-
-      let roundOpts = '';
-      for (let r = 1; r <= 6; r++) {
-        const sel = f.round === r ? 'selected' : '';
-        roundOpts += `<option value="${r}" ${sel}>Round ${r}</option>`;
-      }
-
-      const dis = isLockedRow ? 'disabled' : '';
-      const canSave = !isSaved && !isLockedRow && (f.manualGroup || f.matchedSameGroup);
-      const saveDisabledAttr = canSave ? '' : 'disabled';
-      let saveBtnLabel;
-      if (isLockedRow) {
-        saveBtnLabel = '<i class="fas fa-lock"></i> Locked';
-      } else if (isSaved) {
-        saveBtnLabel = '<i class="fas fa-check"></i> Saved';
-      } else {
-        saveBtnLabel = '<i class="fas fa-floppy-disk"></i> Save Fixture';
-      }
-      const saveBtnClass = isSaved ? ' saved' : (isLockedRow ? ' locked' : '');
-
-      html += `
-        <div class="preview-row ${statusClass}" data-idx="${idx}">
-          <div class="pr-match">
-            <span class="pr-status ${statusCls}">${escapeHtml(statusText)}</span>
-          </div>
-
-          <div class="pr-edit-row">
-            <div class="pr-side">
-              <label>${escapeHtml(homeLabel)}</label>
-              <select class="pr-team-select pr-home-select${homeSelClass}" data-idx="${idx}" ${dis}>
-                <option value="">— Select home team —</option>
-                ${buildOpts(homeCands, f.homeTeamId)}
-              </select>
-            </div>
-            <span class="pr-vs">vs</span>
-            <div class="pr-side">
-              <label>${escapeHtml(awayLabel)}</label>
-              <select class="pr-team-select pr-away-select${awaySelClass}" data-idx="${idx}" ${dis}>
-                <option value="">— Select away team —</option>
-                ${buildOpts(awayCands, f.awayTeamId)}
-              </select>
-            </div>
-          </div>
-
-          <div class="pr-edit-meta">
-            <input type="date" class="pr-input pr-date-input" data-idx="${idx}" value="${escapeHtml(f.date || '')}" ${dis}/>
-            <input type="time" class="pr-input pr-time-input" data-idx="${idx}" value="${escapeHtml(f.time || '')}" ${dis}/>
-            <input type="text" class="pr-input pr-venue-input venue" data-idx="${idx}" value="${escapeHtml(f.venue || '')}" placeholder="Venue" ${dis}/>
-            <select class="pr-round-select" data-idx="${idx}" ${dis}>
-              ${roundOpts}
-            </select>
-          </div>
-
-          <div class="pr-group-picker">
-            <label>Apply to</label>
-            <select class="pr-group-select" data-idx="${idx}" ${dis}>
-              ${groupOpts}
-            </select>
-          </div>
-
-          <div class="pr-mapping">
-            <em>Pasted:</em> "${escapeHtml(f.homeTeam)}" vs "${escapeHtml(f.awayTeam)}"
-            ${isLockedRow ? `<br><strong>🔒 Matches existing locked fixture ${escapeHtml(lockedMatch.id)}</strong> — result exists, will not be overwritten.` : ''}
-            ${!isLockedRow && f.homeTeamId ? `<br><strong>Home → ${escapeHtml(f.homeTeamResolvedName || '')}</strong> <span class="confidence-badge ${f.homeConfidence || 'fuzzy'}">${f.homeConfidence || 'fuzzy'}</span>` : ''}
-            ${!isLockedRow && f.awayTeamId ? `<br><strong>Away → ${escapeHtml(f.awayTeamResolvedName || '')}</strong> <span class="confidence-badge ${f.awayConfidence || 'fuzzy'}">${f.awayConfidence || 'fuzzy'}</span>` : ''}
-          </div>
-
-          <div class="pr-save-row">
-            <span class="pr-saved-tag ${isSaved ? 'visible' : ''}">
-              <i class="fas fa-check"></i> Saved
-            </span>
-            <span class="pr-saved-tag lockedtag ${isLockedRow ? 'visible' : ''}">
-              <i class="fas fa-lock"></i> Locked
-            </span>
-            <button class="pr-save-btn${saveBtnClass}" data-idx="${idx}" ${saveDisabledAttr}>
-              ${saveBtnLabel}
-            </button>
-          </div>
-        </div>
-      `;
-    });
-    previewList.innerHTML = html;
-
-    // Wire selects — skip disabled
-    previewList.querySelectorAll('.pr-home-select').forEach(sel => {
-      if (sel.disabled) return;
-      sel.addEventListener('change', () => {
-        const idx = parseInt(sel.dataset.idx, 10);
-        const f = parsedPasteFixtures[idx];
-        if (!f) return;
-        const teamId = sel.value;
-        if (!teamId) {
-          f.manualHome = false;
-          const m = matchTeamToGroup(f.homeTeam, f.awayGroup || null);
-          f.homeTeamId = m ? m.team.id : '';
-          f.homeTeamResolvedName = m ? m.team.name : '';
-          f.homeGroup = m ? m.groupLetter : '';
-          f.homeConfidence = m ? m.confidence : '';
-        } else {
-          const found = findTeamById(teamId);
-          if (found) {
-            f.manualHome = true;
-            f.homeTeamId = found.team.id;
-            f.homeTeamResolvedName = found.team.name;
-            f.homeGroup = found.groupLetter;
-            f.homeConfidence = 'manual';
-          }
-        }
-        recalcFixtureMatch(f);
-        renderPastePreview();
-      });
-    });
-
-    previewList.querySelectorAll('.pr-away-select').forEach(sel => {
-      if (sel.disabled) return;
-      sel.addEventListener('change', () => {
-        const idx = parseInt(sel.dataset.idx, 10);
-        const f = parsedPasteFixtures[idx];
-        if (!f) return;
-        const teamId = sel.value;
-        if (!teamId) {
-          f.manualAway = false;
-          const m = matchTeamToGroup(f.awayTeam, f.homeGroup || null);
-          f.awayTeamId = m ? m.team.id : '';
-          f.awayTeamResolvedName = m ? m.team.name : '';
-          f.awayGroup = m ? m.groupLetter : '';
-          f.awayConfidence = m ? m.confidence : '';
-        } else {
-          const found = findTeamById(teamId);
-          if (found) {
-            f.manualAway = true;
-            f.awayTeamId = found.team.id;
-            f.awayTeamResolvedName = found.team.name;
-            f.awayGroup = found.groupLetter;
-            f.awayConfidence = 'manual';
-          }
-        }
-        recalcFixtureMatch(f);
-        renderPastePreview();
-      });
-    });
-
-    previewList.querySelectorAll('.pr-input').forEach(inp => {
-      if (inp.disabled) return;
-      inp.addEventListener('input', () => {
-        const idx = parseInt(inp.dataset.idx, 10);
-        const f = parsedPasteFixtures[idx];
-        if (!f) return;
-        if (inp.classList.contains('pr-date-input')) f.date = inp.value;
-        else if (inp.classList.contains('pr-time-input')) f.time = inp.value;
-        else if (inp.classList.contains('pr-venue-input')) f.venue = inp.value;
-      });
-    });
-
-    previewList.querySelectorAll('.pr-round-select').forEach(sel => {
-      if (sel.disabled) return;
-      sel.addEventListener('change', () => {
-        const idx = parseInt(sel.dataset.idx, 10);
-        const f = parsedPasteFixtures[idx];
-        if (!f) return;
-        f.round = parseInt(sel.value, 10) || 1;
-      });
-    });
-
-    previewList.querySelectorAll('.pr-group-select').forEach(sel => {
-      if (sel.disabled) return;
-      sel.addEventListener('change', () => {
-        const idx = parseInt(sel.dataset.idx, 10);
-        const f = parsedPasteFixtures[idx];
-        if (!f) return;
-        f.manualGroup = sel.value;
-        renderPastePreview();
-      });
-    });
-
-    previewList.querySelectorAll('.pr-save-btn').forEach(btn => {
-      if (btn.disabled) return;
-      btn.addEventListener('click', async () => {
-        const idx = parseInt(btn.dataset.idx, 10);
-        await saveParsedFixtureIndividually(idx, btn);
-      });
-    });
-
-    applyPasteBtn.disabled =
-      (matched === 0 && savedCount === 0 && lockedCount === 0) ||
-      (matched === 0 && savedCount === list.length);
-  }
-
-  // ============================================================
-  // Find fixture in group — robust match + swapped fallback
-  // ============================================================
-  function findFixtureInGroup(groupFixtures, homeName, awayName) {
-    const strict = groupFixtures.find(gf =>
-      namesMatch(gf.homeTeam, homeName) && namesMatch(gf.awayTeam, awayName)
-    );
-    if (strict) return strict;
-
-    const swapped = groupFixtures.find(gf =>
-      namesMatch(gf.homeTeam, awayName) && namesMatch(gf.awayTeam, homeName)
-    );
-    if (swapped) {
-      // Only flip if the fixture is NOT locked — otherwise leave it alone
-      if (!isFixtureLocked(swapped.group || '', swapped.id)) {
-        const oldHome = swapped.homeTeam;
-        const oldHomeId = swapped.homeTeamId;
-        swapped.homeTeam = swapped.awayTeam;
-        swapped.homeTeamId = swapped.awayTeamId;
-        swapped.awayTeam = oldHome;
-        swapped.awayTeamId = oldHomeId;
-      }
-      return swapped;
-    }
-    return null;
-  }
-
-  // ============================================================
-  // Save a single parsed fixture individually — LOCKED-AWARE
-  // ============================================================
-  async function saveParsedFixtureIndividually(idx, btn) {
-    const f = parsedPasteFixtures[idx];
-    if (!f) return;
-
-    const targetGroup = f.manualGroup || f.groupLetter;
-    if (!targetGroup) {
-      showStatus('Pick a manual group first, or resolve both teams to the same group.', 'error');
-      return;
-    }
-    if (!f.date) { showStatus('Set a date before saving.', 'error'); return; }
-    if (!f.venue) { showStatus('Enter a venue before saving.', 'error'); return; }
-
-    const originalHTML = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loader loader-dark" style="width:12px;height:12px;"></span> Saving…';
-
-    try {
-      if (!generatedFixtures[targetGroup] || generatedFixtures[targetGroup].length === 0) {
-        await loadAllGroupsAndFixtures(true);
-      }
-      const groupFixtures = generatedFixtures[targetGroup] || [];
-      if (groupFixtures.length === 0) {
-        throw new Error(`Group ${targetGroup} has no fixtures loaded. Click "Load groups & fixtures" first.`);
-      }
-
-      const homeName = f.homeTeamResolvedName || f.homeTeam;
-      const awayName = f.awayTeamResolvedName || f.awayTeam;
-
-      const match = findFixtureInGroup(groupFixtures, homeName, awayName);
-
-      if (!match) {
-        const names = groupFixtures.map(g => `"${g.homeTeam}" vs "${g.awayTeam}"`).join(' | ');
-        throw new Error(
-          `No matching fixture found in Group ${targetGroup} for "${homeName}" vs "${awayName}". ` +
-          `Group ${targetGroup} has: ${names}`
-        );
-      }
-
-      // HARD GUARD: refuse to overwrite locked match
-      if (isFixtureLocked(targetGroup, match.id)) {
-        showStatus(`🔒 Skipped — ${match.id} already has a result/commissioner and is protected.`, 'error');
-        renderPastePreview();
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
-        return;
-      }
-
-      // Snapshot old values for rollback on failure
-      const before = {
-        date: match.date, time: match.time, venue: match.venue, round: match.round
-      };
-
-      if (f.date) match.date = f.date;
-      if (f.venue) match.venue = f.venue;
-      if (f.time) match.time = f.time;
-      if (f.round) match.round = f.round;
-
-      try {
-        // Persist group fixtures first (metadata)
-        await db.collection('GombeChampionsCup')
-          .doc('fixtures')
-          .collection('GroupFixtures')
-          .doc(`Group_${targetGroup}`)
-          .set({
-            groupId: targetGroup,
-            fixtures: groupFixtures.map(gf => ({
-              id: gf.id,
-              group: gf.group,
-              round: gf.round,
-              homeTeam: gf.homeTeam,
-              homeTeamId: gf.homeTeamId,
-              awayTeam: gf.awayTeam,
-              awayTeamId: gf.awayTeamId,
-              date: gf.date,
-              time: gf.time,
-              venue: gf.venue || ''
-            })),
-            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-
-        // Now persist match docs (this is where lock check inside saveFixtureToFirestore also runs)
-        const result = await saveFixtureToFirestore(match);
-        if (result && result.skipped) {
-          // Roll back local metadata
-          Object.assign(match, before);
-          lockedFixtureKeys.add(`${targetGroup}|${match.id}`);
-          renderFixtures(targetGroup);
-          renderPastePreview();
-          showStatus(`🔒 Skipped — ${match.id} became locked during save and was protected.`, 'error');
-          btn.disabled = false;
-          btn.innerHTML = originalHTML;
-          return;
-        }
-      } catch (persistErr) {
-        // Roll back local metadata if write failed
-        Object.assign(match, before);
-        throw persistErr;
-      }
-
-      savedPerFixture[idx] = true;
-      if (!savedFixtureIds[targetGroup]) savedFixtureIds[targetGroup] = new Set();
-      savedFixtureIds[targetGroup].add(match.id);
-
-      if (currentGroup === targetGroup) renderFixtures(targetGroup);
-
-      showStatus(`✅ Saved "${match.homeTeam}" vs "${match.awayTeam}" to Group ${targetGroup}.`, 'success');
-      renderPastePreview();
-
-    } catch (err) {
-      console.error('Save single error:', err);
-      showStatus(`❌ Save failed: ${err.message}`, 'error');
-      btn.disabled = false;
-      btn.innerHTML = originalHTML;
-    }
-  }
-
-  function recalcFixtureMatch(f) {
-    f.matched = !!(f.homeTeamId && f.awayTeamId);
-    f.matchedSameGroup = !!(f.homeTeamId && f.awayTeamId && f.homeGroup === f.awayGroup);
-    f.groupLetter = f.matchedSameGroup ? f.homeGroup : '';
-  }
-
-  function findTeamById(teamId) {
-    for (const letter of GROUP_LETTERS) {
-      const group = allGroups[letter];
-      if (!group) continue;
-      for (const team of group.teams) {
-        if (team.id === teamId) return { team, groupLetter: letter };
-      }
-    }
-    return null;
-  }
-
-  // ============================================================
-  // Apply all remaining parsed fixtures — LOCKED-AWARE
-  // ============================================================
-  async function applyParsedFixtures() {
-    if (parsedPasteFixtures.length === 0) return;
-
-    const applicable = parsedPasteFixtures
-      .map((f, idx) => ({ f, idx }))
-      .filter(({ f, idx }) => {
-        if (savedPerFixture[idx]) return false;
-        if (f._lockedMatch) return false; // skip locked rows
-        if (f.manualGroup) return true;
-        return f.matchedSameGroup && f.groupLetter;
-      })
-      .map(({ f }) => f);
-
-    if (applicable.length === 0) {
-      showStatus('No remaining fixtures to apply. Save them individually or fix them first.', 'error');
-      return;
-    }
-
-    const ok = confirm(
-      `Apply the remaining ${applicable.length} fixture(s)?\n\n` +
-      `This will:\n` +
-      `• Update dates, venues, times, and rounds on matching fixtures\n` +
-      `• Skip any match that is locked (has a result)\n` +
-      `• Save affected groups\n\n` +
-      `Continue?`
-    );
-    if (!ok) return;
-
-    applyPasteBtn.disabled = true;
-    applyPasteLoader.style.display = 'inline-block';
-
-    try {
-      let updatedFixtures = 0;
-      let notFound = 0;
-      let skippedLocked = 0;
-      let groupsUpdated = new Set();
-
-      const byGroup = {};
-      applicable.forEach(f => {
-        const g = f.manualGroup || f.groupLetter;
-        if (!g) return;
-        if (!byGroup[g]) byGroup[g] = [];
-        byGroup[g].push(f);
-      });
-
-      for (const letter of Object.keys(byGroup)) {
-        if (!generatedFixtures[letter] || generatedFixtures[letter].length === 0) {
-          await loadAllGroupsAndFixtures(true);
-        }
-        const groupFixtures = generatedFixtures[letter] || [];
-        const updates = byGroup[letter];
-
-        updates.forEach(u => {
-          const homeName = u.homeTeamResolvedName || u.homeTeam;
-          const awayName = u.awayTeamResolvedName || u.awayTeam;
-          const match = findFixtureInGroup(groupFixtures, homeName, awayName);
-          if (!match) { notFound++; return; }
-
-          // HARD GUARD: skip locked
-          if (isFixtureLocked(letter, match.id)) {
-            skippedLocked++;
+        matchResults.forEach(r => {
+          const home = findStanding(standings, r.homeTeamId, r.homeTeam); // FIX #4
+          const away = findStanding(standings, r.awayTeamId, r.awayTeam); // FIX #4
+          if (!home || !away) {
+            console.warn(`[GSFDF] Group ${letter}: unmatched team`, r.homeTeam, 'vs', r.awayTeam);
             return;
           }
 
-          if (u.date) match.date = u.date;
-          if (u.venue) match.venue = u.venue;
-          if (u.time) match.time = u.time;
-          if (u.round) match.round = u.round;
+          home.played++; away.played++;
+          home.goalsFor += r.homeScore; home.goalsAgainst += r.awayScore;
+          away.goalsFor += r.awayScore; away.goalsAgainst += r.homeScore;
 
-          updatedFixtures++;
-          groupsUpdated.add(letter);
-        });
-
-        if (groupsUpdated.has(letter)) {
-          await db.collection('GombeChampionsCup')
-            .doc('fixtures')
-            .collection('GroupFixtures')
-            .doc(`Group_${letter}`)
-            .set({
-              groupId: letter,
-              fixtures: groupFixtures.map(f => ({
-                id: f.id,
-                group: f.group,
-                round: f.round,
-                homeTeam: f.homeTeam,
-                homeTeamId: f.homeTeamId,
-                awayTeam: f.awayTeam,
-                awayTeamId: f.awayTeamId,
-                date: f.date,
-                time: f.time,
-                venue: f.venue || ''
-              })),
-              lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-        }
-      }
-
-      // Also update match docs for each updated fixture (using protected save)
-      for (const letter of Object.keys(byGroup)) {
-        const groupFixtures = generatedFixtures[letter] || [];
-        for (const u of byGroup[letter]) {
-          const homeName = u.homeTeamResolvedName || u.homeTeam;
-          const awayName = u.awayTeamResolvedName || u.awayTeam;
-          const match = findFixtureInGroup(groupFixtures, homeName, awayName);
-          if (!match) continue;
-          if (isFixtureLocked(letter, match.id)) continue;
-          try {
-            const result = await saveFixtureToFirestore(match);
-            if (result && result.skipped) {
-              skippedLocked++;
-              lockedFixtureKeys.add(`${letter}|${match.id}`);
-            }
-          } catch (e) {
-            console.warn('Per-fixture match doc save failed:', e);
+          if (r.homeScore > r.awayScore) {
+            home.won++; home.points += 3; away.lost++;
+            home.form.push('W'); away.form.push('L');
+          } else if (r.homeScore < r.awayScore) {
+            away.won++; away.points += 3; home.lost++;
+            home.form.push('L'); away.form.push('W');
+          } else {
+            home.drawn++; away.drawn++;
+            home.points += 1; away.points += 1;
+            home.form.push('D'); away.form.push('D');
           }
-        }
+
+          home.yellowCards += r.homeYellow;
+          home.redCards += r.homeRed;
+        });
+
+        standings.forEach(s => { s.goalDifference = s.goalsFor - s.goalsAgainst; });
+        tables[letter] = standings.sort(sortStandings);
       }
 
-      if (groupsUpdated.has(currentGroup)) renderFixtures(currentGroup);
+      groupTables = tables;
+      renderTables();
 
-      groupsUpdated.forEach(letter => {
-        if (!savedFixtureIds[letter]) savedFixtureIds[letter] = new Set();
-        (generatedFixtures[letter] || []).forEach(f => {
-          if (f.date && f.venue) savedFixtureIds[letter].add(f.id);
-        });
+      const savePromises = Object.keys(tables).map(letter => {
+        const standings = tables[letter].map((s, idx) => ({
+          position: idx + 1, teamId: s.teamId, name: s.name, zone: s.zone || '',
+          played: s.played, won: s.won, drawn: s.drawn, lost: s.lost,
+          goalsFor: s.goalsFor, goalsAgainst: s.goalsAgainst, goalDifference: s.goalDifference,
+          points: s.points, yellowCards: s.yellowCards, redCards: s.redCards, form: s.form
+        }));
+        return db.collection('GombeChampionsCup').doc('fixtures')
+          .collection('GroupTables').doc(`Table_${letter}`)
+          .set({
+            group: letter, standings,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
       });
 
-      pastePreview.classList.remove('visible');
-      parsedPasteFixtures = [];
-      candidateCache = {};
-      savedPerFixture = {};
-
-      const parts = [`✅ Applied ${updatedFixtures} fixture(s) across ${groupsUpdated.size} group(s).`];
-      if (skippedLocked > 0) parts.push(` 🔒 ${skippedLocked} skipped (locked).`);
-      if (notFound > 0) parts.push(` ⚠️ ${notFound} not matched.`);
-      showStatus(parts.join(''), (skippedLocked > 0 || notFound > 0) ? 'error' : 'success');
-
+      await Promise.all(savePromises);
     } catch (err) {
-      console.error('Apply error:', err);
-      showStatus(`❌ Apply failed: ${err.message}`, 'error');
-    } finally {
-      applyPasteLoader.style.display = 'none';
-      applyPasteBtn.disabled = false;
+      console.error('[GSFDF] Load tables error:', err);
+      showStatus(`❌ Table load failed: ${err.message}`, 'error');
     }
   }
 
   // ============================================================
-  // Utility
+  // Render group tables
   // ============================================================
-  function chunkArray(arr, size) {
-    const out = [];
-    for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-    return out;
+  function renderTables() {
+    tablesBody.innerHTML = '';
+    const letters = Object.keys(groupTables).sort();
+    if (letters.length === 0) {
+      tablesBody.innerHTML = `<div class="empty-state">No group tables available.</div>`;
+      tablesCard.style.display = 'block';
+      return;
+    }
+
+    letters.forEach(letter => {
+      const standings = groupTables[letter];
+      if (!standings || standings.length === 0) return;
+
+      const groupDiv = document.createElement('div');
+      groupDiv.style.marginBottom = '20px';
+
+      const badge = document.createElement('div');
+      badge.className = 'group-badge';
+      badge.textContent = `Group ${letter}`;
+      groupDiv.appendChild(badge);
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-wrapper';
+
+      const table = document.createElement('table');
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>#</th><th style="text-align:left;">Team</th>
+            <th>P</th><th>W</th><th>D</th><th>L</th>
+            <th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${standings.map((s, idx) => `
+            <tr>
+              <td class="pos-cell">${idx + 1}</td>
+              <td class="team-name-cell">${escapeHtml(s.name)}</td>
+              <td>${s.played}</td><td>${s.won}</td><td>${s.drawn}</td><td>${s.lost}</td>
+              <td>${s.goalsFor}</td><td>${s.goalsAgainst}</td>
+              <td>${s.goalDifference > 0 ? '+' : ''}${s.goalDifference}</td>
+              <td style="font-weight:700;">${s.points}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+      wrapper.appendChild(table);
+      groupDiv.appendChild(wrapper);
+      tablesBody.appendChild(groupDiv);
+    });
+
+    tablesCard.style.display = 'block';
   }
 
-  function showStatus(html, type) {
-    statusMessage.style.display = 'block';
-    const cls = type === 'error' ? 'error' : (type === 'warn' ? 'warn' : '');
-    statusMessage.innerHTML = `<div class="status-badge ${cls}">${html}</div>`;
-    if (type === 'success') {
-      setTimeout(() => {
-        if (statusMessage.innerHTML.includes('✅') || statusMessage.innerHTML.includes('⇄') || statusMessage.innerHTML.includes('↕')) {
-          statusMessage.style.display = 'none';
+  // ============================================================
+  // UPDATE TABLES BUTTON
+  // ============================================================
+  updateTablesBtn.addEventListener('click', async () => {
+    updateTablesBtn.disabled = true;
+    updateTablesLoader.style.display = 'inline-block';
+    updateTablesInfo.style.display = 'none';
+
+    try {
+      const groupRefs = GROUP_LETTERS.map(letter =>
+        db.collection('GombeChampionsCup').doc('Groupstage')
+          .collection('Groups').doc(`Group${letter}`).get()
+      );
+      const groupSnaps = await Promise.all(groupRefs);
+
+      const groupsData = {};
+      let groupsFound = 0, totalTeams = 0;
+
+      groupSnaps.forEach((snap, i) => {
+        const letter = GROUP_LETTERS[i];
+        if (!snap.exists) return;
+        const data = snap.data() || {};
+        const teams = Array.isArray(data.teams) ? data.teams : [];
+        if (teams.length === 0) return;
+        groupsData[letter] = teams.map(t => ({
+          id: t.id, name: (t.name || 'Unknown').trim(), zone: t.zone || ''
+        }));
+        groupsFound++; totalTeams += teams.length;
+      });
+
+      if (groupsFound === 0) {
+        updateTablesInfo.style.display = 'block';
+        updateTablesInfo.innerHTML = `<span style="color:#b71c1c;">❌ No groups found. Run Group Draw first.</span>`;
+        updateTablesBtn.disabled = false;
+        updateTablesLoader.style.display = 'none';
+        return;
+      }
+
+      const tables = {};
+      let totalMatchesProcessed = 0;
+
+      for (const letter of Object.keys(groupsData)) {
+        const teams = groupsData[letter];
+        const standings = teams.map(t => ({
+          teamId: t.id, name: t.name, zone: t.zone || '',
+          played: 0, won: 0, drawn: 0, lost: 0,
+          goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0,
+          yellowCards: 0, redCards: 0, form: []
+        }));
+
+        const { snap: gfSnap } = await getGroupFixturesDoc(letter); // FIX #2
+
+        if (!gfSnap) {
+          console.warn(`[GSFDF] Group ${letter} fixtures doc missing`);
+          tables[letter] = standings.sort(sortStandings);
+          continue;
         }
-      }, 5000);
+
+        const gfData = gfSnap.data() || {};
+        const fixturesList = Array.isArray(gfData.fixtures) ? gfData.fixtures : [];
+
+        const matchPromises = fixturesList.map(async (f) => {
+          if (!f.homeTeam || !f.awayTeam || !f.date) return null;
+          const season = getSeasonFromDate(f.date);
+          try {
+            const matchSnap = await db.collection('GombeChampionsCupMatches')
+              .doc(f.homeTeam).collection(season).doc(f.id).get();
+            if (matchSnap.exists) {
+              const m = matchSnap.data();
+              if (m.matchCompleted) {
+                return {
+                  homeTeam: f.homeTeam, awayTeam: f.awayTeam,
+                  homeTeamId: f.homeTeamId || '', awayTeamId: f.awayTeamId || '',
+                  homeScore: m.goalScored, awayScore: m.goalConceded,
+                  homeYellow: m.yellowCards || 0, homeRed: m.redCards || 0
+                };
+              }
+            }
+          } catch (e) { /* ignore */ }
+          return null;
+        });
+
+        const matchResults = (await Promise.all(matchPromises)).filter(Boolean);
+        totalMatchesProcessed += matchResults.length;
+
+        matchResults.forEach(r => {
+          const home = findStanding(standings, r.homeTeamId, r.homeTeam); // FIX #4
+          const away = findStanding(standings, r.awayTeamId, r.awayTeam); // FIX #4
+          if (!home || !away) {
+            console.warn(`[GSFDF] Group ${letter}: unmatched team`, r.homeTeam, 'vs', r.awayTeam);
+            return;
+          }
+
+          home.played++; away.played++;
+          home.goalsFor += r.homeScore; home.goalsAgainst += r.awayScore;
+          away.goalsFor += r.awayScore; away.goalsAgainst += r.homeScore;
+
+          if (r.homeScore > r.awayScore) {
+            home.won++; home.points += 3; away.lost++;
+            home.form.push('W'); away.form.push('L');
+          } else if (r.homeScore < r.awayScore) {
+            away.won++; away.points += 3; home.lost++;
+            home.form.push('L'); away.form.push('W');
+          } else {
+            home.drawn++; away.drawn++;
+            home.points += 1; away.points += 1;
+            home.form.push('D'); away.form.push('D');
+          }
+
+          home.yellowCards += r.homeYellow;
+          home.redCards += r.homeRed;
+        });
+
+        standings.forEach(s => { s.goalDifference = s.goalsFor - s.goalsAgainst; });
+        tables[letter] = standings.sort(sortStandings);
+      }
+
+      const savePromises = Object.keys(tables).map(letter => {
+        const standings = tables[letter].map((s, idx) => ({
+          position: idx + 1, teamId: s.teamId, name: s.name, zone: s.zone || '',
+          played: s.played, won: s.won, drawn: s.drawn, lost: s.lost,
+          goalsFor: s.goalsFor, goalsAgainst: s.goalsAgainst, goalDifference: s.goalDifference,
+          points: s.points, yellowCards: s.yellowCards, redCards: s.redCards, form: s.form
+        }));
+        return db.collection('GombeChampionsCup').doc('fixtures')
+          .collection('GroupTables').doc(`Table_${letter}`)
+          .set({
+            group: letter, standings,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+      });
+
+      await Promise.all(savePromises);
+
+      groupTables = tables;
+      renderTables();
+
+      updateTablesInfo.style.display = 'block';
+      updateTablesInfo.innerHTML = `✅ Updated ${groupsFound} group(s) · ${totalTeams} team(s) · ${totalMatchesProcessed} match(es) processed.`;
+      showStatus(`✅ Tables updated and saved to Firestore.`, 'success');
+    } catch (err) {
+      console.error('[GSFDF] Update tables error:', err);
+      updateTablesInfo.style.display = 'block';
+      updateTablesInfo.innerHTML = `<span style="color:#b71c1c;">❌ Failed: ${escapeHtml(err.message)}</span>`;
+      showStatus(`❌ Update failed: ${err.message}`, 'error');
+    } finally {
+      updateTablesBtn.disabled = false;
+      updateTablesLoader.style.display = 'none';
     }
-  }
+  });
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  generateAllBtn.disabled = true;
+  window.addEventListener('beforeunload', () => {
+    for (const idx of clockTickers.keys()) stopClockTicker(idx);
+    for (const idx of autosaveTimers.keys()) {
+      clearTimeout(autosaveTimers.get(idx));
+      autosaveTimers.delete(idx);
+    }
+  });
 </script>
 </body>
 </html>
