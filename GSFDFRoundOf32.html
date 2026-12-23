@@ -457,37 +457,94 @@
   // Load groups
   // ============================================================
   async function loadGroups() {
-    try {
-      groupTeamsContainer.innerHTML = `<div style="text-align:center;padding:20px;color:#6a8f6a;">Loading groups...</div>`;
+  try {
+    groupTeamsContainer.innerHTML = `<div style="text-align:center;padding:20px;color:#6a8f6a;">Loading groups...</div>`;
 
-      const snapshot = await db.collection('GombeChampionsCup/Groupstage/Groups').get();
-      if (snapshot.empty) throw new Error('No groups found in the database!');
+    const snapshot = await db.collection('GombeChampionsCup/Groupstage/Groups').get();
+    if (snapshot.empty) throw new Error('No groups found in the database!');
 
-      groups = [];
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        groups.push({
-          id: data.groupId,
-          teams: Array.isArray(data.teams) ? data.teams : []
-        });
+    // --- 1. Load group docs as before ---
+    const rawGroups = [];
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      rawGroups.push({
+        id: data.groupId,
+        teams: Array.isArray(data.teams) ? data.teams : []
       });
+    });
 
-      // Sort groups A → P
-      groups.sort((a, b) => a.id.localeCompare(b.id));
+    // --- 2. Load all GroupTables docs in parallel ---
+    const letters = rawGroups.map(g => g.id);
+    const tableSnaps = await Promise.all(
+      letters.map(letter =>
+        db.collection('GombeChampionsCup')
+          .doc('fixtures')
+          .collection('GroupTables')
+          .doc(`Table_${letter}`)
+          .get()
+      )
+    );
+    const tableByLetter = {};
+    tableSnaps.forEach((snap, i) => {
+      if (snap.exists) tableByLetter[letters[i]] = snap.data();
+    });
 
-      // initialise selection object
-      selectedTeams = {};
-      groups.forEach(g => { selectedTeams[g.id] = {}; });
+    // --- 3. Merge: prefer table standings for points/position/zone ---
+    groups = rawGroups.map(g => {
+      const table = tableByLetter[g.id];
+      const standings = Array.isArray(table && table.standings) ? table.standings : null;
 
-      renderGroupNav();
-      showGroup(0);
+      let teams;
+      if (standings && standings.length) {
+        // Map by normalized name so it works even if group doc lacks points
+        const norm = s => String(s || '').trim().toLowerCase();
+        const tableMap = new Map(standings.map(s => [norm(s.name), s]));
 
-    } catch (err) {
-      console.error('Error loading groups:', err);
-      groupTeamsContainer.innerHTML = `<div class="status-badge error">❌ ${err.message}</div>`;
-    }
+        teams = g.teams.map(t => {
+          const st = tableMap.get(norm(t.name)) || {};
+          return {
+            ...t,
+            // override with authoritative table values
+            position: st.position != null ? st.position : null,
+            played:  st.played  != null ? st.played  : (t.played  || 0),
+            won:     st.won     != null ? st.won     : (t.won     || 0),
+            drawn:   st.drawn   != null ? st.drawn   : (t.drawn   || 0),
+            lost:    st.lost    != null ? st.lost    : (t.lost    || 0),
+            goalsFor: st.goalsFor != null ? st.goalsFor : (t.goalsFor || 0),
+            goalsAgainst: st.goalsAgainst != null ? st.goalsAgainst : (t.goalsAgainst || 0),
+            goalDifference: st.goalDifference != null ? st.goalDifference : (t.goalDifference || 0),
+            points:  st.points  != null ? st.points  : (t.points  || 0),
+            zone:    st.zone    != null ? st.zone    : (t.zone    || '')
+          };
+        });
+      } else {
+        // No table doc — fall back to whatever the group doc has
+        teams = g.teams.map(t => ({
+          ...t,
+          position: t.position != null ? t.position : null,
+          points: t.points || 0,
+          played: t.played || 0
+        }));
+      }
+
+      return { id: g.id, teams };
+    });
+
+    // Sort groups A → P
+    groups.sort((a, b) => a.id.localeCompare(b.id));
+
+    // initialise selection object
+    selectedTeams = {};
+    groups.forEach(g => { selectedTeams[g.id] = {}; });
+
+    renderGroupNav();
+    showGroup(0);
+
+  } catch (err) {
+    console.error('Error loading groups:', err);
+    groupTeamsContainer.innerHTML = `<div class="status-badge error">❌ ${escapeHtml(err.message)}</div>`;
   }
-
+}
   // ============================================================
   // Group navigation
   // ============================================================
@@ -510,41 +567,53 @@
   }
 
   function showGroup(index) {
-    currentGroupIndex = index;
-    const group = groups[index];
-    if (!group) return;
+  currentGroupIndex = index;
+  const group = groups[index];
+  if (!group) return;
 
-    // update nav active state
-    groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
-      b.classList.toggle('active', i === index);
-    });
+  groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
+    b.classList.toggle('active', i === index);
+  });
 
-    // sort teams by points (descending), then name
-    const sortedTeams = [...group.teams].sort((a, b) => {
-      if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
-      return (a.name || '').localeCompare(b.name || '');
-    });
+  // Prefer official position; fall back to points → GD → GF → name
+  const sortedTeams = [...group.teams].sort((a, b) => {
+    const pa = a.position != null ? a.position : 9999;
+    const pb = b.position != null ? b.position : 9999;
+    if (pa !== pb) return pa - pb;
+    if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
+    if ((b.goalDifference || 0) !== (a.goalDifference || 0)) return (b.goalDifference || 0) - (a.goalDifference || 0);
+    if ((b.goalsFor || 0) !== (a.goalsFor || 0)) return (b.goalsFor || 0) - (a.goalsFor || 0);
+    return (a.name || '').localeCompare(b.name || '');
+  });
 
-    const selection = selectedTeams[group.id] || {};
-    const selectedNames = new Set(Object.values(selection));
+  const selection = selectedTeams[group.id] || {};
+  const selectedNames = new Set(Object.values(selection));
 
-    groupTeamsContainer.innerHTML = '';
+  groupTeamsContainer.innerHTML = '';
 
-    sortedTeams.forEach((team, pos) => {
-      const isSelected = selectedNames.has(team.name);
-      const card = document.createElement('div');
-      card.className = 'team-select-card' + (isSelected ? ' selected' : '');
-      card.innerHTML = `
-        <div class="team-info">
-          <div class="team-name">${escapeHtml(team.name)}</div>
-          <div class="team-meta">Pos ${pos + 1} · ${team.points || 0} pts · ${escapeHtml(team.zone || '')}</div>
+  sortedTeams.forEach((team, idx) => {
+    const isSelected = selectedNames.has(team.name);
+    const displayPos = team.position != null ? team.position : idx + 1;
+
+    const card = document.createElement('div');
+    card.className = 'team-select-card' + (isSelected ? ' selected' : '');
+    card.innerHTML = `
+      <div class="team-info">
+        <div class="team-name">${escapeHtml(team.name)}</div>
+        <div class="team-meta">
+          Pos ${displayPos} · ${team.points || 0} pts · P${team.played || 0}
+          ${team.goalDifference != null ? `· GD ${team.goalDifference > 0 ? '+' : ''}${team.goalDifference}` : ''}
+          ${team.zone ? `· ${escapeHtml(team.zone)}` : ''}
         </div>
-        <div class="select-indicator">${isSelected ? '<i class="fas fa-check"></i>' : ''}</div>
-      `;
-      card.addEventListener('click', () => toggleTeam(group.id, team.name, pos + 1));
-      groupTeamsContainer.appendChild(card);
-    });
-  }
+      </div>
+      <div class="select-indicator">${isSelected ? '<i class="fas fa-check"></i>' : ''}</div>
+    `;
+    // IMPORTANT: store the official position, not the display index
+    const officialPos = team.position != null ? team.position : idx + 1;
+    card.addEventListener('click', () => toggleTeam(group.id, team.name, officialPos));
+    groupTeamsContainer.appendChild(card);
+  });
+}
 
   // ============================================================
   // Toggle team selection
