@@ -255,6 +255,11 @@
     box-shadow: none;
   }
 
+  .btn-accent {
+    background: linear-gradient(145deg, #ff9800, #f57c00);
+    color: white;
+  }
+
   .btn:disabled {
     opacity: 0.5;
     pointer-events: none;
@@ -356,6 +361,155 @@
   /* helpers */
   .flex { display: flex; align-items: center; gap: 8px; }
   .hidden { display: none !important; }
+
+  /* ===== AUTO PREVIEW MODAL ===== */
+  .auto-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 3000;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .auto-modal.show { display: flex; }
+
+  .auto-modal-content {
+    background: #f1f8e9;
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    border-radius: 24px 24px 0 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.22s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .auto-modal-header {
+    padding: 16px 16px 12px;
+    border-bottom: 2px dashed #c8e6c9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .auto-modal-header .am-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #1b5e20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .auto-modal-header .am-title i { color: #ff9800; }
+
+  .auto-modal-close {
+    background: #ffebee;
+    color: #c62828;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .auto-modal-close:hover { background: #ffcdd2; }
+
+  .auto-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .auto-group-label {
+    display: inline-block;
+    background: #2e7d32;
+    color: white;
+    border-radius: 40px;
+    padding: 4px 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin: 14px 0 8px;
+    letter-spacing: 0.3px;
+  }
+  .auto-group-label:first-child { margin-top: 0; }
+
+  .auto-team-row {
+    background: #fafff7;
+    border: 1px solid #d9ebd2;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .auto-team-row .at-pos {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #2e7d32;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .auto-team-row .at-info { flex: 1; }
+
+  .auto-team-row .at-name {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: #1b5e20;
+  }
+
+  .auto-team-row .at-meta {
+    font-size: 0.66rem;
+    color: #558b2f;
+    margin-top: 1px;
+  }
+
+  .auto-team-row .at-check {
+    color: #4caf50;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .auto-modal-footer {
+    padding: 12px 16px 16px;
+    border-top: 1px solid #d0e4c0;
+    background: #f1f8e9;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .auto-modal-hint {
+    font-size: 0.68rem;
+    color: #6a8f6a;
+    text-align: center;
+    font-style: italic;
+    line-height: 1.4;
+  }
 </style>
 </head>
 <body>
@@ -403,6 +557,10 @@
   <!-- ACTIONS -->
   <div class="step-card" style="padding: 14px;">
     <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button id="autoSelectBtn" class="btn btn-accent">
+        <i class="fas fa-magic"></i> Auto select Round of 32 Qualifiers
+        <span id="autoLoader" class="loader" style="display: none;"></span>
+      </button>
       <button id="saveBtn" class="btn btn-primary" disabled>
         <i class="fas fa-save"></i> Save Round of 32 Qualifiers
         <span id="saveLoader" class="loader" style="display: none;"></span>
@@ -417,6 +575,26 @@
   <div id="statusMessage" style="display: none;"></div>
 
   <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<!-- ===== AUTO PREVIEW MODAL ===== -->
+<div class="auto-modal" id="autoModal">
+  <div class="auto-modal-content">
+    <div class="auto-modal-header">
+      <div class="am-title"><i class="fas fa-magic"></i> Auto-selected qualifiers</div>
+      <button class="auto-modal-close" id="autoModalClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="auto-modal-body" id="autoModalBody"></div>
+    <div class="auto-modal-footer">
+      <button id="autoFinalSaveBtn" class="btn btn-primary">
+        <i class="fas fa-save"></i> Final Save
+        <span id="autoFinalLoader" class="loader" style="display: none;"></span>
+      </button>
+      <div class="auto-modal-hint">
+        Top 2 by official table position from every group. Final Save writes 32 qualifiers to Firestore.
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -437,6 +615,7 @@
   let groups = [];                 // [{ id, teams:[...] }, ...]
   let selectedTeams = {};          // { A: { 1: 'teamName', 2: 'teamName' }, ... }
   let currentGroupIndex = 0;
+  let autoPreviewQualifiers = [];  // built when Auto modal opens
 
   // DOM
   const groupNav = document.getElementById('groupNav');
@@ -447,6 +626,13 @@
   const saveLoader = document.getElementById('saveLoader');
   const resetBtn = document.getElementById('resetBtn');
   const statusMessage = document.getElementById('statusMessage');
+  const autoSelectBtn = document.getElementById('autoSelectBtn');
+  const autoLoader = document.getElementById('autoLoader');
+  const autoModal = document.getElementById('autoModal');
+  const autoModalBody = document.getElementById('autoModalBody');
+  const autoModalClose = document.getElementById('autoModalClose');
+  const autoFinalSaveBtn = document.getElementById('autoFinalSaveBtn');
+  const autoFinalLoader = document.getElementById('autoFinalLoader');
 
   // ============================================================
   // Init
@@ -457,94 +643,92 @@
   // Load groups
   // ============================================================
   async function loadGroups() {
-  try {
-    groupTeamsContainer.innerHTML = `<div style="text-align:center;padding:20px;color:#6a8f6a;">Loading groups...</div>`;
+    try {
+      groupTeamsContainer.innerHTML = `<div style="text-align:center;padding:20px;color:#6a8f6a;">Loading groups...</div>`;
 
-    const snapshot = await db.collection('GombeChampionsCup/Groupstage/Groups').get();
-    if (snapshot.empty) throw new Error('No groups found in the database!');
+      const snapshot = await db.collection('GombeChampionsCup/Groupstage/Groups').get();
+      if (snapshot.empty) throw new Error('No groups found in the database!');
 
-    // --- 1. Load group docs as before ---
-    const rawGroups = [];
-    snapshot.forEach(doc => {
-      const data = doc.data();
-      rawGroups.push({
-        id: data.groupId,
-        teams: Array.isArray(data.teams) ? data.teams : []
-      });
-    });
-
-    // --- 2. Load all GroupTables docs in parallel ---
-    const letters = rawGroups.map(g => g.id);
-    const tableSnaps = await Promise.all(
-      letters.map(letter =>
-        db.collection('GombeChampionsCup')
-          .doc('fixtures')
-          .collection('GroupTables')
-          .doc(`Table_${letter}`)
-          .get()
-      )
-    );
-    const tableByLetter = {};
-    tableSnaps.forEach((snap, i) => {
-      if (snap.exists) tableByLetter[letters[i]] = snap.data();
-    });
-
-    // --- 3. Merge: prefer table standings for points/position/zone ---
-    groups = rawGroups.map(g => {
-      const table = tableByLetter[g.id];
-      const standings = Array.isArray(table && table.standings) ? table.standings : null;
-
-      let teams;
-      if (standings && standings.length) {
-        // Map by normalized name so it works even if group doc lacks points
-        const norm = s => String(s || '').trim().toLowerCase();
-        const tableMap = new Map(standings.map(s => [norm(s.name), s]));
-
-        teams = g.teams.map(t => {
-          const st = tableMap.get(norm(t.name)) || {};
-          return {
-            ...t,
-            // override with authoritative table values
-            position: st.position != null ? st.position : null,
-            played:  st.played  != null ? st.played  : (t.played  || 0),
-            won:     st.won     != null ? st.won     : (t.won     || 0),
-            drawn:   st.drawn   != null ? st.drawn   : (t.drawn   || 0),
-            lost:    st.lost    != null ? st.lost    : (t.lost    || 0),
-            goalsFor: st.goalsFor != null ? st.goalsFor : (t.goalsFor || 0),
-            goalsAgainst: st.goalsAgainst != null ? st.goalsAgainst : (t.goalsAgainst || 0),
-            goalDifference: st.goalDifference != null ? st.goalDifference : (t.goalDifference || 0),
-            points:  st.points  != null ? st.points  : (t.points  || 0),
-            zone:    st.zone    != null ? st.zone    : (t.zone    || '')
-          };
+      // --- 1. Load group docs as before ---
+      const rawGroups = [];
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        rawGroups.push({
+          id: data.groupId,
+          teams: Array.isArray(data.teams) ? data.teams : []
         });
-      } else {
-        // No table doc — fall back to whatever the group doc has
-        teams = g.teams.map(t => ({
-          ...t,
-          position: t.position != null ? t.position : null,
-          points: t.points || 0,
-          played: t.played || 0
-        }));
-      }
+      });
 
-      return { id: g.id, teams };
-    });
+      // --- 2. Load all GroupTables docs in parallel ---
+      const letters = rawGroups.map(g => g.id);
+      const tableSnaps = await Promise.all(
+        letters.map(letter =>
+          db.collection('GombeChampionsCup')
+            .doc('fixtures')
+            .collection('GroupTables')
+            .doc(`Table_${letter}`)
+            .get()
+        )
+      );
+      const tableByLetter = {};
+      tableSnaps.forEach((snap, i) => {
+        if (snap.exists) tableByLetter[letters[i]] = snap.data();
+      });
 
-    // Sort groups A → P
-    groups.sort((a, b) => a.id.localeCompare(b.id));
+      // --- 3. Merge: prefer table standings for points/position/zone ---
+      groups = rawGroups.map(g => {
+        const table = tableByLetter[g.id];
+        const standings = Array.isArray(table && table.standings) ? table.standings : null;
 
-    // initialise selection object
-    selectedTeams = {};
-    groups.forEach(g => { selectedTeams[g.id] = {}; });
+        let teams;
+        if (standings && standings.length) {
+          const norm = s => String(s || '').trim().toLowerCase();
+          const tableMap = new Map(standings.map(s => [norm(s.name), s]));
 
-    renderGroupNav();
-    showGroup(0);
+          teams = g.teams.map(t => {
+            const st = tableMap.get(norm(t.name)) || {};
+            return {
+              ...t,
+              position: st.position != null ? st.position : null,
+              played:  st.played  != null ? st.played  : (t.played  || 0),
+              won:     st.won     != null ? st.won     : (t.won     || 0),
+              drawn:   st.drawn   != null ? st.drawn   : (t.drawn   || 0),
+              lost:    st.lost    != null ? st.lost    : (t.lost    || 0),
+              goalsFor: st.goalsFor != null ? st.goalsFor : (t.goalsFor || 0),
+              goalsAgainst: st.goalsAgainst != null ? st.goalsAgainst : (t.goalsAgainst || 0),
+              goalDifference: st.goalDifference != null ? st.goalDifference : (t.goalDifference || 0),
+              points:  st.points  != null ? st.points  : (t.points  || 0),
+              zone:    st.zone    != null ? st.zone    : (t.zone    || '')
+            };
+          });
+        } else {
+          teams = g.teams.map(t => ({
+            ...t,
+            position: t.position != null ? t.position : null,
+            points: t.points || 0,
+            played: t.played || 0
+          }));
+        }
 
-  } catch (err) {
-    console.error('Error loading groups:', err);
-    groupTeamsContainer.innerHTML = `<div class="status-badge error">❌ ${escapeHtml(err.message)}</div>`;
+        return { id: g.id, teams };
+      });
+
+      // Sort groups A → P
+      groups.sort((a, b) => a.id.localeCompare(b.id));
+
+      // initialise selection object
+      selectedTeams = {};
+      groups.forEach(g => { selectedTeams[g.id] = {}; });
+
+      renderGroupNav();
+      showGroup(0);
+
+    } catch (err) {
+      console.error('Error loading groups:', err);
+      groupTeamsContainer.innerHTML = `<div class="status-badge error">❌ ${escapeHtml(err.message)}</div>`;
+    }
   }
-}
+
   // ============================================================
   // Group navigation
   // ============================================================
@@ -556,7 +740,6 @@
       btn.textContent = `Group ${g.id}`;
       btn.dataset.index = idx;
 
-      // count selected for this group
       const count = Object.keys(selectedTeams[g.id] || {}).length;
       if (count === 2) btn.classList.add('complete');
       if (idx === currentGroupIndex) btn.classList.add('active');
@@ -567,53 +750,52 @@
   }
 
   function showGroup(index) {
-  currentGroupIndex = index;
-  const group = groups[index];
-  if (!group) return;
+    currentGroupIndex = index;
+    const group = groups[index];
+    if (!group) return;
 
-  groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
-    b.classList.toggle('active', i === index);
-  });
+    groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
+      b.classList.toggle('active', i === index);
+    });
 
-  // Prefer official position; fall back to points → GD → GF → name
-  const sortedTeams = [...group.teams].sort((a, b) => {
-    const pa = a.position != null ? a.position : 9999;
-    const pb = b.position != null ? b.position : 9999;
-    if (pa !== pb) return pa - pb;
-    if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
-    if ((b.goalDifference || 0) !== (a.goalDifference || 0)) return (b.goalDifference || 0) - (a.goalDifference || 0);
-    if ((b.goalsFor || 0) !== (a.goalsFor || 0)) return (b.goalsFor || 0) - (a.goalsFor || 0);
-    return (a.name || '').localeCompare(b.name || '');
-  });
+    // Prefer official position; fall back to points → GD → GF → name
+    const sortedTeams = [...group.teams].sort((a, b) => {
+      const pa = a.position != null ? a.position : 9999;
+      const pb = b.position != null ? b.position : 9999;
+      if (pa !== pb) return pa - pb;
+      if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
+      if ((b.goalDifference || 0) !== (a.goalDifference || 0)) return (b.goalDifference || 0) - (a.goalDifference || 0);
+      if ((b.goalsFor || 0) !== (a.goalsFor || 0)) return (b.goalsFor || 0) - (a.goalsFor || 0);
+      return (a.name || '').localeCompare(b.name || '');
+    });
 
-  const selection = selectedTeams[group.id] || {};
-  const selectedNames = new Set(Object.values(selection));
+    const selection = selectedTeams[group.id] || {};
+    const selectedNames = new Set(Object.values(selection));
 
-  groupTeamsContainer.innerHTML = '';
+    groupTeamsContainer.innerHTML = '';
 
-  sortedTeams.forEach((team, idx) => {
-    const isSelected = selectedNames.has(team.name);
-    const displayPos = team.position != null ? team.position : idx + 1;
+    sortedTeams.forEach((team, idx) => {
+      const isSelected = selectedNames.has(team.name);
+      const displayPos = team.position != null ? team.position : idx + 1;
 
-    const card = document.createElement('div');
-    card.className = 'team-select-card' + (isSelected ? ' selected' : '');
-    card.innerHTML = `
-      <div class="team-info">
-        <div class="team-name">${escapeHtml(team.name)}</div>
-        <div class="team-meta">
-          Pos ${displayPos} · ${team.points || 0} pts · P${team.played || 0}
-          ${team.goalDifference != null ? `· GD ${team.goalDifference > 0 ? '+' : ''}${team.goalDifference}` : ''}
-          ${team.zone ? `· ${escapeHtml(team.zone)}` : ''}
+      const card = document.createElement('div');
+      card.className = 'team-select-card' + (isSelected ? ' selected' : '');
+      card.innerHTML = `
+        <div class="team-info">
+          <div class="team-name">${escapeHtml(team.name)}</div>
+          <div class="team-meta">
+            Pos ${displayPos} · ${team.points || 0} pts · P${team.played || 0}
+            ${team.goalDifference != null ? `· GD ${team.goalDifference > 0 ? '+' : ''}${team.goalDifference}` : ''}
+            ${team.zone ? `· ${escapeHtml(team.zone)}` : ''}
+          </div>
         </div>
-      </div>
-      <div class="select-indicator">${isSelected ? '<i class="fas fa-check"></i>' : ''}</div>
-    `;
-    // IMPORTANT: store the official position, not the display index
-    const officialPos = team.position != null ? team.position : idx + 1;
-    card.addEventListener('click', () => toggleTeam(group.id, team.name, officialPos));
-    groupTeamsContainer.appendChild(card);
-  });
-}
+        <div class="select-indicator">${isSelected ? '<i class="fas fa-check"></i>' : ''}</div>
+      `;
+      const officialPos = team.position != null ? team.position : idx + 1;
+      card.addEventListener('click', () => toggleTeam(group.id, team.name, officialPos));
+      groupTeamsContainer.appendChild(card);
+    });
+  }
 
   // ============================================================
   // Toggle team selection
@@ -624,28 +806,21 @@
     const isSelected = Object.values(groupSelections).includes(teamName);
 
     if (isSelected) {
-      // remove
       for (const pos of existingPositions) {
         if (groupSelections[pos] === teamName) delete groupSelections[pos];
       }
     } else {
-      // check limit
       if (existingPositions.length >= 2) {
         showStatus('You can only select 2 teams per group.', 'error');
         return;
       }
-      // add with position
       groupSelections[position] = teamName;
     }
 
     selectedTeams[groupId] = groupSelections;
 
-    // refresh current group view
     showGroup(currentGroupIndex);
-
-    // refresh nav (to update complete state)
     renderGroupNav();
-    // re‑apply active state
     groupNav.querySelectorAll('.group-chip').forEach((b, i) => {
       b.classList.toggle('active', i === currentGroupIndex);
     });
@@ -660,7 +835,6 @@
     let total = 0;
     summaryGrid.innerHTML = '';
 
-    // order groups A→P
     const sortedGroups = [...groups].sort((a, b) => a.id.localeCompare(b.id));
 
     sortedGroups.forEach(group => {
@@ -684,13 +858,138 @@
 
     summaryCard.style.display = total > 0 ? 'block' : 'none';
 
-    // enable save when every group has exactly 2 selections
     const allComplete = groups.every(g => Object.keys(selectedTeams[g.id] || {}).length === 2);
     saveBtn.disabled = !allComplete;
   }
 
   // ============================================================
-  // Save qualifiers to Firestore
+  // AUTO SELECT → build top-2-per-group and open preview modal
+  // ============================================================
+  function buildAutoQualifiers() {
+    const qualifiers = [];
+
+    [...groups].sort((a, b) => a.id.localeCompare(b.id)).forEach(group => {
+      // Sort by official position, then points → GD → GF → name
+      const sorted = [...group.teams].sort((a, b) => {
+        const pa = a.position != null ? a.position : 9999;
+        const pb = b.position != null ? b.position : 9999;
+        if (pa !== pb) return pa - pb;
+        if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
+        if ((b.goalDifference || 0) !== (a.goalDifference || 0)) return (b.goalDifference || 0) - (a.goalDifference || 0);
+        if ((b.goalsFor || 0) !== (a.goalsFor || 0)) return (b.goalsFor || 0) - (a.goalsFor || 0);
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      sorted.slice(0, 2).forEach((team, idx) => {
+        const pos = team.position != null ? team.position : idx + 1;
+        qualifiers.push({
+          groupId: group.id,
+          position: pos,
+          team: team.name,
+          points: team.points || 0,
+          played: team.played || 0,
+          goalDifference: team.goalDifference || 0
+        });
+      });
+    });
+
+    return qualifiers;
+  }
+
+  function openAutoPreview() {
+    if (groups.length === 0) {
+      showStatus('Groups are still loading — try again in a moment.', 'error');
+      return;
+    }
+
+    autoPreviewQualifiers = buildAutoQualifiers();
+
+    if (autoPreviewQualifiers.length < 32) {
+      showStatus('Not enough teams in the groups to build 32 qualifiers.', 'error');
+      return;
+    }
+
+    // Group them by groupId for display
+    const byGroup = {};
+    autoPreviewQualifiers.forEach(q => {
+      if (!byGroup[q.groupId]) byGroup[q.groupId] = [];
+      byGroup[q.groupId].push(q);
+    });
+
+    // Build preview HTML
+    let html = '';
+    Object.keys(byGroup).sort().forEach(gid => {
+      html += `<div class="auto-group-label">Group ${gid}</div>`;
+      byGroup[gid].forEach(q => {
+        html += `
+          <div class="auto-team-row">
+            <div class="at-pos">${q.position}</div>
+            <div class="at-info">
+              <div class="at-name">${escapeHtml(q.team)}</div>
+              <div class="at-meta">${q.points} pts · P${q.played} · GD ${q.goalDifference > 0 ? '+' : ''}${q.goalDifference}</div>
+            </div>
+            <div class="at-check"><i class="fas fa-check-circle"></i></div>
+          </div>
+        `;
+      });
+    });
+
+    autoModalBody.innerHTML = html;
+    autoModal.classList.add('show');
+  }
+
+  function closeAutoPreview() {
+    autoModal.classList.remove('show');
+  }
+
+  // Final Save inside modal — writes auto qualifiers to Firestore
+  async function finalSaveAuto() {
+    if (autoPreviewQualifiers.length < 32) {
+      showStatus('Auto preview is incomplete.', 'error');
+      return;
+    }
+
+    autoFinalLoader.style.display = 'inline-block';
+    autoFinalSaveBtn.disabled = true;
+
+    try {
+      const qualifiers = autoPreviewQualifiers.map(q => ({
+        groupId: q.groupId,
+        position: q.position,
+        team: q.team
+      }));
+
+      await db.collection('GombeChampionsCup').doc('RoundOf32').set({
+        qualifiers: qualifiers,
+        source: 'auto',
+        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      // Also mirror the selection into the main UI so manual editing continues from here
+      selectedTeams = {};
+      groups.forEach(g => { selectedTeams[g.id] = {}; });
+      autoPreviewQualifiers.forEach(q => {
+        if (!selectedTeams[q.groupId]) selectedTeams[q.groupId] = {};
+        selectedTeams[q.groupId][String(q.position)] = q.team;
+      });
+
+      closeAutoPreview();
+      renderGroupNav();
+      showGroup(currentGroupIndex);
+      updateSummary();
+      showStatus(`✅ Auto-saved ${qualifiers.length} qualifiers — Round of 32 saved.`, 'success');
+
+    } catch (err) {
+      console.error('Auto final save error:', err);
+      showStatus(`❌ Final save failed: ${escapeHtml(err.message)}`, 'error');
+    } finally {
+      autoFinalLoader.style.display = 'none';
+      autoFinalSaveBtn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // Manual save qualifiers to Firestore
   // ============================================================
   async function saveQualifiers() {
     const allComplete = groups.every(g => Object.keys(selectedTeams[g.id] || {}).length === 2);
@@ -703,7 +1002,6 @@
     saveBtn.disabled = true;
 
     try {
-      // Build qualifiers array (ordered by group then position)
       const qualifiers = [];
       groups.sort((a, b) => a.id.localeCompare(b.id)).forEach(group => {
         const sel = selectedTeams[group.id] || {};
@@ -718,17 +1016,17 @@
           });
       });
 
-      // Save to Firestore under GombeChampionsCup/RoundOf32
       await db.collection('GombeChampionsCup').doc('RoundOf32').set({
         qualifiers: qualifiers,
+        source: 'manual',
         lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      }, { merge: true });
 
       showStatus(`✅ Round of 32 qualifiers saved — ${qualifiers.length} teams.`, 'success');
 
     } catch (err) {
       console.error('Save error:', err);
-      showStatus(`❌ Save failed: ${err.message}`, 'error');
+      showStatus(`❌ Save failed: ${escapeHtml(err.message)}`, 'error');
     } finally {
       saveLoader.style.display = 'none';
       saveBtn.disabled = false;
@@ -782,6 +1080,23 @@
   // ============================================================
   saveBtn.addEventListener('click', saveQualifiers);
   resetBtn.addEventListener('click', resetSelection);
+
+  autoSelectBtn.addEventListener('click', () => {
+    autoLoader.style.display = 'inline-block';
+    autoSelectBtn.disabled = true;
+    // slight delay so the loader is visible while building
+    setTimeout(() => {
+      openAutoPreview();
+      autoLoader.style.display = 'none';
+      autoSelectBtn.disabled = false;
+    }, 150);
+  });
+
+  autoModalClose.addEventListener('click', closeAutoPreview);
+  autoModal.addEventListener('click', (e) => {
+    if (e.target === autoModal) closeAutoPreview();
+  });
+  autoFinalSaveBtn.addEventListener('click', finalSaveAuto);
 </script>
 </body>
 </html>
