@@ -62,79 +62,7 @@
     padding: 0 4px;
   }
 
-  /* pipeline */
-  .pipeline {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .pipeline-step {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: white;
-    border-radius: 18px;
-    padding: 12px 14px;
-    border: 1px solid #d0e4c0;
-    text-decoration: none;
-    color: inherit;
-    box-shadow: 0 3px 8px rgba(0, 40, 0, 0.04);
-    transition: 0.15s;
-  }
-
-  .pipeline-step:active {
-    background: #e8f5e9;
-    transform: scale(0.99);
-  }
-
-  .pipeline-num {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #2e7d32;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.85rem;
-    flex-shrink: 0;
-  }
-
-  .pipeline-step.done .pipeline-num {
-    background: #81c784;
-  }
-
-  .pipeline-step.current .pipeline-num {
-    background: #ff9800;
-    box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.2);
-  }
-
-  .pipeline-body {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .pipeline-title {
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: #1b5e20;
-  }
-
-  .pipeline-desc {
-    font-size: 0.7rem;
-    color: #558b2f;
-    margin-top: 2px;
-  }
-
-  .pipeline-arrow {
-    font-size: 0.8rem;
-    color: #a5d6a7;
-    flex-shrink: 0;
-  }
-
-  /* group cards */
+  /* grids */
   .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -153,6 +81,8 @@
     gap: 8px;
     box-shadow: 0 3px 8px rgba(0, 40, 0, 0.04);
     transition: 0.15s;
+    cursor: pointer;
+    position: relative;
   }
 
   .op-card:active {
@@ -169,6 +99,7 @@
     justify-content: center;
     font-size: 1.1rem;
     color: white;
+    flex-shrink: 0;
   }
 
   .op-icon.green { background: linear-gradient(145deg, #2e7d32, #1b5e20); }
@@ -189,6 +120,203 @@
     font-size: 0.65rem;
     color: #6b8e6b;
     line-height: 1.3;
+  }
+
+  /* big tournament flow cards */
+  .flow-card {
+    background: white;
+    border-radius: 18px;
+    padding: 16px 14px;
+    border: 1px solid #d0e4c0;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 8px rgba(0, 40, 0, 0.04);
+    transition: 0.15s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .flow-card:active {
+    background: #e8f5e9;
+    transform: scale(0.99);
+  }
+
+  .flow-card .fc-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .flow-card .fc-body { flex: 1; min-width: 0; }
+
+  .flow-card .fc-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1b5e20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .flow-card .fc-count {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 20px;
+    padding: 1px 9px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .flow-card .fc-desc {
+    font-size: 0.7rem;
+    color: #6b8e6b;
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  .flow-card .fc-chevron {
+    color: #a5d6a7;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  /* ===== POPUP SHEET ===== */
+  .sheet-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 3000;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-modal.show { display: flex; }
+
+  .sheet-content {
+    background: #f1f8e9;
+    width: 100%;
+    max-width: 480px;
+    max-height: 86vh;
+    border-radius: 24px 24px 0 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.22s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+
+  .sheet-header {
+    padding: 16px 16px 12px;
+    border-bottom: 2px dashed #c8e6c9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .sheet-header .sh-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #1b5e20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sheet-header .sh-title i { color: #2e7d32; }
+
+  .sheet-close {
+    background: #ffebee;
+    color: #c62828;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .sheet-close:hover { background: #ffcdd2; }
+
+  .sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 20px;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 1px solid #d0e4c0;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 2px 6px rgba(0, 40, 0, 0.04);
+    transition: 0.15s;
+  }
+  .sheet-item:active {
+    background: #e8f5e9;
+    transform: scale(0.99);
+  }
+
+  .sheet-item .si-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #2e7d32;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+
+  .sheet-item .si-body { flex: 1; min-width: 0; }
+
+  .sheet-item .si-title {
+    font-weight: 600;
+    font-size: 0.86rem;
+    color: #1b5e20;
+  }
+
+  .sheet-item .si-desc {
+    font-size: 0.68rem;
+    color: #6b8e6b;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  .sheet-item .si-chevron {
+    color: #a5d6a7;
+    font-size: 0.8rem;
+    flex-shrink: 0;
   }
 
   /* status legend */
@@ -218,7 +346,6 @@
   .dot.current { background: #ff9800; }
   .dot.pending { background: #c8e6c9; }
 
-  /* footer */
   .footer-note {
     text-align: center;
     font-size: 0.7rem;
@@ -236,97 +363,27 @@
     <div class="sub">Gombe State Football Developer's Competition</div>
   </div>
 
-  <!-- PIPELINE -->
+  <!-- TOURNAMENT FLOW — two big cards -->
   <div class="section-title"><i class="fas fa-route"></i> Tournament flow</div>
-  <div class="pipeline">
+  <div class="grid-2">
 
-    <a href="GSFDFGroupDraw(mobile).html" class="pipeline-step">
-      <div class="pipeline-num">1</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Group Draw</div>
-        <div class="pipeline-desc">Place 64 teams into 16 groups (A–P)</div>
+    <div class="flow-card" id="groupStageCard">
+      <div class="fc-icon green"><i class="fas fa-users"></i></div>
+      <div class="fc-body">
+        <div class="fc-title">Group Stages <span class="fc-count">4 steps</span></div>
+        <div class="fc-desc">Draw · Fixtures · Replacement · Commissioner</div>
       </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
+      <div class="fc-chevron"><i class="fas fa-chevron-right"></i></div>
+    </div>
 
-    <a href="GSFDFFixtures(mobile)Smart.html" class="pipeline-step">
-      <div class="pipeline-num">2</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Fixture Generator</div>
-        <div class="pipeline-desc">Generate group matches, set dates, times &amp; venues</div>
+    <div class="flow-card" id="knockoutCard">
+      <div class="fc-icon orange"><i class="fas fa-sitemap"></i></div>
+      <div class="fc-body">
+        <div class="fc-title">Knockouts <span class="fc-count">6 steps</span></div>
+        <div class="fc-desc">R32 → R16 → QF → SF → Final → Champion</div>
       </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
- <a href="GSFDFGroupDrawTeamChange.html" class="pipeline-step">
-      <div class="pipeline-num">1</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Team Replacement</div>
-        <div class="pipeline-desc">Replace a teams from  the groups (A–P)</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
-    <a href="GSFDFCommissioner(mobile).html" class="pipeline-step">
-      <div class="pipeline-num">3</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Commissioner Assignment</div>
-        <div class="pipeline-desc">Assign one commissioner per kickoff slot</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
-
-    <a href="GSFDFRoundOf32.html" class="pipeline-step">
-      <div class="pipeline-num">4</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Round of 32</div>
-        <div class="pipeline-desc">Pick top 2 teams from each group</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
-
-    <a href="GSFDFRoundof16.html" class="pipeline-step">
-      <div class="pipeline-num">5</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Round of 16</div>
-        <div class="pipeline-desc">Select 16 winners from the 32 qualifiers</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
-
-    <a href="GSFDFQuarterfinals.html" class="pipeline-step">
-      <div class="pipeline-num">6</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Quarterfinals</div>
-        <div class="pipeline-desc">Select 8 teams to advance</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
-
-    <a href="GSFDFSemifinals.html" class="pipeline-step">
-      <div class="pipeline-num">7</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Semifinals</div>
-        <div class="pipeline-desc">Select 4 teams to reach the Final</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
-
-    <a href="GSFDFFinals&ThirdPlace.html" class="pipeline-step">
-      <div class="pipeline-num">8</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Finals &amp; Third Place</div>
-        <div class="pipeline-desc">Pick 2 finalists · 3rd place auto‑set</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
-
-    <a href="GSFDFChampion.html" class="pipeline-step">
-      <div class="pipeline-num">9</div>
-      <div class="pipeline-body">
-        <div class="pipeline-title">Champion</div>
-        <div class="pipeline-desc">Crown the winner &amp; record the season</div>
-      </div>
-      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
-    </a>
+      <div class="fc-chevron"><i class="fas fa-chevron-right"></i></div>
+    </div>
 
   </div>
 
@@ -353,10 +410,10 @@
       <div class="op-title">Winner Records</div>
       <div class="op-desc">View all past champions &amp; seasons</div>
     </a>
-    <a href="GSFDFGroupDraw(mobile).html" class="op-card">
+    <a href="GSFDFGroupStageTables.html" class="op-card">
       <div class="op-icon blue"><i class="fas fa-users"></i></div>
-      <div class="op-title">Groups</div>
-      <div class="op-desc">Re‑draw or edit group assignments</div>
+      <div class="op-title">GroupTables</div>
+      <div class="op-desc">view group standings</div>
     </a>
   </div>
 
@@ -369,5 +426,149 @@
 
   <div class="footer-note">Gombe FA · 2025</div>
 </div>
+
+<!-- ===== GROUP STAGES SHEET ===== -->
+<div class="sheet-modal" id="groupStageModal">
+  <div class="sheet-content">
+    <div class="sheet-header">
+      <div class="sh-title"><i class="fas fa-users"></i> Group Stages</div>
+      <button class="sheet-close" data-close="groupStageModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="sheet-body">
+
+      <a href="GSFDFGroupDraw(mobile).html" class="sheet-item">
+        <div class="si-num">1</div>
+        <div class="si-body">
+          <div class="si-title">Group Draw</div>
+          <div class="si-desc">Place 64 teams into 16 groups (A–P)</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFFixtures(mobile)Smart.html" class="sheet-item">
+        <div class="si-num">2</div>
+        <div class="si-body">
+          <div class="si-title">Fixture Generator</div>
+          <div class="si-desc">Generate group matches, set dates, times &amp; venues</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFGroupDrawTeamChange.html" class="sheet-item">
+        <div class="si-num">1</div>
+        <div class="si-body">
+          <div class="si-title">Team Replacement</div>
+          <div class="si-desc">Replace a team in the groups (A–P)</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFCommissioner(mobile).html" class="sheet-item">
+        <div class="si-num">3</div>
+        <div class="si-body">
+          <div class="si-title">Commissioner Assignment</div>
+          <div class="si-desc">Assign one commissioner per kickoff slot</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== KNOCKOUTS SHEET ===== -->
+<div class="sheet-modal" id="knockoutModal">
+  <div class="sheet-content">
+    <div class="sheet-header">
+      <div class="sh-title"><i class="fas fa-sitemap"></i> Knockouts</div>
+      <button class="sheet-close" data-close="knockoutModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="sheet-body">
+
+      <a href="GSFDFRoundOf32.html" class="sheet-item">
+        <div class="si-num">4</div>
+        <div class="si-body">
+          <div class="si-title">Round of 32</div>
+          <div class="si-desc">Pick top 2 teams from each group</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFRoundof16.html" class="sheet-item">
+        <div class="si-num">5</div>
+        <div class="si-body">
+          <div class="si-title">Round of 16</div>
+          <div class="si-desc">Select 16 winners from the 32 qualifiers</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFQuarterfinals.html" class="sheet-item">
+        <div class="si-num">6</div>
+        <div class="si-body">
+          <div class="si-title">Quarterfinals</div>
+          <div class="si-desc">Select 8 teams to advance</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFSemifinals.html" class="sheet-item">
+        <div class="si-num">7</div>
+        <div class="si-body">
+          <div class="si-title">Semifinals</div>
+          <div class="si-desc">Select 4 teams to reach the Final</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFFinals&ThirdPlace.html" class="sheet-item">
+        <div class="si-num">8</div>
+        <div class="si-body">
+          <div class="si-title">Finals &amp; Third Place</div>
+          <div class="si-desc">Pick 2 finalists · 3rd place auto‑set</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+      <a href="GSFDFChampion.html" class="sheet-item">
+        <div class="si-num">9</div>
+        <div class="si-body">
+          <div class="si-title">Champion</div>
+          <div class="si-desc">Crown the winner &amp; record the season</div>
+        </div>
+        <div class="si-chevron"><i class="fas fa-chevron-right"></i></div>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const groupStageModal = document.getElementById('groupStageModal');
+  const knockoutModal = document.getElementById('knockoutModal');
+
+  document.getElementById('groupStageCard').addEventListener('click', () => {
+    groupStageModal.classList.add('show');
+  });
+  document.getElementById('knockoutCard').addEventListener('click', () => {
+    knockoutModal.classList.add('show');
+  });
+
+  // close buttons
+  document.querySelectorAll('.sheet-close').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.close;
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('show');
+    });
+  });
+
+  // click outside closes
+  [groupStageModal, knockoutModal].forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('show');
+    });
+  });
+</script>
 </body>
 </html>

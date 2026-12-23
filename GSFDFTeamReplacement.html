@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>GSFDF · Team Replacement</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f1f8e9;
+    color: #1e3a1e;
+    line-height: 1.5;
+    padding: 12px 12px 30px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* header */
+  .header-compact {
+    background: linear-gradient(145deg, #1b5e20, #2e7d32);
+    border-radius: 20px;
+    padding: 16px 16px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    border-bottom: 3px solid #ffd966;
+  }
+
+  .header-compact h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .header-compact .sub {
+    font-size: 0.72rem;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  /* step cards */
+  .step-card {
+    background: white;
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-shadow: 0 5px 14px rgba(0, 40, 0, 0.06);
+    border: 1px solid #d0e4c0;
+  }
+
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #1b5e20;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #c8e6c9;
+  }
+
+  .step-title i {
+    font-size: 1rem;
+    color: #3b7a3b;
+  }
+
+  /* info banner */
+  .info-banner {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    color: #6d4c41;
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  /* buttons */
+  .btn {
+    border: none;
+    border-radius: 40px;
+    padding: 13px 18px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(145deg, #2e7d32, #1b5e20);
+    color: white;
+  }
+
+  .btn-accent {
+    background: linear-gradient(145deg, #ff9800, #f57c00);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: #e8f5e9;
+    color: #1b5e20;
+    border: 1.5px solid #a5d6a7;
+    box-shadow: none;
+  }
+
+  .btn-danger {
+    background: #ffebee;
+    color: #c62828;
+    border: 1.5px solid #ef9a9a;
+    box-shadow: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* group selector */
+  .group-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .group-chip {
+    padding: 8px 16px;
+    border-radius: 40px;
+    background: #e8f5e9;
+    border: 1.5px solid #c8e6c9;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2e5e2e;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .group-chip.active {
+    background: #2e7d32;
+    color: white;
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+  }
+
+  .group-chip .count {
+    font-size: 0.65rem;
+    opacity: 0.8;
+    background: rgba(0,0,0,0.1);
+    padding: 1px 8px;
+    border-radius: 20px;
+  }
+
+  .group-chip.active .count {
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* team list in group */
+  .team-slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .team-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fafff7;
+    border: 1.5px solid #d9ebd2;
+    border-radius: 16px;
+    padding: 12px 14px;
+    transition: 0.15s;
+  }
+
+  .team-slot.selected {
+    border-color: #ff9800;
+    background: #fff8e1;
+    box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.15);
+  }
+
+  .team-slot .slot-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .team-slot .slot-info .team-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1b5e20;
+  }
+
+  .team-slot .slot-info .team-zone {
+    font-size: 0.7rem;
+    color: #6b8e6b;
+  }
+
+  .team-slot .slot-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .team-slot .slot-actions button {
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: 0.15s;
+  }
+
+  .btn-replace {
+    background: #e3f2fd;
+    color: #1565c0;
+  }
+
+  .btn-replace:hover {
+    background: #bbdefb;
+  }
+
+  .btn-replace:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-remove-team {
+    background: #ffebee;
+    color: #c62828;
+  }
+
+  .btn-remove-team:hover {
+    background: #ffcdd2;
+  }
+
+  /* replacement panel */
+  .replacement-panel {
+    background: #f1f8e9;
+    border-radius: 16px;
+    padding: 14px;
+    border: 1.5px solid #c8e6c9;
+    margin-top: 4px;
+  }
+
+  .replacement-panel .panel-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #2e7d32;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .replacement-panel .panel-title i {
+    color: #ff9800;
+  }
+
+  .replacement-search {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 40px;
+    border: 1.5px solid #c8e6c9;
+    background: white;
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+
+  .replacement-search:focus {
+    outline: none;
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  }
+
+  .replacement-list {
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+  }
+
+  .replacement-list::-webkit-scrollbar {
+    width: 4px;
+    background: #e0e0e0;
+    border-radius: 10px;
+  }
+
+  .replacement-list::-webkit-scrollbar-thumb {
+    background: #81c784;
+    border-radius: 10px;
+  }
+
+  .replacement-team {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 14px;
+    background: white;
+    border: 1.5px solid #d9ebd2;
+    border-radius: 40px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .replacement-team:hover {
+    border-color: #ff9800;
+    background: #fff8e1;
+  }
+
+  .replacement-team:active {
+    background: #ffecb3;
+  }
+
+  .replacement-team .zone-tag {
+    font-size: 0.65rem;
+    color: #558b2f;
+    background: #f1f8e9;
+    padding: 2px 8px;
+    border-radius: 30px;
+    white-space: nowrap;
+  }
+
+  /* status */
+  .status-badge {
+    background: #e8f5e9;
+    border-radius: 40px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #1b5e20;
+    text-align: center;
+    border: 1px solid #b8dfb8;
+    margin-top: 8px;
+  }
+
+  .status-badge.error {
+    background: #ffebee;
+    border-color: #ef9a9a;
+    color: #b71c1c;
+  }
+
+  .status-badge.warning {
+    background: #fff8e1;
+    border-color: #ffe082;
+    color: #6d4c41;
+  }
+
+  /* loader */
+  .loader {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* footer */
+  .footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b8e6b;
+    margin-top: 12px;
+  }
+
+  /* helpers */
+  .flex { display: flex; align-items: center; gap: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header-compact">
+    <h1><i class="fas fa-exchange-alt"></i> Team Replacement</h1>
+    <div class="sub">GSFDF · Group Stage</div>
+  </div>
+
+  <!-- STEP 1: Select Group -->
+  <div class="step-card">
+    <div class="step-title"><i class="fas fa-layer-group"></i> Step 1 · Select Group</div>
+    <div class="group-selector" id="groupSelector"></div>
+  </div>
+
+  <!-- STEP 2: Team Slots -->
+  <div class="step-card" id="teamSlotsCard" style="display:none;">
+    <div class="step-title"><i class="fas fa-users"></i> Step 2 · Select Team to Replace</div>
+    <div class="info-banner">
+      Tap <strong>Replace</strong> on a team to swap it with another team from the pool.
+    </div>
+    <div class="team-slot-list" id="teamSlotList"></div>
+
+    <!-- Replacement Panel (hidden until Replace clicked) -->
+    <div class="replacement-panel hidden" id="replacementPanel">
+      <div class="panel-title"><i class="fas fa-sync-alt"></i> Choose Replacement Team</div>
+      <input type="text" class="replacement-search" id="replacementSearch" placeholder="Search team name or zone...">
+      <div class="replacement-list" id="replacementList"></div>
+      <button class="btn btn-secondary" id="cancelReplaceBtn" style="margin-top:10px;">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- status -->
+  <div id="statusMessage" style="display: none;"></div>
+
+  <div class="footer-note">Gombe FA · 2025</div>
+</div>
+
+<script>
+  // ============================================================
+  // Firebase
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ============================================================
+  // Constants & State
+  // ============================================================
+  const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
+  const TEAMS_PER_GROUP = 4;
+
+  let groups = {};          // { A: [team, ...], B: [...], ... }
+  let allTeams = [];        // all teams from GombeTeams
+  let poolTeams = [];       // teams not in any group (available for replacement)
+  let currentGroup = null;  // selected group letter
+  let replaceSlotIndex = null; // index in group array being replaced
+
+  // DOM
+  const groupSelector = document.getElementById('groupSelector');
+  const teamSlotsCard = document.getElementById('teamSlotsCard');
+  const teamSlotList = document.getElementById('teamSlotList');
+  const replacementPanel = document.getElementById('replacementPanel');
+  const replacementSearch = document.getElementById('replacementSearch');
+  const replacementList = document.getElementById('replacementList');
+  const cancelReplaceBtn = document.getElementById('cancelReplaceBtn');
+  const statusMessage = document.getElementById('statusMessage');
+
+  // ============================================================
+  // Init
+  // ============================================================
+  loadData();
+
+  // ============================================================
+  // Load data from Firestore
+  // ============================================================
+  async function loadData() {
+    try {
+      showStatus('<div class="status-badge">⏳ Loading groups and teams...</div>');
+
+      // 1. Load all teams (for replacement pool)
+      const teamsSnap = await db.collection('GombeTeams').get();
+      allTeams = [];
+      teamsSnap.forEach(doc => {
+        const d = doc.data();
+        const name = (d.name || '').trim();
+        if (!name) return;
+        allTeams.push({
+          id: doc.id,
+          name: name,
+          zone: (d.zone || 'Unknown').trim()
+        });
+      });
+
+      // 2. Load existing group stage data
+      const groupsSnap = await db
+        .collection('GombeChampionsCup')
+        .doc('Groupstage')
+        .collection('Groups')
+        .get();
+
+      groups = {};
+      GROUP_LETTERS.forEach(l => { groups[l] = []; });
+
+      if (groupsSnap.empty) {
+        showStatus('<div class="status-badge warning">⚠️ No group stage data found. Please save a group draw first.</div>');
+        renderGroupSelector();
+        return;
+      }
+
+      groupsSnap.forEach(doc => {
+        const d = doc.data();
+        const letter = d.groupId || doc.id.replace('Group', '');
+        if (GROUP_LETTERS.includes(letter)) {
+          groups[letter] = (d.teams || []).map(t => ({
+            id: t.id || t.docId || '',
+            name: t.name || 'Unknown',
+            zone: t.zone || 'Unknown'
+          }));
+        }
+      });
+
+      // Build pool: all teams NOT in any group
+      const teamsInGroups = new Set();
+      GROUP_LETTERS.forEach(l => {
+        groups[l].forEach(t => teamsInGroups.add(t.id));
+      });
+      poolTeams = allTeams.filter(t => !teamsInGroups.has(t.id));
+
+      renderGroupSelector();
+      showStatus(`<div class="status-badge">✅ Loaded ${GROUP_LETTERS.length} groups · ${poolTeams.length} teams in replacement pool</div>`);
+
+    } catch (err) {
+      console.error('Load error:', err);
+      showStatus(`<div class="status-badge error">❌ Load failed: ${err.message}</div>`);
+    }
+  }
+
+  // ============================================================
+  // Render group selector
+  // ============================================================
+  function renderGroupSelector() {
+    groupSelector.innerHTML = '';
+    GROUP_LETTERS.forEach(letter => {
+      const chip = document.createElement('button');
+      chip.className = 'group-chip' + (currentGroup === letter ? ' active' : '');
+      chip.innerHTML = `Group ${letter} <span class="count">${groups[letter].length}/4</span>`;
+      chip.addEventListener('click', () => {
+        currentGroup = letter;
+        replaceSlotIndex = null;
+        replacementPanel.classList.add('hidden');
+        renderGroupSelector();
+        renderTeamSlots();
+      });
+      groupSelector.appendChild(chip);
+    });
+  }
+
+  // ============================================================
+  // Render team slots for selected group
+  // ============================================================
+  function renderTeamSlots() {
+    if (!currentGroup) {
+      teamSlotsCard.style.display = 'none';
+      return;
+    }
+
+    teamSlotsCard.style.display = 'block';
+    teamSlotList.innerHTML = '';
+
+    const teams = groups[currentGroup];
+
+    if (teams.length === 0) {
+      teamSlotList.innerHTML = `<div class="status-badge warning">This group has no teams.</div>`;
+      return;
+    }
+
+    teams.forEach((team, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'team-slot' + (replaceSlotIndex === idx ? ' selected' : '');
+
+      slot.innerHTML = `
+        <div class="slot-info">
+          <span class="team-name">${escapeHtml(team.name)}</span>
+          <span class="team-zone">${escapeHtml(team.zone)}</span>
+        </div>
+        <div class="slot-actions">
+          <button class="btn-replace" data-index="${idx}" title="Replace this team">
+            <i class="fas fa-exchange-alt"></i>
+          </button>
+          <button class="btn-remove-team" data-index="${idx}" title="Remove team from group">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </div>
+      `;
+
+      // Replace button
+      slot.querySelector('.btn-replace').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openReplacementPanel(idx);
+      });
+
+      // Remove button
+      slot.querySelector('.btn-remove-team').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (confirm(`Remove "${team.name}" from Group ${currentGroup}? It will go back to the replacement pool.`)) {
+          removeTeamFromGroup(idx);
+        }
+      });
+
+      teamSlotList.appendChild(slot);
+    });
+  }
+
+  // ============================================================
+  // Open replacement panel for a specific slot
+  // ============================================================
+  function openReplacementPanel(index) {
+    replaceSlotIndex = index;
+    const team = groups[currentGroup][index];
+    showStatus(`<div class="status-badge warning">🔄 Replacing <strong>${escapeHtml(team.name)}</strong> — choose a new team below.</div>`);
+
+    // Highlight the selected slot
+    document.querySelectorAll('.team-slot').forEach((el, i) => {
+      el.classList.toggle('selected', i === index);
+    });
+
+    // Reset search
+    replacementSearch.value = '';
+    renderReplacementList();
+    replacementPanel.classList.remove('hidden');
+    replacementPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ============================================================
+  // Render replacement team list (filtered)
+  // ============================================================
+  function renderReplacementList() {
+    const query = replacementSearch.value.trim().toLowerCase();
+    const filtered = query
+      ? poolTeams.filter(t =>
+          t.name.toLowerCase().includes(query) ||
+          t.zone.toLowerCase().includes(query))
+      : poolTeams;
+
+    replacementList.innerHTML = '';
+
+    if (filtered.length === 0) {
+      replacementList.innerHTML = `
+        <div style="text-align:center;padding:14px;color:#6a8f6a;font-style:italic;font-size:0.82rem;">
+          ${poolTeams.length === 0 ? 'No teams available in pool.' : 'No matching teams.'}
+        </div>`;
+      return;
+    }
+
+    filtered.forEach(team => {
+      const el = document.createElement('div');
+      el.className = 'replacement-team';
+      el.innerHTML = `
+        <span>${escapeHtml(team.name)}</span>
+        <span class="zone-tag">${escapeHtml(team.zone)}</span>
+      `;
+      el.addEventListener('click', () => {
+        performReplacement(team);
+      });
+      replacementList.appendChild(el);
+    });
+  }
+
+  // ============================================================
+  // Perform replacement
+  // ============================================================
+  async function performReplacement(newTeam) {
+    if (replaceSlotIndex === null || !currentGroup) return;
+
+    const oldTeam = groups[currentGroup][replaceSlotIndex];
+
+    // Confirm
+    if (!confirm(`Replace "${oldTeam.name}" with "${newTeam.name}" in Group ${currentGroup}?`)) {
+      return;
+    }
+
+    // Update local state
+    groups[currentGroup][replaceSlotIndex] = newTeam;
+
+    // Remove from pool, add old team back to pool
+    const poolIdx = poolTeams.findIndex(t => t.id === newTeam.id);
+    if (poolIdx !== -1) poolTeams.splice(poolIdx, 1);
+    poolTeams.push(oldTeam);
+    poolTeams.sort((a, b) => a.name.localeCompare(b.name));
+
+    // Reset panel
+    replaceSlotIndex = null;
+    replacementPanel.classList.add('hidden');
+
+    // Re-render
+    renderGroupSelector();
+    renderTeamSlots();
+
+    // Save to Firestore
+    try {
+      await saveGroupToFirestore(currentGroup);
+      showStatus(`<div class="status-badge">✅ Group ${currentGroup} saved — "${escapeHtml(oldTeam.name)}" replaced with "${escapeHtml(newTeam.name)}".</div>`);
+    } catch (err) {
+      console.error('Save error:', err);
+      showStatus(`<div class="status-badge error">❌ Replacement made locally but save failed: ${err.message}</div>`);
+    }
+  }
+
+  // ============================================================
+  // Remove team from group (send to pool)
+  // ============================================================
+  async function removeTeamFromGroup(index) {
+    const team = groups[currentGroup][index];
+
+    // Remove from group
+    groups[currentGroup].splice(index, 1);
+
+    // Add to pool
+    poolTeams.push(team);
+    poolTeams.sort((a, b) => a.name.localeCompare(b.name));
+
+    // Reset panel if it was open
+    replaceSlotIndex = null;
+    replacementPanel.classList.add('hidden');
+
+    // Re-render
+    renderGroupSelector();
+    renderTeamSlots();
+
+    // Save
+    try {
+      await saveGroupToFirestore(currentGroup);
+      showStatus(`<div class="status-badge">✅ "${escapeHtml(team.name)}" removed from Group ${currentGroup}. Now in replacement pool.</div>`);
+    } catch (err) {
+      console.error('Save error:', err);
+      showStatus(`<div class="status-badge error">❌ Removed locally but save failed: ${err.message}</div>`);
+    }
+  }
+
+  // ============================================================
+  // Save a single group to Firestore
+  // ============================================================
+  async function saveGroupToFirestore(letter) {
+    const ref = db
+      .collection('GombeChampionsCup')
+      .doc('Groupstage')
+      .collection('Groups')
+      .doc(`Group${letter}`);
+
+    const teamsPayload = groups[letter].map(t => ({
+      id: t.id,
+      name: t.name,
+      zone: t.zone,
+      matchesPlayed: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      goalsFor: 0,
+      goalsAgainst: 0,
+      goalDifference: 0,
+      points: 0
+    }));
+
+    await ref.set({
+      groupId: letter,
+      competition: 'GSFDF',
+      teams: teamsPayload,
+      drawDate: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+
+  // ============================================================
+  // Events
+  // ============================================================
+  replacementSearch.addEventListener('input', renderReplacementList);
+
+  cancelReplaceBtn.addEventListener('click', () => {
+    replaceSlotIndex = null;
+    replacementPanel.classList.add('hidden');
+    renderTeamSlots();
+    showStatus('');
+  });
+
+  // ============================================================
+  // Utilities
+  // ============================================================
+  function showStatus(html) {
+    statusMessage.style.display = 'block';
+    statusMessage.innerHTML = html;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+</script>
+</body>
+</html>
