@@ -218,6 +218,95 @@
     font-weight: 700;
   }
 
+  /* ===== SMART PAIRING UI ===== */
+  .pairing-mode {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pair-mode-btn {
+    flex: 1;
+    border: 1.5px solid #c8e6c9;
+    background: #fafff7;
+    border-radius: 16px;
+    padding: 10px 8px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: #1b5e20;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: 0.15s;
+  }
+  .pair-mode-btn.selected {
+    background: #c8e6c9;
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  }
+
+  .pair-pattern-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fafff7;
+    border: 1px solid #d9ebd2;
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+  }
+  .pair-pattern-row .pp-label {
+    font-weight: 700;
+    color: #2e7d32;
+    min-width: 42px;
+  }
+  .pair-pattern-row select {
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    background: white;
+    border: 1px solid #c8e6c9;
+    flex: 1;
+  }
+  .pair-pattern-row .pp-vs {
+    color: #6b8e6b;
+    font-weight: 700;
+    font-size: 0.7rem;
+  }
+  .pair-pattern-row .pp-remove {
+    background: #ffebee;
+    color: #c62828;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.65rem;
+    flex-shrink: 0;
+  }
+  .add-pattern-btn {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px dashed #a5d6a7;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  /* ===== MATCH CARD ===== */
   .match-card {
     background: #fafff7;
     border-radius: 20px;
@@ -236,6 +325,43 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 10px;
+  }
+
+  /* prominent matchup row: Team K vs Team Z */
+  .matchup-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    border-radius: 16px;
+    padding: 12px 10px;
+    margin-bottom: 10px;
+  }
+
+  .matchup-row .mu-team {
+    flex: 1;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1b5e20;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .matchup-row .mu-vs {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #558b2f;
+    background: white;
+    border: 1px solid #b8dfb8;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
   }
 
   .match-teams-mobile {
@@ -281,6 +407,100 @@
     flex-shrink: 0;
   }
 
+  /* team editor */
+  .team-editor-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .team-editor-row .te-label {
+    flex: 0 0 42px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #4b6e4b;
+    display: flex;
+    align-items: center;
+  }
+  .team-editor-row .te-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .team-editor-row input {
+    width: 100%;
+    background: white;
+    border: 1px solid #c8e6c9;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+  .team-editor-row .te-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #eceff1;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.6rem;
+    color: #546e7a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-box-wrap {
+    position: relative;
+    margin-top: 4px;
+  }
+  .search-box-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 30px;
+    border-radius: 10px;
+    border: 1px solid #c8e6c9;
+    font-size: 0.78rem;
+    background: white;
+  }
+  .search-box-wrap .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #81c784;
+    font-size: 0.75rem;
+  }
+  .search-results {
+    margin-top: 6px;
+    background: white;
+    border: 1px solid #c8e6c9;
+    border-radius: 10px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .search-result-item {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border-bottom: 1px solid #eef7ee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .search-result-item:last-child { border-bottom: none; }
+  .search-result-item:hover { background: #e8f5e9; }
+  .search-result-item .sr-team { font-weight: 600; color: #1b5e20; }
+  .search-result-item .sr-group { font-size: 0.65rem; color: #6a8f6a; }
+  .search-result-empty {
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    color: #6a8f6a;
+    text-align: center;
+    font-style: italic;
+  }
+
   .details-row-mobile {
     display: flex;
     flex-wrap: wrap;
@@ -310,14 +530,6 @@
     padding: 8px 10px;
     font-size: 0.75rem;
     width: 100%;
-  }
-
-  .comm-error {
-    color: #d32f2f;
-    font-size: 0.65rem;
-    margin-top: 2px;
-    display: none;
-    font-weight: 500;
   }
 
   .save-row-mobile {
@@ -445,7 +657,7 @@
     <div class="step-title"><i class="fas fa-cog"></i> Step 1 · Round &amp; format</div>
 
     <div class="info-banner">
-      Load teams from the saved knockout round, generate fixtures, then edit every match manually (date, time, venue, swap, commissioner).
+      Load teams from the saved knockout round, choose pairing, generate fixtures, then edit every match manually (date, time, venue, swap, team picker with search).
     </div>
 
     <div class="form-row">
@@ -481,13 +693,45 @@
         <i class="fas fa-download"></i> Load teams
         <span id="loadLoader" class="loader" style="display: none;"></span>
       </button>
-      <button id="generateBtn" class="btn btn-accent" disabled>
-        <i class="fas fa-magic"></i> Generate fixtures
-      </button>
     </div>
 
     <div id="teamsPreview" style="margin-top: 12px;"></div>
     <div id="loadInfo" class="status-badge" style="margin-top: 12px; display: none;"></div>
+
+    <!-- PAIRING -->
+    <div id="pairingSection" class="hidden" style="margin-top: 16px; padding-top: 14px; border-top: 2px dashed #c8e6c9;">
+      <div class="step-title" style="margin-bottom: 10px;"><i class="fas fa-link"></i> Pairing method</div>
+
+      <div class="pairing-mode">
+        <button class="pair-mode-btn selected" id="pairAutoBtn" data-mode="auto">
+          <i class="fas fa-magic"></i> Auto
+        </button>
+        <button class="pair-mode-btn" id="pairGroupBtn" data-mode="group">
+          <i class="fas fa-layer-group"></i> Group pairing
+        </button>
+      </div>
+
+      <div id="autoPairHint" style="font-size:0.75rem;color:#6a8f6a;padding:8px 10px;background:#fafff7;border:1px dashed #d9ebd2;border-radius:12px;margin-bottom:10px;">
+        Auto pairs teams in loaded order: 1v2, 3v4, 5v6 …
+      </div>
+
+      <div id="groupPairPanel" class="hidden">
+        <div style="font-size:0.72rem;color:#4b6e4b;font-weight:600;margin-bottom:6px;">
+          Pattern — pair every group's team at one position with another group's team at another position.
+        </div>
+        <div id="patternRows"></div>
+        <button class="add-pattern-btn" id="addPatternBtn">
+          <i class="fas fa-plus"></i> Add pair pattern
+        </button>
+        <div style="font-size:0.68rem;color:#6a8f6a;margin-top:8px;line-height:1.4;">
+          Example: <strong>Group A · Pos 1</strong> vs <strong>Group K · Pos 2</strong> will pair the 1st-placed team of every group with the 2nd-placed team of the group mapped by the pattern list.
+        </div>
+      </div>
+
+      <button id="generateBtn" class="btn btn-accent" style="margin-top: 12px;" disabled>
+        <i class="fas fa-magic"></i> Generate fixtures
+      </button>
+    </div>
   </div>
 
   <!-- STEP 2 -->
@@ -544,14 +788,18 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
+  const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
+
   // ============================================================
   // State
   // ============================================================
   let selectedRound = '';
   let matchFormat = 'single';
-  let teams = [];
+  let teams = [];               // [{ name, group, position }] — enriched when possible
+  let teamPool = [];            // all team names available for the picker (with group/pos)
   let fixtures = [];
-  let commissioners = [];
+  let pairingMode = 'auto';     // 'auto' | 'group'
+  let pairPatterns = [];        // [{ homeGroup:'A', homePos:1, awayGroup:'K', awayPos:2 }]
 
   // DOM
   const roundSelect = document.getElementById('roundSelect');
@@ -560,6 +808,13 @@
   const loadLoader = document.getElementById('loadLoader');
   const teamsPreview = document.getElementById('teamsPreview');
   const loadInfo = document.getElementById('loadInfo');
+  const pairingSection = document.getElementById('pairingSection');
+  const pairAutoBtn = document.getElementById('pairAutoBtn');
+  const pairGroupBtn = document.getElementById('pairGroupBtn');
+  const autoPairHint = document.getElementById('autoPairHint');
+  const groupPairPanel = document.getElementById('groupPairPanel');
+  const patternRows = document.getElementById('patternRows');
+  const addPatternBtn = document.getElementById('addPatternBtn');
   const generateBtn = document.getElementById('generateBtn');
   const fixturesCard = document.getElementById('fixturesCard');
   const fixturesContainer = document.getElementById('fixturesContainer');
@@ -581,7 +836,43 @@
   });
 
   // ============================================================
-  // Load teams from knockout round documents
+  // Pairing mode UI — group pairing ONLY for Round of 32
+  // ============================================================
+  pairAutoBtn.addEventListener('click', () => setPairingMode('auto'));
+  pairGroupBtn.addEventListener('click', () => setPairingMode('group'));
+
+  function setPairingMode(mode) {
+    if (mode === 'group' && selectedRound !== 'RoundOf32') {
+      mode = 'auto';
+      showStatus('Group pairing is only available for the Round of 32.', 'error');
+    }
+    pairingMode = mode;
+    pairAutoBtn.classList.toggle('selected', mode === 'auto');
+    pairGroupBtn.classList.toggle('selected', mode === 'group');
+    autoPairHint.classList.toggle('hidden', mode !== 'auto');
+    groupPairPanel.classList.toggle('hidden', mode !== 'group');
+
+    if (mode === 'group' && pairPatterns.length === 0) {
+      initDefaultPatterns();
+    }
+    renderPatternRows();
+  }
+
+  // Round change → reset group pairing if not Round of 32
+  roundSelect.addEventListener('change', () => {
+    const allowGroupPairing = roundSelect.value === 'RoundOf32';
+    pairGroupBtn.classList.toggle('hidden', !allowGroupPairing);
+    if (!allowGroupPairing && pairingMode === 'group') {
+      pairingMode = 'auto';
+      pairAutoBtn.classList.add('selected');
+      pairGroupBtn.classList.remove('selected');
+      autoPairHint.classList.remove('hidden');
+      groupPairPanel.classList.add('hidden');
+    }
+  });
+
+  // ============================================================
+  // Load teams
   // ============================================================
   loadTeamsBtn.addEventListener('click', loadTeamsForRound);
 
@@ -597,44 +888,52 @@
     teamsPreview.innerHTML = '';
     fixturesCard.style.display = 'none';
     loadInfo.style.display = 'none';
+    pairingSection.classList.add('hidden');
+    generateBtn.disabled = true;
     teams = [];
+    teamPool = [];
 
     try {
       const roundDoc = await db.collection('GombeChampionsCup').doc(selectedRound).get();
       if (!roundDoc.exists) throw new Error(`No document found for ${formatRoundName(selectedRound)}.`);
 
       const roundData = roundDoc.data() || {};
-      teams = extractTeams(roundData);
+      const rawTeams = extractTeams(roundData);
 
-      if (teams.length === 0) {
+      if (rawTeams.length === 0) {
         throw new Error(`No teams found in ${formatRoundName(selectedRound)}. Save that round first.`);
       }
 
-      const expected = getExpectedTeamCount(selectedRound);
-      if (teams.length !== expected) {
-        throw new Error(`${formatRoundName(selectedRound)} requires exactly ${expected} teams, found ${teams.length}.`);
-      }
-
-      // load commissioners
-      try {
-        const cSnap = await db.collection('MatchCommissioners').get();
-        commissioners = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (e) {
-        console.warn('Commissioners load failed:', e.message);
-        commissioners = [];
-      }
+      teams = rawTeams.map(t => typeof t === 'string' ? { name: t } : t);
+      teamPool = teams.map(t => ({
+        name: t.name,
+        group: t.group || '',
+        position: t.position != null ? t.position : null
+      }));
 
       renderTeamsPreview(teams);
       loadInfo.style.display = 'block';
       loadInfo.innerHTML = `✅ ${teams.length} teams loaded for ${formatRoundName(selectedRound)}.`;
+      pairingSection.classList.remove('hidden');
       generateBtn.disabled = false;
+
+      // Group pairing only available for Round of 32
+      const allowGroupPairing = selectedRound === 'RoundOf32';
+      pairGroupBtn.classList.toggle('hidden', !allowGroupPairing);
+      if (!allowGroupPairing) {
+        pairingMode = 'auto';
+        pairAutoBtn.classList.add('selected');
+        pairGroupBtn.classList.remove('selected');
+        autoPairHint.classList.remove('hidden');
+        groupPairPanel.classList.add('hidden');
+      }
+
       showStatus(`✅ Loaded ${teams.length} teams for ${formatRoundName(selectedRound)}.`, 'success');
 
     } catch (err) {
       console.error('Load error:', err);
       teamsPreview.innerHTML = `<div class="empty-state" style="color:#b71c1c;">❌ ${escapeHtml(err.message)}</div>`;
       showStatus(`❌ ${err.message}`, 'error');
-      generateBtn.disabled = true;
     } finally {
       loadLoader.style.display = 'none';
       loadTeamsBtn.disabled = false;
@@ -642,33 +941,29 @@
   }
 
   // ============================================================
-  // Extract team names from round data
+  // Extract teams from round data
   // ============================================================
   function extractTeams(data) {
     const out = [];
-    if (Array.isArray(data.qualifiers)) {
-      data.qualifiers.forEach(q => out.push(q.team || q.name));
-    } else if (Array.isArray(data.quarterfinalists)) {
-      data.quarterfinalists.forEach(q => out.push(q.team || q.name));
-    } else if (Array.isArray(data.semifinalists)) {
-      data.semifinalists.forEach(s => out.push(s.team || s.name));
-    } else if (Array.isArray(data.finalists)) {
-      data.finalists.forEach(f => out.push(f.team || f.name));
-    } else if (Array.isArray(data.thirdPlaceTeams)) {
-      data.thirdPlaceTeams.forEach(t => out.push(t.team || t.name));
-    }
-    return out.filter(Boolean);
-  }
+    const pushQual = (q) => {
+      if (!q) return;
+      if (typeof q === 'string') { out.push({ name: q }); return; }
+      const name = q.team || q.name || q.teamName;
+      if (!name) return;
+      out.push({
+        name,
+        group: q.groupId || q.group || '',
+        position: q.position != null ? q.position : null
+      });
+    };
 
-  function getExpectedTeamCount(round) {
-    switch (round) {
-      case 'RoundOf32': return 32;
-      case 'RoundOf16': return 16;
-      case 'quarterfinals': return 8;
-      case 'semifinals': return 4;
-      case 'final': return 2;
-      default: return 0;
-    }
+    if (Array.isArray(data.qualifiers)) data.qualifiers.forEach(pushQual);
+    else if (Array.isArray(data.quarterfinalists)) data.quarterfinalists.forEach(pushQual);
+    else if (Array.isArray(data.semifinalists)) data.semifinalists.forEach(pushQual);
+    else if (Array.isArray(data.finalists)) data.finalists.forEach(pushQual);
+    else if (Array.isArray(data.thirdPlaceTeams)) data.thirdPlaceTeams.forEach(pushQual);
+
+    return out;
   }
 
   function formatRoundName(id) {
@@ -687,19 +982,93 @@
   // Teams preview
   // ============================================================
   function renderTeamsPreview(teamList) {
-    if (teamList.length === 0) {
-      teamsPreview.innerHTML = '';
-      return;
-    }
+    if (teamList.length === 0) { teamsPreview.innerHTML = ''; return; }
     teamsPreview.innerHTML = `<div class="teams-scroll">${
       teamList.map((t, i) => `
         <div class="team-pill">
           <span class="badge">${i + 1}</span>
-          <span>${escapeHtml(t)}</span>
+          <span>${escapeHtml(t.name)}</span>
         </div>
       `).join('')
     }</div>`;
   }
+
+  // ============================================================
+  // Group pairing UI
+  // ============================================================
+  function initDefaultPatterns() {
+    pairPatterns = [];
+    const presentGroups = [...new Set(teamPool.map(t => t.group).filter(Boolean))].sort();
+    if (presentGroups.length === 0) {
+      pairPatterns.push({ homeGroup: 'A', homePos: 1, awayGroup: 'B', awayPos: 2 });
+      return;
+    }
+    const n = presentGroups.length;
+    for (let i = 0; i < n; i++) {
+      pairPatterns.push({
+        homeGroup: presentGroups[i],
+        homePos: 1,
+        awayGroup: presentGroups[(i + 1) % n],
+        awayPos: 2
+      });
+    }
+  }
+
+  function renderPatternRows() {
+    patternRows.innerHTML = '';
+
+    const presentGroups = [...new Set(teamPool.map(t => t.group).filter(Boolean))].sort();
+    const groupOptions = (presentGroups.length ? presentGroups : GROUP_LETTERS);
+
+    pairPatterns.forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'pair-pattern-row';
+      row.innerHTML = `
+        <span class="pp-label">Pair ${idx + 1}</span>
+        <select class="pp-home-group" data-idx="${idx}">
+          ${groupOptions.map(g => `<option value="${g}" ${g === p.homeGroup ? 'selected' : ''}>${g}</option>`).join('')}
+        </select>
+        <select class="pp-home-pos" data-idx="${idx}">
+          <option value="1" ${p.homePos == 1 ? 'selected' : ''}>1st</option>
+          <option value="2" ${p.homePos == 2 ? 'selected' : ''}>2nd</option>
+        </select>
+        <span class="pp-vs">VS</span>
+        <select class="pp-away-group" data-idx="${idx}">
+          ${groupOptions.map(g => `<option value="${g}" ${g === p.awayGroup ? 'selected' : ''}>${g}</option>`).join('')}
+        </select>
+        <select class="pp-away-pos" data-idx="${idx}">
+          <option value="1" ${p.awayPos == 1 ? 'selected' : ''}>1st</option>
+          <option value="2" ${p.awayPos == 2 ? 'selected' : ''}>2nd</option>
+        </select>
+        <button class="pp-remove" data-idx="${idx}" title="Remove"><i class="fas fa-times"></i></button>
+      `;
+      patternRows.appendChild(row);
+    });
+
+    patternRows.querySelectorAll('.pp-home-group').forEach(sel =>
+      sel.addEventListener('change', () => { pairPatterns[sel.dataset.idx].homeGroup = sel.value; })
+    );
+    patternRows.querySelectorAll('.pp-home-pos').forEach(sel =>
+      sel.addEventListener('change', () => { pairPatterns[sel.dataset.idx].homePos = parseInt(sel.value, 10); })
+    );
+    patternRows.querySelectorAll('.pp-away-group').forEach(sel =>
+      sel.addEventListener('change', () => { pairPatterns[sel.dataset.idx].awayGroup = sel.value; })
+    );
+    patternRows.querySelectorAll('.pp-away-pos').forEach(sel =>
+      sel.addEventListener('change', () => { pairPatterns[sel.dataset.idx].awayPos = parseInt(sel.value, 10); })
+    );
+    patternRows.querySelectorAll('.pp-remove').forEach(btn =>
+      btn.addEventListener('click', () => {
+        pairPatterns.splice(parseInt(btn.dataset.idx, 10), 1);
+        renderPatternRows();
+      })
+    );
+  }
+
+  addPatternBtn.addEventListener('click', () => {
+    pairPatterns.push({ homeGroup: 'A', homePos: 1, awayGroup: 'B', awayPos: 2 });
+    renderPatternRows();
+  });
 
   // ============================================================
   // Generate fixtures
@@ -709,6 +1078,12 @@
   async function generateFixtures() {
     if (!selectedRound) return showStatus('Select a round first.', 'error');
     if (teams.length < 2) return showStatus('Load teams first.', 'error');
+
+    // Safety guard — group pairing only for Round of 32
+    if (pairingMode === 'group' && selectedRound !== 'RoundOf32') {
+      pairingMode = 'auto';
+      showStatus('Group pairing is only for the Round of 32 — using Auto instead.', 'error');
+    }
 
     fixtures = [];
     fixturesContainer.innerHTML = '';
@@ -721,8 +1096,8 @@
 
       fixtures.push(createFixture({
         id: `${prefix}Match${String(matchNum).padStart(2, '0')}`,
-        homeTeam: teams[0],
-        awayTeam: teams[1],
+        homeTeam: teams[0].name,
+        awayTeam: teams[1].name,
         isFinal: true,
         round: 'final'
       }));
@@ -731,31 +1106,32 @@
       if (thirdTeams.length === 2) {
         fixtures.push(createFixture({
           id: `TPMatch01`,
-          homeTeam: thirdTeams[0],
-          awayTeam: thirdTeams[1],
+          homeTeam: thirdTeams[0].name,
+          awayTeam: thirdTeams[1].name,
           isFinal: true,
           round: 'thirdplace'
         }));
       }
-    } else {
-      for (let i = 0; i < teams.length; i += 2) {
-        if (i + 1 >= teams.length) break;
-        const tA = teams[i];
-        const tB = teams[i + 1];
+    } else if (pairingMode === 'group') {
+      const pairList = buildGroupPairList();
+      if (pairList.length === 0) {
+        return showStatus('No pairs could be built — check your pairing patterns.', 'error');
+      }
 
+      pairList.forEach(pair => {
+        const tA = pair.home;
+        const tB = pair.away;
         if (matchFormat === 'double') {
           fixtures.push(createFixture({
             id: `${prefix}Match${String(matchNum).padStart(2, '0')}-1`,
-            homeTeam: tA,
-            awayTeam: tB,
+            homeTeam: tA, awayTeam: tB,
             leg: 1,
             pairId: `${prefix}Match${String(matchNum).padStart(2, '0')}`,
             round: selectedRound
           }));
           fixtures.push(createFixture({
             id: `${prefix}Match${String(matchNum).padStart(2, '0')}-2`,
-            homeTeam: tB,
-            awayTeam: tA,
+            homeTeam: tB, awayTeam: tA,
             leg: 2,
             pairId: `${prefix}Match${String(matchNum).padStart(2, '0')}`,
             round: selectedRound
@@ -763,8 +1139,37 @@
         } else {
           fixtures.push(createFixture({
             id: `${prefix}Match${String(matchNum).padStart(2, '0')}`,
-            homeTeam: tA,
-            awayTeam: tB,
+            homeTeam: tA, awayTeam: tB,
+            round: selectedRound
+          }));
+        }
+        matchNum++;
+      });
+    } else {
+      for (let i = 0; i < teams.length; i += 2) {
+        if (i + 1 >= teams.length) break;
+        const tA = teams[i].name;
+        const tB = teams[i + 1].name;
+
+        if (matchFormat === 'double') {
+          fixtures.push(createFixture({
+            id: `${prefix}Match${String(matchNum).padStart(2, '0')}-1`,
+            homeTeam: tA, awayTeam: tB,
+            leg: 1,
+            pairId: `${prefix}Match${String(matchNum).padStart(2, '0')}`,
+            round: selectedRound
+          }));
+          fixtures.push(createFixture({
+            id: `${prefix}Match${String(matchNum).padStart(2, '0')}-2`,
+            homeTeam: tB, awayTeam: tA,
+            leg: 2,
+            pairId: `${prefix}Match${String(matchNum).padStart(2, '0')}`,
+            round: selectedRound
+          }));
+        } else {
+          fixtures.push(createFixture({
+            id: `${prefix}Match${String(matchNum).padStart(2, '0')}`,
+            homeTeam: tA, awayTeam: tB,
             round: selectedRound
           }));
         }
@@ -776,13 +1181,41 @@
     showStatus(`✅ Generated ${fixtures.length} fixtures for ${formatRoundName(selectedRound)}.`, 'success');
   }
 
+  // ============================================================
+  // Build group pair list from patterns
+  // ============================================================
+  function buildGroupPairList() {
+    const out = [];
+    const used = new Set();
+
+    for (const p of pairPatterns) {
+      const homeTeam = teamPool.find(t =>
+        t.group === p.homeGroup && t.position != null && Number(t.position) === Number(p.homePos)
+      );
+      const awayTeam = teamPool.find(t =>
+        t.group === p.awayGroup && t.position != null && Number(t.position) === Number(p.awayPos)
+      );
+
+      if (!homeTeam || !awayTeam) continue;
+      if (used.has(homeTeam.name) || used.has(awayTeam.name)) continue;
+
+      out.push({ home: homeTeam.name, away: awayTeam.name });
+      used.add(homeTeam.name);
+      used.add(awayTeam.name);
+    }
+    return out;
+  }
+
   async function loadThirdPlaceTeams() {
     try {
       const doc = await db.collection('GombeChampionsCup').doc('ThirdPlace').get();
       if (!doc.exists) return [];
       const data = doc.data() || {};
       const arr = Array.isArray(data.thirdPlaceTeams) ? data.thirdPlaceTeams : [];
-      return arr.map(t => t.team || t.name).filter(Boolean);
+      return arr.map(t => {
+        if (typeof t === 'string') return { name: t };
+        return { name: t.team || t.name, group: t.group || '', position: t.position != null ? t.position : null };
+      }).filter(x => x.name);
     } catch (e) {
       console.warn('Third place load failed:', e.message);
       return [];
@@ -798,7 +1231,6 @@
       date: '',
       time: '19:00',
       venue: '',
-      commissioner: '',
       leg: opts.leg || null,
       pairId: opts.pairId || null,
       isFinal: !!opts.isFinal
@@ -862,7 +1294,7 @@
   }
 
   // ============================================================
-  // Render single fixture card
+  // Render single fixture card — Team K vs Team Z headline
   // ============================================================
   function renderFixtureCard(f) {
     const card = document.createElement('div');
@@ -876,11 +1308,37 @@
         <span><i class="fas fa-futbol"></i> ${escapeHtml(label)}</span>
         <span style="font-size:0.6rem; color:#6b8e6b;">${escapeHtml(f.id)}</span>
       </div>
-      <div class="match-teams-mobile">
-        <span class="team-home-mobile">${escapeHtml(f.homeTeam)}</span>
-        <button class="swap-btn-mobile" data-id="${escapeHtml(f.id)}" title="Swap home/away">⇄</button>
-        <span class="team-away-mobile">${escapeHtml(f.awayTeam)}</span>
+
+      <div class="matchup-row">
+        <span class="mu-team">${escapeHtml(f.homeTeam)}</span>
+        <span class="mu-vs">vs</span>
+        <span class="mu-team">${escapeHtml(f.awayTeam)}</span>
       </div>
+
+      <div class="team-editor-row">
+        <span class="te-label">Home</span>
+        <div class="te-input-wrap">
+          <input type="text" class="team-home-input" data-id="${escapeHtml(f.id)}" value="${escapeHtml(f.homeTeam)}" placeholder="Search team…">
+          <button class="te-clear" data-id="${escapeHtml(f.id)}" data-side="home" title="Change">✕</button>
+        </div>
+      </div>
+      <div class="team-editor-row">
+        <span class="te-label">Away</span>
+        <div class="te-input-wrap">
+          <input type="text" class="team-away-input" data-id="${escapeHtml(f.id)}" value="${escapeHtml(f.awayTeam)}" placeholder="Search team…">
+          <button class="te-clear" data-id="${escapeHtml(f.id)}" data-side="away" title="Change">✕</button>
+        </div>
+      </div>
+
+      <div class="swap-btn-mobile" style="display:flex;margin:6px auto 8px;justify-content:center;width:100%;background:#e3f2fd;border-radius:30px;padding:6px 10px;cursor:pointer;font-weight:700;color:#0d47a1;font-size:0.75rem;"
+           data-id="${escapeHtml(f.id)}" title="Swap home/away">⇄ Swap home &amp; away</div>
+
+      <div class="search-box-wrap">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" class="team-search" data-id="${escapeHtml(f.id)}" placeholder="Search teams by name…">
+      </div>
+      <div class="search-results hidden" data-id="${escapeHtml(f.id)}"></div>
+
       <div class="details-row-mobile">
         <div class="detail-item">
           <label>Date</label>
@@ -894,18 +1352,6 @@
       <div class="detail-item" style="margin-top:6px;">
         <label>Venue</label>
         <input type="text" class="venue-input-mobile" data-id="${escapeHtml(f.id)}" value="${escapeHtml(f.venue || '')}" placeholder="e.g. Jankai Field">
-      </div>
-      <div class="detail-item" style="margin-top:6px;">
-        <label>Commissioner</label>
-        <select class="comm-select-mobile" data-id="${escapeHtml(f.id)}">
-          <option value="">— select —</option>
-          ${commissioners.map(c => `
-            <option value="${escapeHtml(c.id)}" ${c.id === f.commissioner ? 'selected' : ''}>
-              ${escapeHtml(c.name || 'Unknown')}${c.psn ? ' (' + escapeHtml(c.psn) + ')' : ''}
-            </option>
-          `).join('')}
-        </select>
-        <div class="comm-error" data-id="${escapeHtml(f.id)}"></div>
       </div>
       <div class="save-row-mobile">
         <button class="btn-save-small save-match-btn-mobile" data-id="${escapeHtml(f.id)}">
@@ -933,12 +1379,38 @@
       const legDiv = document.createElement('div');
       legDiv.style.marginTop = '10px';
       legDiv.innerHTML = `
-        <div style="font-size:0.7rem; font-weight:600; color:#4b6e4b; margin-bottom:4px;">Leg ${f.leg}</div>
-        <div class="match-teams-mobile">
-          <span class="team-home-mobile">${escapeHtml(f.homeTeam)}</span>
-          <button class="swap-btn-mobile" data-id="${escapeHtml(f.id)}" title="Swap home/away">⇄</button>
-          <span class="team-away-mobile">${escapeHtml(f.awayTeam)}</span>
+        <div style="font-size:0.7rem; font-weight:600; color:#4b6e4b; margin-bottom:4px;">Leg ${f.leg} · ${escapeHtml(f.id)}</div>
+
+        <div class="matchup-row">
+          <span class="mu-team">${escapeHtml(f.homeTeam)}</span>
+          <span class="mu-vs">vs</span>
+          <span class="mu-team">${escapeHtml(f.awayTeam)}</span>
         </div>
+
+        <div class="team-editor-row">
+          <span class="te-label">Home</span>
+          <div class="te-input-wrap">
+            <input type="text" class="team-home-input" data-id="${escapeHtml(f.id)}" value="${escapeHtml(f.homeTeam)}" placeholder="Search team…">
+            <button class="te-clear" data-id="${escapeHtml(f.id)}" data-side="home" title="Change">✕</button>
+          </div>
+        </div>
+        <div class="team-editor-row">
+          <span class="te-label">Away</span>
+          <div class="te-input-wrap">
+            <input type="text" class="team-away-input" data-id="${escapeHtml(f.id)}" value="${escapeHtml(f.awayTeam)}" placeholder="Search team…">
+            <button class="te-clear" data-id="${escapeHtml(f.id)}" data-side="away" title="Change">✕</button>
+          </div>
+        </div>
+
+        <div class="swap-btn-mobile" style="display:flex;margin:6px auto 8px;justify-content:center;width:100%;background:#e3f2fd;border-radius:30px;padding:6px 10px;cursor:pointer;font-weight:700;color:#0d47a1;font-size:0.75rem;"
+             data-id="${escapeHtml(f.id)}" title="Swap home/away">⇄ Swap home &amp; away</div>
+
+        <div class="search-box-wrap">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" class="team-search" data-id="${escapeHtml(f.id)}" placeholder="Search teams by name…">
+        </div>
+        <div class="search-results hidden" data-id="${escapeHtml(f.id)}"></div>
+
         <div class="details-row-mobile">
           <div class="detail-item">
             <label>Date</label>
@@ -952,18 +1424,6 @@
         <div class="detail-item" style="margin-top:6px;">
           <label>Venue</label>
           <input type="text" class="venue-input-mobile" data-id="${escapeHtml(f.id)}" value="${escapeHtml(f.venue || '')}" placeholder="e.g. Jankai Field">
-        </div>
-        <div class="detail-item" style="margin-top:6px;">
-          <label>Commissioner</label>
-          <select class="comm-select-mobile" data-id="${escapeHtml(f.id)}">
-            <option value="">— select —</option>
-            ${commissioners.map(c => `
-              <option value="${escapeHtml(c.id)}" ${c.id === f.commissioner ? 'selected' : ''}>
-                ${escapeHtml(c.name || 'Unknown')}${c.psn ? ' (' + escapeHtml(c.psn) + ')' : ''}
-              </option>
-            `).join('')}
-          </select>
-          <div class="comm-error" data-id="${escapeHtml(f.id)}"></div>
         </div>
         <div class="save-row-mobile">
           <button class="btn-save-small save-match-btn-mobile" data-id="${escapeHtml(f.id)}">
@@ -984,14 +1444,25 @@
     document.querySelectorAll('.date-input-mobile, .time-input-mobile, .venue-input-mobile').forEach(input => {
       input.addEventListener('change', handleFieldChange);
     });
-    document.querySelectorAll('.comm-select-mobile').forEach(sel => {
-      sel.addEventListener('change', handleCommissionerChange);
+    document.querySelectorAll('.team-home-input, .team-away-input').forEach(input => {
+      input.addEventListener('change', handleTeamChange);
+      input.addEventListener('input', handleTeamInputFilter);
+    });
+    document.querySelectorAll('.team-search').forEach(input => {
+      input.addEventListener('input', handleTeamSearch);
+      input.addEventListener('focus', handleTeamSearch);
+    });
+    document.querySelectorAll('.te-clear').forEach(btn => {
+      btn.addEventListener('click', handleTeamClear);
     });
     document.querySelectorAll('.save-match-btn-mobile').forEach(btn => {
       btn.addEventListener('click', saveSingleFixture);
     });
     document.querySelectorAll('.swap-btn-mobile').forEach(btn => {
       btn.addEventListener('click', handleSwap);
+    });
+    document.querySelectorAll('.search-results').forEach(el => {
+      el.addEventListener('click', handleSearchPick);
     });
   }
 
@@ -1017,37 +1488,95 @@
     else if (el.classList.contains('venue-input-mobile')) f.venue = el.value;
   }
 
-  function handleCommissionerChange(e) {
+  // ---- Team picker ----
+  function handleTeamChange(e) {
     const el = e.target;
     const id = el.dataset.id;
     const f = fixtures.find(x => x.id === id);
     if (!f) return;
+    const isHome = el.classList.contains('team-home-input');
+    const val = el.value.trim();
+    if (!val) return;
+    if (isHome) f.homeTeam = val; else f.awayTeam = val;
+    renderAllFixtures();
+  }
 
-    const newVal = el.value;
-    const oldVal = f.commissioner;
+  function handleTeamInputFilter(e) {
+    const el = e.target;
+    const id = el.dataset.id;
+    const resultsEl = document.querySelector(`.search-results[data-id="${id}"]`);
+    if (!resultsEl) return;
+    const q = el.value.trim().toLowerCase();
+    if (!q) { resultsEl.classList.add('hidden'); resultsEl.innerHTML = ''; return; }
+    const matches = teamPool.filter(t => t.name.toLowerCase().includes(q)).slice(0, 12);
+    resultsEl.classList.remove('hidden');
+    resultsEl.innerHTML = matches.length
+      ? matches.map(t => `
+          <div class="search-result-item" data-team="${escapeHtml(t.name)}" data-side="${el.classList.contains('team-home-input') ? 'home' : 'away'}" data-id="${escapeHtml(id)}">
+            <span class="sr-team">${escapeHtml(t.name)}</span>
+            <span class="sr-group">${t.group ? 'Group ' + t.group : ''}${t.position != null ? ' · P' + t.position : ''}</span>
+          </div>`).join('')
+      : `<div class="search-result-empty">No matching teams</div>`;
+  }
 
-    if (newVal && f.date && f.time) {
-      const conflict = fixtures.find(x =>
-        x.id !== f.id &&
-        x.commissioner === newVal &&
-        x.date === f.date &&
-        x.time === f.time
-      );
-      if (conflict) {
-        el.value = oldVal;
-        const err = document.querySelector(`.comm-error[data-id="${id}"]`);
-        if (err) {
-          err.textContent = `⚠️ Already assigned to ${conflict.id} at this time`;
-          err.style.display = 'block';
-        }
-        showStatus(`❌ Commissioner conflict with ${conflict.id}.`, 'error');
-        return;
-      }
+  function handleTeamSearch(e) {
+    const input = e.target;
+    const id = input.dataset.id;
+    const resultsEl = document.querySelector(`.search-results[data-id="${id}"]`);
+    if (!resultsEl) return;
+    const q = input.value.trim().toLowerCase();
+    const matches = q
+      ? teamPool.filter(t => t.name.toLowerCase().includes(q)).slice(0, 12)
+      : teamPool.slice(0, 12);
+    resultsEl.classList.remove('hidden');
+    resultsEl.innerHTML = matches.length
+      ? matches.map(t => `
+          <div class="search-result-item" data-team="${escapeHtml(t.name)}" data-side="both" data-id="${escapeHtml(id)}">
+            <span class="sr-team">${escapeHtml(t.name)}</span>
+            <span class="sr-group">${t.group ? 'Group ' + t.group : ''}${t.position != null ? ' · P' + t.position : ''}</span>
+          </div>`).join('')
+      : `<div class="search-result-empty">No matching teams</div>`;
+  }
+
+  function handleTeamClear(e) {
+    const btn = e.currentTarget;
+    const id = btn.dataset.id;
+    const side = btn.dataset.side;
+    const f = fixtures.find(x => x.id === id);
+    if (!f) return;
+    const input = document.querySelector(`.team-${side}-input[data-id="${id}"]`);
+    if (input) { input.value = ''; input.focus(); }
+    const resultsEl = document.querySelector(`.search-results[data-id="${id}"]`);
+    if (resultsEl) {
+      resultsEl.classList.remove('hidden');
+      resultsEl.innerHTML = teamPool.slice(0, 12).map(t => `
+        <div class="search-result-item" data-team="${escapeHtml(t.name)}" data-side="${side}" data-id="${escapeHtml(id)}">
+          <span class="sr-team">${escapeHtml(t.name)}</span>
+          <span class="sr-group">${t.group ? 'Group ' + t.group : ''}${t.position != null ? ' · P' + t.position : ''}</span>
+        </div>`).join('');
+    }
+  }
+
+  function handleSearchPick(e) {
+    const item = e.target.closest('.search-result-item');
+    if (!item) return;
+    const team = item.dataset.team;
+    const side = item.dataset.side;
+    const id = item.dataset.id;
+    const f = fixtures.find(x => x.id === id);
+    if (!f) return;
+
+    if (side === 'home') {
+      f.homeTeam = team;
+    } else if (side === 'away') {
+      f.awayTeam = team;
+    } else {
+      if (f.homeTeam === team) f.awayTeam = team;
+      else f.homeTeam = team;
     }
 
-    f.commissioner = newVal;
-    const err = document.querySelector(`.comm-error[data-id="${id}"]`);
-    if (err) { err.style.display = 'none'; err.textContent = ''; }
+    renderAllFixtures();
+    showStatus(`✅ Team updated: ${f.homeTeam} vs ${f.awayTeam}`, 'success');
   }
 
   // ============================================================
@@ -1061,15 +1590,6 @@
 
     if (!f.date) return showStatus('Set a date first.', 'error');
     if (!f.venue) return showStatus('Enter a venue first.', 'error');
-    if (!f.commissioner) return showStatus('Pick a commissioner first.', 'error');
-
-    const conflict = fixtures.find(x =>
-      x.id !== f.id &&
-      x.commissioner === f.commissioner &&
-      x.date === f.date &&
-      x.time === f.time
-    );
-    if (conflict) return showStatus(`❌ Commissioner already assigned to ${conflict.id}.`, 'error');
 
     const original = btn.innerHTML;
     btn.innerHTML = '<span class="loader loader-dark" style="width:14px;height:14px;"></span>';
@@ -1098,14 +1618,6 @@
     for (const f of fixtures) {
       if (!f.date) return showStatus(`Set a date for ${f.id}.`, 'error');
       if (!f.venue) return showStatus(`Enter a venue for ${f.id}.`, 'error');
-      if (!f.commissioner) return showStatus(`Pick a commissioner for ${f.id}.`, 'error');
-    }
-
-    const slots = {};
-    for (const f of fixtures) {
-      const key = `${f.date}|${f.time}|${f.commissioner}`;
-      if (slots[key]) return showStatus(`❌ Commissioner conflict: ${f.commissioner} on ${f.date} ${f.time}.`, 'error');
-      slots[key] = true;
     }
 
     saveAllLoader.style.display = 'inline-block';
@@ -1127,14 +1639,11 @@
   // Persist to Firestore
   // ============================================================
   async function persistFixtures(list) {
-    const roundId = list[0].round === 'thirdplace' ? 'thirdplace' : list[0].round;
-    const docRound = roundId === 'thirdplace' ? 'thirdplace' : selectedRound;
-
-    const mainDocId = roundId === 'thirdplace' ? 'thirdplace' : selectedRound;
+    const docRound = selectedRound;
     const fixturesRef = db.collection('GombeChampionsCup')
       .doc('fixtures')
       .collection('Knockout')
-      .doc(mainDocId);
+      .doc(docRound);
 
     const existing = await fixturesRef.get();
     let merged = fixtures;
@@ -1185,10 +1694,7 @@
         status: 'scheduled',
         competitionType: 'championscup',
         isKnockout: true,
-        leg: f.leg || null,
-        commissioner: f.commissioner,
-        commissionerAssigned: true,
-        commissionerAssignedAt: nowISO
+        leg: f.leg || null
       }, { merge: true });
 
       const awayRef = db.collection('GombeChampionsCupMatches')
@@ -1213,31 +1719,8 @@
         status: 'scheduled',
         competitionType: 'championscup',
         isKnockout: true,
-        leg: f.leg || null,
-        commissioner: f.commissioner,
-        commissionerAssigned: true,
-        commissionerAssignedAt: nowISO
+        leg: f.leg || null
       }, { merge: true });
-
-      const commRef = db.collection('GombeCommissionerAssignments').doc(f.commissioner);
-      batch.set(commRef, { exists: true }, { merge: true });
-      batch.set(
-        commRef.collection(season).doc('assignments'),
-        {
-          matches: firebase.firestore.FieldValue.arrayUnion({
-            matchId: f.id,
-            matchType: 'championscup',
-            round: f.round,
-            homeTeam: f.homeTeam,
-            awayTeam: f.awayTeam,
-            date: f.date,
-            time: f.time,
-            venue: f.venue || '',
-            assignedAt: nowISO
-          })
-        },
-        { merge: true }
-      );
     }
 
     await batch.commit();
@@ -1266,8 +1749,6 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
-
-  generateBtn.disabled = true;
 </script>
 </body>
 </html>
