@@ -2,20 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
 <title>GSFDF · Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 
   body {
     font-family: 'Roboto', sans-serif;
     background: #f1f8e9;
     color: #1e3a1e;
     line-height: 1.5;
-    padding: 12px 12px 30px;
+    padding: 12px 12px calc(30px + env(safe-area-inset-bottom));
     min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
   }
 
   .app {
@@ -44,6 +57,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+    line-height: 1.2;
   }
 
   .header-compact .sub {
@@ -54,12 +68,15 @@
 
   /* section title */
   .section-title {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #2e5e2e;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     padding: 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   /* grids */
@@ -83,6 +100,9 @@
     transition: 0.15s;
     cursor: pointer;
     position: relative;
+    min-height: 96px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 
   .op-card:active {
@@ -137,6 +157,7 @@
     transition: 0.15s;
     cursor: pointer;
     position: relative;
+    min-height: 76px;
   }
 
   .flow-card:active {
@@ -176,6 +197,7 @@
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.2px;
+    white-space: nowrap;
   }
 
   .flow-card .fc-desc {
@@ -200,6 +222,7 @@
     z-index: 3000;
     align-items: flex-end;
     justify-content: center;
+    overscroll-behavior: contain;
   }
   .sheet-modal.show { display: flex; }
 
@@ -208,11 +231,14 @@
     width: 100%;
     max-width: 480px;
     max-height: 86vh;
+    max-height: 86dvh;
     border-radius: 24px 24px 0 0;
     display: flex;
     flex-direction: column;
     box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
     animation: slideUp 0.22s ease-out;
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
   }
 
   @keyframes slideUp {
@@ -220,13 +246,24 @@
     to   { transform: translateY(0); opacity: 1; }
   }
 
+  /* swipe handle */
+  .sheet-handle {
+    width: 44px;
+    height: 5px;
+    background: #c8e6c9;
+    border-radius: 10px;
+    margin: 8px auto 4px;
+    flex-shrink: 0;
+  }
+
   .sheet-header {
-    padding: 16px 16px 12px;
+    padding: 8px 16px 12px;
     border-bottom: 2px dashed #c8e6c9;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
+    gap: 10px;
   }
 
   .sheet-header .sh-title {
@@ -245,16 +282,17 @@
     color: #c62828;
     border: none;
     border-radius: 50%;
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     flex-shrink: 0;
   }
   .sheet-close:hover { background: #ffcdd2; }
+  .sheet-close:active { background: #ffcdd2; }
 
   .sheet-body {
     flex: 1;
@@ -264,6 +302,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    overscroll-behavior: contain;
   }
 
   .sheet-item {
@@ -278,6 +317,7 @@
     color: inherit;
     box-shadow: 0 2px 6px rgba(0, 40, 0, 0.04);
     transition: 0.15s;
+    min-height: 58px;
   }
   .sheet-item:active {
     background: #e8f5e9;
@@ -351,6 +391,99 @@
     font-size: 0.7rem;
     color: #6b8e6b;
     margin-top: 8px;
+  }
+
+  /* ===== MOBILE RESPONSIVE ===== */
+  @media (max-width: 420px) {
+    /* stack the two big flow cards */
+    #groupStageCard, #knockoutCard {
+      grid-column: 1 / -1;
+    }
+    .grid-2 {
+      gap: 8px;
+    }
+    .header-compact {
+      padding: 18px 14px;
+    }
+    .header-compact h1 {
+      font-size: 1.35rem;
+    }
+    .flow-card {
+      padding: 14px 12px;
+    }
+    .flow-card .fc-icon {
+      width: 42px;
+      height: 42px;
+      font-size: 1.15rem;
+    }
+    .flow-card .fc-title {
+      font-size: 0.92rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    /* single-column grids on very small phones */
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .op-card {
+      min-height: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+    .op-card .op-icon {
+      width: 42px;
+      height: 42px;
+    }
+    .op-card .op-title {
+      font-size: 0.85rem;
+    }
+    .op-card .op-desc {
+      font-size: 0.68rem;
+    }
+    /* wrap title/desc next to icon */
+    .op-card {
+      flex-wrap: nowrap;
+    }
+    .op-card > .op-title,
+    .op-card > .op-desc {
+      /* put text in a column next to icon */
+    }
+    .op-card {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 12px;
+      row-gap: 2px;
+      align-items: center;
+    }
+    .op-card .op-icon {
+      grid-row: 1 / span 2;
+      grid-column: 1;
+    }
+    .op-card .op-title {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: end;
+    }
+    .op-card .op-desc {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: start;
+    }
+  }
+
+  @media (max-height: 500px) {
+    .sheet-content {
+      max-height: 92dvh;
+    }
+  }
+
+  /* reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    .sheet-content { animation: none; }
+    .op-card, .flow-card, .sheet-item { transition: none; }
   }
 </style>
 </head>
@@ -430,6 +563,7 @@
 <!-- ===== GROUP STAGES SHEET ===== -->
 <div class="sheet-modal" id="groupStageModal">
   <div class="sheet-content">
+    <div class="sheet-handle"></div>
     <div class="sheet-header">
       <div class="sh-title"><i class="fas fa-users"></i> Group Stages</div>
       <button class="sheet-close" data-close="groupStageModal"><i class="fas fa-times"></i></button>
@@ -479,6 +613,7 @@
 <!-- ===== KNOCKOUTS SHEET ===== -->
 <div class="sheet-modal" id="knockoutModal">
   <div class="sheet-content">
+    <div class="sheet-handle"></div>
     <div class="sheet-header">
       <div class="sh-title"><i class="fas fa-sitemap"></i> Knockouts</div>
       <button class="sheet-close" data-close="knockoutModal"><i class="fas fa-times"></i></button>
@@ -546,28 +681,56 @@
 <script>
   const groupStageModal = document.getElementById('groupStageModal');
   const knockoutModal = document.getElementById('knockoutModal');
+  const modals = [groupStageModal, knockoutModal];
 
-  document.getElementById('groupStageCard').addEventListener('click', () => {
-    groupStageModal.classList.add('show');
-  });
-  document.getElementById('knockoutCard').addEventListener('click', () => {
-    knockoutModal.classList.add('show');
-  });
+  function openModal(el) {
+    el.classList.add('show');
+    // lock background scroll on iOS
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(el) {
+    el.classList.remove('show');
+    if (!document.querySelector('.sheet-modal.show')) {
+      document.body.style.overflow = '';
+    }
+  }
 
-  // close buttons
+  document.getElementById('groupStageCard').addEventListener('click', () => openModal(groupStageModal));
+  document.getElementById('knockoutCard').addEventListener('click', () => openModal(knockoutModal));
+
   document.querySelectorAll('.sheet-close').forEach(btn => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.close;
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('show');
+      const el = document.getElementById(btn.dataset.close);
+      if (el) closeModal(el);
     });
   });
 
-  // click outside closes
-  [groupStageModal, knockoutModal].forEach(modal => {
+  modals.forEach(modal => {
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('show');
+      if (e.target === modal) closeModal(modal);
     });
+  });
+
+  // swipe down on the handle to close
+  document.querySelectorAll('.sheet-handle').forEach(handle => {
+    let startY = 0;
+    handle.addEventListener('touchstart', (e) => {
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    handle.addEventListener('touchend', (e) => {
+      const endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : startY;
+      if (endY - startY > 60) {
+        const modal = handle.closest('.sheet-modal');
+        if (modal) closeModal(modal);
+      }
+    }, { passive: true });
+  });
+
+  // Esc key closes any open sheet
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      modals.forEach(m => { if (m.classList.contains('show')) closeModal(m); });
+    }
   });
 </script>
 </body>
