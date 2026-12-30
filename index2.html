@@ -421,8 +421,8 @@
   const TEAM_CACHE_DURATION = 24 * 60 * 60 * 1000;
   const TEAM_CACHE_KEY = 'gombe_teams_cache_v2';
   const TEAM_CACHE_TIME_KEY = 'gombe_teams_cache_v2_time';
-  const MATCH_CACHE_KEY = 'gombe_matches_cache';
-  const MATCH_CACHE_TIME_KEY = 'gombe_matches_cache_time';
+  const MATCH_CACHE_KEY = 'gombe_matches_cache_v2';
+  const MATCH_CACHE_TIME_KEY = 'gombe_matches_cache_v2_time';
 
   const liveListeners = new Map();
   let liveListenerActive = false;
@@ -648,7 +648,9 @@
               time: f.time || '',
               liveMatch: f.liveMatch === true,
               isLive: f.liveMatch === true,
-              matchCompleted: f.matchCompleted === true || f.completed === true || f.played === true,
+              // Results are resolved from GombeChampionsCupMatches in enrichWithLiveState().
+              // Never fabricate completion from the fixture schedule doc.
+              matchCompleted: false,
               goalScored: Number(f.homeScore) || Number(f.goalScored) || 0,
               goalConceded: Number(f.awayScore) || Number(f.goalConceded) || 0,
               homeScore: Number(f.homeScore) || Number(f.liveHomeScore) || 0,
@@ -696,7 +698,8 @@
                 docPathAway: `${GSFDF_MATCH_COLLECTION}/${f.awayTeam}/${season}/${f.id}`,
                 date: isoDate, time: f.time || '',
                 liveMatch: !!f.liveMatch, isLive: !!f.liveMatch,
-                matchCompleted: !!f.matchCompleted,
+                // Results resolved in enrichWithLiveState()
+                matchCompleted: false,
                 goalScored: Number(f.goalScored) || 0,
                 goalConceded: Number(f.goalConceded) || 0,
                 homeScore: Number(f.homeScore) || 0,
@@ -727,10 +730,11 @@
       }
 
       updateLastUpdatedTime(false);
+
+      // Resolve historical + live state for ALL matches before first render
+      await enrichWithLiveState();
       applyFilters();
       updateLiveBadge();
-
-      await enrichWithLiveState();
       attachLiveListenersForLiveMatches();
     } catch (err) {
       console.error('loadAllMatches fatal error:', err);
@@ -744,20 +748,19 @@
   }
 
   /* ============================================================
-   * ENRICH FIXTURES WITH LIVE STATE
+   * ENRICH FIXTURES WITH LIVE/HISTORICAL STATE
+   * Reads every match's GombeChampionsCupMatches/{homeTeam}/{season}/{matchId}
+   * document so finished results stay locked to their scoreline forever.
    * ============================================================ */
   async function enrichWithLiveState() {
-    const now = Date.now();
-    const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
-
     const toCheck = allMatches.filter(m => {
+      if (!m.matchId) return false;
       if (!m.date) return false;
       const d = new Date(m.date).getTime();
-      if (isNaN(d)) return false;
-      return Math.abs(d - now) < THREE_DAYS || m.liveMatch || m.matchCompleted;
+      return !isNaN(d);
     });
 
-    console.log(`🔍 Checking live state for ${toCheck.length} matches`);
+    console.log(`🔍 Resolving historical/live state for ${toCheck.length} matches`);
 
     const results = await Promise.all(toCheck.map(async (m) => {
       try {
@@ -778,7 +781,9 @@
       if (!m) return;
       const data = r.data || {};
       const { isLive, isCompleted } = resolveLiveState(data);
-      m.liveMatch = isLive; m.isLive = isLive; m.matchCompleted = isCompleted;
+      m.liveMatch = isLive;
+      m.isLive = isLive;
+      m.matchCompleted = isCompleted;
 
       const pickNum = (...vals) => {
         for (const v of vals) {
@@ -786,8 +791,8 @@
         }
         return 0;
       };
-      m.homeScore = pickNum(data.liveHomeScore, data.homeScore, m.homeScore);
-      m.awayScore = pickNum(data.liveAwayScore, data.awayScore, m.awayScore);
+      m.homeScore = pickNum(data.homeScore, data.liveHomeScore, m.homeScore);
+      m.awayScore = pickNum(data.awayScore, data.liveAwayScore, m.awayScore);
       m.goalScored = pickNum(data.goalScored, m.goalScored);
       m.goalConceded = pickNum(data.goalConceded, m.goalConceded);
 
@@ -802,10 +807,6 @@
 
     localStorage.setItem(MATCH_CACHE_KEY, JSON.stringify(allMatches));
     localStorage.setItem(MATCH_CACHE_TIME_KEY, String(Date.now()));
-
-    applyFilters();
-    updateLiveBadge();
-    updateLastUpdatedTime(false);
   }
 
   /* ============================================================
@@ -865,8 +866,8 @@
       }
       return 0;
     };
-    const newHome = pickNum(data.liveHomeScore, data.homeScore, m.homeScore);
-    const newAway = pickNum(data.liveAwayScore, data.awayScore, m.awayScore);
+    const newHome = pickNum(data.homeScore, data.liveHomeScore, m.homeScore);
+    const newAway = pickNum(data.awayScore, data.liveAwayScore, m.awayScore);
     const scoreChanged = (newHome !== m.homeScore) || (newAway !== m.awayScore);
     m.homeScore = newHome; m.awayScore = newAway;
 
@@ -1010,12 +1011,6 @@
 
     // 2) STATUS FILTER
     if (currentFilter === 'today') {
-      // "Today" means real today; clear any day pin to avoid confusion
-      if (currentDayFilter && currentDayFilter !== formatDateForComparison(new Date())) {
-        // If a different day is pinned and user hits Today, prefer the pin
-        // (the pin is more explicit). Actually — when they click Today button
-        // we clear the pin in the event handler, so this branch is just safety.
-      }
       filtered = filtered.filter(m => m.date && isToday(new Date(m.date)));
       document.getElementById('matches-title').textContent = "Today's GSFDF Matches";
     } else if (currentFilter === 'live') {
@@ -1308,7 +1303,6 @@
       base.setDate(base.getDate() - 1);
       currentDate = base;
       currentDayFilter = formatDateForComparison(base);
-      // A day pin overrides the status filter; keep "all" so all that day's matches show.
       currentFilter = 'all';
       document.querySelectorAll('.view-btn').forEach(b => {
         b.classList.remove('active');
@@ -1346,7 +1340,6 @@
         this.classList.add('active');
         currentFilter = this.getAttribute('data-filter');
 
-        // Clicking a status button clears the day pin, EXCEPT "today" which pins to today
         if (currentFilter === 'today') {
           currentDayFilter = formatDateForComparison(new Date());
           currentDate = new Date();
