@@ -163,16 +163,76 @@
     .nav-links.active { display: flex; }
     .date-nav { flex-direction: column; gap: 15px; }
     .view-options { width: 100%; justify-content: center; flex-wrap: wrap; }
-    .match-card { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .match-teams { width: 100%; }
-    .match-competition { text-align: left; width: 100%; }
     .ad-slot-inline { width: 100%; }
+
+    /* --- FIXED MOBILE MATCH CARD LAYOUT --- */
+    .match-card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 12px 14px;
+    }
+    .match-time {
+      width: auto;
+      text-align: left;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .match-teams {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .team {
+      width: auto;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .team.home { justify-content: flex-end; }
+    .team.away { justify-content: flex-start; }
+    .team-name {
+      margin: 0 6px;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .match-score {
+      width: auto;
+      flex: 0 0 auto;
+      min-width: 64px;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .score { font-size: 16px; margin-bottom: 0; }
+    .match-status { font-size: 10px; padding: 2px 6px; }
+    .match-competition {
+      width: 100%;
+      text-align: left;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .team-logo { width: 26px; height: 26px; }
   }
   @media (max-width: 576px) {
     .logo-text { font-size: 18px; }
     .header-actions { display: none; }
     .mobile-sidebar { width: 280px; left: -280px; }
-    .team-logo { width: 28px; height: 28px; }
+    .team-logo { width: 24px; height: 24px; }
+    .team-name { font-size: 12px; margin: 0 4px; }
+    .match-score { min-width: 56px; }
+    .score { font-size: 15px; }
+    .match-status { font-size: 9px; padding: 2px 5px; }
+  }
+  @media (max-width: 360px) {
+    .team-name { font-size: 11px; margin: 0 3px; }
+    .team-logo { width: 22px; height: 22px; }
+    .score { font-size: 14px; }
+    .match-score { min-width: 50px; }
+    .match-status { font-size: 8px; padding: 1px 4px; }
   }
 </style>
 </head>
@@ -190,9 +250,10 @@
 <header>
   <div class="container">
     <div class="header-top">
-      <a href="#" class="logo"><div class="logo-img">G</div><div class="logo-text">Gombe LiveScore</div></a>
+      <a href="#" class="logo"><div class="logo-img">G</div><div class="logo-text">LIVESCORE GOMBE</div></a>
       <button class="mobile-menu-toggle" id="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
-      <div class="nav-links" id="nav-links"><a href="#">News</a></div>
+      <div class="nav-links" id="nav-links"><a href="GombeTeamsBrowserFinal.html">Teams</a></div>
+	  <div class="nav-links" id="nav-links"><a href="#">News</a></div>
       <div class="header-actions">
         <a href="https://www.livesport.com/soccer/nigeria/npfl/#/CYJvtcxK/standings/overall/" style="color: inherit; text-decoration: none;"><i class="fas fa-globe"></i></a>
         <i class="fas fa-cog"></i>
@@ -205,7 +266,7 @@
   <a href="Homepage.html" style="text-decoration: none; color: inherit;">
     <div class="db-status db-connected">
       <i class="fas fa-database"></i>
-      <span>Gombe first <strong>football app</strong> Click here</span>
+      <span>Gombe Football <strong> first football app</strong> Click here</span>
     </div>
   </a>
 
@@ -227,6 +288,7 @@
       <button class="view-btn" data-filter="finished">Finished</button>
       <button class="view-btn active" data-filter="all">All</button>
     </div>
+
     <button class="refresh-btn" id="refresh-btn"><i class="fas fa-sync-alt"></i> Refresh</button>
   </div>
 
@@ -248,6 +310,12 @@
 
   <div class="main-content">
     <div class="sidebar">
+	<div class="sidebar-section">
+  <h3>Teams</h3>
+  <a href="GombeTeamsBrowserFinal.html" class="sidebar-item">
+    <i class="fas fa-list"></i><span>Teams</span>
+  </a>
+</div>
       <div class="sidebar-section">
         <h3>Competitions</h3>
         <a class="sidebar-item" data-filter="competition" data-value="All"><i class="fas fa-list"></i><span>GSFDF</span></a>
@@ -353,8 +421,8 @@
   const TEAM_CACHE_DURATION = 24 * 60 * 60 * 1000;
   const TEAM_CACHE_KEY = 'gombe_teams_cache_v2';
   const TEAM_CACHE_TIME_KEY = 'gombe_teams_cache_v2_time';
-  const MATCH_CACHE_KEY = 'gombe_matches_cache';
-  const MATCH_CACHE_TIME_KEY = 'gombe_matches_cache_time';
+  const MATCH_CACHE_KEY = 'gombe_matches_cache_v2';
+  const MATCH_CACHE_TIME_KEY = 'gombe_matches_cache_v2_time';
 
   const liveListeners = new Map();
   let liveListenerActive = false;
@@ -580,7 +648,9 @@
               time: f.time || '',
               liveMatch: f.liveMatch === true,
               isLive: f.liveMatch === true,
-              matchCompleted: f.matchCompleted === true || f.completed === true || f.played === true,
+              // Results are resolved from GombeChampionsCupMatches in enrichWithLiveState().
+              // Never fabricate completion from the fixture schedule doc.
+              matchCompleted: false,
               goalScored: Number(f.homeScore) || Number(f.goalScored) || 0,
               goalConceded: Number(f.awayScore) || Number(f.goalConceded) || 0,
               homeScore: Number(f.homeScore) || Number(f.liveHomeScore) || 0,
@@ -628,7 +698,8 @@
                 docPathAway: `${GSFDF_MATCH_COLLECTION}/${f.awayTeam}/${season}/${f.id}`,
                 date: isoDate, time: f.time || '',
                 liveMatch: !!f.liveMatch, isLive: !!f.liveMatch,
-                matchCompleted: !!f.matchCompleted,
+                // Results resolved in enrichWithLiveState()
+                matchCompleted: false,
                 goalScored: Number(f.goalScored) || 0,
                 goalConceded: Number(f.goalConceded) || 0,
                 homeScore: Number(f.homeScore) || 0,
@@ -659,10 +730,11 @@
       }
 
       updateLastUpdatedTime(false);
+
+      // Resolve historical + live state for ALL matches before first render
+      await enrichWithLiveState();
       applyFilters();
       updateLiveBadge();
-
-      await enrichWithLiveState();
       attachLiveListenersForLiveMatches();
     } catch (err) {
       console.error('loadAllMatches fatal error:', err);
@@ -676,20 +748,19 @@
   }
 
   /* ============================================================
-   * ENRICH FIXTURES WITH LIVE STATE
+   * ENRICH FIXTURES WITH LIVE/HISTORICAL STATE
+   * Reads every match's GombeChampionsCupMatches/{homeTeam}/{season}/{matchId}
+   * document so finished results stay locked to their scoreline forever.
    * ============================================================ */
   async function enrichWithLiveState() {
-    const now = Date.now();
-    const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
-
     const toCheck = allMatches.filter(m => {
+      if (!m.matchId) return false;
       if (!m.date) return false;
       const d = new Date(m.date).getTime();
-      if (isNaN(d)) return false;
-      return Math.abs(d - now) < THREE_DAYS || m.liveMatch || m.matchCompleted;
+      return !isNaN(d);
     });
 
-    console.log(`🔍 Checking live state for ${toCheck.length} matches`);
+    console.log(`🔍 Resolving historical/live state for ${toCheck.length} matches`);
 
     const results = await Promise.all(toCheck.map(async (m) => {
       try {
@@ -710,7 +781,9 @@
       if (!m) return;
       const data = r.data || {};
       const { isLive, isCompleted } = resolveLiveState(data);
-      m.liveMatch = isLive; m.isLive = isLive; m.matchCompleted = isCompleted;
+      m.liveMatch = isLive;
+      m.isLive = isLive;
+      m.matchCompleted = isCompleted;
 
       const pickNum = (...vals) => {
         for (const v of vals) {
@@ -718,8 +791,8 @@
         }
         return 0;
       };
-      m.homeScore = pickNum(data.liveHomeScore, data.homeScore, m.homeScore);
-      m.awayScore = pickNum(data.liveAwayScore, data.awayScore, m.awayScore);
+      m.homeScore = pickNum(data.homeScore, data.liveHomeScore, m.homeScore);
+      m.awayScore = pickNum(data.awayScore, data.liveAwayScore, m.awayScore);
       m.goalScored = pickNum(data.goalScored, m.goalScored);
       m.goalConceded = pickNum(data.goalConceded, m.goalConceded);
 
@@ -734,10 +807,6 @@
 
     localStorage.setItem(MATCH_CACHE_KEY, JSON.stringify(allMatches));
     localStorage.setItem(MATCH_CACHE_TIME_KEY, String(Date.now()));
-
-    applyFilters();
-    updateLiveBadge();
-    updateLastUpdatedTime(false);
   }
 
   /* ============================================================
@@ -797,8 +866,8 @@
       }
       return 0;
     };
-    const newHome = pickNum(data.liveHomeScore, data.homeScore, m.homeScore);
-    const newAway = pickNum(data.liveAwayScore, data.awayScore, m.awayScore);
+    const newHome = pickNum(data.homeScore, data.liveHomeScore, m.homeScore);
+    const newAway = pickNum(data.awayScore, data.liveAwayScore, m.awayScore);
     const scoreChanged = (newHome !== m.homeScore) || (newAway !== m.awayScore);
     m.homeScore = newHome; m.awayScore = newAway;
 
@@ -942,12 +1011,6 @@
 
     // 2) STATUS FILTER
     if (currentFilter === 'today') {
-      // "Today" means real today; clear any day pin to avoid confusion
-      if (currentDayFilter && currentDayFilter !== formatDateForComparison(new Date())) {
-        // If a different day is pinned and user hits Today, prefer the pin
-        // (the pin is more explicit). Actually — when they click Today button
-        // we clear the pin in the event handler, so this branch is just safety.
-      }
       filtered = filtered.filter(m => m.date && isToday(new Date(m.date)));
       document.getElementById('matches-title').textContent = "Today's GSFDF Matches";
     } else if (currentFilter === 'live') {
@@ -1240,7 +1303,6 @@
       base.setDate(base.getDate() - 1);
       currentDate = base;
       currentDayFilter = formatDateForComparison(base);
-      // A day pin overrides the status filter; keep "all" so all that day's matches show.
       currentFilter = 'all';
       document.querySelectorAll('.view-btn').forEach(b => {
         b.classList.remove('active');
@@ -1278,7 +1340,6 @@
         this.classList.add('active');
         currentFilter = this.getAttribute('data-filter');
 
-        // Clicking a status button clears the day pin, EXCEPT "today" which pins to today
         if (currentFilter === 'today') {
           currentDayFilter = formatDateForComparison(new Date());
           currentDate = new Date();
