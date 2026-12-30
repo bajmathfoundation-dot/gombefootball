@@ -90,6 +90,9 @@
       font-weight:700;
       font-size:0.85rem;
     }
+    .match-card.knockout {
+      border-left:4px solid #7b1fa2;
+    }
     .match-id {
       font-size:0.7rem;
       font-weight:600;
@@ -119,6 +122,19 @@
       0% { opacity:1; }
       50% { opacity:0.6; }
       100% { opacity:1; }
+    }
+
+    .knockout-badge {
+      display:inline-block;
+      font-size:0.58rem;
+      font-weight:700;
+      padding:2px 8px;
+      border-radius:10px;
+      background:#f3e5f5;
+      color:#6a1b9a;
+      border:1px solid #ce93d8;
+      text-transform:uppercase;
+      letter-spacing:0.4px;
     }
 
     .clock-display {
@@ -554,7 +570,7 @@
       margin-left:4px;
     }
 
-    /* ===== NEW: START MATCH PROMPT MODAL ===== */
+    /* ===== START MATCH PROMPT MODAL ===== */
     .prompt-modal {
       display:none;
       position:fixed;
@@ -643,7 +659,7 @@
     }
     .prompt-btn-cancel:hover { background:#eceff1; }
 
-    /* ===== NEW: COMMENTARY SECTION ===== */
+    /* ===== COMMENTARY SECTION ===== */
     .commentary-section {
       margin-top:10px;
       padding-top:10px;
@@ -742,7 +758,7 @@
       cursor:not-allowed;
     }
 
-    /* ===== NEW: AUTO-SAVE INDICATOR ===== */
+    /* ===== AUTO-SAVE INDICATOR ===== */
     .autosave-indicator {
       display:inline-flex;
       align-items:center;
@@ -857,7 +873,7 @@
     }
     .team-modal-cancel:hover { background:#eceff1; }
 
-    /* ===== NEW: Toast for auto-save feedback ===== */
+    /* ===== Toast ===== */
     .toast {
       position:fixed;
       bottom:20px;
@@ -883,6 +899,38 @@
       opacity:1;
     }
     .toast.error { background:#c62828; }
+
+    /* ===== TEST-MODE TOGGLE ===== */
+    .test-toggle-row {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:#fff8e1;
+      border:1px solid #ffe082;
+      border-radius:14px;
+      padding:10px 12px;
+      margin-top:12px;
+      font-size:0.78rem;
+      color:#6d4c41;
+    }
+    .test-toggle-row input[type="checkbox"] {
+      width:20px; height:20px;
+      accent-color:#ff9800;
+      flex-shrink:0;
+      cursor:pointer;
+    }
+    .test-toggle-row label {
+      flex:1;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .test-toggle-row .tt-hint {
+      display:block;
+      font-size:0.66rem;
+      font-weight:400;
+      color:#8d6e63;
+      margin-top:2px;
+    }
   </style>
 </head>
 <body>
@@ -899,6 +947,15 @@
       <i class="fas fa-download"></i> Load today's matches
       <span id="loadLoader" class="loader" style="display:none;"></span>
     </button>
+
+    <div class="test-toggle-row">
+      <input type="checkbox" id="showAllToggle">
+      <label for="showAllToggle">
+        Show ALL matches (test mode)
+        <span class="tt-hint">Bypass date filter — loads every group + knockout match</span>
+      </label>
+    </div>
+
     <div id="todayInfo" class="status-badge" style="margin-top:14px;">Tap to load matches scheduled for today.</div>
   </div>
 
@@ -982,11 +1039,28 @@
 
   const GROUP_LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
 
+  // ============================================================
+  // Knockout rounds (must match GSFDFKnockoutFixtures.html)
+  // ============================================================
+  const KNOCKOUT_ROUNDS = [
+    { id: 'RoundOf32',    name: 'Round of 32' },
+    { id: 'RoundOf16',    name: 'Round of 16' },
+    { id: 'quarterfinals', name: 'Quarterfinals' },
+    { id: 'semifinals',   name: 'Semifinals' },
+    { id: 'final',        name: 'Final' }
+  ];
+
   // State
   let todayFixtures = [];
   let groupTables = {};
   let pendingScorerFixtureIdx = null;
   let pendingStartFixtureIdx = null;
+  let showAllMatches = false;
+
+  // Tracks whether a group match has been started/clicked since a knockout
+  // match was active. While false, the Update Tables + Save All buttons are
+  // disabled because a non-group-stage match is in progress.
+  let groupMatchStartedSinceKnockout = true;
 
   const clockTickers = new Map();
   const CLOCK_WRITE_INTERVAL_MS = 15000;
@@ -1018,6 +1092,7 @@
   const startPromptConfirm = document.getElementById('startPromptConfirm');
   const toast = document.getElementById('toast');
   const toastText = document.getElementById('toastText');
+  const showAllToggle = document.getElementById('showAllToggle');
 
   // ============================================================
   // Helpers
@@ -1086,6 +1161,49 @@
     };
   }
 
+  function isKnockoutFixture(f) {
+    return f.isKnockout === true || f.competitionType === 'knockout';
+  }
+
+  // ============================================================
+  // TABLE LOCK HELPERS
+  // ============================================================
+  function hasActiveKnockoutMatch() {
+    return todayFixtures.some(f =>
+      isKnockoutFixture(f) &&
+      (f.matchStatus === 'live' || f.matchStatus === 'halftime' ||
+       f.matchStatus === 'finished' || f.hasStarted)
+    );
+  }
+
+  function updateTablesLockState() {
+    const locked = hasActiveKnockoutMatch() && !groupMatchStartedSinceKnockout;
+
+    if (updateTablesBtn) {
+      updateTablesBtn.disabled = locked;
+      updateTablesBtn.title = locked
+        ? 'A knockout match is in progress — start a group match first to unlock.'
+        : '';
+    }
+
+    if (saveAllBtn) {
+      saveAllBtn.disabled = locked;
+      saveAllBtn.title = locked
+        ? 'A knockout match is in progress — start a group match first to unlock.'
+        : '';
+    }
+
+    if (updateTablesInfo && locked) {
+      updateTablesInfo.style.display = 'block';
+      updateTablesInfo.innerHTML =
+        `<span style="color:#e65100;"><i class="fas fa-lock"></i> Tables update locked — a knockout match is active. Start a group match to unlock.</span>`;
+    } else if (updateTablesInfo && !locked &&
+               updateTablesInfo.innerHTML.includes('Tables update locked')) {
+      updateTablesInfo.style.display = 'none';
+      updateTablesInfo.innerHTML = '';
+    }
+  }
+
   // ============================================================
   // START MATCH PROMPT MODAL
   // ============================================================
@@ -1095,7 +1213,10 @@
     pendingStartFixtureIdx = fixtureIdx;
     startPromptTitle.textContent = `Start Match?`;
     startPromptSub.textContent = 'The clock will begin and live auto-save will be enabled. You can pause at any time.';
-    startPromptInfo.innerHTML = `${escapeHtml(f.homeTeam)} <span style="color:#558b2f;">vs</span> ${escapeHtml(f.awayTeam)}<br><span style="font-size:0.7rem;font-weight:400;color:#6a8f6a;">${escapeHtml(f.id)} · Group ${f.group}</span>`;
+    const subLabel = isKnockoutFixture(f)
+      ? (f.roundName || f.round || 'Knockout')
+      : `Group ${f.group}`;
+    startPromptInfo.innerHTML = `${escapeHtml(f.homeTeam)} <span style="color:#558b2f;">vs</span> ${escapeHtml(f.awayTeam)}<br><span style="font-size:0.7rem;font-weight:400;color:#6a8f6a;">${escapeHtml(f.id)} · ${escapeHtml(subLabel)}</span>`;
     startPromptModal.classList.add('show');
   }
 
@@ -1131,7 +1252,11 @@
     const f = todayFixtures[idx];
     if (!f) return;
 
-    // If match already live with time > 0, don't reset
+    // Starting a group match unlocks the tables update buttons.
+    if (!isKnockoutFixture(f)) {
+      groupMatchStartedSinceKnockout = true;
+    }
+
     const alreadyLive = f.matchStatus === 'live' && (f.liveMinutes > 0 || f.liveSeconds > 0);
 
     if (!alreadyLive) {
@@ -1225,56 +1350,118 @@
   });
 
   // ============================================================
-  // Load today's fixtures
+  // Load fixtures (group + knockout)
   // ============================================================
   loadTodayBtn.addEventListener('click', loadTodayFixtures);
+
+  showAllToggle.addEventListener('change', () => {
+    showAllMatches = showAllToggle.checked;
+    if (todayFixtures.length > 0 || fixturesCard.style.display !== 'none') {
+      loadTodayFixtures();
+    }
+  });
 
   async function loadTodayFixtures() {
     loadLoader.style.display = 'inline-block';
     loadTodayBtn.disabled = true;
     todayInfo.textContent = 'Loading...';
+    groupMatchStartedSinceKnockout = true;
     fixturesCard.style.display = 'none';
     tablesCard.style.display = 'none';
 
     try {
       const today = new Date().toISOString().slice(0, 10);
 
+      // ---------- 1. GROUP FIXTURES ----------
       const groupFixturesRefs = GROUP_LETTERS.map(letter =>
         db.collection('GombeChampionsCup').doc('fixtures')
           .collection('GroupFixtures').doc(`Group_${letter}`).get()
       );
-      const snaps = await Promise.all(groupFixturesRefs);
+
+      // ---------- 2. KNOCKOUT FIXTURES ----------
+      const knockoutRefs = KNOCKOUT_ROUNDS.map(r =>
+        db.collection('GombeChampionsCup').doc('fixtures')
+          .collection('Knockout').doc(r.id).get()
+      );
+
+      const [groupSnaps, knockoutSnaps] = await Promise.all([
+        Promise.all(groupFixturesRefs),
+        Promise.all(knockoutRefs)
+      ]);
 
       const fixtures = [];
-      snaps.forEach((snap, i) => {
+
+      // ----- Group fixtures -----
+      groupSnaps.forEach((snap, i) => {
         if (!snap.exists) return;
         const letter = GROUP_LETTERS[i];
         const data = snap.data() || {};
         const list = Array.isArray(data.fixtures) ? data.fixtures : [];
         list.forEach(f => {
-          if (f.date === today) {
-            fixtures.push({
-              id: f.id, group: letter, round: f.round || 1,
-              homeTeam: f.homeTeam, homeTeamId: f.homeTeamId || '',
-              awayTeam: f.awayTeam, awayTeamId: f.awayTeamId || '',
-              date: f.date, time: f.time || '16:00', venue: f.venue || '',
-              homeScore: null, awayScore: null,
-              matchStatus: 'scheduled', completed: false,
-              scorers: [],
-              commentary: [],
-              homePenaltyScore: null, awayPenaltyScore: null,
-              matchTime: '',
-              liveMinutes: 0, liveSeconds: 0,
-              editing: false,
-              autosaveStatus: 'idle',
-              hasStarted: false
-            });
-          }
+          if (!showAllMatches && f.date !== today) return;
+          fixtures.push({
+            id: f.id, group: letter, round: f.round || 1,
+            roundName: `Group ${letter} · R${f.round || 1}`,
+            homeTeam: f.homeTeam, homeTeamId: f.homeTeamId || '',
+            awayTeam: f.awayTeam, awayTeamId: f.awayTeamId || '',
+            date: f.date, time: f.time || '16:00', venue: f.venue || '',
+            homeScore: null, awayScore: null,
+            matchStatus: 'scheduled', completed: false,
+            scorers: [],
+            commentary: [],
+            homePenaltyScore: null, awayPenaltyScore: null,
+            matchTime: '',
+            liveMinutes: 0, liveSeconds: 0,
+            editing: false,
+            autosaveStatus: 'idle',
+            hasStarted: false,
+            isKnockout: false,
+            competitionType: 'group',
+            leg: f.leg || null,
+            pairId: f.pairId || null,
+            isFinal: false
+          });
         });
       });
 
+      // ----- Knockout fixtures -----
+      knockoutSnaps.forEach((snap, i) => {
+        if (!snap.exists) return;
+        const roundMeta = KNOCKOUT_ROUNDS[i];
+        const data = snap.data() || {};
+        const list = Array.isArray(data.fixtures) ? data.fixtures : [];
+        list.forEach(f => {
+          if (!f.homeTeam || !f.awayTeam) return;
+          if (!showAllMatches && f.date !== today) return;
+          fixtures.push({
+            id: f.id, group: '', round: roundMeta.id,
+            roundName: roundMeta.name,
+            homeTeam: f.homeTeam, homeTeamId: '',
+            awayTeam: f.awayTeam, awayTeamId: '',
+            date: f.date || '', time: f.time || '19:00', venue: f.venue || '',
+            homeScore: null, awayScore: null,
+            matchStatus: 'scheduled', completed: false,
+            scorers: [],
+            commentary: [],
+            homePenaltyScore: null, awayPenaltyScore: null,
+            matchTime: '',
+            liveMinutes: 0, liveSeconds: 0,
+            editing: false,
+            autosaveStatus: 'idle',
+            hasStarted: false,
+            isKnockout: true,
+            competitionType: 'knockout',
+            leg: f.leg || null,
+            pairId: f.pairId || null,
+            isFinal: !!f.isFinal
+          });
+        });
+      });
+
+      // ---------- 3. ENRICH WITH SAVED MATCH DATA ----------
       const enriched = await Promise.all(fixtures.map(async (f) => {
         try {
+          if (!f.date) return f;
           const { home } = matchDocRefs(f);
           const matchSnap = await home.get();
           if (matchSnap.exists) {
@@ -1336,23 +1523,38 @@
 
       todayFixtures = enriched;
 
+      // If a knockout match is already active/started, lock tables until
+      // the user starts a group match.
+      const anyActiveKO = todayFixtures.some(f =>
+        isKnockoutFixture(f) &&
+        (f.matchStatus === 'live' || f.matchStatus === 'halftime' ||
+         f.matchStatus === 'finished' || f.hasStarted)
+      );
+      groupMatchStartedSinceKnockout = !anyActiveKO;
+
       if (todayFixtures.length === 0) {
-        todayInfo.innerHTML = `📭 No matches scheduled for today (${today}).`;
+        todayInfo.innerHTML = showAllMatches
+          ? `📭 No group or knockout fixtures found. Save fixtures first.`
+          : `📭 No matches scheduled for today (${today}).`;
         fixturesCard.style.display = 'none';
-        showStatus(`No matches found for ${today}.`, 'success');
+        showStatus('No matches found.', 'success');
         loadLoader.style.display = 'none';
         loadTodayBtn.disabled = false;
+        updateTablesLockState();
         return;
       }
 
-      todayDateLabel.textContent = today;
-      todayInfo.innerHTML = `✅ ${todayFixtures.length} match(es) found for today.`;
+      const groupCount = todayFixtures.filter(f => !isKnockoutFixture(f)).length;
+      const knockoutCount = todayFixtures.filter(f => isKnockoutFixture(f)).length;
+      todayDateLabel.textContent = showAllMatches ? 'ALL (test mode)' : today;
+      todayInfo.innerHTML = showAllMatches
+        ? `✅ ${todayFixtures.length} match(es) loaded — ${groupCount} group, ${knockoutCount} knockout.`
+        : `✅ ${todayFixtures.length} match(es) found for today${knockoutCount ? ` (${knockoutCount} knockout)` : ''}.`;
       renderFixtures();
       fixturesCard.style.display = 'block';
       loadTodayBtn.disabled = false;
       loadLoader.style.display = 'none';
 
-      // Resume clocks for any match that loaded as live — DO NOT RESET
       todayFixtures.forEach((f, idx) => {
         if (f.matchStatus === 'live') {
           startClockTicker(idx, true);
@@ -1360,6 +1562,7 @@
       });
 
       await loadGroupTables();
+      updateTablesLockState();
     } catch (err) {
       console.error('[GSFDF] Load today error:', err);
       todayInfo.innerHTML = `<span style="color:#d32f2f;">Load failed: ${err.message}</span>`;
@@ -1370,7 +1573,7 @@
   }
 
   // ============================================================
-  // CLOCK TICKER — never resets mid-match
+  // CLOCK TICKER
   // ============================================================
   function startClockTicker(fixtureIdx, resumeFromServer = false) {
     stopClockTicker(fixtureIdx);
@@ -1379,7 +1582,6 @@
     if (!f) return;
     if (f.matchStatus !== 'live') return;
 
-    // Only reset if explicitly starting fresh
     if (!resumeFromServer && !f.hasStarted) {
       f.liveMinutes = 0;
       f.liveSeconds = 0;
@@ -1392,7 +1594,6 @@
       const ff = todayFixtures[fixtureIdx];
       if (!ff || ff.matchStatus !== 'live') return;
 
-      // Check if reached 90:00 → auto-finish
       if (ff.liveMinutes >= 90) {
         await autoFinishAt90(fixtureIdx);
         return;
@@ -1410,6 +1611,7 @@
       if (now - lastWriteTs >= CLOCK_WRITE_INTERVAL_MS) {
         lastWriteTs = now;
         try {
+          if (!ff.date) return;
           const { home, away } = matchDocRefs(ff);
           const payload = {
             liveMinutes: ff.liveMinutes,
@@ -1471,32 +1673,34 @@
     f.editing = false;
 
     try {
-      const { home, away } = matchDocRefs(f);
-      await Promise.all([
-        home.set({
-          matchStatus: 'finished',
-          status: 'completed',
-          isLive: false,
-          isPaused: false,
-          matchCompleted: true,
-          liveMinutes: 90,
-          liveSeconds: 0,
-          matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }),
-        away.set({
-          matchStatus: 'finished',
-          status: 'completed',
-          isLive: false,
-          isPaused: false,
-          matchCompleted: true,
-          liveMinutes: 90,
-          liveSeconds: 0,
-          matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true })
-      ]);
+      if (f.date) {
+        const { home, away } = matchDocRefs(f);
+        await Promise.all([
+          home.set({
+            matchStatus: 'finished',
+            status: 'completed',
+            isLive: false,
+            isPaused: false,
+            matchCompleted: true,
+            liveMinutes: 90,
+            liveSeconds: 0,
+            matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }),
+          away.set({
+            matchStatus: 'finished',
+            status: 'completed',
+            isLive: false,
+            isPaused: false,
+            matchCompleted: true,
+            liveMinutes: 90,
+            liveSeconds: 0,
+            matchEndedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true })
+        ]);
+      }
       renderFixtures();
       showToast(`${f.id} reached 90:00 — auto-finished`);
-      await loadGroupTables();
+      if (!isKnockoutFixture(f)) await loadGroupTables();
     } catch (err) {
       console.error('Auto-finish failed:', err);
       showToast('Auto-finish failed: ' + err.message, true);
@@ -1504,7 +1708,7 @@
   }
 
   // ============================================================
-  // AUTO-SAVE: debounce save of score + scorers + commentary
+  // AUTO-SAVE
   // ============================================================
   function scheduleAutosave(fixtureIdx, immediate = false) {
     const f = todayFixtures[fixtureIdx];
@@ -1526,9 +1730,8 @@
   async function performAutosave(fixtureIdx) {
     const f = todayFixtures[fixtureIdx];
     if (!f) return;
-
-    // Only autosave when match is live, halftime, or finished (not scheduled)
     if (f.matchStatus === 'scheduled') return;
+    if (!f.date) return;
 
     f.autosaveStatus = 'saving';
     updateAutosaveIndicator(fixtureIdx);
@@ -1623,7 +1826,7 @@
   }
 
   // ============================================================
-  // Render today's fixtures
+  // Render fixtures
   // ============================================================
   function renderFixtures() {
     fixturesBody.innerHTML = '';
@@ -1632,7 +1835,8 @@
       const statusClass = f.matchStatus === 'live' ? ' live' :
                           f.matchStatus === 'halftime' ? ' halftime' :
                           f.matchStatus === 'finished' ? ' finished' : '';
-      card.className = 'match-card' + statusClass;
+      const knockoutClass = isKnockoutFixture(f) ? ' knockout' : '';
+      card.className = 'match-card' + statusClass + knockoutClass;
       card.dataset.matchId = f.id;
       card.dataset.idx = idx;
 
@@ -1644,14 +1848,11 @@
       const isFinished = f.matchStatus === 'finished';
       const isScheduled = f.matchStatus === 'scheduled';
 
-      // Score editable when NOT finished (or editing), including live
       const scoreEditable = (!isFinished || f.editing);
       const scoreDisabledAttr = scoreEditable ? '' : 'disabled';
 
-      // Scorer editable when NOT finished (or editing), and NOT scheduled
       const scorerEditable = (!isFinished || f.editing) && !isScheduled;
 
-      // Save button disabled while live; enabled when paused (HT) or 90 reached
       const canSaveNow = !isLive;
       const saveDisabledAttr = canSaveNow ? '' : 'disabled';
       const saveBtnClass = f.completed ? 'btn-save-individual saved' : 'btn-save-individual';
@@ -1678,6 +1879,10 @@
 
       const editingBadge = f.editing ? '<span class="editing-badge">EDITING</span>' : '';
       const autosaveBadge = (isLive || isPaused || isFinished) ? `<span class="autosave-indicator idle"><i class="fas fa-cloud-upload-alt"></i> Auto-save on</span>` : '';
+
+      const knockoutBadge = isKnockoutFixture(f)
+        ? `<span class="knockout-badge"><i class="fas fa-sitemap"></i> ${escapeHtml(f.roundName || f.round || 'Knockout')}${f.leg ? ' · Leg ' + f.leg : ''}</span>`
+        : '';
 
       // --- SCORERS ---
       let scorersHtml = '';
@@ -1802,9 +2007,13 @@
         saveHint = `<div class="save-hint"><i class="fas fa-info-circle"></i> Match is paused. You can save now to finalize the result.</div>`;
       }
 
+      const headerLine = isKnockoutFixture(f)
+        ? `<i class="fas fa-sitemap"></i> ${escapeHtml(f.id)} ${knockoutBadge}`
+        : `<i class="fas fa-hashtag"></i> ${escapeHtml(f.id)} · Group ${f.group} · R${f.round}`;
+
       card.innerHTML = `
         <div class="match-id">
-          <i class="fas fa-hashtag"></i> ${escapeHtml(f.id)} · Group ${f.group} · R${f.round}
+          ${headerLine}
           ${statusBadge}
           ${clockHtml}
           ${editingBadge}
@@ -1822,7 +2031,7 @@
         </div>
         <div class="match-footer">
           <span class="venue"><i class="fas fa-map-pin"></i> ${escapeHtml(f.venue || 'No venue')}</span>
-          <span class="time"><i class="far fa-clock"></i> ${escapeHtml(f.time)}</span>
+          <span class="time"><i class="far fa-clock"></i> ${escapeHtml(f.time || '—')}</span>
         </div>
         ${penaltyHtml}
         ${scorersHtml}
@@ -1857,10 +2066,12 @@
     });
     document.querySelectorAll('.c-remove').forEach(btn => btn.addEventListener('click', handleCommentaryRemove));
 
-    // Update autosave indicators from state
     todayFixtures.forEach((f, idx) => {
       if (f.autosaveStatus && f.autosaveStatus !== 'idle') updateAutosaveIndicator(idx);
     });
+
+    // Re-evaluate the table lock whenever fixtures re-render
+    updateTablesLockState();
   }
 
   // ============================================================
@@ -1876,7 +2087,6 @@
     const val = input.value === '' ? null : parseInt(input.value, 10);
     if (isHome) f.homeScore = val; else f.awayScore = val;
 
-    // Auto-save score if match is live / halftime / finished
     if (f.matchStatus !== 'scheduled') {
       scheduleAutosave(idx);
     }
@@ -1948,7 +2158,6 @@
     const text = input.value.trim();
     if (!text) return;
 
-    // Default time: current clock if live, else matchTime, else minute marker
     let time = '';
     if (f.matchStatus === 'live') time = String(f.liveMinutes);
     else if (f.matchTime) time = f.matchTime.replace(/[^0-9+]/g, '') || '';
@@ -1972,7 +2181,7 @@
   }
 
   // ============================================================
-  // START MATCH — opens prompt
+  // START MATCH
   // ============================================================
   function handleStartMatchClick(e) {
     const btn = e.currentTarget;
@@ -1993,9 +2202,18 @@
     if (!f) return;
     if (f.matchStatus === status) return;
 
-    // If clicking "live" on a scheduled match → open start prompt
+    // Clicking a group match's status unlocks tables update.
+    if (!isKnockoutFixture(f)) {
+      groupMatchStartedSinceKnockout = true;
+    }
+
     if (status === 'live' && f.matchStatus === 'scheduled') {
       openStartPrompt(idx);
+      return;
+    }
+
+    if (!f.date) {
+      showToast('This knockout match has no date — set one in the Fixtures page first.', true);
       return;
     }
 
@@ -2083,7 +2301,7 @@
   }
 
   // ============================================================
-  // Individual save (only allowed when NOT live)
+  // Individual save
   // ============================================================
   async function handleSaveIndividual(e) {
     const btn = e.currentTarget;
@@ -2094,6 +2312,11 @@
 
     if (f.matchStatus === 'live') {
       showToast('Cannot save while match is live', true);
+      return;
+    }
+
+    if (!f.date) {
+      showStatus(`⚠️ ${f.id} has no date. Set it in the Fixtures page first.`, 'error');
       return;
     }
 
@@ -2127,7 +2350,7 @@
       f.liveSeconds = 0;
       showToast(`${f.id} saved and marked finished`);
       renderFixtures();
-      await loadGroupTables();
+      if (!isKnockoutFixture(f)) await loadGroupTables();
     } catch (err) {
       console.error('[GSFDF] Individual save error:', err);
       showStatus(`❌ Save failed: ${err.message}`, 'error');
@@ -2142,9 +2365,20 @@
   saveAllBtn.addEventListener('click', saveAllScores);
 
   async function saveAllScores() {
+    if (hasActiveKnockoutMatch() && !groupMatchStartedSinceKnockout) {
+      showStatus('⚠️ A knockout match is active. Start a group match first before saving all.', 'error');
+      return;
+    }
+
     const liveOnes = todayFixtures.filter(f => f.matchStatus === 'live');
     if (liveOnes.length > 0) {
       showStatus(`⚠️ ${liveOnes.length} match(es) still live. Pause (HT) or wait for 90:00 before saving all.`, 'error');
+      return;
+    }
+
+    const missingDate = todayFixtures.filter(f => !f.date);
+    if (missingDate.length > 0) {
+      showStatus(`⚠️ ${missingDate.length} match(es) have no date. Set them in the Fixtures page first.`, 'error');
       return;
     }
 
@@ -2190,11 +2424,12 @@
     } finally {
       saveAllBtn.disabled = false;
       saveAllBtn.innerHTML = '<i class="fas fa-save"></i> Save all scores & update tables';
+      updateTablesLockState();
     }
   }
 
   // ============================================================
-  // Save one match result
+  // Save one match result (works for both group & knockout)
   // ============================================================
   async function saveMatchResult(f, status) {
     const matchDate = new Date(f.date);
@@ -2242,10 +2477,13 @@
         order: i + 1
       }));
 
+    const isKO = isKnockoutFixture(f);
+
     const common = {
       matchStatus: status,
-      group: f.group,
+      group: f.group || '',
       round: f.round,
+      roundName: f.roundName || f.round,
       matchId: f.id,
       date: f.date,
       time: f.time,
@@ -2253,7 +2491,11 @@
       matchTime: f.matchTime || '',
       matchCompleted: status === 'finished',
       status: status === 'finished' ? 'completed' : status,
-      competitionType: 'GSFDF',
+      competitionType: isKO ? 'knockout' : 'GSFDF',
+      isKnockout: isKO,
+      leg: f.leg || null,
+      pairId: f.pairId || null,
+      isFinal: !!f.isFinal,
       scorers: scorersArray,
       events: eventsArray,
       liveEvents: eventsArray,
@@ -2281,7 +2523,7 @@
         venueType: 'home',
         goalScored: f.homeScore,
         goalConceded: f.awayScore,
-        points: homePoints,
+        points: isKO ? 0 : homePoints,
         won: homeWon || shootoutWinner === 'home',
         lost: awayWon || shootoutWinner === 'away',
         drawn: isDraw && !shootoutWinner
@@ -2295,7 +2537,7 @@
         venueType: 'away',
         goalScored: f.awayScore,
         goalConceded: f.homeScore,
-        points: awayPoints,
+        points: isKO ? 0 : awayPoints,
         won: awayWon || shootoutWinner === 'away',
         lost: homeWon || shootoutWinner === 'home',
         drawn: isDraw && !shootoutWinner
@@ -2479,6 +2721,11 @@
   // UPDATE TABLES BUTTON
   // ============================================================
   updateTablesBtn.addEventListener('click', async () => {
+    if (hasActiveKnockoutMatch() && !groupMatchStartedSinceKnockout) {
+      showStatus('⚠️ A knockout match is active. Start a group match first before updating tables.', 'error');
+      return;
+    }
+
     updateTablesBtn.disabled = true;
     updateTablesLoader.style.display = 'inline-block';
     updateTablesInfo.style.display = 'none';
@@ -2616,10 +2863,11 @@
     } finally {
       updateTablesBtn.disabled = false;
       updateTablesLoader.style.display = 'none';
+      updateTablesLockState();
     }
   });
 
-  // Cleanup tickers and autosave timers on unload
+  // Cleanup
   window.addEventListener('beforeunload', () => {
     for (const idx of clockTickers.keys()) stopClockTicker(idx);
     for (const idx of autosaveTimers.keys()) {
