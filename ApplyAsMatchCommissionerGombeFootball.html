@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apply as Match Commissioner | Gombe Football</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #014421;
+      --secondary: #0d7a3e;
+      --accent: #00b894;
+      --gold: #f5c542;
+      --light: #f1f8f4;
+      --danger: #dc3545;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0c2d1d, #1a5338);
+      color: var(--light);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky; top: 0; z-index: 200;
+      background: #014421;
+      padding: 10px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      gap: 8px;
+    }
+    .topbar a {
+      color: #fff; text-decoration: none; font-weight: 700;
+      background: rgba(255,255,255,0.15);
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 0.85em; white-space: nowrap;
+    }
+    .topbar .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 1rem;
+    }
+    .topbar .brand i { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      max-width: 900px; margin: 0 auto;
+      padding: 40px 20px 20px; text-align: center;
+    }
+    .hero .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,184,148,0.15);
+      border: 1px solid rgba(0,184,148,0.4);
+      color: var(--accent);
+      padding: 8px 18px; border-radius: 30px;
+      font-weight: 700; font-size: 0.82rem;
+      letter-spacing: .5px; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      line-height: 1.15; margin-bottom: 14px;
+      background: linear-gradient(90deg, #fff, #9ff5e2);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--gold), #ffe9a8);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      max-width: 620px; margin: 0 auto 24px;
+      font-size: 1.02rem; color: rgba(255,255,255,0.82);
+      line-height: 1.6;
+    }
+
+    /* COUNTDOWN */
+    .countdown-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 20px 16px;
+      max-width: 520px; margin: 0 auto 10px;
+      backdrop-filter: blur(8px);
+    }
+    .countdown-box .cd-label {
+      font-size: 0.78rem; letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.65);
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .countdown {
+      display: flex; justify-content: center; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cd-unit {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(0,184,148,0.3);
+      border-radius: 10px;
+      padding: 10px 14px; min-width: 64px;
+    }
+    .cd-unit .cd-num {
+      font-size: 1.6rem; font-weight: 900;
+      color: var(--accent); line-height: 1;
+    }
+    .cd-unit .cd-lbl {
+      font-size: 0.65rem; letter-spacing: 1px;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase; margin-top: 4px;
+    }
+    .countdown-box .cd-closed {
+      color: var(--danger); font-weight: 800;
+      font-size: 1rem; padding: 8px 0;
+    }
+
+    /* MATH CALLOUT */
+    .math-box {
+      max-width: 520px; margin: 18px auto 0;
+      background: linear-gradient(135deg, rgba(245,197,66,0.14), rgba(0,184,148,0.10));
+      border: 1px solid rgba(245,197,66,0.35);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap;
+    }
+    .math-box .m-item {
+      text-align: center;
+    }
+    .math-box .m-num {
+      font-size: 1.4rem; font-weight: 900; color: var(--gold);
+      line-height: 1;
+    }
+    .math-box .m-lbl {
+      font-size: 0.72rem; color: rgba(255,255,255,0.7);
+      margin-top: 4px; letter-spacing: .5px;
+    }
+    .math-box .m-op {
+      font-size: 1.4rem; color: rgba(255,255,255,0.5);
+      font-weight: 700;
+    }
+    .math-box .m-eq {
+      font-size: 1.4rem; color: var(--accent);
+      font-weight: 900;
+    }
+
+    /* INFO CARDS */
+    .info-wrap {
+      max-width: 900px; margin: 30px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .info-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 20px 18px;
+      backdrop-filter: blur(8px);
+      position: relative;
+      overflow: hidden;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .info-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 15px rgba(0,184,148,0.35);
+    }
+    .info-card::before {
+      content: ""; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .info-card .icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; margin-bottom: 12px;
+      background: rgba(0,184,148,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(0,184,148,0.3);
+    }
+    .info-card h3 {
+      font-size: 1.02rem; margin-bottom: 10px;
+      color: #fff;
+    }
+    .info-card ul {
+      list-style: none; display: flex; flex-direction: column; gap: 8px;
+    }
+    .info-card ul li {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 0.88rem; color: rgba(255,255,255,0.82);
+      line-height: 1.45;
+    }
+    .info-card ul li i {
+      color: var(--accent); margin-top: 2px;
+      font-size: 0.78rem; flex-shrink: 0;
+    }
+    .info-card.gold ul li i { color: var(--gold); }
+    .info-card.gold .icon {
+      background: rgba(245,197,66,0.18);
+      color: var(--gold);
+      border-color: rgba(245,197,66,0.4);
+    }
+
+    /* FORM */
+    .form-section {
+      max-width: 520px; margin: 40px auto 0;
+      padding: 0 20px;
+    }
+    .form-heading { text-align: center; margin-bottom: 20px; }
+    .form-heading h2 {
+      font-size: 1.6rem; color: #fff; margin-bottom: 6px;
+    }
+    .form-heading p {
+      color: rgba(255,255,255,0.7); font-size: 0.9rem;
+    }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 18px;
+      padding: 28px 24px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 6px 30px rgba(0,0,0,0.2);
+      position: relative; overflow: hidden;
+    }
+    .card::after {
+      content: ""; position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: glowLine 3s infinite linear;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 7px; font-weight: 500;
+      color: rgba(255,255,255,0.85); font-size: 0.9rem;
+    }
+    input, select {
+      width: 100%; padding: 13px 14px;
+      border-radius: 9px; font-size: 1rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--light);
+      transition: all .3s;
+    }
+    input::placeholder { color: rgba(255,255,255,0.5); }
+    input:focus, select:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,184,148,0.3);
+    }
+    input[readonly] { background: rgba(0,0,0,0.15); cursor: not-allowed; }
+    select option { color: #0c2d1d; background: #fff; }
+    .file-input { position: relative; }
+    .file-input input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; width: 100%; height: 100%; cursor: pointer;
+    }
+    .file-input label {
+      background: rgba(0,0,0,0.2);
+      padding: 12px 18px; border-radius: 9px;
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; cursor: pointer; transition: all .3s;
+    }
+    .file-input label:hover { background: rgba(0,0,0,0.3); }
+    .file-name {
+      font-size: 0.85rem; color: rgba(255,255,255,0.7);
+      margin-top: 5px; padding-left: 38px;
+    }
+    .image-preview {
+      margin-top: 10px; display: none;
+      border-radius: 10px; overflow: hidden;
+      max-width: 110px;
+      border: 2px solid rgba(0,184,148,0.3);
+    }
+    .image-preview.show { display: block; }
+    .image-preview img {
+      width: 100%; height: 90px; object-fit: cover; display: block;
+    }
+    button[type="submit"] {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white; border: none;
+      padding: 14px; border-radius: 9px;
+      font-weight: 700; cursor: pointer;
+      transition: all .3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; font-size: 1.05rem; width: 100%; margin-top: 8px;
+    }
+    button[type="submit"]:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3), 0 0 15px rgba(0,184,148,0.4);
+    }
+    button[type="submit"]:disabled {
+      opacity: 0.6; cursor: not-allowed;
+      transform: none; box-shadow: none;
+    }
+
+    /* NOTIFICATION */
+    .notification {
+      position: fixed; top: 20px; right: 20px;
+      background: var(--primary); color: white;
+      padding: 14px 22px; border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      z-index: 1000; display: none;
+      font-weight: 600; max-width: 90vw;
+    }
+    .notification.error { background: var(--danger); }
+    .notification.show { display: block; animation: fadeInOut 3.5s forwards; }
+
+    .footer {
+      max-width: 900px; margin: 50px auto 0;
+      padding: 20px 20px 0; text-align: center;
+      color: rgba(255,255,255,0.55); font-size: 0.82rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    @keyframes glowLine {
+      0% { background-position: -100% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-20px); }
+      10% { opacity: 1; transform: translateY(0); }
+      90% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-20px); }
+    }
+    @media (max-width: 576px) {
+      .card { padding: 24px 18px; }
+      .topbar .brand span { display: none; }
+      .hero { padding: 30px 16px 16px; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <a href="Homepage.html">← Home</a>
+  <div class="brand">
+    <i class="fas fa-futbol"></i>
+    <span>Gombe Football</span>
+  </div>
+  <a href="#apply">Apply ↓</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">
+    <i class="fas fa-whistle"></i> NOW RECRUITING · GOMBE STATE
+  </div>
+  <h1>Apply as <span>Match Commissioner</span></h1>
+  <p class="lead">
+    Be the trusted eye of the game. Open to all qualified applicants.
+    Earn ₦1,000 per match — simple, fair, and rewarding.
+  </p>
+
+  <!-- COUNTDOWN TO 11 JANUARY 2027 -->
+  <div class="countdown-box">
+    <div class="cd-label">Application Deadline</div>
+    <div class="countdown" id="countdown">
+      <div class="cd-unit"><div class="cd-num" id="cdDays">0</div><div class="cd-lbl">Days</div></div>
+      <div class="cd-unit"><div class="cd-num" id="cdHours">0</div><div class="cd-lbl">Hours</div></div>
+      <div class="cd-unit"><div class="cd-num" id="cdMins">0</div><div class="cd-lbl">Mins</div></div>
+      <div class="cd-unit"><div class="cd-num" id="cdSecs">0</div><div class="cd-lbl">Secs</div></div>
+    </div>
+    <div class="cd-closed" id="cdClosed" style="display:none;">
+      Applications closed on 11 January 2027.
+    </div>
+  </div>
+
+  <!-- SIMPLE MATH: 5 matches = ₦5,000 -->
+  <div class="math-box">
+    <div class="m-item">
+      <div class="m-num">5</div>
+      <div class="m-lbl">Matches</div>
+    </div>
+    <div class="m-op">×</div>
+    <div class="m-item">
+      <div class="m-num">₦1,000</div>
+      <div class="m-lbl">Per match</div>
+    </div>
+    <div class="m-eq">=</div>
+    <div class="m-item">
+      <div class="m-num">₦5,000</div>
+      <div class="m-lbl">Your earnings</div>
+    </div>
+  </div>
+</section>
+
+<!-- INFO CARDS -->
+<div class="info-wrap">
+  <div class="info-card">
+    <div class="icon"><i class="fas fa-list-check"></i></div>
+    <h3>Requirements</h3>
+    <ul>
+      <li><i class="fas fa-check"></i> Own a <strong>smartphone</strong></li>
+      <li><i class="fas fa-check"></i> Good <strong>football knowledge</strong></li>
+      <li><i class="fas fa-check"></i> Not a current serving coach</li>
+      <li><i class="fas fa-check"></i> Not an active player</li>
+    </ul>
+  </div>
+
+  <div class="info-card">
+    <div class="icon"><i class="fas fa-clipboard-list"></i></div>
+    <h3>Duties</h3>
+    <ul>
+      <li><i class="fas fa-check"></i> Give <strong>live updates</strong> during matches</li>
+      <li><i class="fas fa-check"></i> <strong>Commission matches</strong></li>
+      <li><i class="fas fa-check"></i> Be present on the field for <strong>90 minutes</strong></li>
+      <li><i class="fas fa-check"></i> Submit match reports</li>
+    </ul>
+  </div>
+
+  <div class="info-card gold">
+    <div class="icon"><i class="fas fa-sack-dollar"></i></div>
+    <h3>Benefits</h3>
+    <ul>
+      <li><i class="fas fa-check"></i> <strong>₦1,000 minimum</strong> per match</li>
+      <li><i class="fas fa-check"></i> Value addition on top</li>
+      <li><i class="fas fa-check"></i> Bonuses for busy schedules</li>
+      <li><i class="fas fa-check"></i> Official recognition</li>
+    </ul>
+  </div>
+</div>
+
+<!-- APPLICATION FORM -->
+<section class="form-section" id="apply">
+  <div class="form-heading">
+    <h2>Apply Now</h2>
+    <p>Fill the form below — it takes under 2 minutes.</p>
+  </div>
+
+  <div class="card">
+    <form id="commissionerForm">
+      <div class="form-group">
+        <label for="name"><i class="fas fa-user"></i> Full Name *</label>
+        <input type="text" id="name" placeholder="Enter full name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone"><i class="fas fa-phone"></i> Phone Number *</label>
+        <input type="tel" id="phone" placeholder="+234..." required />
+      </div>
+
+      <div class="form-group">
+        <label for="lga"><i class="fas fa-map-marker-alt"></i> Local Government Area *</label>
+        <select id="lga" required>
+          <option value="">-- Select LGA --</option>
+          <option>Akko</option>
+          <option>Gombe</option>
+          <option>Kwami</option>
+          <option>Billiri</option>
+          <option>Shongom</option>
+          <option>Kaltungo</option>
+          <option>Nafada</option>
+          <option>Dukku</option>
+          <option>Funakaye</option>
+          <option>Yamaltu Deba</option>
+          <option>Balanga</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="zone"><i class="fas fa-globe-africa"></i> Zone *</label>
+        <input type="text" id="zone" placeholder="Zone (auto-filled)" readonly required />
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-camera"></i> Profile Photo *</label>
+        <div class="file-input">
+          <input type="file" id="imageFile" accept="image/*" required />
+          <label for="imageFile">
+            <i class="fas fa-upload"></i>
+            <span id="fileLabel">Choose a file...</span>
+          </label>
+        </div>
+        <div id="fileName" class="file-name"></div>
+        <div class="image-preview" id="imagePreview">
+          <img id="previewImg" src="#" alt="Preview" />
+        </div>
+      </div>
+
+      <button type="submit" id="saveBtn">
+        <i class="fas fa-paper-plane"></i>
+        <span id="saveBtnText">Submit Application</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<div class="footer">
+  <p>Gombe Football · Match Commissioner Recruitment · Deadline: 11 January 2027</p>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-kTLOzJqhZp_5uzxYSgeX54LvO1DuwVw",
+    authDomain: "gombefootball.firebaseapp.com",
+    projectId: "gombefootball"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const storage = firebase.storage();
+
+  // ============================================
+  // COUNTDOWN TO 11 JANUARY 2027 (00:00:00 local)
+  // ============================================
+  const DEADLINE = new Date(2027, 0, 11, 0, 0, 0); // Jan = 0
+
+  function updateCountdown() {
+    const now = new Date();
+    const diff = DEADLINE.getTime() - now.getTime();
+
+    const countdownEl = document.getElementById("countdown");
+    const closedEl = document.getElementById("cdClosed");
+
+    if (diff <= 0) {
+      countdownEl.style.display = "none";
+      closedEl.style.display = "block";
+      return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("cdDays").textContent = days;
+    document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+    document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+    document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ============================================
+  // LGA → ZONE MAP (same 4-zone scheme as registration form)
+  // ============================================
+  const LGA_TO_ZONE = {
+    "Akko": "Central Zone",
+    "Gombe": "Central Zone",
+    "Kwami": "Central Zone",
+    "Billiri": "Southern Zone",
+    "Shongom": "Southern Zone",
+    "Kaltungo": "Southern Zone",
+    "Nafada": "Northern Zone",
+    "Dukku": "Northern Zone",
+    "Funakaye": "Northern Zone",
+    "Yamaltu Deba": "Eastern Zone",
+    "Balanga": "Eastern Zone"
+  };
+
+  // ============================================
+  // DOM
+  // ============================================
+  const form = document.getElementById("commissionerForm");
+  const nameInput = document.getElementById("name");
+  const phoneInput = document.getElementById("phone");
+  const lgaSelect = document.getElementById("lga");
+  const zoneInput = document.getElementById("zone");
+  const imageInput = document.getElementById("imageFile");
+  const fileLabel = document.getElementById("fileLabel");
+  const fileNameEl = document.getElementById("fileName");
+  const imagePreview = document.getElementById("imagePreview");
+  const previewImg = document.getElementById("previewImg");
+  const saveBtn = document.getElementById("saveBtn");
+  const saveBtnText = document.getElementById("saveBtnText");
+  const notification = document.getElementById("notification");
+
+  lgaSelect.addEventListener("change", () => {
+    zoneInput.value = LGA_TO_ZONE[lgaSelect.value] || "";
+  });
+
+  // ============================================
+  // NOTIFICATION
+  // ============================================
+  let notifTimer = null;
+  function notify(message, isError = false) {
+    notification.textContent = message;
+    notification.classList.toggle("error", isError);
+    notification.classList.remove("show");
+    void notification.offsetWidth;
+    notification.classList.add("show");
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(() => {
+      notification.classList.remove("show");
+    }, 3500);
+  }
+
+  // ============================================
+  // IMAGE PREVIEW
+  // ============================================
+  imageInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) {
+      fileLabel.textContent = "Choose a file...";
+      fileNameEl.textContent = "";
+      imagePreview.classList.remove("show");
+      previewImg.src = "#";
+      return;
+    }
+    const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      notify("❌ Please select a valid image (JPG, PNG, GIF, WEBP)", true);
+      this.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      notify("❌ Image must be less than 2MB", true);
+      this.value = "";
+      return;
+    }
+    fileLabel.textContent = "Change file...";
+    fileNameEl.textContent = file.name;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      imagePreview.classList.add("show");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ============================================
+  // SUBMIT
+  // ============================================
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Deadline check
+    if (new Date().getTime() > DEADLINE.getTime()) {
+      notify("❌ Applications closed on 11 January 2027.", true);
+      return;
+    }
+
+    const name = nameInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const lga = lgaSelect.value;
+    const zone = zoneInput.value.trim();
+    const imageFile = imageInput.files[0];
+
+    if (!name) return notify("⚠️ Please enter your full name.", true);
+    if (!phone) return notify("⚠️ Please enter your phone number.", true);
+    if (!lga) return notify("⚠️ Please select your LGA.", true);
+    if (!zone) return notify("⚠️ Zone was not auto-filled. Try another LGA.", true);
+    if (!imageFile) return notify("⚠️ Please upload a profile photo.", true);
+
+    saveBtn.disabled = true;
+    saveBtnText.textContent = "Submitting...";
+
+    try {
+      // 1) Duplicate phone check
+      const existing = await db.collection("MatchCommissioners")
+        .where("phone", "==", phone).get();
+      if (!existing.empty) {
+        notify("⚠️ An application with this phone number already exists.", true);
+        return;
+      }
+
+      // 2) Upload photo to Firebase Storage
+      saveBtnText.textContent = "Uploading photo...";
+      const storageRef = storage.ref(`commissionerImages/${Date.now()}_${imageFile.name}`);
+      const snapshot = await storageRef.put(imageFile);
+      const imageUrl = await snapshot.ref.getDownloadURL();
+
+      // 3) Generate PSN (atomic transaction) — NOT shown on this page
+      saveBtnText.textContent = "Submitting...";
+      const counterRef = db.collection("counters").doc("commissionerCount");
+
+      const psn = await db.runTransaction(async (tx) => {
+        const counterDoc = await tx.get(counterRef);
+        const next = (counterDoc.exists ? counterDoc.data().value : 0) + 1;
+        tx.set(counterRef, { value: next });
+        const newPsn = "C" + String(next).padStart(3, "0");
+
+        tx.set(db.collection("MatchCommissioners").doc(newPsn), {
+          psn: newPsn,
+          name,
+          phone,
+          lga,
+          zone,
+          league: null,
+          password: null,
+          imageUrl,
+          createdAt: new Date().toISOString(),
+          registrationDate: new Date().toISOString(),
+          source: "public-application",
+          status: "pending"
+        });
+
+        return newPsn;
+      });
+
+      // 4) Success — do NOT reveal PSN to applicant
+      notify("✅ Application submitted successfully! We'll contact you soon.");
+      form.reset();
+      zoneInput.value = "";
+      fileNameEl.textContent = "";
+      fileLabel.textContent = "Choose a file...";
+      imagePreview.classList.remove("show");
+      previewImg.src = "#";
+
+      console.log("Application saved. Internal PSN:", psn);
+
+    } catch (err) {
+      console.error("❌ Error submitting application:", err);
+      notify("❌ Something went wrong: " + err.message, true);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtnText.textContent = "Submit Application";
+    }
+  });
+</script>
+
+</body>
+</html>
