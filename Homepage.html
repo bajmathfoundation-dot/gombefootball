@@ -6,7 +6,9 @@
     <title>Gombe Football Ecosystem - Excellence in Football</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@300;400;600&display=swap">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8428091201180077" crossorigin="anonymous"></script>
+
+    <!-- ===== Monetag OnClick (Popunder) — single zone only ===== -->
+    <script>(function(s){s.dataset.zone='12477825',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
     <style>
         :root {
@@ -29,6 +31,7 @@
         }
         h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; font-weight: 700; margin-bottom: 1rem; }
 
+        /* ===== AD SLOTS ===== */
         .ad-slot {
             position: relative;
             z-index: 1;
@@ -50,19 +53,9 @@
         .ad-slot > * { max-width: 100%; display: block; margin: 0 auto; }
         .ad-slot.banner-ad { min-height: 100px; }
         .ad-slot.footer-ad { min-height: 90px; }
-
-        .ad-banner-link {
-            display: block;
-            text-decoration: none;
-            max-width: 100%;
-            transition: opacity 0.2s ease;
-        }
-        .ad-banner-link:hover { opacity: 0.9; }
-        .ad-banner-link img {
-            display: block;
-            max-width: 100%;
-            height: auto;
-            border-radius: 6px;
+        .ad-slot .ad-label {
+            position: absolute; top: 4px; right: 8px;
+            font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 0.5px;
         }
 
         header {
@@ -688,128 +681,9 @@
         }
         .fade-in.visible { opacity: 1; transform: translateY(0); }
         .partner-logo.bajmath { width: 300px; height: auto; }
-
-        /* ===== MOVING SUPPORT NOTIFICATION ===== */
-        .moving-support {
-            position: fixed;
-            z-index: 2147483647;
-            width: 300px;
-            max-width: 85vw;
-            background: linear-gradient(145deg, #0a2a4a, #0f3b66);
-            color: #fff;
-            border-radius: 18px;
-            padding: 18px 20px 20px 20px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 204, 0, 0.5);
-            font-family: 'Montserrat', 'Open Sans', sans-serif;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.4s ease;
-            user-select: none;
-            pointer-events: auto;
-            backdrop-filter: blur(4px);
-            border: 1px solid rgba(255, 204, 0, 0.6);
-            animation: softGlow 2.5s infinite alternate;
-        }
-        .moving-support.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .moving-support:hover {
-            transform: scale(1.02);
-            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7), 0 0 0 4px var(--secondary);
-        }
-        @keyframes softGlow {
-            0% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 204, 0, 0.3); }
-            100% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(255, 204, 0, 0.7); }
-        }
-        .moving-support .support-icon {
-            font-size: 2.2rem;
-            color: var(--secondary);
-            margin-bottom: 8px;
-            display: block;
-            text-shadow: 0 2px 10px rgba(255, 204, 0, 0.5);
-        }
-        .moving-support h4 {
-            font-size: 1.2rem;
-            margin: 0 0 6px 0;
-            color: var(--secondary);
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-        .moving-support p {
-            font-size: 0.95rem;
-            line-height: 1.5;
-            margin: 0 0 10px 0;
-            color: #f0f0f0;
-            font-weight: 400;
-        }
-        .moving-support .support-btn {
-            display: inline-block;
-            background: var(--secondary);
-            color: var(--primary);
-            font-weight: 700;
-            padding: 10px 22px;
-            border-radius: 50px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            letter-spacing: 0.8px;
-            transition: background 0.25s ease, transform 0.2s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-            border: 2px solid transparent;
-            margin-top: 4px;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-        .moving-support .support-btn:hover {
-            background: #fff;
-            color: var(--primary);
-            transform: scale(1.03);
-        }
-        .moving-support .support-close {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            background: var(--accent);
-            color: white;
-            border: 2px solid white;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background 0.2s ease, transform 0.2s ease;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-            z-index: 10;
-        }
-        .moving-support .support-close:hover {
-            background: #c1121f;
-            transform: scale(1.15);
-        }
-        @media (max-width: 480px) {
-            .moving-support {
-                width: 260px;
-                padding: 14px 12px 16px 12px;
-            }
-            .moving-support h4 { font-size: 1rem; }
-            .moving-support p { font-size: 0.85rem; }
-            .moving-support .support-btn { padding: 8px 14px; font-size: 0.8rem; }
-        }
     </style>
 </head>
 <body>
-    <!-- MOVING SUPPORT NOTIFICATION -->
-    <div id="movingSupportNotification" class="moving-support" role="alert" aria-live="polite">
-        <div class="support-close" id="closeSupportNotification" title="Close"><i class="fas fa-times"></i></div>
-        <i class="fas fa-hand-holding-heart support-icon"></i>
-        <h4 data-en="Support Us" data-ha="Tallafa Mana">Support Us</h4>
-        <p data-en="Help the developers. Click to support!" data-ha="Taimaka wa masu gini. Danna don tallafawa!">Help the developers. Click to support!</p>
-        <a href="SupportPage.html" class="support-btn" id="supportPageLink" data-en="Support Now" data-ha="Tallafa Yanzu">Support Now <i class="fas fa-arrow-right" style="margin-left:6px;"></i></a>
-    </div>
 
     <header>
         <div class="container">
@@ -849,13 +723,13 @@
                             <li class="dropdown-item"><a href="" class="dropdown-link">Project information</a></li>
                         </ul>
                     </li>
-					
+
                     <li class="nav-item">
                         <a href="#" class="nav-link">Admin Only <i class="fas fa-chevron-down"></i></a>
                         <ul class="dropdown">
                             <li class="dropdown-item"><a href="GombeFootballAdminLogin.html" class="dropdown-link">Competitions management</a></li>
                             <li class="dropdown-item"><a href="GOMSportsRegistrationPortal.html" class="dropdown-link">Registration</a></li>
-                             <li class="dropdown-item"><a href="Gombe FootballSystemManagerLogin.html" class="dropdown-link">System Manager</a></li>
+                            <li class="dropdown-item"><a href="Gombe FootballSystemManagerLogin.html" class="dropdown-link">System Manager</a></li>
                         </ul>
                     </li>
                     <li class="nav-item language-switcher">
@@ -890,16 +764,12 @@
 
     <div id="headerSpacer"></div>
 
-    <script>
-  atOptions = {
-    'key' : '19ed72de2cb41c3f935b007673834aae',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://czernik.org/22/19ed72de2cb41c3f935b007673834aae"></script>
+    <!-- ===== AD SLOT #1 — TOP BANNER (Adsterra Native) ===== -->
+    <div class="ad-slot banner-ad">
+        <span class="ad-label">Ad</span>
+        <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
+        <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
+    </div>
 
     <section class="hero">
         <div class="hero-content">
@@ -907,19 +777,18 @@
             <p class="hero-subtitle fade-in" data-en="Excellence, Teamwork, and Passion for the Beautiful Game" data-ha="Kyau, Aiki Tare, da Son Wasan">Excellence, Teamwork, and Passion for the Beautiful Game</p>
             <p class="hero-subtitle fade-in" data-en="Powered by Bajmath Solutions - Innovative Football Ecosystem" data-ha="Bajmath Solutions ne suka yi - Sabon Tsarin Kwallon Kafa">Powered by Bajmath Solutions - Innovative Football Ecosystem</p>
             <li class="nav-item">
-    <a href="/Gomsport.apk" download style="text-decoration:none;">
-        <button style="padding: 12px 24px; font-size: 16px; border-radius: 8px; background: #16a34a; color: white; border: none; cursor: pointer;">
-            Download Android App
-        </button>
-    </a>
-</li>
-			<div class="hero-buttons">
+                <a href="/Gomsport.apk" download style="text-decoration:none;">
+                    <button style="padding: 12px 24px; font-size: 16px; border-radius: 8px; background: #16a34a; color: white; border: none; cursor: pointer;">
+                        Download Android App
+                    </button>
+                </a>
+            </li>
+            <div class="hero-buttons">
+                <a href="AdminPlayerRegistrationFormCopyGhost.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Saka 'Yan Wasanka">Add Your players</a>
                 <a href="GombeCoachesFormPublic.html" class="btn btn-outline fade-in" data-en="Add Your players" data-ha="Saka 'Yan Wasanka">claim your team as coach</a>
                 <a href="index2.html" class="btn btn-outline fade-in" data-en="Live Matches" data-ha="Wasanni Kai Tsaye">Live Matches</a>
-                <a href="ApplyAsMatchCommissionerGombeFootball.html" class="btn btn-outline fade-in" data-en="Be Match Commissioner" data-ha="Saka 'Yan Wasanka">Match Commissioner</a>
-			</div>
+            </div>
         </div>
-		
     </section>
 
     <section class="carousel-section">
@@ -962,6 +831,9 @@
             </div>
         </div>
     </section>
+
+    <!-- ===== AD SLOT #2 — MID BANNER (Monetag Vignette) ===== -->
+    <script>(function(s){s.dataset.zone='12460896',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
     <section class="section">
         <div class="container">
@@ -1012,16 +884,20 @@
         </div>
     </section>
 
-<script>
-  atOptions = {
-    'key' : '19ed72de2cb41c3f935b007673834aae',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://czernik.org/22/19ed72de2cb41c3f935b007673834aae"></script>
+    <!-- ===== AD SLOT #3 — SQUARE (Adsterra 300x250) ===== -->
+    <div class="ad-slot" style="max-width:340px;min-height:250px;">
+        <span class="ad-label">Ad</span>
+        <script>
+            atOptions = {
+                'key' : '19ed72de2cb41c3f935b007673834aae',
+                'format' : 'iframe',
+                'height' : 250,
+                'width' : 300,
+                'params' : {}
+            };
+        </script>
+        <script data-cfasync="false" src="https://czernik.org/22/19ed72de2cb41c3f935b007673834aae"></script>
+    </div>
 
     <section class="partners">
         <div class="container">
@@ -1051,6 +927,13 @@
             </div>
         </div>
     </section>
+
+    <!-- ===== AD SLOT #4 — BOTTOM BANNER ===== -->
+    <div class="ad-slot footer-ad">
+        <span class="ad-label">Ad</span>
+        <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
+        <div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
+    </div>
 
     <footer>
         <div class="container">
@@ -1105,9 +988,6 @@
     </footer>
 
     <a href="#" class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></a>
-
-   <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/112eb5cc87db7f8384230be8a703b8ea"></script>
-<div id="container-112eb5cc87db7f8384230be8a703b8ea"></div>
 
     <script>
         function setHeaderSpacer() {
@@ -1329,212 +1209,6 @@
         window.addEventListener('load', () => { startCarousel(); });
         document.querySelector('.carousel').addEventListener('mouseenter', () => clearInterval(slideInterval));
         document.querySelector('.carousel').addEventListener('mouseleave', () => startCarousel());
-
-        // ===== ENHANCED MOVING SUPPORT NOTIFICATION LOGIC =====
-        (function() {
-            const notification = document.getElementById('movingSupportNotification');
-            const closeBtn = document.getElementById('closeSupportNotification');
-            const supportLink = document.getElementById('supportPageLink');
-
-            if (!notification) return;
-
-            const CLICK_KEY = 'supportNotificationClickedAt';
-            const CLICK_COUNT_KEY = 'supportNotificationClickCount';
-            const LAST_SHOWN_KEY = 'supportNotificationLastShown';
-            const CLOSE_COUNT_KEY = 'supportNotificationCloseCount';
-
-            function getClickData() {
-                const clickedAt = localStorage.getItem(CLICK_KEY);
-                const count = parseInt(localStorage.getItem(CLICK_COUNT_KEY) || '0', 10);
-                return { clickedAt, count };
-            }
-
-            function recordClick() {
-                const now = new Date().toISOString();
-                const count = parseInt(localStorage.getItem(CLICK_COUNT_KEY) || '0', 10) + 1;
-                localStorage.setItem(CLICK_KEY, now);
-                localStorage.setItem(CLICK_COUNT_KEY, count.toString());
-                console.log(`[Support Notification] Clicked! Total clicks: ${count} at ${now}`);
-            }
-
-            function recordClose() {
-                const count = parseInt(localStorage.getItem(CLOSE_COUNT_KEY) || '0', 10) + 1;
-                localStorage.setItem(CLOSE_COUNT_KEY, count.toString());
-                console.log(`[Support Notification] Closed (without clicking). Total closes: ${count}`);
-            }
-
-            function hasClickedToday() {
-                const { clickedAt } = getClickData();
-                if (!clickedAt) return false;
-                const last = new Date(clickedAt);
-                const now = new Date();
-                return last.toDateString() === now.toDateString();
-            }
-
-            let moveAnimationFrame = null;
-            let reappearTimeout = null;
-            let hideTimeout = null;
-            let isHidden = false;
-            let hasBeenClosedThisSession = false;
-
-            let posX = window.innerWidth - 320;
-            let posY = window.innerHeight - 240;
-            if (posX < 10) posX = 10;
-            if (posY < 10) posY = 10;
-            notification.style.left = posX + 'px';
-            notification.style.top = posY + 'px';
-
-            let velX = 2.2;
-            let velY = 1.8;
-
-            function moveNotification() {
-                if (!document.body.contains(notification) || isHidden) {
-                    if (moveAnimationFrame) cancelAnimationFrame(moveAnimationFrame);
-                    return;
-                }
-                const rect = notification.getBoundingClientRect();
-                const notifWidth = rect.width;
-                const notifHeight = rect.height;
-                const maxX = window.innerWidth - notifWidth;
-                const maxY = window.innerHeight - notifHeight;
-
-                let currentLeft = parseFloat(notification.style.left) || 0;
-                let currentTop = parseFloat(notification.style.top) || 0;
-
-                let newLeft = currentLeft + velX;
-                let newTop = currentTop + velY;
-
-                if (newLeft <= 0) { newLeft = 0; velX = Math.abs(velX); }
-                else if (newLeft >= maxX) { newLeft = maxX; velX = -Math.abs(velX); }
-
-                if (newTop <= 0) { newTop = 0; velY = Math.abs(velY); }
-                else if (newTop >= maxY) { newTop = maxY; velY = -Math.abs(velY); }
-
-                if (newLeft < 0) newLeft = 0;
-                if (newTop < 0) newTop = 0;
-
-                notification.style.left = newLeft + 'px';
-                notification.style.top = newTop + 'px';
-
-                moveAnimationFrame = requestAnimationFrame(moveNotification);
-            }
-
-            function startMoving() {
-                if (moveAnimationFrame) cancelAnimationFrame(moveAnimationFrame);
-                moveAnimationFrame = requestAnimationFrame(moveNotification);
-            }
-
-            function stopMoving() {
-                if (moveAnimationFrame) {
-                    cancelAnimationFrame(moveAnimationFrame);
-                    moveAnimationFrame = null;
-                }
-            }
-
-            function hideNotification(reason) {
-                isHidden = true;
-                notification.classList.add('hidden');
-                stopMoving();
-                if (reappearTimeout) clearTimeout(reappearTimeout);
-                if (hideTimeout) clearTimeout(hideTimeout);
-
-                localStorage.setItem(LAST_SHOWN_KEY, new Date().toISOString());
-
-                let hideDuration;
-                if (reason === 'clicked') {
-                    hideDuration = 24 * 60 * 60 * 1000;
-                } else {
-                    hideDuration = 2 * 60 * 1000;
-                }
-
-                console.log(`[Support Notification] Hidden. Reason: ${reason}. Will reappear in ${hideDuration/1000/60} minutes.`);
-
-                reappearTimeout = setTimeout(() => {
-                    showNotification();
-                }, hideDuration);
-            }
-
-            function showNotification() {
-                isHidden = false;
-                hasBeenClosedThisSession = false;
-                notification.classList.remove('hidden');
-
-                const rect = notification.getBoundingClientRect();
-                const maxX = window.innerWidth - rect.width;
-                const maxY = window.innerHeight - rect.height;
-                let left = parseFloat(notification.style.left) || 0;
-                let top = parseFloat(notification.style.top) || 0;
-                if (left > maxX) left = maxX;
-                if (top > maxY) top = maxY;
-                if (left < 0) left = 0;
-                if (top < 0) top = 0;
-                notification.style.left = left + 'px';
-                notification.style.top = top + 'px';
-
-                startMoving();
-                localStorage.setItem(LAST_SHOWN_KEY, new Date().toISOString());
-                console.log('[Support Notification] Shown again.');
-            }
-
-            if (hasClickedToday()) {
-                console.log('[Support Notification] User already clicked today. Hiding for 24 hours.');
-                notification.classList.add('hidden');
-                isHidden = true;
-                const lastClick = new Date(localStorage.getItem(CLICK_KEY));
-                const nextDay = new Date(lastClick.getTime() + 24 * 60 * 60 * 1000);
-                const delay = Math.max(0, nextDay.getTime() - Date.now());
-                reappearTimeout = setTimeout(() => {
-                    showNotification();
-                }, delay);
-            } else {
-                setTimeout(startMoving, 400);
-            }
-
-            closeBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                recordClose();
-                hideNotification('closed');
-            });
-
-            supportLink.addEventListener('click', function(e) {
-                recordClick();
-                hideNotification('clicked');
-            });
-
-            notification.addEventListener('mouseenter', function() {
-                if (!isHidden) stopMoving();
-            });
-            notification.addEventListener('mouseleave', function() {
-                if (!isHidden) startMoving();
-            });
-
-            window.addEventListener('resize', function() {
-                if (!document.body.contains(notification) || isHidden) return;
-                const rect = notification.getBoundingClientRect();
-                let left = parseFloat(notification.style.left) || 0;
-                let top = parseFloat(notification.style.top) || 0;
-                const maxX = window.innerWidth - rect.width;
-                const maxY = window.innerHeight - rect.height;
-                if (left > maxX) left = maxX;
-                if (top > maxY) top = maxY;
-                if (left < 0) left = 0;
-                if (top < 0) top = 0;
-                notification.style.left = left + 'px';
-                notification.style.top = top + 'px';
-            });
-
-            window.getSupportNotificationStats = function() {
-                return {
-                    clickedAt: localStorage.getItem(CLICK_KEY),
-                    clickCount: parseInt(localStorage.getItem(CLICK_COUNT_KEY) || '0', 10),
-                    closeCount: parseInt(localStorage.getItem(CLOSE_COUNT_KEY) || '0', 10),
-                    lastShown: localStorage.getItem(LAST_SHOWN_KEY),
-                    hasClickedToday: hasClickedToday()
-                };
-            };
-
-            console.log('[Support Notification] Initialized. Stats available via window.getSupportNotificationStats()');
-        })();
     </script>
 </body>
 </html>
